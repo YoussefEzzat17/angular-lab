@@ -1,0 +1,216 @@
+# Angular Lab — Architecture and Phased Plan
+
+Shared reference for the phased improvement of Angular Lab. Part 1 records the app as it is today (inspected on 26 Nov 2026, branch `main` at `0aba8e4`). Part 2 is the eight-phase plan. Part 3 is the working agreement.
+
+---
+
+## Part 1 — Current architecture
+
+### Versions and dependencies
+
+| Area | Version |
+| --- | --- |
+| Angular (core, router, forms, common) | 22.2.x |
+| Angular CDK / `@angular/aria` | 22.2.x |
+| TypeScript | ~6.0.3 |
+| RxJS | ~7.8 |
+| zone.js | ~0.15 (still loaded; change detection is zone-based with `eventCoalescing`) |
+| Tailwind CSS | 3.4 (via PostCSS + autoprefixer) |
+| Tests | Karma 6 + Jasmine 5 (`@angular/build:karma`) |
+| Node (engines) | `^22.22.3 \|\| ^24.15.0` (CI uses Node 22) |
+| Other runtime deps | `@emailjs/browser` (feedback form), `canvas-confetti` |
+
+There is no backend. Everything runs in the browser.
+
+### Project structure
+
+```
+src/
+  index.html            static <title>, meta description, Open Graph tags
+  main.ts, styles.css
+  assets/products.ts    demo product data (TypeScript, bundled)
+  app/
+    app.config.ts       providers: zone CD, HttpClient (withXhr), router (withComponentInputBinding)
+    app.routes.ts       top-level routes
+    core/
+      data/             topics.ts (single source of truth), topic-objectives.ts, glossary.ts, quizzes/*.quiz.ts
+      models/           learning.models.ts (TopicId, sections, quiz, progress, profile, bookmark types)
+      services/         progress, quiz, gamification, profile, bookmarks, theme, toast, search, safe-storage …
+      layout/           navbar, footer, site layout, search palette, toast
+      onboarding/       onboarding dialog, guided tour
+      guards/           members.guard (demo auth)
+    learn/
+      learn.routes.ts   /learn/:topic/... routes, generated from TOPICS
+      learn.guards.ts   quizUnlockedGuard, completedGuard
+      layout/           learn layout (sidebar shell), top navbar, footer
+      player/           LessonPlayerComponent, LessonSectionDirective, section nav, topic overview
+      quiz/             quiz, question, result, topic-complete
+      sidebar/          course sidebar
+    pages/              one folder per lesson (34) plus dashboard, journey, history, bookmarks, demo pages
+    directives/, pipes/, shared/ (code-block directive), testing/
+public/                 icons, og-image.png, robots.txt, sitemap.xml (hand-written), site.webmanifest, llms.txt
+```
+
+About 285 TypeScript files under `src/app`, 86 of them specs.
+
+### Routing
+
+- `app.routes.ts`
+  - Legacy redirects generated from `TOPICS` (`/binding` → `/learn/binding`).
+  - `''` → `HomeComponent` inside `SiteLayoutComponent` (eager).
+  - A lazy `LearnLayoutComponent` shell hosting `dashboard`, `journey`, `history`, `bookmarks`, `learn` (lazy child routes), the demo pages (`products`, `products/:id`, `favorites`, `watchlist`, `movies`, `feedback`) and `guards/members`.
+  - `**` → lazy `NotFoundComponent`.
+- `learn.routes.ts`, generated per topic from `TOPICS`, with the topic id passed in route `data`:
+  - `/learn/:topic` → `TopicOverviewComponent`
+  - `/learn/:topic/quiz` → `QuizComponent`, behind `quizUnlockedGuard` (silently redirects to the first unfinished section)
+  - `/learn/:topic/complete` → `TopicCompleteComponent`, behind `completedGuard`
+  - `/learn/:topic/:section` → the topic's page component from `TOPIC_LOADERS`
+- Page titles come from the route `title` property only. There is no custom `TitleStrategy` and no `Meta` service usage, so titles are inconsistent (`'Data Binding'`, `'Quiz'`, `'Complete'`) and the meta description is the static one in `index.html`.
+
+### Content model: topics, sections, quizzes
+
+- `core/data/topics.ts` holds `TOPICS: Topic[]` (34 topics, 161 sections), in learning-path order, grouped into 7 `TOPIC_GROUPS`. Each topic has `id`, `path`, `legacyPath`, `icon`, `title`, `description`, `group`, `level`, `prerequisites` and `sections[]` (`id`, `title`, `kind: concept | try-it | reference`, `minutes`).
+- Every lesson page wraps its content in `LessonPlayerComponent`. Each section is marked with `LessonSectionDirective` (`appLessonSection="<section-id>"`). The player shows one section at a time and handles tabs, Previous/Next, bookmarks, and correcting bad `:section` URLs.
+- Quizzes live in `core/data/quizzes/<topic>.quiz.ts` as a `QuizBank` (`topicId`, `version`, 10–15 questions of type `single | multi | true-false`, each with `correct[]`, `explanation` and `sectionId`). They are lazy-loaded through `QUIZ_BANK_LOADERS` in `quiz.service.ts`. `QUIZ_RULES` = draw 6, pass at 75%. Grading happens in the browser, and the answer keys ship in the client bundle.
+- Topic ids are listed in three places: the `TopicId` union, `TOPIC_LOADERS` and `QUIZ_BANK_LOADERS`.
+
+### Learner progress and local state
+
+Everything is in `localStorage`, read and written through `core/services/safe-storage.ts` (`readStored`/`writeStored`, which tolerate blocked storage):
+
+| Key | Owner | Contents |
+| --- | --- | --- |
+| `angular-lab:progress` | `ProgressService` | `ProgressStateV2`: per-topic `sectionsDone`, visit times, `lastSectionId`, `completedAt`/`completedVia`, `bestScore`, last 5 quiz attempts; plus an activity log capped at `ACTIVITY_LIMIT` |
+| `angular-lab:completed-topics`, `angular-lab:visited-topics` | `progress-migration.ts` | legacy v1 keys, migrated into v2 on load |
+| `angular-lab:profile` | `ProfileService` | name, onboarding/tour flags, active days (streaks) |
+| `angular-lab:gamification` | `GamificationService` | badges already celebrated (XP and badges are derived from progress) |
+| `angular-lab:bookmarks` | `BookmarkService` | section bookmarks |
+| `angular-lab:favorites`, `angular-lab:watchlist` | demo services | demo app state |
+| `angular-lab:theme`, `angular-lab:sidebar-collapsed` | UI services | preferences |
+
+A section is marked done only when the learner presses Next or Quiz in the player (`LessonPlayerComponent` → `LearningFacade.completeSection`). `completeSection` is idempotent and logs activity only the first time.
+
+### Build, test, deploy
+
+- Builder: `@angular/build:application`, browser-only (no `server`/`prerender` options, no SSR). Production budgets: initial bundle 600 kB warning / 1 MB error; component styles 12 kB / 16 kB.
+- CI (`.github/workflows/ci.yml`): on push to `main` and on PRs, runs `npm ci`, the unit tests in headless Chrome, and a production build.
+- Hosting: Vercel (`vercel.json`). Builds with `npm run build`, serves `dist/angular-lab/browser`, rewrites all paths to `index.html` (SPA), and caches JS/CSS as immutable. Live at `angular-lab-omega.vercel.app`. Git remote: `github.com/YoussefEzzat17/angular-movie-app`.
+
+### Outdated or surprising (flagged, not changed)
+
+1. **Stale lesson count.** `index.html` (meta description and `og:description`) and `public/site.webmanifest` still say "15 lessons". There are 34 topics. (Phase 2 fixes the meta description.)
+2. **Stale comments.** `learn.routes.ts` says only the pilot topics use the player "until Phase 3 splits them", and `topics.ts` says `legacyPath` stays "until Phase 2 ships". All 34 topics now use `LessonPlayerComponent`, so both comments refer to an older plan whose phase numbers clash with this one.
+3. **Two "movies" entry points.** There is a lesson at `/learn/movies` (topic id `movies`) and a separate top-level `/movies` route with the title "Fetch API & HTTP". Phase 2 renames the demo, so both should be handled.
+4. **Silent quiz redirect.** `quizUnlockedGuard` redirects without telling the learner why. (Phase 2.)
+5. **No SEO plumbing.** There is no SSR or prerendering, `sitemap.xml` is maintained by hand (37 URLs), and every page shares one static description. (Phase 5.)
+6. **Quiz answers in the bundle.** This is acceptable for self-study, but it matters for Phase 8: the final exam must be graded on the server.
+7. **zone.js is still on** in a signals-first Angular 22 app whose lessons teach zoneless/OnPush. This looks like a deliberate choice, but it is undocumented.
+8. **Hard-coded EmailJS IDs** in `feedback.service.ts`. Move them to environment config when the backend arrives (Phase 3).
+9. **Demo data in `src/assets/products.ts`.** It is a TypeScript module, bundled, not a served asset.
+10. **Tailwind 3.4.** Tailwind 4 exists. An upgrade is out of scope for every phase unless decided separately.
+11. **About 30 local branches** (`claude/*` and others) left over from earlier work. Worth pruning once their content is confirmed merged.
+12. **`CODE_REVIEW_REPORT.md` is partly out of date.** H2 (duplicate activity) and H4 (unguarded `complete` route) are already fixed in code, and L11 (`randomUUID` fallback) is handled.
+
+---
+
+## Part 2 — Phased plan
+
+The order is deliberate: quick wins first, then the backend that the editor depends on, then expansion, with the exam and certificate last.
+
+### Phase 1 — Discovery (this document)
+- **Goal:** document the current project before any code change.
+- **Scope:** an inspection report, this `docs/PLAN.md`, and a branch naming convention.
+- **Done when:** the report is reviewed, `PLAN.md` is committed, and no application code has changed.
+
+### Phase 2 — Quick UX fixes (frontend only)
+- **Scope:**
+  1. Mark a section complete when its last content block becomes visible, not only on Next. This must also work for short sections without scrolling, be recorded once and persisted, and work with keyboard and touch.
+  2. When the quiz is locked, show "اخلص X أقسام الأول" with the real remaining count instead of redirecting silently.
+  3. Rename the movie example to a clear "Demo app" and add a one-line explanation above it.
+  4. Give every page a unique title in the format `Angular Lab | <Topic>` using the `Title` service, and fix the meta description so it uses the real topic count.
+  5. Rename `/learn/movies` or redirect it to the new name.
+- **Done when:** each item is checked on desktop and at 390 px, with no regressions in navigation or progress.
+
+### Phase 3 — Backend and database
+- **Stack:** Spring Boot (latest stable; 4.x needs Java 17+, verify at spring.io), Spring Web, Data JPA, Security, PostgreSQL (managed free tier such as Neon or Supabase).
+- **Scope:**
+  - Tables for users, per-topic/section progress and quiz attempts, plus learner code files ready for Phase 4.
+  - Email and password auth with bcrypt. Pick the session approach for a stated reason: an HttpOnly Secure SameSite cookie plus CSRF protection, or JWT access/refresh tokens.
+  - CORS limited to the frontend origin, and per-user ownership checks on the server.
+  - An idempotent progress API.
+  - On first login, merge the existing `localStorage` progress into the account. After that the server is the source of truth.
+  - Secrets in environment variables, and a README covering local run and deploy.
+- **Done when:** register and login work from the app, progress follows the user across devices, old local progress is kept, and API failures are handled in the UI.
+
+### Phase 4 — Code editor and personal project
+- **Gate 0:** a proof of concept of a real multi-file Angular compile and preview in an isolated sandbox (WebContainers or a server-side build). The licensing and cost decision waits for explicit approval. No paid plan is accepted inside the PoC.
+- **Scope:** Monaco editor; one cumulative multi-file project per learner; starter files and checkpoints that never overwrite learner edits; autosave, recovery and cross-device sync; zip export; learner code runs only in the sandbox; existing interactive examples stay.
+- **Done when:** the PoC and licensing decision are documented, code carries over from topic to topic and across devices, starter updates never erase work, zip export works, and no code is lost offline (local queue with retry).
+
+### Phase 5 — SEO and performance
+- **Scope:**
+  - Per-topic title, description, Open Graph and Twitter tags.
+  - Build-time prerendering (SSG) for public pages, with user-specific pages kept client-rendered.
+  - sitemap, robots, canonical URLs, and one `h1` per page.
+  - Lazy loading, image and font optimisation, bundle budgets.
+  - Lighthouse CI on mobile: Performance ≥ 95 and SEO = 100 on key pages.
+- **Done when:** the targets are met on the home, topic and journey pages, every page has a unique title and description, the sitemap works, and view-source shows the lesson content.
+
+### Phase 6 — Arabic UI
+- **Stack:** Transloco (runtime switching, no per-language build).
+- **Scope:**
+  - Persisted AR/EN switch, with `dir="rtl"` on the document for Arabic.
+  - Translation files for all UI strings, with technical terms kept in English.
+  - Logical CSS properties, and `bdi`/`unicode-bidi` around English terms and code.
+  - An Arabic-friendly font and line height.
+  - Checks on desktop and at 390 px.
+- **Done when:** the Arabic UI is complete with no reversed mixed-direction text, and the switch persists.
+
+### Phase 7 — Analytics
+- **Scope:**
+  - Server-side events: topic started, section completed, quiz passed/failed, editor used.
+  - A protected admin dashboard with a funnel per topic, drop-off points and active users.
+  - No third-party trackers in v1, and documentation of what is collected.
+- **Done when:** "Where do learners leave?" can be answered from real data.
+
+### Phase 8 — Final exam and certificate
+- **Scope:**
+  - A separate exam with multiple-choice, "fix the code" and "write code" tasks.
+  - The unlock condition is agreed before implementation.
+  - Grading happens only on the server, with an isolated runner that has time, memory and network limits. Answers never reach the client, question order is randomised, and code-task certification is deferred if no runner exists.
+  - A PDF certificate with the learner's name, date, verification id and link, issued only after a pass that the server has verified.
+- **Done when:** a test user completes the exam and gets a verifiable certificate, and failed attempts get useful feedback without revealing answers.
+
+---
+
+## Part 3 — Working agreement
+
+- One phase per conversation or PR. Nothing outside the phase's scope is changed.
+- Each phase starts by inspecting the code it touches. Nothing is assumed.
+- Small, clear commits. Each phase closes with a manual review on desktop and mobile.
+- Versions and libraries are checked against official docs at implementation time.
+- Any larger change proposed mid-phase is recorded under "Proposed changes" below, and the decision is left to the owner.
+
+### Branch naming
+
+`phase-<n>/<short-slug>`, created from an up-to-date `main` and merged back by PR:
+
+| Phase | Branch |
+| --- | --- |
+| 1 | `phase-1/discovery` |
+| 2 | `phase-2/ux-fixes` |
+| 3 | `phase-3/backend` (a separate backend repo or a `/server` folder is decided at the start of Phase 3) |
+| 4 | `phase-4/editor-poc` (Gate 0), then `phase-4/editor` |
+| 5 | `phase-5/seo-performance` |
+| 6 | `phase-6/arabic-ui` |
+| 7 | `phase-7/analytics` |
+| 8 | `phase-8/exam-certificate` |
+
+Large phases may split into sub-branches such as `phase-3/backend-auth`, each with its own PR into `main`. Commit messages keep the existing Conventional Commits style (`feat:`, `fix:`, `docs:` …).
+
+### Proposed changes (awaiting decision)
+
+- Update the stale "Phase 2/3" comments in `topics.ts` and `learn.routes.ts`.
+- Update "15 lessons" in `site.webmanifest` and `og:description` (Phase 2 covers the meta description only).
+- Prune the merged `claude/*` branches.
+- Mark the fixed items in `CODE_REVIEW_REPORT.md` as done.
