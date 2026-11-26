@@ -4,13 +4,14 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { SearchPaletteService } from '../../core/services/search-palette.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { AccountMenuComponent } from '../../core/auth/account-menu.component';
 import { IconComponent } from '../../shared/icon.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-top-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent],
   // The host must not be a box of its own: a sticky header can only stick inside its parent, and the host is exactly as tall as the header.
   host: { class: 'contents' },
   template: `
@@ -115,10 +116,8 @@ import { IconComponent } from '../../shared/icon.component';
           <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-4 w-4" />
         </button>
 
-        <!-- Avatar -->
-        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-500/20 text-sm font-bold text-gold-300">
-          {{ facade.initials() || '?' }}
-        </div>
+        <!-- Account: "Sign in" for guests, avatar menu when signed in -->
+        <app-account-menu />
       </div>
     </header>
   `,

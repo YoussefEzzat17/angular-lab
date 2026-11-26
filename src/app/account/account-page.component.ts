@@ -1,0 +1,270 @@
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+
+import { AccountService, AuthFailure } from '../core/auth/account.service';
+import { ToastService } from '../core/services/toast.service';
+import { IconComponent } from '../shared/icon.component';
+import { LampComponent } from './lamp.component';
+
+export type AccountMode = 'login' | 'register';
+
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 72;
+
+/** Only same-site paths are followed after sign-in, so a crafted ?returnUrl= cannot send anyone elsewhere. */
+export function safeReturnUrl(url: string | undefined | null): string {
+  return url && url.startsWith('/') && !url.startsWith('//') && !url.includes('\\') ? url : '/dashboard';
+}
+
+/**
+ * Sign in and create-account, one page. The lamp is the page's one flourish: pulling its cord lights the form up. The
+ * form works either way. Focusing a field lights the lamp, so nobody has to find the cord to sign in.
+ */
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-account-page',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, LampComponent],
+  host: { class: 'theme-dark-scope block' },
+  styles: `
+    .scene { background: rgb(var(--stone-950)); }
+    .ambient {
+      background: radial-gradient(46rem 34rem at 50% 14%, rgb(var(--gold-400) / 0.2), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+    @media (min-width: 768px) {
+      .ambient { background: radial-gradient(60rem 42rem at 24% 44%, rgb(var(--gold-400) / 0.2), transparent 70%); }
+    }
+    .lit .ambient { opacity: 1; }
+
+    .panel {
+      transition: filter 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease;
+      filter: brightness(0.66) saturate(0.85);
+    }
+    .lit .panel {
+      filter: none;
+      border-color: rgb(var(--gold-500) / 0.5);
+      box-shadow: 0 0 0 1px rgb(var(--gold-400) / 0.28), 0 28px 90px -28px rgb(var(--gold-400) / 0.45);
+    }
+
+    .field {
+      width: 100%;
+      min-height: 3rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgb(var(--card-ring-strong));
+      background: rgb(var(--card-surface));
+      padding: 0 0.75rem 0 2.5rem;
+      font-size: 0.875rem;
+      color: rgb(var(--stone-100));
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .field.has-action { padding-right: 3.25rem; }
+    .field::placeholder { color: rgb(var(--stone-500)); }
+    .field:focus { border-color: rgb(var(--gold-400)); }
+    .field.invalid { border-color: rgb(var(--status-rose-strong)); }
+    .error-text { color: rgb(var(--status-rose-strong)); }
+    .error-panel {
+      background: rgb(var(--panel-danger-bg));
+      border: 1px solid rgb(var(--status-rose-strong) / 0.5);
+      color: rgb(var(--status-rose));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ambient, .panel { transition: none; }
+    }
+  `,
+  template: `
+    <div class="scene relative min-h-dvh overflow-hidden text-stone-100" [class.lit]="lit()">
+      <div class="ambient pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+      <a routerLink="/" class="absolute left-4 top-3 z-10 flex min-h-11 items-center gap-1 rounded-lg px-2 text-base font-bold sm:left-6">
+        <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
+      </a>
+
+      <main class="relative mx-auto grid min-h-dvh max-w-5xl items-center gap-4 px-4 pb-10 pt-16 md:grid-cols-[minmax(0,1fr)_28rem] md:gap-12 md:px-6">
+        <section class="mx-auto w-32 sm:w-40 md:w-64" aria-label="Lamp">
+          <app-lamp [(lit)]="lit" />
+          <p class="mt-2 hidden text-center text-sm text-stone-400 md:block" aria-live="polite">
+            {{ lit() ? 'Pull again to switch it off.' : 'Pull the cord to light the lamp.' }}
+          </p>
+        </section>
+
+        <section class="panel rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-card sm:p-10" (focusin)="lit.set(true)" data-testid="account-panel">
+          <h1 class="text-3xl font-bold text-stone-100" data-testid="account-title">{{ isRegister() ? 'Create your account' : 'Welcome back' }}</h1>
+          <p class="mt-1 text-sm text-stone-400">
+            {{ isRegister() ? 'Save your progress and keep learning on any device.' : 'Sign in to pick up where you left off.' }}
+          </p>
+          <div class="mt-4 h-0.5 w-10 rounded-full bg-gold-400" aria-hidden="true"></div>
+
+          @if (failure(); as f) {
+            <p role="alert" data-testid="account-error" class="error-panel mt-5 rounded-xl px-3 py-2.5 text-sm">
+              {{ f.message }}
+            </p>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-5 space-y-4">
+            @if (isRegister()) {
+              <div>
+                <label for="account-name" class="mb-1.5 block text-sm font-medium text-stone-200">Name <span class="font-normal text-stone-500">(optional)</span></label>
+                <div class="relative">
+                  <app-icon name="user" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+                  <input id="account-name" formControlName="name" type="text" autocomplete="name" maxlength="80" placeholder="What should we call you?" class="field" />
+                </div>
+              </div>
+            }
+
+            <div>
+              <label for="account-email" class="mb-1.5 block text-sm font-medium text-stone-200">Email</label>
+              <div class="relative">
+                <app-icon name="mail" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+                <input
+                  id="account-email" formControlName="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"
+                  class="field" [class.invalid]="errors().email" [attr.aria-invalid]="errors().email ? 'true' : null"
+                  [attr.aria-describedby]="errors().email ? 'account-email-error' : null" data-testid="account-email" #emailField
+                />
+              </div>
+              @if (errors().email; as message) {
+                <p id="account-email-error" class="error-text mt-1.5 text-sm">{{ message }}</p>
+              }
+            </div>
+
+            <div>
+              <label for="account-password" class="mb-1.5 block text-sm font-medium text-stone-200">Password</label>
+              <div class="relative">
+                <app-icon name="lock" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+                <input
+                  id="account-password" formControlName="password" [type]="showPassword() ? 'text' : 'password'"
+                  [attr.autocomplete]="isRegister() ? 'new-password' : 'current-password'" maxlength="72"
+                  [placeholder]="isRegister() ? 'At least 8 characters' : 'Your password'"
+                  class="field has-action" [class.invalid]="errors().password" [attr.aria-invalid]="errors().password ? 'true' : null"
+                  [attr.aria-describedby]="errors().password ? 'account-password-error' : null" data-testid="account-password" #passwordField
+                />
+                <button
+                  type="button" (click)="showPassword.set(!showPassword())" [attr.aria-pressed]="showPassword()"
+                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                  class="absolute right-0 top-0 grid h-12 w-12 place-items-center rounded-xl text-stone-400 transition hover:text-gold-300"
+                >
+                  <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" class="h-4 w-4" />
+                </button>
+              </div>
+              @if (errors().password; as message) {
+                <p id="account-password-error" class="error-text mt-1.5 text-sm">{{ message }}</p>
+              }
+            </div>
+
+            <button
+              type="submit" [disabled]="busy()" data-testid="account-submit"
+              class="min-h-12 w-full rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {{ busy() ? (isRegister() ? 'Creating account…' : 'Signing in…') : (isRegister() ? 'Create account' : 'Sign in') }}
+            </button>
+          </form>
+
+          <div class="mt-5 flex flex-col items-center gap-1 text-sm text-stone-400">
+            @if (isRegister()) {
+              <p>Already have an account? <a routerLink="/login" queryParamsHandling="preserve" class="inline-flex min-h-11 items-center font-semibold text-gold-300 hover:underline">Sign in</a></p>
+            } @else {
+              <p>New here? <a routerLink="/register" queryParamsHandling="preserve" class="inline-flex min-h-11 items-center font-semibold text-gold-300 hover:underline">Create an account</a></p>
+            }
+            <a routerLink="/" class="inline-flex min-h-11 items-center rounded-lg px-2 text-stone-400 hover:text-stone-200" data-testid="account-guest">Keep exploring as a guest</a>
+          </div>
+        </section>
+      </main>
+    </div>
+  `,
+})
+export class AccountPageComponent {
+  /** Set by the route (`data: { mode }`). */
+  readonly mode = input<AccountMode>('login');
+  /** `?returnUrl=` from the page that asked the visitor to sign in. */
+  readonly returnUrl = input<string | undefined>(undefined);
+
+  protected readonly account = inject(AccountService);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    name: [''],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]],
+  });
+
+  protected readonly lit = signal(false);
+  protected readonly showPassword = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly submitted = signal(false);
+  protected readonly failure = signal<AuthFailure | null>(null);
+  private readonly serverFields = signal<Record<string, string>>({});
+  private readonly emailField = viewChild<ElementRef<HTMLInputElement>>('emailField');
+  private readonly passwordField = viewChild<ElementRef<HTMLInputElement>>('passwordField');
+
+  protected readonly isRegister = computed(() => this.mode() === 'register');
+
+  /** The message to show under each field, or null. Shown once the form was submitted or the field was visited. */
+  protected readonly errors = computed(() => {
+    // Re-read on every keystroke: form control state is not a signal.
+    this.tick();
+    const { email, password } = this.form.controls;
+    const server = this.serverFields();
+    const show = (c: { touched: boolean }) => this.submitted() || c.touched;
+    return {
+      email: server['email'] ?? (show(email) ? this.emailError(email.value) : null),
+      password: server['password'] ?? (show(password) ? this.passwordError(password.value) : null),
+    };
+  });
+  private readonly tick = signal(0);
+
+  constructor() {
+    this.form.valueChanges.subscribe(() => this.tick.update((n) => n + 1));
+    this.form.events.subscribe(() => this.tick.update((n) => n + 1));
+
+    // Someone who is already signed in (or just signed in) has no use for this page.
+    effect(() => {
+      if (this.account.ready() && this.account.signedIn() && !this.busy()) {
+        void this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
+      }
+    });
+  }
+
+  protected async submit(): Promise<void> {
+    this.submitted.set(true);
+    this.failure.set(null);
+    this.serverFields.set({});
+    this.tick.update((n) => n + 1);
+    const { name, email, password } = this.form.getRawValue();
+    const emailProblem = this.emailError(email);
+    if (emailProblem || this.passwordError(password)) {
+      // Send the keyboard to the first field that needs fixing.
+      (emailProblem ? this.emailField() : this.passwordField())?.nativeElement.focus();
+      return;
+    }
+    this.busy.set(true);
+    const failed = this.isRegister()
+      ? await this.account.register(email.trim(), password, name.trim())
+      : await this.account.login(email.trim(), password);
+    if (failed) {
+      this.busy.set(false);
+      this.failure.set(failed);
+      this.serverFields.set(failed.fields);
+      if (failed.kind === 'credentials') this.form.controls.password.reset('');
+      return;
+    }
+    this.toast.success(this.isRegister() ? 'Account created' : `Welcome back, ${this.account.name()}`);
+    this.busy.set(false);
+  }
+
+  private emailError(value: string): string | null {
+    if (!value.trim()) return 'Enter your email.';
+    return this.form.controls.email.hasError('email') ? 'That does not look like an email address.' : null;
+  }
+
+  private passwordError(value: string): string | null {
+    if (!value) return 'Enter your password.';
+    if (this.isRegister() && value.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
+    if (value.length > PASSWORD_MAX) return `Use ${PASSWORD_MAX} characters or fewer.`;
+    return null;
+  }
+}

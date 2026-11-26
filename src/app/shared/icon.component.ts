@@ -4,6 +4,7 @@ export const ICON_NAMES = [
   'download', 'search', 'sun', 'moon', 'chevron-down', 'menu', 'close', 'check', 'alert', 'info',
   'chevron-left', 'chevron-right', 'copy', 'bookmark', 'lock', 'book', 'play', 'list', 'help', 'layers',
   'compass', 'zap', 'database', 'gauge', 'grid', 'map', 'clock', 'home', 'flame', 'message',
+  'mail', 'eye', 'eye-off', 'user', 'log-out',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -182,6 +183,34 @@ export type IconName = (typeof ICON_NAMES)[number];
       @case ('flame') {
         <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.4 1.8 1.4 3 2.6 3.6.2-2.6 1.4-5.2 3.3-7.1-.1 3.2 3.5 6 3.5 11.1C18.5 18.3 15.9 21 12 21z" />
+        </svg>
+      }
+      @case ('mail') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3.5 7 8.5 6 8.5-6" />
+        </svg>
+      }
+      @case ('eye') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      }
+      @case ('eye-off') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
+        </svg>
+      }
+      @case ('user') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+        </svg>
+      }
+      @case ('log-out') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
         </svg>
       }
     }

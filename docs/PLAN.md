@@ -133,6 +133,9 @@ The order is deliberate: quick wins first, then the backend that the editor depe
 - **Done when:** each item is checked on desktop and at 390 px, with no regressions in navigation or progress.
 
 ### Phase 3 — Backend and database
+- **Status:** in progress on `phase-3/backend`. Done and tested locally: the `/server` API (accounts, session cookie with CSRF, idempotent progress API, merge), and in the app the sign-in/create-account page, the navbar account menu, the guest-first "save your progress" prompt, and the sync that merges a guest's `localStorage` into the account on sign-in. Not done: deploying to Neon and Render, and the `/api` rewrite in `vercel.json` (it needs the deployed server URL).
+- **Decisions made:** the backend lives in `/server` in this repository. Auth is a session cookie with an `/api` proxy on the frontend's own domain, because the cookie must be first-party. Guests can use everything; an account is offered after the first finished section and is required only for features that need one (the exam certificate and server-saved code).
+- **Verified versions (Nov 2026):** Spring Boot 4.2.0, Java 25, PostgreSQL 18 (Neon's default).
 - **Stack:** Spring Boot (latest stable; 4.x needs Java 17+, verify at spring.io), Spring Web, Data JPA, Security, PostgreSQL (managed free tier such as Neon or Supabase).
 - **Scope:**
   - Tables for users, per-topic/section progress and quiz attempts, plus learner code files ready for Phase 4.

@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { TOPICS } from '../data/topics';
 import type { TopicId, TopicProgress, ProgressStateV2, QuizAttempt, ActivityEntry, TopicStatus } from '../models/learning.models';
 import { ACTIVITY_LIMIT, PREVIEW_SIZE } from './activity-history';
@@ -11,6 +12,11 @@ const PROGRESS_KEY = 'angular-lab:progress';
 @Injectable({ providedIn: 'root' })
 export class ProgressService {
   private readonly state = signal<ProgressStateV2>(this.load());
+
+  /** The whole saved state, for syncing it to an account. */
+  readonly snapshot = this.state.asReadonly();
+  /** Things a merge cannot express (it only moves state forward), so the server must be told directly. */
+  readonly removals = new Subject<{ kind: 'reset' } | { kind: 'completion'; topicId: TopicId }>();
 
   /** Read-only view of every topic's saved progress (used to work out XP and badges). */
   readonly topics = computed(() => this.state().topics);
@@ -108,6 +114,7 @@ export class ProgressService {
   toggleManualComplete(topicId: TopicId): void {
     this.patch(topicId, (t) => {
       if (t.completedAt) {
+        this.removals.next({ kind: 'completion', topicId });
         return { ...t, completedAt: undefined, completedVia: undefined };
       }
       return { ...t, completedAt: new Date().toISOString() };
@@ -135,9 +142,22 @@ export class ProgressService {
   }
 
   reset(): void {
+    this.clearLocal();
+    this.removals.next({ kind: 'reset' });
+  }
+
+  /** Empties this browser's copy without telling the server (signing out, where the account keeps its progress). */
+  clearLocal(): void {
     const fresh: ProgressStateV2 = { version: 2, topics: {}, activity: [] };
     this.state.set(fresh);
     writeStored(PROGRESS_KEY, fresh);
+  }
+
+  /** Replaces the topics with what the account holds. The recent-activity list is only ever kept on this device. */
+  adoptRemote(topics: Partial<Record<TopicId, TopicProgress>>): void {
+    const next: ProgressStateV2 = { ...this.state(), topics };
+    this.state.set(next);
+    writeStored(PROGRESS_KEY, next);
   }
 
   private patch(topicId: TopicId, fn: (t: TopicProgress) => TopicProgress): void {

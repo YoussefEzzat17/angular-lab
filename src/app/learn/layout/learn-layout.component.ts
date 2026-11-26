@@ -6,6 +6,7 @@ import { DOCUMENT } from '@angular/common';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { OnboardingDialogComponent } from '../../core/onboarding/onboarding-dialog.component';
+import { SaveProgressBannerComponent } from '../../core/auth/save-progress-banner.component';
 import { TourComponent } from '../../core/onboarding/tour.component';
 import { MobileNavComponent } from '../../shared/mobile-nav.component';
 import { CourseSidebarComponent } from '../sidebar/course-sidebar.component';
@@ -33,7 +34,7 @@ export function scrollPageKey(url: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-learn-layout',
   standalone: true,
-  imports: [RouterOutlet, CourseSidebarComponent, TopicsSheetComponent, IconComponent, OnboardingDialogComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent],
+  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, OnboardingDialogComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent],
   template: `
     @if (showOnboarding()) {
       <app-onboarding-dialog (closed)="onOnboardingClosed()" />
@@ -124,6 +125,8 @@ export function scrollPageKey(url: string): string {
       <!-- Below lg this bottom padding clears the fixed phone nav: it ends the scroll after the footer, and the lesson's sticky
            section bar (bottom-0, measured inside this padding) rests right on top of the nav. -->
       <div #scroller class="flex min-w-0 flex-1 flex-col overflow-y-auto pb-[calc(4.375rem+env(safe-area-inset-bottom))] lg:pb-0">
+
+        <app-save-progress-banner />
 
         <!-- Router outlet -->
         <main class="flex-1 focus:outline-none" id="learn-main" tabindex="-1">

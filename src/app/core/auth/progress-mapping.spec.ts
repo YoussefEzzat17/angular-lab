@@ -1,0 +1,73 @@
+import { TOPICS } from '../data/topics';
+import type { Bookmark, ProgressStateV2, QuizAttempt, TopicId } from '../models/learning.models';
+import { SERVER_ID, fingerprint, fromSnapshot, toMergeRequest } from './progress-mapping';
+
+const attempt: QuizAttempt = {
+  id: 'a1', topicId: 'binding' as TopicId, bankVersion: 1, submittedAt: '2026-01-01T10:00:00.000Z',
+  questionIds: ['q1'], choiceOrder: { q1: ['a', 'b'] }, answers: { q1: ['a'] }, correctIds: ['q1'], score: 5, total: 6, passed: true,
+};
+
+function state(topics: ProgressStateV2['topics']): ProgressStateV2 {
+  return { version: 2, topics, activity: [] };
+}
+
+describe('progress mapping', () => {
+  it('accepts every topic and section id the app ships, because the server rejects anything else', () => {
+    for (const topic of TOPICS) {
+      expect(SERVER_ID.test(topic.id)).withContext(`topic ${topic.id}`).toBeTrue();
+      for (const section of topic.sections) {
+        expect(SERVER_ID.test(section.id)).withContext(`${topic.id}/${section.id}`).toBeTrue();
+      }
+    }
+  });
+
+  it('leaves out ids the server would reject, so one old entry cannot block every upload', () => {
+    const request = toMergeRequest(
+      state({
+        binding: { sectionsDone: ['interpolation', 'Bad Id'], lastSectionId: 'Bad Id', attempts: [] },
+        ['Old Topic' as TopicId]: { sectionsDone: ['x'], attempts: [] },
+      }),
+      [
+        { topicId: 'binding' as TopicId, sectionId: 'interpolation', at: '2026-01-01T00:00:00Z' },
+        { topicId: 'binding' as TopicId, sectionId: 'Bad Id', at: '2026-01-01T00:00:00Z' },
+      ],
+    );
+    expect(Object.keys(request.topics)).toEqual(['binding']);
+    expect(request.topics['binding'].sectionsDone).toEqual(['interpolation']);
+    expect(request.topics['binding'].lastSectionId).toBeUndefined();
+    expect(request.bookmarks.length).toBe(1);
+  });
+
+  it('files each attempt under its topic and keeps only the newest 20', () => {
+    const many = Array.from({ length: 25 }, (_, i) => ({ ...attempt, id: `a${i}` }));
+    const request = toMergeRequest(state({ binding: { sectionsDone: [], attempts: many } }), []);
+    expect(request.topics['binding'].attempts!.length).toBe(20);
+    expect(request.topics['binding'].attempts![19].id).toBe('a24');
+    expect(request.topics['binding'].attempts![0].topicId).toBe('binding');
+  });
+
+  it('turns the server reply back into app shapes, filling the blanks the server leaves as null', () => {
+    const { topics, bookmarks } = fromSnapshot({
+      topics: {
+        binding: {
+          firstVisitedAt: '2026-01-01T00:00:00Z', lastVisitedAt: null, sectionsDone: ['interpolation'], lastSectionId: null,
+          completedAt: '2026-01-02T00:00:00Z', completedVia: 'quiz', bestScore: 5,
+          attempts: [{ id: 'a1', topicId: 'binding', bankVersion: 1, submittedAt: '2026-01-02T00:00:00Z', score: 5, total: 6, passed: true }],
+        },
+      },
+      bookmarks: [{ topicId: 'binding', sectionId: 'interpolation', at: '2026-01-01T00:00:00Z' }],
+    });
+    const t = topics['binding' as TopicId]!;
+    expect(t.lastVisitedAt).toBeUndefined();
+    expect(t.lastSectionId).toBeUndefined();
+    expect(t.completedVia).toBe('quiz');
+    expect(t.attempts[0].answers).toEqual({});
+    expect(t.attempts[0].questionIds).toEqual([]);
+    expect(bookmarks as Bookmark[]).toEqual([{ topicId: 'binding', sectionId: 'interpolation', at: '2026-01-01T00:00:00Z' }]);
+  });
+
+  it('gives the same fingerprint for the same state, so an unchanged state is not uploaded again', () => {
+    const s = state({ binding: { sectionsDone: ['interpolation'], attempts: [] } });
+    expect(fingerprint(toMergeRequest(s, []))).toBe(fingerprint(toMergeRequest(structuredClone(s), [])));
+  });
+});

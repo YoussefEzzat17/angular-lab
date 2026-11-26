@@ -31,6 +31,8 @@ export class ProfileService {
   readonly streak = computed(() => computeStreak(this.profile().activeDays, dayKey(this.clock.now())));
 
   setName(name: string): void { this.update((p) => ({ ...p, name: name.trim() })); }
+  /** Used on sign-out so the next person on this browser does not see someone else's name or streak. */
+  clearIdentity(): void { this.update((p) => ({ ...p, name: '', activeDays: [] })); }
   finishOnboarding(): void { this.update((p) => ({ ...p, onboardingDone: true })); }
   finishTour(): void { this.update((p) => ({ ...p, tourDone: true })); }
 

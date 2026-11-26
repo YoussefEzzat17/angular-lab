@@ -16,6 +16,20 @@ export const routes: Routes = [
   { path: 'learn/movies', redirectTo: 'learn/http', pathMatch: 'full' },
   { path: 'learn/movies/:section', redirectTo: 'learn/http/:section' },
 
+  // ── Sign in / create account: a page of its own, no navbar or sidebar ────
+  {
+    path: 'login',
+    loadComponent: () => import('./account/account-page.component').then((m) => m.AccountPageComponent),
+    data: { mode: 'login' },
+    title: 'Sign in',
+  },
+  {
+    path: 'register',
+    loadComponent: () => import('./account/account-page.component').then((m) => m.AccountPageComponent),
+    data: { mode: 'register' },
+    title: 'Create account',
+  },
+
   // ── Home landing page (navbar + footer, no sidebar) ─────────────────────
   {
     path: '',

@@ -1,0 +1,139 @@
+import { computed, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+
+import { Account, AccountService, AuthFailure } from '../core/auth/account.service';
+import { AccountPageComponent, safeReturnUrl } from './account-page.component';
+
+class FakeAccount {
+  readonly ready = signal(true);
+  readonly user = signal<Account | null>(null);
+  readonly signedIn = computed(() => this.user() !== null);
+  readonly name = computed(() => 'Ann');
+  login = jasmine.createSpy('login').and.resolveTo(null as AuthFailure | null);
+  register = jasmine.createSpy('register').and.resolveTo(null as AuthFailure | null);
+}
+
+describe('safeReturnUrl', () => {
+  it('follows same-site paths', () => {
+    expect(safeReturnUrl('/learn/binding?x=1')).toBe('/learn/binding?x=1');
+  });
+
+  it('falls back to the dashboard for anything that could leave the site', () => {
+    for (const bad of [undefined, null, '', 'https://evil.example', '//evil.example', '/\\evil.example', 'javascript:alert(1)']) {
+      expect(safeReturnUrl(bad as string | undefined)).toBe('/dashboard');
+    }
+  });
+});
+
+describe('AccountPageComponent', () => {
+  let fixture: ComponentFixture<AccountPageComponent>;
+  let account: FakeAccount;
+  let el: HTMLElement;
+
+  const type = (testId: string, value: string) => {
+    const input = el.querySelector<HTMLInputElement>(`[data-testid=${testId}]`)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+  const submit = async () => {
+    el.querySelector<HTMLButtonElement>('[data-testid=account-submit]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  function create(mode: 'login' | 'register' = 'login') {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AccountService, useClass: FakeAccount }],
+    });
+    account = TestBed.inject(AccountService) as unknown as FakeAccount;
+    fixture = TestBed.createComponent(AccountPageComponent);
+    fixture.componentRef.setInput('mode', mode);
+    fixture.detectChanges();
+    el = fixture.nativeElement;
+  }
+
+  it('shows the sign in copy by default and the create-account copy for the register route', () => {
+    create('login');
+    expect(el.querySelector('[data-testid=account-title]')!.textContent).toContain('Welcome back');
+    TestBed.resetTestingModule();
+    create('register');
+    expect(el.querySelector('[data-testid=account-title]')!.textContent).toContain('Create your account');
+  });
+
+  it('starts with the lamp off and lights it when a field is focused', () => {
+    create();
+    expect(el.querySelector('.scene')!.classList.contains('lit')).toBeFalse();
+    el.querySelector('[data-testid=account-panel]')!.dispatchEvent(new Event('focusin'));
+    fixture.detectChanges();
+    expect(el.querySelector('.scene')!.classList.contains('lit')).toBeTrue();
+  });
+
+  it('asks for the missing fields instead of calling the server', async () => {
+    create();
+    await submit();
+    expect(account.login).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Enter your email.');
+    expect(el.textContent).toContain('Enter your password.');
+  });
+
+  it('holds a new password to 8 characters when registering, but not when signing in', async () => {
+    create('register');
+    type('account-email', 'ann@example.com');
+    type('account-password', 'short');
+    await submit();
+    expect(account.register).not.toHaveBeenCalled();
+    expect(el.textContent).toContain('Use at least 8 characters.');
+
+    TestBed.resetTestingModule();
+    create('login');
+    type('account-email', 'ann@example.com');
+    type('account-password', 'short');
+    await submit();
+    expect(account.login).toHaveBeenCalledWith('ann@example.com', 'short');
+  });
+
+  it('signs in with a trimmed email', async () => {
+    create();
+    type('account-email', '  ann@example.com ');
+    type('account-password', 'secret-pass');
+    await submit();
+    expect(account.login).toHaveBeenCalledWith('ann@example.com', 'secret-pass');
+  });
+
+  it('shows the server message as an alert and keeps the email when the password is wrong', async () => {
+    create();
+    account.login.and.resolveTo({ kind: 'credentials', message: 'Email or password is incorrect.', fields: {} });
+    type('account-email', 'ann@example.com');
+    type('account-password', 'wrong-pass');
+    await submit();
+    expect(el.querySelector('[data-testid=account-error]')!.textContent).toContain('Email or password is incorrect.');
+    expect(el.querySelector<HTMLInputElement>('[data-testid=account-email]')!.value).toBe('ann@example.com');
+    expect(el.querySelector<HTMLInputElement>('[data-testid=account-password]')!.value).toBe('');
+  });
+
+  it('shows a field message from the server under that field', async () => {
+    create('register');
+    account.register.and.resolveTo({ kind: 'conflict', message: 'An account with this email already exists.', fields: { email: 'Already registered.' } });
+    type('account-email', 'ann@example.com');
+    type('account-password', 'secret-pass');
+    await submit();
+    expect(el.textContent).toContain('Already registered.');
+    expect(el.querySelector('[data-testid=account-email]')!.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('goes to the page it was asked to return to once signed in', async () => {
+    create();
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+    fixture.componentRef.setInput('returnUrl', '/learn/binding');
+    account.user.set({ id: '1', email: 'ann@example.com', displayName: 'Ann' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(navigate).toHaveBeenCalledWith('/learn/binding');
+  });
+
+  it('offers a way on as a guest', () => {
+    create();
+    expect(el.querySelector('[data-testid=account-guest]')!.getAttribute('href')).toBe('/');
+  });
+});
