@@ -1,0 +1,249 @@
+package com.angularlab.server;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+import com.jayway.jsonpath.JsonPath;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+
+/**
+ * Talks to a real running server over HTTP with a cookie jar, the way a browser does, so the session cookie, the CSRF
+ * handshake and the Postgres-backed session are all exercised together.
+ */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class ApiIntegrationTests {
+
+	private static final String PASSWORD = "correct-horse-9";
+
+	@LocalServerPort
+	int port;
+
+	record Reply(int status, String body) {
+		<T> T json(String path) {
+			return JsonPath.read(body, path);
+		}
+	}
+
+	/** One browser: its own cookies, and the CSRF token it reads from the XSRF-TOKEN cookie. */
+	final class Browser {
+		private final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
+		private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
+
+		Reply send(String method, String path, String body, boolean withCsrf) throws Exception {
+			HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+					.header("Content-Type", "application/json");
+			if (withCsrf) {
+				request.header("X-XSRF-TOKEN", csrfToken());
+			}
+			request.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+			HttpResponse<String> response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+			return new Reply(response.statusCode(), response.body());
+		}
+
+		Reply get(String path) throws Exception {
+			return send("GET", path, null, false);
+		}
+
+		Reply write(String method, String path, String body) throws Exception {
+			return send(method, path, body, true);
+		}
+
+		String csrfToken() throws Exception {
+			if (cookie("XSRF-TOKEN") == null) {
+				send("GET", "/api/auth/csrf", null, false);
+			}
+			return cookie("XSRF-TOKEN");
+		}
+
+		String cookie(String name) {
+			return cookies.getCookieStore().getCookies().stream()
+					.filter(c -> c.getName().equals(name)).map(c -> c.getValue()).findFirst().orElse(null);
+		}
+
+		Reply register(String email) throws Exception {
+			return write("POST", "/api/auth/register",
+					"{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"displayName\":\"Test\"}");
+		}
+
+		Reply login(String email, String password) throws Exception {
+			return write("POST", "/api/auth/login", "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}");
+		}
+	}
+
+	private static String uniqueEmail() {
+		return "user-" + UUID.randomUUID() + "@example.com";
+	}
+
+	private Browser registeredBrowser() throws Exception {
+		Browser browser = new Browser();
+		assertEquals(201, browser.register(uniqueEmail()).status());
+		return browser;
+	}
+
+	@Test
+	void registerLogsInAndMeReturnsTheUserLowerCased() throws Exception {
+		Browser browser = new Browser();
+		String email = uniqueEmail();
+		assertEquals(201, browser.register(email.toUpperCase()).status());
+		Reply me = browser.get("/api/auth/me");
+		assertEquals(200, me.status());
+		assertEquals(email, me.json("$.email"));
+	}
+
+	@Test
+	void theSessionCookieIsHttpOnlyAndTheCsrfCookieIsNot() throws Exception {
+		Browser browser = new Browser();
+		browser.register(uniqueEmail());
+		var session = browser.cookies.getCookieStore().getCookies().stream()
+				.filter(c -> c.getName().equals("al_session")).findFirst().orElseThrow();
+		var csrf = browser.cookies.getCookieStore().getCookies().stream()
+				.filter(c -> c.getName().equals("XSRF-TOKEN")).findFirst().orElseThrow();
+		org.junit.jupiter.api.Assertions.assertTrue(session.isHttpOnly());
+		org.junit.jupiter.api.Assertions.assertFalse(csrf.isHttpOnly());
+	}
+
+	@Test
+	void duplicateEmailIgnoringCaseIsRejected() throws Exception {
+		String email = uniqueEmail();
+		assertEquals(201, new Browser().register(email).status());
+		assertEquals(409, new Browser().register(email.toUpperCase()).status());
+	}
+
+	@Test
+	void shortPasswordIsRejectedWithAFieldError() throws Exception {
+		Reply reply = new Browser().write("POST", "/api/auth/register",
+				"{\"email\":\"" + uniqueEmail() + "\",\"password\":\"short\"}");
+		assertEquals(400, reply.status());
+		org.junit.jupiter.api.Assertions.assertNotNull(reply.<String>json("$.fields.password"));
+	}
+
+	@Test
+	void wrongPasswordAndUnknownEmailGiveTheSameAnswer() throws Exception {
+		String email = uniqueEmail();
+		assertEquals(201, new Browser().register(email).status());
+		Reply wrong = new Browser().login(email, "not-the-password");
+		Reply unknown = new Browser().login(uniqueEmail(), "not-the-password");
+		assertEquals(401, wrong.status());
+		assertEquals(wrong, unknown);
+	}
+
+	@Test
+	void loginWorksAfterLogoutAndLogoutEndsTheSession() throws Exception {
+		Browser browser = new Browser();
+		String email = uniqueEmail();
+		browser.register(email);
+		assertEquals(204, browser.write("POST", "/api/auth/logout", null).status());
+		assertEquals(401, browser.get("/api/auth/me").status());
+		assertEquals(200, browser.login(email, PASSWORD).status());
+		assertEquals(200, browser.get("/api/auth/me").status());
+	}
+
+	@Test
+	void loginReplacesTheSessionId() throws Exception {
+		Browser browser = new Browser();
+		String email = uniqueEmail();
+		browser.register(email);
+		browser.write("POST", "/api/auth/logout", null);
+		browser.get("/api/auth/csrf");
+		String before = browser.cookie("al_session");
+		browser.login(email, PASSWORD);
+		assertNotEquals(before, browser.cookie("al_session"));
+	}
+
+	@Test
+	void writesWithoutACsrfTokenAreRejected() throws Exception {
+		Browser browser = registeredBrowser();
+		Reply reply = browser.send("PUT", "/api/progress/topics/http/sections/intro", null, false);
+		org.junit.jupiter.api.Assertions.assertTrue(reply.status() == 401 || reply.status() == 403, "was " + reply.status());
+		assertEquals(0, ((java.util.Map<?, ?>) browser.get("/api/progress").json("$.topics")).size());
+	}
+
+	@Test
+	void progressRequiresLogin() throws Exception {
+		assertEquals(401, new Browser().get("/api/progress").status());
+	}
+
+	@Test
+	void completingASectionTwiceRecordsItOnce() throws Exception {
+		Browser browser = registeredBrowser();
+		assertEquals(204, browser.write("PUT", "/api/progress/topics/http/sections/intro", null).status());
+		assertEquals(204, browser.write("PUT", "/api/progress/topics/http/sections/intro", null).status());
+		assertEquals(1, ((java.util.List<?>) browser.get("/api/progress").json("$.topics.http.sectionsDone")).size());
+	}
+
+	@Test
+	void usersNeverSeeEachOthersProgress() throws Exception {
+		Browser alice = registeredBrowser();
+		Browser bob = registeredBrowser();
+		alice.write("PUT", "/api/progress/topics/http/sections/intro", null);
+		alice.write("PUT", "/api/progress/bookmarks/http/intro", null);
+		Reply theirs = bob.get("/api/progress");
+		assertEquals(0, ((java.util.Map<?, ?>) theirs.json("$.topics")).size());
+		assertEquals(0, ((java.util.List<?>) theirs.json("$.bookmarks")).size());
+	}
+
+	@Test
+	void mergingTheSameLocalProgressTwiceChangesNothingAndKeepsTheBestValues() throws Exception {
+		Browser browser = registeredBrowser();
+		String local = """
+				{"topics":{"http":{"firstVisitedAt":"2026-01-01T10:00:00Z","sectionsDone":["intro","fetch"],
+				 "lastSectionId":"fetch","completedAt":"2026-01-03T10:00:00Z","completedVia":"quiz","bestScore":5,
+				 "attempts":[{"id":"att-1","topicId":"http","bankVersion":1,"submittedAt":"2026-01-03T10:00:00Z",
+				   "score":5,"total":6,"passed":true}]}},
+				 "bookmarks":[{"topicId":"http","sectionId":"fetch","at":"2026-01-02T11:00:00Z"}]}""";
+		String worse = """
+				{"topics":{"http":{"bestScore":2,"completedAt":"2026-02-01T10:00:00Z","completedVia":"legacy"}}}""";
+		assertEquals(200, browser.write("POST", "/api/progress/merge", local).status());
+		assertEquals(200, browser.write("POST", "/api/progress/merge", local).status());
+		Reply merged = browser.write("POST", "/api/progress/merge", worse);
+		assertEquals(200, merged.status());
+		assertEquals(2, ((java.util.List<?>) merged.json("$.topics.http.sectionsDone")).size());
+		assertEquals(1, ((java.util.List<?>) merged.json("$.topics.http.attempts")).size());
+		assertEquals(5, (int) merged.json("$.topics.http.bestScore"));
+		assertEquals("2026-01-03T10:00:00Z", merged.json("$.topics.http.completedAt"));
+		assertEquals("quiz", merged.json("$.topics.http.completedVia"));
+		assertEquals(1, ((java.util.List<?>) merged.json("$.bookmarks")).size());
+	}
+
+	@Test
+	void malformedIdsAreRejected() throws Exception {
+		Browser browser = registeredBrowser();
+		assertEquals(400, browser.write("PUT", "/api/progress/topics/HTTP/sections/intro", null).status());
+		assertEquals(400, browser.write("POST", "/api/progress/merge", "{\"topics\":{\"Bad Id\":{}}}").status());
+	}
+
+	@Test
+	void resetDeletesProgressButKeepsTheAccount() throws Exception {
+		Browser browser = registeredBrowser();
+		browser.write("PUT", "/api/progress/topics/http/sections/intro", null);
+		assertEquals(204, browser.write("DELETE", "/api/progress", null).status());
+		assertEquals(0, ((java.util.Map<?, ?>) browser.get("/api/progress").json("$.topics")).size());
+		assertEquals(200, browser.get("/api/auth/me").status());
+	}
+
+	@Test
+	void corsAllowsOnlyTheConfiguredFrontendOrigin() throws Exception {
+		HttpClient http = HttpClient.newHttpClient();
+		for (String origin : new String[] {"http://localhost:4200", "https://evil.example"}) {
+			HttpResponse<String> response = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/auth/csrf"))
+					.header("Origin", origin).GET().build(), HttpResponse.BodyHandlers.ofString());
+			String allowed = response.headers().firstValue("Access-Control-Allow-Origin").orElse(null);
+			if (origin.equals("http://localhost:4200")) {
+				assertEquals(origin, allowed);
+			} else {
+				assertEquals(null, allowed);
+			}
+		}
+	}
+}

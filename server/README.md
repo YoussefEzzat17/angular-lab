@@ -1,0 +1,63 @@
+# Angular Lab server
+
+Spring Boot API for accounts and learning progress. Java 25, Spring Boot 4.2, PostgreSQL 18.
+
+## What it does
+
+- Email and password accounts. Passwords are hashed with bcrypt.
+- Login is an `al_session` cookie (HttpOnly, SameSite=Lax). Sessions are stored in Postgres, so they survive restarts.
+- CSRF protection with an `XSRF-TOKEN` cookie that Angular's `HttpClient` echoes back as `X-XSRF-TOKEN`.
+- Progress API for sections, topic completion, quiz attempts and bookmarks. Every write is idempotent, and every query is scoped to the logged-in user, which comes from the session and never from the request.
+- `POST /api/progress/merge` folds a browser's `localStorage` progress into the account. It only moves state forward (earliest completion, highest score, union of sections), so running it twice changes nothing.
+
+## Run locally
+
+You need a JDK 25 and Docker.
+
+```bash
+docker compose up -d --wait   # Postgres 18 on 127.0.0.1:5432
+./mvnw spring-boot:run        # API on http://localhost:8080
+```
+
+The defaults in `application.properties` match `compose.yaml`. They are for local development only.
+
+## Test
+
+```bash
+./mvnw test
+```
+
+The tests start a real server and a throwaway Postgres 18 with Testcontainers (Docker must be running). They use a cookie jar and the CSRF handshake like a browser does.
+
+## Configuration
+
+All settings come from environment variables. Nothing secret is stored in the repository.
+
+| Variable | Meaning | Default (local only) |
+|---|---|---|
+| `DATABASE_URL` | JDBC URL, e.g. `jdbc:postgresql://HOST/DB?sslmode=require` | `jdbc:postgresql://localhost:5432/angularlab` |
+| `DATABASE_USER` | Database user | `angularlab` |
+| `DATABASE_PASSWORD` | Database password | `angularlab-dev` |
+| `FRONTEND_ORIGIN` | The one origin allowed by CORS | `http://localhost:4200` |
+| `COOKIE_SECURE` | Set to `true` in production (HTTPS only) | `false` |
+| `PORT` | HTTP port | `8080` |
+
+## Deploy
+
+Build the image from `Dockerfile` (any host that runs Docker works):
+
+```bash
+docker build -t angular-lab-server .
+```
+
+Render: create a Web Service from this repository, set the root directory to `server`, choose the Docker runtime, and set the variables above. Use a managed Postgres such as Neon for `DATABASE_*`. Neon gives a `postgres://user:password@host/db` string; split it into the three JDBC variables. Set `COOKIE_SECURE=true` and `FRONTEND_ORIGIN` to the Vercel URL.
+
+The browser must reach the API through the frontend's own domain so the cookies are first-party. Add a rewrite on the frontend host (`/api/*` to this server) instead of calling the server's domain directly.
+
+Flyway runs the migrations in `src/main/resources/db/migration` on startup. Change the schema by adding a new `V<n>__name.sql`; never edit one that has been applied.
+
+## Known limits
+
+- No rate limiting on login yet.
+- Registration tells a caller whether an email is taken (409). It is the usual trade-off for a clear sign-up form.
+- No email verification or password reset yet.

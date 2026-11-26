@@ -1,0 +1,20 @@
+# Local development database only. Production uses a managed Postgres (Neon), set through DATABASE_* variables.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: angularlab
+      POSTGRES_USER: angularlab
+      POSTGRES_PASSWORD: angularlab-dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - angularlab-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U angularlab -d angularlab"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  angularlab-db:
