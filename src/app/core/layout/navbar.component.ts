@@ -131,12 +131,12 @@ import { ThemeService } from '../services/theme.service';
           <button
             type="button"
             (click)="theme.toggle()"
-            class="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-stone-800 text-stone-400 transition hover:border-stone-700 hover:text-gold-300"
+            class="flex h-11 w-11 items-center justify-center rounded-lg border border-stone-800 text-stone-400 transition hover:border-stone-700 hover:text-gold-300"
             [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
           >
             <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-4 w-4" />
           </button>
-          <a routerLink="/watchlist" class="rounded-full bg-gold-500/15 px-3 py-2 text-gold-300 transition hover:bg-gold-500/25">Watchlist {{ cart.count() }}</a>
+          <a routerLink="/watchlist" class="inline-flex min-h-11 items-center rounded-full bg-gold-500/15 px-3 py-2 text-gold-300 transition hover:bg-gold-500/25">Watchlist {{ cart.count() }}</a>
         </div>
 
         <div class="flex items-center gap-2 lg:hidden">

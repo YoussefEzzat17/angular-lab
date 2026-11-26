@@ -107,7 +107,7 @@ import {
               type="button"
               (click)="startTicker()"
               [disabled]="tickerRunning()"
-              class="rounded-lg bg-gold-solid px-4 py-2 font-semibold text-white hover:bg-gold-solid-hover disabled:cursor-not-allowed disabled:opacity-40"
+              class="min-h-11 rounded-lg bg-gold-solid px-4 py-2 font-semibold text-white hover:bg-gold-solid-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               ▶ subscribe()
             </button>
@@ -115,7 +115,7 @@ import {
               type="button"
               (click)="stopTicker()"
               [disabled]="!tickerRunning()"
-              class="rounded-lg border border-rose-400/50 px-4 py-2 font-semibold text-rose-300 hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+              class="min-h-11 rounded-lg border border-rose-400/50 px-4 py-2 font-semibold text-rose-300 hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-40"
             >
               ■ unsubscribe()
             </button>

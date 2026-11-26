@@ -1,10 +1,14 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { GROUPED_TOPICS, TOPIC_GROUPS } from '../../core/data/topics';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
 
-import { LearnLayoutComponent } from './learn-layout.component';
+import { LearnLayoutComponent, scrollPageKey } from './learn-layout.component';
+
+@Component({ standalone: true, template: '' })
+class BlankComponent {}
 
 describe('LearnLayoutComponent', () => {
   function setup() {
@@ -72,5 +76,46 @@ describe('LearnLayoutComponent', () => {
     expect(root.querySelector('.h-dvh')!.querySelector('a, button')).toBe(skip);
     skip.click();
     expect(document.activeElement).toBe(root.querySelector('#learn-main'));
+  });
+
+  describe('scrolling to the top on a new page', () => {
+    it('treats every section of one lesson as the same page, and ignores query and fragment', () => {
+      expect(scrollPageKey('/learn/signals/intro')).toBe('/learn/signals');
+      expect(scrollPageKey('/learn/signals/quiz?x=1#a')).toBe('/learn/signals');
+      expect(scrollPageKey('/learn/signals')).toBe('/learn/signals');
+      expect(scrollPageKey('/products/25')).toBe('/products/25');
+    });
+
+    it('scrolls the content column back to the top when the page changes, but not inside a lesson', async () => {
+      localStorage.clear();
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([
+            { path: 'products', component: BlankComponent },
+            { path: 'products/:id', component: BlankComponent },
+            { path: 'learn/:topic/:section', component: BlankComponent },
+          ]),
+        ],
+      });
+      const router = TestBed.inject(Router);
+      const fixture = TestBed.createComponent(LearnLayoutComponent);
+      fixture.detectChanges();
+      const column = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('div.overflow-y-auto')!;
+      const scrollTo = spyOn(column, 'scrollTo') as jasmine.Spy;
+
+      await router.navigateByUrl('/products');
+      expect(scrollTo).not.toHaveBeenCalled();
+
+      await router.navigateByUrl('/products/25');
+      expect(scrollTo).toHaveBeenCalledOnceWith({ top: 0 });
+
+      scrollTo.calls.reset();
+      await router.navigateByUrl('/learn/signals/intro');
+      expect(scrollTo).toHaveBeenCalledTimes(1);
+
+      scrollTo.calls.reset();
+      await router.navigateByUrl('/learn/signals/computed');
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
   });
 });

@@ -33,7 +33,7 @@ export const TOUR_STEPS: TourStep[] = [
       >
         <div class="flex items-center justify-between gap-3">
           <p class="text-xs font-bold uppercase tracking-widest text-gold-400" data-testid="tour-progress">Quick tour · {{ index() + 1 }} of {{ total }}</p>
-          <button type="button" data-testid="tour-skip" (click)="skip()" class="min-h-9 rounded-lg px-2 text-xs font-semibold text-stone-400 hover:text-stone-200">Skip tour</button>
+          <button type="button" data-testid="tour-skip" (click)="skip()" class="min-h-11 rounded-lg px-3 text-xs font-semibold text-stone-400 hover:text-stone-200">Skip tour</button>
         </div>
         <h2 id="tour-title" class="mt-3 text-lg font-bold text-stone-100" data-testid="tour-title">
           <span aria-hidden="true">{{ step().icon }}</span> {{ step().title }}

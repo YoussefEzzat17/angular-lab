@@ -18,7 +18,7 @@ import { StockStatusPipe } from '../../pipes/stock-status.pipe';
       <div class="p-5">
         <div class="flex items-center justify-between gap-3">
           <span class="rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-300">{{ product.category | uppercase }}</span>
-          <button (click)="toggleFavorite()" [class.text-rose-400]="favorites.has(product.id)" class="text-xl text-stone-500">{{ favorites.has(product.id) ? '♥' : '♡' }}</button>
+          <button type="button" (click)="toggleFavorite()" [attr.aria-pressed]="favorites.has(product.id)" [attr.aria-label]="(favorites.has(product.id) ? 'Remove ' : 'Add ') + product.name + (favorites.has(product.id) ? ' from My List' : ' to My List')" [class.text-rose-400]="favorites.has(product.id)" class="-m-2 flex h-11 w-11 items-center justify-center rounded-xl text-xl text-stone-500 hover:bg-stone-800"><span aria-hidden="true">{{ favorites.has(product.id) ? '♥' : '♡' }}</span></button>
         </div>
         <h3 class="mt-4 text-lg font-bold">{{ product.name }}</h3>
         <p class="mt-1 min-h-12 text-sm text-stone-400">{{ product.description }}</p>

@@ -33,7 +33,7 @@ export interface SectionNavItem {
         }
 
         <!-- Dots -->
-        <div class="flex items-center gap-2" role="group"
+        <div class="flex items-center" role="group"
              [attr.aria-label]="'Section ' + (currentIndex() + 1) + ' of ' + sections().length">
           @for (s of sections(); track s.id; let i = $index) {
             <button
@@ -41,13 +41,17 @@ export interface SectionNavItem {
               (click)="go.emit(s.id)"
               [attr.aria-label]="'Section ' + (i + 1) + ': ' + s.title"
               [attr.aria-current]="s.id === currentSectionId() ? 'step' : null"
-              class="rounded-full transition"
-              [class]="s.id === currentSectionId()
-                ? 'h-3 w-3 bg-gold-500'
-                : s.done
-                  ? 'h-2.5 w-2.5 bg-emerald-500/70'
-                  : 'h-2.5 w-2.5 bg-stone-600 hover:bg-stone-500'"
-            ></button>
+              class="group grid h-11 w-6 place-items-center rounded-full"
+            >
+              <span
+                class="rounded-full transition"
+                [class]="s.id === currentSectionId()
+                  ? 'h-3 w-3 bg-gold-500'
+                  : s.done
+                    ? 'h-2.5 w-2.5 bg-emerald-500/70'
+                    : 'h-2.5 w-2.5 bg-stone-600 group-hover:bg-stone-500'"
+              ></span>
+            </button>
           }
         </div>
 

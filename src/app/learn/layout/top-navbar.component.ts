@@ -111,7 +111,7 @@ import { IconComponent } from '../../shared/icon.component';
         <!-- Theme toggle -->
         <button type="button" (click)="theme.toggle()"
           [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-          class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-800 hover:text-gold-300">
+          class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-800 hover:text-gold-300">
           <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-4 w-4" />
         </button>
 

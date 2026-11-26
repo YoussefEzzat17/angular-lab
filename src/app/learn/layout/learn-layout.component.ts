@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map, pairwise, startWith } from 'rxjs';
 import { DOCUMENT } from '@angular/common';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
 import { ProfileService } from '../../core/services/profile.service';
@@ -16,6 +18,16 @@ import { IconComponent } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
 import { TopNavbarComponent } from './top-navbar.component';
 import { LearnFooterComponent } from './learn-footer.component';
+
+/**
+ * The page a URL belongs to, for deciding when to scroll back to the top. Sections of one lesson share a page:
+ * the lesson player scrolls to each section itself, so moving between them must not reset the scroll.
+ */
+export function scrollPageKey(url: string): string {
+  const path = url.split(/[?#]/)[0];
+  const lesson = /^(\/learn\/[^/]+)(\/|$)/.exec(path);
+  return lesson ? lesson[1] : path;
+}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,7 +123,7 @@ import { LearnFooterComponent } from './learn-footer.component';
       <!-- Main content column -->
       <!-- Below lg this bottom padding clears the fixed phone nav: it ends the scroll after the footer, and the lesson's sticky
            section bar (bottom-0, measured inside this padding) rests right on top of the nav. -->
-      <div class="flex min-w-0 flex-1 flex-col overflow-y-auto pb-[calc(4.375rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <div #scroller class="flex min-w-0 flex-1 flex-col overflow-y-auto pb-[calc(4.375rem+env(safe-area-inset-bottom))] lg:pb-0">
 
         <!-- Router outlet -->
         <main class="flex-1 focus:outline-none" id="learn-main" tabindex="-1">
@@ -137,6 +149,21 @@ export class LearnLayoutComponent {
   protected readonly groupIcons = GROUP_ICONS;
   private readonly progress = inject(ProgressService);
   private readonly document = inject(DOCUMENT);
+  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
+
+  constructor() {
+    // The page scrolls inside this column, not the window, so the router's own scroll restoration never sees it.
+    inject(Router).events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        map((e) => scrollPageKey(e.urlAfterRedirects)),
+        startWith(null),
+        pairwise(),
+        filter(([from, to]) => from !== null && from !== to),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe(() => this.scroller().nativeElement.scrollTo({ top: 0 }));
+  }
 
   protected readonly ringRadius = 17;
   protected readonly ringCircumference = 2 * Math.PI * 17;

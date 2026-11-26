@@ -123,6 +123,7 @@ The order is deliberate: quick wins first, then the backend that the editor depe
 - **Done when:** the report is reviewed, `PLAN.md` is committed, and no application code has changed.
 
 ### Phase 2 — Quick UX fixes (frontend only)
+- **Status:** done. All five items shipped and were checked on desktop and at 320, 390 and 1024 px. Branch `phase-2/ux-fixes`, 704 tests passing. Beyond the five items it also replaced emoji icons with SVG icons, raised small tap targets to 44 px, modernised the demo pages, and made the page scroll back to the top when the page changes.
 - **Scope:**
   1. Mark a section complete when its last content block becomes visible, not only on Next. This must also work for short sections without scrolling, be recorded once and persisted, and work with keyboard and touch.
   2. When the quiz is locked, show "اخلص X أقسام الأول" with the real remaining count instead of redirecting silently.

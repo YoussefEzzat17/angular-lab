@@ -27,7 +27,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
 
       <!-- ── Hero: welcome + topic map ──────────────────────────────────── -->
       <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 border border-gold-400/50 shadow-featured">
-        <div class="grid lg:grid-cols-2">
+        <div class="grid grid-cols-1 lg:grid-cols-2">
 
           <!-- Left: copy + stats -->
           <div class="px-6 py-10 sm:px-10 sm:py-12">
@@ -60,7 +60,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
             <!-- CTA -->
             <div class="mt-7 flex flex-wrap gap-3">
               <a [routerLink]="facade.continueTarget()"
-                 class="rounded-xl bg-gold-solid px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gold-solid-hover">
+                 class="inline-flex min-h-11 items-center rounded-xl bg-gold-solid px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gold-solid-hover">
                 {{ facade.completedCount() === 0 ? 'Start Learning →' : 'Continue →' }}
               </a>
               <a routerLink="/products"
@@ -71,7 +71,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
           </div>
 
           <!-- Right: Large Progress Ring -->
-          <div class="flex items-center justify-center border-t border-gold-500/10 p-8 lg:border-l lg:border-t-0">
+          <div class="flex items-center justify-center border-t border-gold-500/10 p-6 sm:p-8 lg:border-l lg:border-t-0">
             <div class="flex flex-col items-center gap-6">
 
               <!-- Big SVG ring -->
@@ -102,7 +102,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
               </div>
 
               <!-- Stats row below ring -->
-              <div class="flex items-center gap-5 text-center sm:gap-8">
+              <div class="flex items-center gap-3 text-center min-[400px]:gap-5 sm:gap-8">
                 <div>
                   <p class="text-xl font-bold text-gold-400">{{ facade.percent() }}%</p>
                   <p class="whitespace-nowrap text-xs text-stone-500">Complete</p>

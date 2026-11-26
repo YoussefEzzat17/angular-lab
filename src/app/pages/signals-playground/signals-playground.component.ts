@@ -54,8 +54,8 @@ import { LessonSectionDirective } from '../../learn/player/lesson-section.direct
           </div>
           <div class="mt-4 flex items-center gap-3">
             <span class="text-sm text-stone-400">Try changing the price:</span>
-            <button (click)="decreasePrice()" class="rounded-lg border border-stone-600 px-3 py-1 hover:bg-stone-800">− $5</button>
-            <button (click)="increasePrice()" class="rounded-lg border border-stone-600 px-3 py-1 hover:bg-stone-800">+ $5</button>
+            <button (click)="decreasePrice()" class="min-h-11 rounded-lg border border-stone-600 px-4 py-1 hover:bg-stone-800">− $5</button>
+            <button (click)="increasePrice()" class="min-h-11 rounded-lg border border-stone-600 px-4 py-1 hover:bg-stone-800">+ $5</button>
           </div>
           <p class="mt-4 text-xs text-stone-500">Example: <code class="text-gold-300">this.price()</code></p>
         </app-lesson-card>
@@ -76,7 +76,7 @@ import { LessonSectionDirective } from '../../learn/player/lesson-section.direct
             <code class="text-gold-300">update()</code> calculates a new value from the current value. The quantity never goes below 1.
           </p>
           <app-flow-diagram class="mt-4 block" from="(click)" to="quantity.update()" direction="right" />
-          <div class="mt-5 flex items-center gap-4"><button (click)="decreaseQuantity()" class="grid h-10 w-10 place-items-center rounded-xl border border-stone-600 text-xl hover:bg-stone-800">−</button><strong class="text-2xl">{{ quantity() }}</strong><button (click)="increaseQuantity()" class="grid h-10 w-10 place-items-center rounded-xl bg-gold-solid text-xl text-white hover:bg-gold-solid-hover">+</button></div>
+          <div class="mt-5 flex items-center gap-4"><button (click)="decreaseQuantity()" class="grid h-11 w-11 place-items-center rounded-xl border border-stone-600 text-xl hover:bg-stone-800">−</button><strong class="text-2xl">{{ quantity() }}</strong><button (click)="increaseQuantity()" class="grid h-10 w-10 place-items-center rounded-xl bg-gold-solid text-xl text-white hover:bg-gold-solid-hover">+</button></div>
           <p class="mt-4 text-xs text-stone-500"><code class="text-gold-300">set(5)</code> chooses a value. <code class="text-gold-300">update(value =&gt; value + 1)</code> uses the old value.</p>
         </app-lesson-card>
       </div>
@@ -149,9 +149,9 @@ subtotal changes → discount changes → finalPrice changes</pre>
       <app-lesson-card class="mt-5" variant="highlight" label="TRY IT · WATCH THE EFFECT RUN" heading="Change the quantity and read the log">
         <p class="mt-2 text-sm text-stone-400">The first line appeared when the page loaded. Then every change adds a new line. Below quantity 5 there is no discount; at 5 or more there is a $10 one.</p>
         <div class="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" data-testid="effect-qty-down" (click)="decreaseQuantity()" class="grid h-10 w-10 place-items-center rounded-xl border border-stone-600 text-xl hover:bg-stone-800" aria-label="Decrease quantity">−</button>
+          <button type="button" data-testid="effect-qty-down" (click)="decreaseQuantity()" class="grid h-11 w-11 place-items-center rounded-xl border border-stone-600 text-xl hover:bg-stone-800" aria-label="Decrease quantity">−</button>
           <span class="min-w-24 text-center">Quantity: <strong data-testid="effect-qty">{{ quantity() }}</strong></span>
-          <button type="button" data-testid="effect-qty-up" (click)="increaseQuantity()" class="grid h-10 w-10 place-items-center rounded-xl border border-stone-600 text-xl hover:bg-stone-800" aria-label="Increase quantity">+</button>
+          <button type="button" data-testid="effect-qty-up" (click)="increaseQuantity()" class="grid h-11 w-11 place-items-center rounded-xl border border-stone-600 text-xl hover:bg-stone-800" aria-label="Increase quantity">+</button>
           <span class="text-sm text-stone-400">Final price: <strong class="text-gold-200">{{ finalPrice() | currency }}</strong></span>
         </div>
         <div class="mt-4 rounded-xl bg-stone-950 p-4">
