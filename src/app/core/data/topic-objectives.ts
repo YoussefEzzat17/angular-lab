@@ -113,7 +113,7 @@ export const TOPIC_OBJECTIVES: Record<TopicId, TopicObjective[]> = {
     { text: 'Provide an alternative implementation for testing', sectionId: 'providers' },
     { text: 'Create an InjectionToken and choose between useClass, useValue and useFactory', sectionId: 'providers' },
   ],
-  'movies': [
+  'http': [
     { text: 'Provide and inject HttpClient, and explain why the data arrives later', sectionId: 'httpclient' },
     { text: 'Read a request and a status code, and know when your code gets next() or error()', sectionId: 'request-anatomy' },
     { text: 'Wrap HTTP calls in a typed service', sectionId: 'service-pattern' },

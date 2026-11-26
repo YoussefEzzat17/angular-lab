@@ -18,7 +18,7 @@ import { IconComponent } from '../../shared/icon.component';
 
       <!-- Left: logo -->
       <div class="flex shrink-0 items-center gap-2">
-        <a routerLink="/" aria-label="Angular Lab home" class="flex items-center font-bold">
+        <a routerLink="/" aria-label="Angular Lab home" class="flex min-h-11 items-center font-bold">
           <svg width="10" height="18" viewBox="0 0 12 20" fill="none" aria-hidden="true" class="text-gold-400">
             <path d="M10 2L2 10L10 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
               stroke-dasharray="24" stroke-dashoffset="24"
@@ -68,39 +68,44 @@ import { IconComponent } from '../../shared/icon.component';
         <button
           type="button"
           (click)="searchPalette.toggle()"
-          class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-stone-800 bg-stone-900 px-3 py-2 text-sm text-stone-500 transition hover:border-stone-700 hover:bg-stone-800 hover:text-stone-300 lg:max-w-md"
+          class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-stone-800 bg-stone-900 px-3 text-sm text-stone-500 transition hover:border-stone-700 hover:bg-stone-800 hover:text-stone-300 lg:max-w-md"
           aria-label="Search topics (⌘K)"
         >
           <app-icon name="search" class="h-4 w-4 shrink-0" />
+          <span class="truncate sm:hidden">Search</span>
           <span class="hidden truncate sm:inline">Search topics…</span>
           <kbd class="ml-auto hidden shrink-0 rounded border border-stone-700 px-1.5 py-0.5 text-[10px] sm:inline lg:hidden 2xl:inline">⌘K</kbd>
         </button>
 
         <!-- Journey (lg+ only) -->
         <a routerLink="/journey" routerLinkActive="text-gold-300 bg-gold-500/10"
-           class="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
+           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
            aria-label="Journey">
-          🗺️ Journey
+          <app-icon name="map" class="h-4 w-4 shrink-0" />
+          Journey
         </a>
 
         <!-- Dashboard (lg+ only) -->
         <a routerLink="/dashboard" routerLinkActive="text-gold-300 bg-gold-500/10"
-           class="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
+           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
            aria-label="Dashboard">
-          📊 Dashboard
+          <app-icon name="gauge" class="h-4 w-4 shrink-0" />
+          Dashboard
         </a>
 
         <!-- Saved Topics (lg+ only) -->
         <a routerLink="/bookmarks" routerLinkActive="text-gold-300 bg-gold-500/10"
-           class="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
+           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
            aria-label="Saved Topics">
-          🔖 <span class="ml-1">Saved Topics</span>
+          <app-icon name="bookmark" class="h-4 w-4 shrink-0" />
+          Saved Topics
         </a>
 
         <!-- Feedback -->
         <a routerLink="/feedback" routerLinkActive="text-gold-300"
-           class="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 sm:flex">
-          📝 Feedback
+           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 sm:flex">
+          <app-icon name="message" class="h-4 w-4 shrink-0" />
+          Feedback
         </a>
 
         <!-- Theme toggle -->

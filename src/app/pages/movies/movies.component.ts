@@ -22,7 +22,7 @@ import { RecapComponent } from '../../shared/recap.component';
   standalone: true,
   imports: [RecapComponent, CodeBlockDirective, ColdObservableDemoComponent, HttpLabDemoComponent, OrderStepsComponent, PredictOutputComponent, FlowDiagramComponent, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
   template: `
-    <app-lesson-player [topicId]="'movies'" [section]="section()">
+    <app-lesson-player [topicId]="'http'" [section]="section()">
       <ng-template appLessonSection="httpclient">
       <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <app-page-header title="Fetch API &amp; HTTP Client" illustration="http">

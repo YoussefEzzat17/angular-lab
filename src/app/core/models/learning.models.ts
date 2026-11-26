@@ -1,7 +1,7 @@
 // ─── Topic IDs ────────────────────────────────────────────────────────────────
 export type TopicId =
   | 'binding' | 'pipes' | 'directives' | 'communication' | 'forms'
-  | 'routing' | 'guards' | 'signals' | 'rxjs' | 'di' | 'movies'
+  | 'routing' | 'guards' | 'signals' | 'rxjs' | 'di' | 'http'
   | 'interceptor' | 'facade' | 'change-detection' | 'lazy-loading'
   | 'content-projection' | 'resource' | 'defer'
   | 'getting-started' | 'components' | 'lifecycle' | 'template-tools' | 'signal-forms'

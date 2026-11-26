@@ -1,8 +1,14 @@
 import { Type } from '@angular/core';
-import { Routes } from '@angular/router';
+import { ResolveFn, Routes } from '@angular/router';
 import { TOPICS } from '../core/data/topics';
 import type { TopicId } from '../core/models/learning.models';
 import { completedGuard, quizUnlockedGuard } from './learn.guards';
+
+/** Page title for a topic's quiz and complete pages: "Signals quiz". The topic id travels in the route data. */
+const topicTitle = (suffix: string): ResolveFn<string> => (route) => {
+  const topic = TOPICS.find((t) => t.id === route.data['topicId']);
+  return topic ? `${topic.title} ${suffix}` : suffix;
+};
 
 // Map of topicId → lazy component loader.
 // Pilot topics (binding, guards) are multi-section LessonPlayers. The other topics render their existing page
@@ -18,7 +24,7 @@ export const TOPIC_LOADERS: Record<TopicId, () => Promise<Type<unknown>>> = {
   'signals':          () => import('../pages/signals-playground/signals-playground.component').then((m) => m.SignalsPlaygroundComponent),
   'rxjs':             () => import('../pages/rxjs/rxjs.component').then((m) => m.RxjsComponent),
   'di':               () => import('../pages/di/di.component').then((m) => m.DiComponent),
-  'movies':           () => import('../pages/movies/movies.component').then((m) => m.MoviesComponent),
+  'http':             () => import('../pages/movies/movies.component').then((m) => m.MoviesComponent),
   'interceptor':      () => import('../pages/interceptor/interceptor.component').then((m) => m.InterceptorComponent),
   'facade':           () => import('../pages/facade/facade.component').then((m) => m.FacadeComponent),
   'change-detection': () => import('../pages/change-detection/change-detection.component').then((m) => m.ChangeDetectionComponent),
@@ -60,8 +66,8 @@ export const LEARN_ROUTES: Routes = [
         title: t.title,
       },
       // Static child routes must stay BEFORE ':section', otherwise 'quiz' and 'complete' match as section ids.
-      { path: 'quiz', canActivate: [quizUnlockedGuard], loadComponent: () => import('./quiz/quiz.component').then((m) => m.QuizComponent), title: 'Quiz' },
-      { path: 'complete', canActivate: [completedGuard], loadComponent: () => import('./quiz/topic-complete.component').then((m) => m.TopicCompleteComponent), title: 'Complete' },
+      { path: 'quiz', canActivate: [quizUnlockedGuard], loadComponent: () => import('./quiz/quiz.component').then((m) => m.QuizComponent), title: topicTitle('quiz') },
+      { path: 'complete', canActivate: [completedGuard], loadComponent: () => import('./quiz/topic-complete.component').then((m) => m.TopicCompleteComponent), title: topicTitle('complete') },
       // /learn/:topic/:section → the topic page (pilots receive 'section' via withComponentInputBinding)
       {
         path: ':section',

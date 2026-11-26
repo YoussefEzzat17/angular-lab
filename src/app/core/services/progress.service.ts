@@ -4,6 +4,7 @@ import type { TopicId, TopicProgress, ProgressStateV2, QuizAttempt, ActivityEntr
 import { ACTIVITY_LIMIT, PREVIEW_SIZE } from './activity-history';
 import { readStored, writeStored } from './safe-storage';
 import { migrateProgress } from './progress-migration';
+import { renameProgressTopicIds } from './topic-id-renames';
 
 const PROGRESS_KEY = 'angular-lab:progress';
 
@@ -169,7 +170,9 @@ export class ProgressService {
       (stored as { topics: unknown }).topics !== null &&
       Array.isArray((stored as { activity?: unknown }).activity)
     ) {
-      return stored as ProgressStateV2;
+      const current = renameProgressTopicIds(stored as ProgressStateV2);
+      if (current !== stored) writeStored(PROGRESS_KEY, current);
+      return current;
     }
     // Attempt migration from old keys
     const migrated = migrateProgress();

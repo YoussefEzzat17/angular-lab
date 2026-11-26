@@ -13,7 +13,7 @@ export const QUIZ_BANK_LOADERS: Record<TopicId, () => Promise<QuizBank>> = {
   'signals':          () => import('../data/quizzes/signals.quiz').then((m) => m.SIGNALS_QUIZ),
   'rxjs':             () => import('../data/quizzes/rxjs.quiz').then((m) => m.RXJS_QUIZ),
   'di':               () => import('../data/quizzes/di.quiz').then((m) => m.DI_QUIZ),
-  'movies':           () => import('../data/quizzes/movies.quiz').then((m) => m.MOVIES_QUIZ),
+  'http':             () => import('../data/quizzes/movies.quiz').then((m) => m.MOVIES_QUIZ),
   'interceptor':      () => import('../data/quizzes/interceptor.quiz').then((m) => m.INTERCEPTOR_QUIZ),
   'facade':           () => import('../data/quizzes/facade.quiz').then((m) => m.FACADE_QUIZ),
   'change-detection': () => import('../data/quizzes/change-detection.quiz').then((m) => m.CHANGE_DETECTION_QUIZ),

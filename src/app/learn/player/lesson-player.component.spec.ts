@@ -1,5 +1,5 @@
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { TOPICS } from '../../core/data/topics';
@@ -7,7 +7,7 @@ import { BookmarkService } from '../../core/services/bookmark.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { ToastService } from '../../core/services/toast.service';
 import { PageHeaderComponent } from '../../shared/page-header.component';
-import { LessonPlayerComponent } from './lesson-player.component';
+import { LessonPlayerComponent, SECTION_END_SETTLE_MS } from './lesson-player.component';
 import { LessonSectionDirective } from './lesson-section.directive';
 
 @Component({
@@ -26,6 +26,19 @@ import { LessonSectionDirective } from './lesson-section.directive';
 })
 class HostComponent {
   readonly section = signal<string | undefined>('interpolation');
+}
+
+/** Stands in for the browser's IntersectionObserver so a test decides when the end of a section is on screen. */
+class FakeIntersectionObserver {
+  static instances: FakeIntersectionObserver[] = [];
+  readonly observe = jasmine.createSpy('observe');
+  readonly disconnect = jasmine.createSpy('disconnect');
+  constructor(private readonly callback: IntersectionObserverCallback) {
+    FakeIntersectionObserver.instances.push(this);
+  }
+  intersect(isIntersecting: boolean): void {
+    this.callback([{ isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+  }
 }
 
 /** The sections of the topic the host uses, read from the data so these tests survive lessons growing. */
@@ -60,7 +73,18 @@ describe('LessonPlayerComponent', () => {
     return { fixture, root, has, headerText, navButtons, navigate, scrollIntoView, arrive, sectionTabs };
   }
 
-  afterEach(() => localStorage.clear());
+  const realObserver = window.IntersectionObserver;
+  beforeEach(() => {
+    FakeIntersectionObserver.instances = [];
+    window.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver;
+  });
+  afterEach(() => {
+    window.IntersectionObserver = realObserver;
+    localStorage.clear();
+  });
+
+  /** The observer watching the end of the section on screen: the newest one that is still connected. */
+  const endObserver = () => FakeIntersectionObserver.instances.filter((o) => o.disconnect.calls.count() === 0).pop()!;
 
   it('shows only the section from the URL', () => {
     const { has } = setup('property-binding');
@@ -282,5 +306,63 @@ describe('LessonPlayerComponent', () => {
     const current = root.querySelector('nav[aria-label="Section navigation"] [aria-current="step"]');
 
     expect(current?.getAttribute('aria-label')).toBe(`Section ${position('property-binding')}: ${titleOf('property-binding')}`);
+  });
+  describe('finishing a section by reaching its end', () => {
+    it('marks the section done once its end has stayed on screen', fakeAsync(() => {
+      const { fixture, root } = setup('interpolation');
+      const progress = TestBed.inject(ProgressService);
+      expect(progress.isSectionDone('binding', 'interpolation')).toBeFalse();
+
+      endObserver().intersect(true);
+      expect(progress.isSectionDone('binding', 'interpolation')).toBeFalse();
+      tick(SECTION_END_SETTLE_MS);
+      fixture.detectChanges();
+
+      expect(progress.isSectionDone('binding', 'interpolation')).toBeTrue();
+      expect(root.querySelector('[aria-live="polite"]')?.textContent).toContain('Section marked as done');
+    }));
+
+    it('ignores an end that leaves the screen before the settle time', fakeAsync(() => {
+      setup('interpolation');
+      const observer = endObserver();
+
+      observer.intersect(true);
+      tick(SECTION_END_SETTLE_MS - 100);
+      observer.intersect(false);
+      tick(SECTION_END_SETTLE_MS);
+
+      expect(TestBed.inject(ProgressService).isSectionDone('binding', 'interpolation')).toBeFalse();
+    }));
+
+    it('records a section once, even if the end comes into view again', fakeAsync(() => {
+      setup('interpolation');
+      const progress = TestBed.inject(ProgressService);
+      const observer = endObserver();
+
+      observer.intersect(true);
+      tick(SECTION_END_SETTLE_MS);
+      observer.intersect(true);
+      tick(SECTION_END_SETTLE_MS);
+
+      expect(progress.recentActivity().filter((a) => a.kind === 'section-done' && a.sectionId === 'interpolation').length).toBe(1);
+    }));
+
+    it('does not watch a section that is already done', () => {
+      setup('interpolation', () =>
+        localStorage.setItem('angular-lab:progress', JSON.stringify({ version: 2, topics: { binding: { sectionsDone: ['interpolation'], attempts: [] } }, activity: [] })),
+      );
+
+      expect(FakeIntersectionObserver.instances.length).toBe(0);
+    });
+
+    it('stops watching one section when the learner moves to the next', async () => {
+      const { arrive } = setup('interpolation');
+      const first = endObserver();
+
+      await arrive('property-binding');
+
+      expect(first.disconnect).toHaveBeenCalled();
+      expect(endObserver()).not.toBe(first);
+    });
   });
 });

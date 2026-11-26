@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DemoNoteComponent } from '../../shared/demo-note.component';
 
 import { CartService } from '../../core/services/cart.service';
 import { EmptyStateComponent } from '../../shared/empty-state.component';
@@ -11,9 +12,10 @@ import { ToastService } from '../../core/services/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-watchlist',
   standalone: true,
-  imports: [RouterLink, CurrencyPipe, EmptyStateComponent],
+  imports: [DemoNoteComponent, RouterLink, CurrencyPipe, EmptyStateComponent],
   template: `
     <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <app-demo-note class="mb-8" />
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="text-sm font-semibold text-gold-600">YOUR QUEUE</p>

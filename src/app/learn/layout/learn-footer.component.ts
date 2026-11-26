@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { IconComponent } from '../../shared/icon.component';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-learn-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   template: `
     <footer class="border-t border-stone-800 bg-stone-950 lg:pb-2 text-sm text-stone-500">
       <div class="mx-auto flex max-w-5xl flex-col items-center gap-3 px-6 py-5 lg:flex-row lg:justify-between">
@@ -21,7 +23,7 @@ import { RouterLink } from '@angular/router';
 
         <!-- Right: Feedback + Made by -->
         <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center lg:justify-end">
-          <a routerLink="/feedback" class="transition hover:text-gold-300">📝 Feedback</a>
+          <a routerLink="/feedback" class="inline-flex min-h-11 items-center gap-1.5 transition hover:text-gold-300"><app-icon name="message" class="h-4 w-4" />Feedback</a>
           <span class="hidden text-stone-700 lg:inline">·</span>
           <p>
             Made by

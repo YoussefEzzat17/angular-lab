@@ -12,6 +12,10 @@ export const routes: Routes = [
     pathMatch: 'full' as const,
   })),
 
+  // ── The HTTP lesson used to live at /learn/movies ───────────────────────
+  { path: 'learn/movies', redirectTo: 'learn/http', pathMatch: 'full' },
+  { path: 'learn/movies/:section', redirectTo: 'learn/http/:section' },
+
   // ── Home landing page (navbar + footer, no sidebar) ─────────────────────
   {
     path: '',
@@ -31,11 +35,10 @@ export const routes: Routes = [
       { path: 'history',      loadComponent: () => import('./pages/history/history.component').then((m) => m.HistoryComponent),                  title: 'History' },
       { path: 'bookmarks',    loadComponent: () => import('./pages/bookmarks/bookmarks.component').then((m) => m.BookmarksComponent),            title: 'My Bookmarks' },
       { path: 'learn',        loadChildren: () => import('./learn/learn.routes').then((m) => m.LEARN_ROUTES) },
-      { path: 'products',     loadComponent: () => import('./pages/products/products.component').then((m) => m.ProductsComponent),              title: 'Demo: Browse' },
-      { path: 'products/:id', loadComponent: () => import('./pages/product-details/product-details.component').then((m) => m.ProductDetailsComponent), title: 'Product Details' },
-      { path: 'favorites',    loadComponent: () => import('./pages/favorites/favorites.component').then((m) => m.FavoritesComponent),           title: 'Demo: My List' },
-      { path: 'watchlist',    loadComponent: () => import('./pages/watchlist/watchlist.component').then((m) => m.WatchlistComponent),           title: 'Demo: Watchlist' },
-      { path: 'movies',       loadComponent: () => import('./pages/movies/movies.component').then((m) => m.MoviesComponent),                   title: 'Fetch API & HTTP' },
+      { path: 'products',     loadComponent: () => import('./pages/products/products.component').then((m) => m.ProductsComponent),              title: 'Demo app: Browse titles' },
+      { path: 'products/:id', loadComponent: () => import('./pages/product-details/product-details.component').then((m) => m.ProductDetailsComponent), title: 'Demo app: Title details' },
+      { path: 'favorites',    loadComponent: () => import('./pages/favorites/favorites.component').then((m) => m.FavoritesComponent),           title: 'Demo app: My List' },
+      { path: 'watchlist',    loadComponent: () => import('./pages/watchlist/watchlist.component').then((m) => m.WatchlistComponent),           title: 'Demo app: Watchlist' },
       { path: 'feedback',     loadComponent: () => import('./pages/feedback/feedback.component').then((m) => m.FeedbackComponent),              title: 'Feedback' },
       { path: 'guards/members', canActivate: [membersGuard], loadComponent: () => import('./pages/guards/members.component').then((m) => m.MembersComponent), title: 'Members Area' },
     ],

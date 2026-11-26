@@ -35,7 +35,7 @@ describe('TopicOverviewComponent', () => {
   });
 
   it('lists the prerequisites as links and marks the finished ones', () => {
-    const { root, text } = setup('movies', (progress) => progress.toggleManualComplete('di'));
+    const { root, text } = setup('http', (progress) => progress.toggleManualComplete('di'));
 
     expect(root.querySelector('[data-testid="prereq-di"]')?.getAttribute('href')).toBe('/learn/di');
     expect(text('prereq-di')).toContain('(finished)');

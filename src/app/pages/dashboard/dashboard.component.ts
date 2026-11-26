@@ -41,7 +41,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
             </h1>
 
             @if (facade.streak() > 0) {
-              <p class="mt-3 text-sm font-semibold text-gold-300">🔥 {{ facade.streak() }}-day streak!</p>
+              <p class="mt-3 flex items-center gap-1.5 text-sm font-semibold text-gold-300"><app-icon name="flame" class="h-4 w-4" />{{ facade.streak() }}-day streak!</p>
             }
 
             <!-- Progress bar -->
@@ -102,21 +102,21 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
               </div>
 
               <!-- Stats row below ring -->
-              <div class="flex items-center gap-8 text-center">
+              <div class="flex items-center gap-5 text-center sm:gap-8">
                 <div>
                   <p class="text-xl font-bold text-gold-400">{{ facade.percent() }}%</p>
-                  <p class="text-xs text-stone-500">Complete</p>
+                  <p class="whitespace-nowrap text-xs text-stone-500">Complete</p>
                 </div>
                 <div class="h-8 w-px bg-stone-800"></div>
                 <div>
                   <p class="text-xl font-bold text-stone-100">{{ facade.totalCount - facade.completedCount() }}</p>
-                  <p class="text-xs text-stone-500">Remaining</p>
+                  <p class="whitespace-nowrap text-xs text-stone-500">Remaining</p>
                 </div>
                 @if (facade.streak() > 0) {
                   <div class="h-8 w-px bg-stone-800"></div>
                   <div>
-                    <p class="text-xl font-bold text-gold-400">🔥 {{ facade.streak() }}</p>
-                    <p class="text-xs text-stone-500">Day streak</p>
+                    <p class="flex items-center justify-center gap-1 text-xl font-bold text-gold-400"><app-icon name="flame" class="h-5 w-5" />{{ facade.streak() }}</p>
+                    <p class="whitespace-nowrap text-xs text-stone-500">Day streak</p>
                   </div>
                 }
               </div>

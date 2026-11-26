@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { readStored, writeStored } from './safe-storage';
 import type { Bookmark, TopicId } from '../models/learning.models';
+import { renameBookmarkTopicIds } from './topic-id-renames';
 
 const BOOKMARK_KEY = 'angular-lab:bookmarks';
 
@@ -9,7 +10,10 @@ export class BookmarkService {
   private readonly items = signal<Bookmark[]>(
     (() => {
       const stored = readStored<unknown>(BOOKMARK_KEY, []);
-      return Array.isArray(stored) ? (stored as Bookmark[]) : [];
+      if (!Array.isArray(stored)) return [];
+      const current = renameBookmarkTopicIds(stored as Bookmark[]);
+      if (current !== stored) writeStored(BOOKMARK_KEY, current);
+      return current;
     })(),
   );
 

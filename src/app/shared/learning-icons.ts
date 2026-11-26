@@ -16,7 +16,7 @@ export const TOPIC_ILLUSTRATIONS: Record<TopicId, IllustrationName> = {
   'signals': 'signals',
   'rxjs': 'rxjs',
   'di': 'di',
-  'movies': 'http',
+  'http': 'http',
   'resource': 'resource',
   'interceptor': 'interceptor',
   'facade': 'facade',

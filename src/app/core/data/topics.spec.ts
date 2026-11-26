@@ -8,7 +8,8 @@ describe('topics data', () => {
     const routePaths = new Set(routes.map((r) => '/' + r.path));
     for (const topic of TOPICS) {
       expect(routePaths.has(topic.legacyPath)).withContext(topic.legacyPath).toBeTrue();
-      expect(topic.path).withContext(topic.id).toBe('/learn/' + topic.legacyPath.slice(1));
+      // The lesson route is built from the id; a renamed topic keeps its old URL as legacyPath only.
+      expect(topic.path).withContext(topic.id).toBe('/learn/' + topic.id);
     }
   });
 

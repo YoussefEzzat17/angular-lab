@@ -15,6 +15,9 @@ import { SectionNavBarComponent, SectionNavItem } from './section-nav-bar.compon
 
 import type { TopicId } from '../../core/models/learning.models';
 
+/** How long the end of a section must stay on screen before it counts as read; skips flicks and layout shifts. */
+export const SECTION_END_SETTLE_MS = 600;
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-player',
@@ -105,11 +108,11 @@ import type { TopicId } from '../../core/models/learning.models';
                   </a>
                 } @else {
                   <span aria-disabled="true" data-testid="quiz-tab-locked"
-                        title="Finish every section to unlock the quiz"
+                        [attr.title]="sectionsLeftLabel()"
                         class="flex min-h-11 cursor-not-allowed items-center gap-2 px-3 text-sm font-semibold text-stone-500">
                     <app-icon name="lock" class="h-4 w-4" />
                     Quiz
-                    <span class="sr-only">(locked until every section is done)</span>
+                    <span class="sr-only">(locked: {{ sectionsLeftLabel() }})</span>
                   </span>
                 }
               </li>
@@ -129,6 +132,8 @@ import type { TopicId } from '../../core/models/learning.models';
             <ng-container [ngTemplateOutlet]="sec.tpl" [ngTemplateOutletInjector]="sectionInjector" />
           }
         }
+        <!-- Reaching this marker means the learner has seen the whole section. -->
+        <div #endOfSection aria-hidden="true" data-testid="end-of-section" class="h-px"></div>
       </div>
 
       <!-- Sticky bottom nav -->
@@ -161,6 +166,7 @@ export class LessonPlayerComponent {
   protected readonly sectionDirectives = contentChildren(LessonSectionDirective);
   private readonly sectionTop = viewChild<ElementRef<HTMLElement>>('sectionTop');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly endOfSection = viewChild<ElementRef<HTMLElement>>('endOfSection');
 
   /** Tells the sections they are inside the player, so their own headings step down below its h1. */
   protected readonly sectionInjector = Injector.create({
@@ -178,6 +184,12 @@ export class LessonPlayerComponent {
   protected readonly groupTitle = computed(() => TOPIC_GROUPS.find((g) => g.id === this.topicMeta()?.group)?.title ?? '');
 
   protected readonly quizUnlocked = computed(() => this.progress.allSectionsDone(this.topicId()));
+
+  protected readonly sectionsLeftLabel = computed(() => {
+    const id = this.topicId();
+    const left = (this.topicMeta()?.sections ?? []).filter((s) => !this.progress.isSectionDone(id, s.id)).length;
+    return `Finish ${left} more ${left === 1 ? 'section' : 'sections'} to unlock the quiz`;
+  });
 
   protected readonly activeSectionId = computed(() => {
     const s = this.section();
@@ -228,6 +240,36 @@ export class LessonPlayerComponent {
       });
     });
 
+    // A section counts as done once its end has been on screen for a moment, however the learner got there:
+    // scrolling, keyboard, touch, or a section short enough to need no scrolling at all.
+    effect((onCleanup) => {
+      const sectionId = this.activeSectionId();
+      const marker = this.endOfSection()?.nativeElement;
+      if (!sectionId || !marker || typeof IntersectionObserver === 'undefined') return;
+      const topicId = untracked(() => this.topicId());
+      if (untracked(() => this.progress.isSectionDone(topicId, sectionId))) return;
+
+      let settle: ReturnType<typeof setTimeout> | undefined;
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          clearTimeout(settle);
+          if (!entry?.isIntersecting) return;
+          settle = setTimeout(() => {
+            if (this.document.visibilityState === 'hidden') return;
+            observer.disconnect();
+            this.markSectionRead(topicId, sectionId);
+          }, SECTION_END_SETTLE_MS);
+        },
+        // The sticky bottom bar covers the last stretch of the viewport; the marker must clear it.
+        { rootMargin: '0px 0px -72px 0px' },
+      );
+      observer.observe(marker);
+      onCleanup(() => {
+        clearTimeout(settle);
+        observer.disconnect();
+      });
+    });
+
     // Correct the URL when the :section param names a section that does not exist.
     effect(() => {
       const s = this.section();
@@ -237,6 +279,12 @@ export class LessonPlayerComponent {
         untracked(() => void this.router.navigate(['/learn', this.topicId(), active], { replaceUrl: true }));
       }
     });
+  }
+
+  private markSectionRead(topicId: TopicId, sectionId: string): void {
+    if (this.progress.isSectionDone(topicId, sectionId)) return;
+    this.facade.completeSection(topicId, sectionId);
+    this.announcement.set('Section marked as done.');
   }
 
   toggleBookmark(): void {

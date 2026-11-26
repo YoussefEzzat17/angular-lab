@@ -1,7 +1,7 @@
 import type { QuizBank } from '../../../core/models/learning.models';
 
 export const MOVIES_QUIZ: QuizBank = {
-  topicId: 'movies',
+  topicId: 'http',
   version: 2,
   questions: [
     {

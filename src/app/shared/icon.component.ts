@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export const ICON_NAMES = [
   'download', 'search', 'sun', 'moon', 'chevron-down', 'menu', 'close', 'check', 'alert', 'info',
   'chevron-left', 'chevron-right', 'copy', 'bookmark', 'lock', 'book', 'play', 'list', 'help', 'layers',
-  'compass', 'zap', 'database', 'gauge', 'grid', 'map', 'clock', 'home', 'flame',
+  'compass', 'zap', 'database', 'gauge', 'grid', 'map', 'clock', 'home', 'flame', 'message',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -156,6 +156,11 @@ export type IconName = (typeof ICON_NAMES)[number];
       @case ('grid') {
         <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5.0 3.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 3.5 9.0v-4A1.5 1.5 0 0 1 5.0 3.5zM15.0 3.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 13.5 9.0v-4A1.5 1.5 0 0 1 15.0 3.5zM5.0 13.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 3.5 19.0v-4A1.5 1.5 0 0 1 5.0 13.5zM15.0 13.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 13.5 19.0v-4A1.5 1.5 0 0 1 15.0 13.5z" />
+        </svg>
+      }
+      @case ('message') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
       }
       @case ('map') {

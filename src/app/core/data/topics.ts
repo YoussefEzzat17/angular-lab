@@ -241,7 +241,7 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
-    id: 'movies', group: 'services-data', legacyPath: '/movies', path: '/learn/movies',
+    id: 'http', group: 'services-data', legacyPath: '/movies', path: '/learn/http',
     level: 'intermediate', prerequisites: ['di', 'rxjs'],
     icon: '🌐', title: 'Fetch API & HTTP', description: 'HttpClient and services, fetching real data from a public API.',
     sections: [
@@ -255,7 +255,7 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'resource', group: 'services-data', legacyPath: '/resource', path: '/learn/resource',
-    level: 'advanced', prerequisites: ['signals', 'movies'],
+    level: 'advanced', prerequisites: ['signals', 'http'],
     icon: '📦', title: 'Resource API', description: 'resource(), rxResource() and httpResource(): async data with loading and error state built in.',
     sections: [
       { id: 'basics', title: 'resource() basics', kind: 'concept', minutes: 7 },
@@ -266,7 +266,7 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'interceptor', group: 'services-data', legacyPath: '/interceptor', path: '/learn/interceptor',
-    level: 'advanced', prerequisites: ['movies'],
+    level: 'advanced', prerequisites: ['http'],
     icon: '🛡️', title: 'HttpInterceptor', description: 'One checkpoint that every outgoing request and incoming response passes through.',
     sections: [
       { id: 'basics', title: 'What is an Interceptor?', kind: 'concept', minutes: 5 },
