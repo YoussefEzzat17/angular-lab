@@ -42,6 +42,8 @@ All settings come from environment variables. Nothing secret is stored in the re
 | `COOKIE_SECURE` | Set to `true` in production (HTTPS only) | `false` |
 | `PORT` | HTTP port | `8080` |
 
+Optional sign-in limits (each counted in a 15-minute window, `app.rate-limit.window`): `app.rate-limit.login-failures-per-email` (5), `app.rate-limit.login-failures-per-ip` (20) and `app.rate-limit.registrations-per-ip` (10). Past a limit the API answers 429 with a `Retry-After` header.
+
 ## Deploy
 
 Build the image from `Dockerfile` (any host that runs Docker works):
@@ -50,7 +52,7 @@ Build the image from `Dockerfile` (any host that runs Docker works):
 docker build -t angular-lab-server .
 ```
 
-Render: create a Web Service from this repository, set the root directory to `server`, choose the Docker runtime, and set the variables above. Use a managed Postgres such as Neon for `DATABASE_*`. Neon gives a `postgres://user:password@host/db` string; split it into the three JDBC variables. Set `COOKIE_SECURE=true` and `FRONTEND_ORIGIN` to the Vercel URL.
+Render: create a Web Service from this repository, set the root directory to `server`, choose the Docker runtime (Dockerfile path `server/Dockerfile`, build context `server/`), set the health check path to `/actuator/health`, and set the variables above. Pick the same region as the database. Use a managed Postgres such as Neon for `DATABASE_*`. Neon gives a `postgres://user:password@host/db` string; split it into the three JDBC variables. Set `COOKIE_SECURE=true` and `FRONTEND_ORIGIN` to the Vercel URL.
 
 The browser must reach the API through the frontend's own domain so the cookies are first-party. Add a rewrite on the frontend host (`/api/*` to this server) instead of calling the server's domain directly.
 
@@ -58,6 +60,7 @@ Flyway runs the migrations in `src/main/resources/db/migration` on startup. Chan
 
 ## Known limits
 
-- No rate limiting on login yet.
+- The sign-in limits live in memory: they reset when the server restarts and do not add up across several instances. The per-address limit trusts the first `X-Forwarded-For` entry, which a caller that reaches the server directly can fake; the per-email limit still holds.
+- On the free Render plan the server sleeps after about 15 minutes idle and takes up to a minute to wake. Do not keep it awake with pings: its health check touches the database, so Neon would never suspend and would use up the free compute hours.
 - Registration tells a caller whether an email is taken (409). It is the usual trade-off for a clear sign-up form.
 - No email verification or password reset yet.

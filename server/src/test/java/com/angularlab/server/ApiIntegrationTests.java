@@ -21,7 +21,9 @@ import org.springframework.context.annotation.Import;
  * handshake and the Postgres-backed session are all exercised together.
  */
 @Import(TestcontainersConfiguration.class)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+// Every test calls from localhost, so the per-address limits are raised here; the per-email limit keeps its default.
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+		"app.rate-limit.registrations-per-ip=1000", "app.rate-limit.login-failures-per-ip=1000"})
 class ApiIntegrationTests {
 
 	private static final String PASSWORD = "correct-horse-9";
@@ -136,6 +138,32 @@ class ApiIntegrationTests {
 		Reply unknown = new Browser().login(uniqueEmail(), "not-the-password");
 		assertEquals(401, wrong.status());
 		assertEquals(wrong, unknown);
+	}
+
+	@Test
+	void repeatedWrongPasswordsLockTheEmailForAWhile() throws Exception {
+		String email = uniqueEmail();
+		assertEquals(201, new Browser().register(email).status());
+		for (int i = 0; i < 5; i++) {
+			assertEquals(401, new Browser().login(email, "not-the-password").status());
+		}
+		Browser browser = new Browser();
+		Reply locked = browser.login(email, PASSWORD);
+		assertEquals(429, locked.status());
+		org.junit.jupiter.api.Assertions.assertNotNull(locked.<String>json("$.message"));
+	}
+
+	@Test
+	void aSuccessfulLoginClearsTheFailureCount() throws Exception {
+		String email = uniqueEmail();
+		assertEquals(201, new Browser().register(email).status());
+		for (int i = 0; i < 4; i++) {
+			new Browser().login(email, "not-the-password");
+		}
+		assertEquals(200, new Browser().login(email, PASSWORD).status());
+		for (int i = 0; i < 4; i++) {
+			assertEquals(401, new Browser().login(email, "not-the-password").status());
+		}
 	}
 
 	@Test

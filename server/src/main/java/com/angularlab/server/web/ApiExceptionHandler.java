@@ -34,6 +34,6 @@ public class ApiExceptionHandler {
     ResponseEntity<ApiError> status(ResponseStatusException ex) {
         HttpStatusCode code = ex.getStatusCode();
         String message = ex.getReason() != null ? ex.getReason() : HttpStatus.valueOf(code.value()).getReasonPhrase();
-        return ResponseEntity.status(code).body(new ApiError(message, Map.of()));
+        return ResponseEntity.status(code).headers(ex.getHeaders()).body(new ApiError(message, Map.of()));
     }
 }

@@ -9,7 +9,9 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -55,13 +57,24 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository contextRepository;
     private final SecurityContextHolderStrategy holder = SecurityContextHolder.getContextHolderStrategy();
+    private final AuthRateLimiter limiter;
+    private final int loginFailuresPerEmail;
+    private final int loginFailuresPerIp;
+    private final int registrationsPerIp;
 
     public AuthController(UserRepository users, PasswordEncoder encoder, AuthenticationManager authenticationManager,
-                          SecurityContextRepository contextRepository) {
+                          SecurityContextRepository contextRepository, AuthRateLimiter limiter,
+                          @Value("${app.rate-limit.login-failures-per-email:5}") int loginFailuresPerEmail,
+                          @Value("${app.rate-limit.login-failures-per-ip:20}") int loginFailuresPerIp,
+                          @Value("${app.rate-limit.registrations-per-ip:10}") int registrationsPerIp) {
         this.users = users;
         this.encoder = encoder;
         this.authenticationManager = authenticationManager;
         this.contextRepository = contextRepository;
+        this.limiter = limiter;
+        this.loginFailuresPerEmail = loginFailuresPerEmail;
+        this.loginFailuresPerIp = loginFailuresPerIp;
+        this.registrationsPerIp = registrationsPerIp;
     }
 
     /** Touching this endpoint makes the server set the XSRF-TOKEN cookie before the first POST. */
@@ -74,6 +87,9 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request,
                                  HttpServletResponse response) {
+        String registerKey = "register-ip:" + clientIp(request);
+        refuseIfLimited(registerKey, registrationsPerIp);
+        limiter.record(registerKey);
         String email = UserRepository.normalize(body.email());
         if (users.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
@@ -93,14 +109,23 @@ public class AuthController {
     @PostMapping("/login")
     public UserResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request,
                               HttpServletResponse response) {
+        String email = UserRepository.normalize(body.email());
+        String emailKey = "login-email:" + email;
+        String ipKey = "login-ip:" + clientIp(request);
+        // Checked before bcrypt runs, so a refused attempt costs the server nothing.
+        refuseIfLimited(emailKey, loginFailuresPerEmail);
+        refuseIfLimited(ipKey, loginFailuresPerIp);
         Authentication authentication;
         try {
             authentication = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(UserRepository.normalize(body.email()), body.password()));
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, body.password()));
         } catch (AuthenticationException failed) {
+            limiter.record(emailKey);
+            limiter.record(ipKey);
             // One message for "no such user" and "wrong password", so the response does not reveal which emails exist.
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email or password is incorrect.");
         }
+        limiter.reset(emailKey);
         AppUserPrincipal principal = (AppUserPrincipal) authentication.getPrincipal();
         signIn(principal, request, response);
         return users.findById(principal.id()).map(AuthController::toResponse)
@@ -130,6 +155,42 @@ public class AuthController {
         context.setAuthentication(authenticated);
         holder.setContext(context);
         contextRepository.saveContext(context, request, response);
+    }
+
+    private void refuseIfLimited(String key, int limit) {
+        long seconds = limiter.retryAfter(key, limit);
+        if (seconds > 0) {
+            throw new TooManyAttempts(seconds);
+        }
+    }
+
+    /**
+     * The visitor's address as the proxy in front of us saw it. Vercel and Render put it first in X-Forwarded-For. A
+     * caller that reaches Render directly can fake that header, which is why failures are also counted per email.
+     */
+    private static String clientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
+    }
+
+    /** A 429 that tells the client how long to wait. */
+    static final class TooManyAttempts extends ResponseStatusException {
+        private final long retryAfterSeconds;
+
+        TooManyAttempts(long retryAfterSeconds) {
+            super(HttpStatus.TOO_MANY_REQUESTS, "Too many attempts. Please wait a few minutes and try again.");
+            this.retryAfterSeconds = retryAfterSeconds;
+        }
+
+        @Override
+        public HttpHeaders getHeaders() {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds));
+            return headers;
+        }
     }
 
     private static UserResponse toResponse(User user) {
