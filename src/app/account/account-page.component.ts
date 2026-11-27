@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, injec
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { AccountService, AuthFailure } from '../core/auth/account.service';
+import { AccountService, AuthFailure, SLOW_AFTER_MS } from '../core/auth/account.service';
 import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/icon.component';
 import { LampComponent } from './lamp.component';
@@ -72,8 +72,19 @@ export function safeReturnUrl(url: string | undefined | null): string {
       color: rgb(var(--status-rose));
     }
 
+    .spinner {
+      width: 1rem;
+      height: 1rem;
+      border-radius: 9999px;
+      border: 2px solid rgb(255 255 255 / 0.35);
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     @media (prefers-reduced-motion: reduce) {
       .ambient, .panel { transition: none; }
+      .spinner { animation-duration: 2.4s; }
     }
   `,
   template: `
@@ -159,8 +170,22 @@ export function safeReturnUrl(url: string | undefined | null): string {
               type="submit" [disabled]="busy()" data-testid="account-submit"
               class="min-h-12 w-full rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {{ busy() ? (isRegister() ? 'Creating account…' : 'Signing in…') : (isRegister() ? 'Create account' : 'Sign in') }}
+              @if (busy()) {
+                <span class="inline-flex items-center justify-center gap-2">
+                  <span class="spinner" aria-hidden="true"></span>
+                  {{ isRegister() ? 'Creating account…' : 'Signing in…' }}
+                </span>
+              } @else {
+                {{ isRegister() ? 'Create account' : 'Sign in' }}
+              }
             </button>
+
+            <!-- Always in the page so screen readers announce it the moment it fills in. -->
+            <p class="text-center text-sm text-stone-400" aria-live="polite" data-testid="account-waking">
+              @if (slow()) {
+                Waking up the server. It sleeps when nobody is using it, so this first request can take up to a minute.
+              }
+            </p>
           </form>
 
           <div class="mt-5 flex flex-col items-center gap-1 text-sm text-stone-400">
@@ -195,6 +220,8 @@ export class AccountPageComponent {
   protected readonly lit = signal(false);
   protected readonly showPassword = signal(false);
   protected readonly busy = signal(false);
+  /** The request has been out longer than a warm server needs, so say why the visitor is waiting. */
+  protected readonly slow = signal(false);
   protected readonly submitted = signal(false);
   protected readonly failure = signal<AuthFailure | null>(null);
   private readonly serverFields = signal<Record<string, string>>({});
@@ -242,9 +269,12 @@ export class AccountPageComponent {
       return;
     }
     this.busy.set(true);
+    const slowTimer = setTimeout(() => this.slow.set(true), SLOW_AFTER_MS);
     const failed = this.isRegister()
       ? await this.account.register(email.trim(), password, name.trim())
       : await this.account.login(email.trim(), password);
+    clearTimeout(slowTimer);
+    this.slow.set(false);
     if (failed) {
       this.busy.set(false);
       this.failure.set(failed);

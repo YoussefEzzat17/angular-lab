@@ -2,7 +2,7 @@ import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
-import { Account, AccountService, AuthFailure } from '../core/auth/account.service';
+import { Account, AccountService, AuthFailure, SLOW_AFTER_MS } from '../core/auth/account.service';
 import { AccountPageComponent, safeReturnUrl } from './account-page.component';
 
 class FakeAccount {
@@ -130,6 +130,30 @@ describe('AccountPageComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith('/learn/binding');
+  });
+
+  it('explains the wait when the server is slow to answer, and stops once it does', async () => {
+    jasmine.clock().install();
+    try {
+      create();
+      let answer!: (value: AuthFailure | null) => void;
+      account.login.and.returnValue(new Promise<AuthFailure | null>((resolve) => (answer = resolve)));
+      type('account-email', 'ann@example.com');
+      type('account-password', 'secret-pass');
+      el.querySelector<HTMLButtonElement>('[data-testid=account-submit]')!.click();
+      fixture.detectChanges();
+      const hint = () => el.querySelector('[data-testid=account-waking]')!.textContent!.trim();
+      expect(hint()).toBe('');
+      jasmine.clock().tick(SLOW_AFTER_MS);
+      fixture.detectChanges();
+      expect(hint()).toContain('Waking up the server');
+      answer(null);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(hint()).toBe('');
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 
   it('offers a way on as a guest', () => {

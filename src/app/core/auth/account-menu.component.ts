@@ -19,7 +19,9 @@ import { ProgressSyncService } from './progress-sync.service';
     '(document:keydown.escape)': 'open.set(false)',
   },
   template: `
-    @if (!account.ready()) {
+    <!-- Hold the corner empty for a moment so a signed-in visitor does not see "Sign in" flash. If the server is slow
+         to wake up, offer "Sign in" anyway rather than leave a guest without it for a minute. -->
+    @if (!account.ready() && !account.waking()) {
       <span class="block h-8 w-8" aria-hidden="true"></span>
     } @else if (!account.signedIn()) {
       <a

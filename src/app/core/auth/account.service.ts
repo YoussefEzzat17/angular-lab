@@ -8,7 +8,7 @@ export interface Account {
   displayName: string;
 }
 
-export type AuthFailureKind = 'validation' | 'credentials' | 'conflict' | 'unreachable' | 'server';
+export type AuthFailureKind = 'validation' | 'credentials' | 'conflict' | 'limited' | 'unreachable' | 'server';
 
 /** What the form needs to show: one message for the whole form and, where the server named them, one per field. */
 export interface AuthFailure {
@@ -19,6 +19,8 @@ export interface AuthFailure {
 
 /** A free-tier server can take about a minute to wake up, so give it that long before calling it unreachable. */
 const REQUEST_TIMEOUT_MS = 60_000;
+/** After this long without an answer the server is most likely waking up, and the visitor should be told so. */
+export const SLOW_AFTER_MS = 3_000;
 
 /** Whether the visitor is signed in. Signed out is the normal state (a guest), never an error. */
 @Injectable({ providedIn: 'root' })
@@ -29,6 +31,8 @@ export class AccountService {
   /** False until the first "who am I?" answer arrives, so the navbar does not flash "Sign in" for a signed-in visitor. */
   readonly ready = signal(false);
   readonly signedIn = computed(() => this.user() !== null);
+  /** True while the first "who am I?" check has taken longer than SLOW_AFTER_MS: the server is probably waking up. */
+  readonly waking = signal(false);
   /** The name to greet, falling back to the part of the email before the @. */
   readonly name = computed(() => {
     const u = this.user();
@@ -37,11 +41,14 @@ export class AccountService {
 
   /** Asks the server whether the session cookie is still good. A failure of any kind leaves the visitor a guest. */
   async restore(): Promise<void> {
+    const slow = setTimeout(() => this.waking.set(true), SLOW_AFTER_MS);
     try {
       this.user.set(await firstValueFrom(this.http.get<Account>('/api/auth/me').pipe(timeout(REQUEST_TIMEOUT_MS))));
     } catch {
       this.user.set(null);
     } finally {
+      clearTimeout(slow);
+      this.waking.set(false);
       this.ready.set(true);
     }
   }
@@ -90,7 +97,26 @@ export function toFailure(error: unknown): AuthFailure {
       return { kind: 'credentials', message: body.message ?? 'Email or password is incorrect.', fields };
     case 409:
       return { kind: 'conflict', message: body.message ?? 'An account with this email already exists.', fields };
+    case 429:
+      return { kind: 'limited', message: limitedMessage(error.headers.get('Retry-After')), fields: {} };
+    case 502:
+    case 503:
+    case 504:
+      // The proxy answered but the server behind it did not, which on the free plan means it is still starting.
+      return {
+        kind: 'unreachable',
+        message: 'The server is still waking up. Please try again in a few seconds.',
+        fields: {},
+      };
     default:
       return { kind: 'server', message: 'Something went wrong on our side. Please try again in a moment.', fields };
   }
+}
+
+/** "Try again in 4 minutes", rounded up, from the Retry-After seconds the server sends with a 429. */
+function limitedMessage(retryAfter: string | null): string {
+  const seconds = Number(retryAfter);
+  if (!Number.isFinite(seconds) || seconds <= 0) return 'Too many attempts. Please wait a few minutes and try again.';
+  const minutes = Math.ceil(seconds / 60);
+  return `Too many attempts. Please try again in ${minutes === 1 ? '1 minute' : `${minutes} minutes`}.`;
 }

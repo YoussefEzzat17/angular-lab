@@ -1,8 +1,8 @@
-import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, HttpHeaders, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { AccountService, toFailure } from './account.service';
+import { AccountService, SLOW_AFTER_MS, toFailure } from './account.service';
 
 const ANN = { id: '1', email: 'ann@example.com', displayName: 'Ann' };
 
@@ -42,6 +42,22 @@ describe('AccountService', () => {
     http.expectOne('/api/auth/me').error(new ProgressEvent('error'));
     await done;
     expect(service.signedIn()).toBeFalse();
+  });
+
+  it('restore() reports a slow answer as the server waking up, and clears it once the answer comes', async () => {
+    jasmine.clock().install();
+    try {
+      const done = service.restore();
+      jasmine.clock().tick(SLOW_AFTER_MS - 1);
+      expect(service.waking()).toBeFalse();
+      jasmine.clock().tick(1);
+      expect(service.waking()).toBeTrue();
+      http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+      await done;
+      expect(service.waking()).toBeFalse();
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 
   it('login() stores the user and returns null on success', async () => {
@@ -91,6 +107,23 @@ describe('toFailure', () => {
     expect(toFailure(http(401)).kind).toBe('credentials');
     expect(toFailure(http(409)).kind).toBe('conflict');
     expect(toFailure(http(500)).kind).toBe('server');
+  });
+
+  it('tells how long to wait after too many attempts, rounded up to minutes', () => {
+    const limited = (retryAfter?: string) =>
+      toFailure(new HttpErrorResponse({ status: 429, error: {}, headers: retryAfter ? new HttpHeaders({ 'Retry-After': retryAfter }) : undefined }));
+    expect(limited('240').kind).toBe('limited');
+    expect(limited('240').message).toContain('4 minutes');
+    expect(limited('30').message).toContain('1 minute.');
+    expect(limited().message).toContain('wait a few minutes');
+  });
+
+  it('reads a gateway error as the server still waking up', () => {
+    for (const status of [502, 503, 504]) {
+      const failure = toFailure(http(status));
+      expect(failure.kind).toBe('unreachable');
+      expect(failure.message).toContain('waking up');
+    }
   });
 
   it('treats status 0 and non-HTTP errors as the server being unreachable', () => {
