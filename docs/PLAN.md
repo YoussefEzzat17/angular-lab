@@ -94,11 +94,11 @@ A section is marked done only when the learner presses Next or Quiz in the playe
 
 - Builder: `@angular/build:application`, browser-only (no `server`/`prerender` options, no SSR). Production budgets: initial bundle 600 kB warning / 1 MB error; component styles 12 kB / 16 kB.
 - CI (`.github/workflows/ci.yml`): on push to `main` and on PRs, runs `npm ci`, the unit tests in headless Chrome, and a production build.
-- Hosting: Vercel (`vercel.json`). Builds with `npm run build`, serves `dist/angular-lab/browser`, rewrites all paths to `index.html` (SPA), and caches JS/CSS as immutable. Live at `angular-lab-omega.vercel.app`. Git remote: `github.com/YoussefEzzat17/angular-movie-app`.
+- Hosting: Vercel (`vercel.json`). Builds with `npm run build`, serves `dist/angular-lab/browser`, rewrites all paths to `index.html` (SPA), and caches JS/CSS as immutable. Live at `angular-lab-omega.vercel.app`. Git remote: `github.com/YoussefEzzat17/angular-lab`.
 
 ### Outdated or surprising (flagged, not changed)
 
-1. **Stale lesson count.** `index.html` (meta description and `og:description`) and `public/site.webmanifest` still say "15 lessons". There are 34 topics. (Phase 2 fixes the meta description.)
+1. ~~**Stale lesson count.**~~ Fixed: `og:description` and `site.webmanifest` now say 34 lessons, matching the meta description.
 2. **Stale comments.** `learn.routes.ts` says only the pilot topics use the player "until Phase 3 splits them", and `topics.ts` says `legacyPath` stays "until Phase 2 ships". All 34 topics now use `LessonPlayerComponent`, so both comments refer to an older plan whose phase numbers clash with this one.
 3. **Two "movies" entry points.** There is a lesson at `/learn/movies` (topic id `movies`) and a separate top-level `/movies` route with the title "Fetch API & HTTP". Phase 2 renames the demo, so both should be handled.
 4. **Silent quiz redirect.** `quizUnlockedGuard` redirects without telling the learner why. (Phase 2.)
@@ -215,6 +215,5 @@ Large phases may split into sub-branches such as `phase-3/backend-auth`, each wi
 ### Proposed changes (awaiting decision)
 
 - Update the stale "Phase 2/3" comments in `topics.ts` and `learn.routes.ts`.
-- Update "15 lessons" in `site.webmanifest` and `og:description` (Phase 2 covers the meta description only).
 - Prune the merged `claude/*` branches.
 - Mark the fixed items in `CODE_REVIEW_REPORT.md` as done.

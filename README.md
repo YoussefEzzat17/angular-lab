@@ -10,7 +10,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex&logoColor=white)
-[![CI](https://github.com/YoussefEzzat17/angular-movie-app/actions/workflows/ci.yml/badge.svg)](https://github.com/YoussefEzzat17/angular-movie-app/actions/workflows/ci.yml)
+[![CI](https://github.com/YoussefEzzat17/angular-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/YoussefEzzat17/angular-lab/actions/workflows/ci.yml)
 
 <img src="docs/screenshots/home-dark.png" alt="Angular Lab home page in dark mode" width="49%" />
 <img src="docs/screenshots/home-light.png" alt="Angular Lab home page in light mode" width="49%" />
