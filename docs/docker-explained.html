@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker من الصفر</title>
+<style>
+  :root {
+    --bg: #fbf8f3; --panel: #ffffff; --ink: #2a2118; --muted: #6f6254; --line: #e4dccf;
+    --brass: #b07a1f; --brass-soft: #f3e4c4; --blue: #2c6e9b; --blue-soft: #dcebf5;
+    --green: #2f7d4f; --green-soft: #dcefe3; --red: #b4432f; --red-soft: #f6dcd5; --code: #f2ece1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #181410; --panel: #231d17; --ink: #f1e9dc; --muted: #b3a593; --line: #3a3128;
+      --brass: #e0a94a; --brass-soft: #3a2d15; --blue: #6fb2de; --blue-soft: #16303f;
+      --green: #6fcf93; --green-soft: #173525; --red: #ee8a76; --red-soft: #3d1d17; --code: #2b241c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #181410; --panel: #231d17; --ink: #f1e9dc; --muted: #b3a593; --line: #3a3128;
+    --brass: #e0a94a; --brass-soft: #3a2d15; --blue: #6fb2de; --blue-soft: #16303f;
+    --green: #6fcf93; --green-soft: #173525; --red: #ee8a76; --red-soft: #3d1d17; --code: #2b241c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+    line-height: 1.85; font-size: 17px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 80px; }
+  header { padding: 56px 0 24px; }
+  header h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 0 0 8px; line-height: 1.3; }
+  header p { color: var(--muted); margin: 0; max-width: 60ch; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; }
+  button.theme {
+    min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink); font: inherit; cursor: pointer;
+  }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+  nav.toc a {
+    min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 15px;
+  }
+  nav.toc a:hover { border-color: var(--brass); }
+  section { margin-top: 56px; }
+  h2 { font-size: 1.6rem; margin: 0 0 6px; line-height: 1.4; }
+  h2 .n { color: var(--brass); margin-inline-start: 8px; }
+  h3 { font-size: 1.15rem; margin: 28px 0 6px; }
+  p { margin: 8px 0; max-width: 68ch; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin: 16px 0; }
+  .callout { border-inline-start: 4px solid var(--brass); background: var(--brass-soft); border-radius: 10px; padding: 12px 16px; margin: 16px 0; }
+  .callout.ok { border-color: var(--green); background: var(--green-soft); }
+  .callout.warn { border-color: var(--red); background: var(--red-soft); }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; direction: ltr; unicode-bidi: plaintext; }
+  code { background: var(--code); padding: 1px 7px; border-radius: 6px; font-size: .9em; }
+  pre { background: var(--code); border-radius: 12px; padding: 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; text-align: left; margin: 12px 0; }
+  .kw { color: var(--brass); font-weight: 700; }
+  .cm { color: var(--muted); }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif; fill: var(--ink); }
+  svg .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  svg .muted { fill: var(--muted); }
+  svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  svg .line { stroke: var(--muted); stroke-width: 2; fill: none; }
+  svg .brass { fill: var(--brass-soft); stroke: var(--brass); stroke-width: 2; }
+  svg .blue { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 2; }
+  svg .green { fill: var(--green-soft); stroke: var(--green); stroke-width: 2; }
+  svg .red { fill: var(--red-soft); stroke: var(--red); stroke-width: 2; }
+  svg .flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -12; } }
+  @media (prefers-reduced-motion: reduce) { svg .flow { animation: none; } html { scroll-behavior: auto; } }
+  .tbl { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15.5px; }
+  .tbl th, .tbl td { border: 1px solid var(--line); padding: 10px 12px; text-align: start; vertical-align: top; }
+  .tbl th { background: var(--brass-soft); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 12px 0; }
+  .steps li { counter-increment: s; position: relative; padding: 10px 52px 10px 0; margin: 8px 0; }
+  .steps li::before {
+    content: counter(s); position: absolute; inset-inline-start: auto; right: 0; top: 8px; width: 36px; height: 36px;
+    border-radius: 50%; background: var(--brass); color: #fff; display: grid; place-items: center; font-weight: 700;
+  }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; margin: 10px 0; }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .summary-box { background: var(--brass-soft); border: 1px solid var(--brass); border-radius: 16px; padding: 20px; }
+  :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+  @media (max-width: 560px) { body { font-size: 16px; } .card { padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="toolbar">
+    <span style="color:var(--muted)">دليل Docker لمشروع Angular Lab</span>
+    <button class="theme" id="theme" type="button">الوضع: تلقائي</button>
+  </div>
+  <h1>Docker من الصفر</h1>
+  <p>يعني إيه Docker، ليه بنستخدمه، وإزاي الباك اند بتاعنا بيتحوّل من كود على جهازك لخدمة شغّالة على Render. كل ده بدايجرامات وأمثلة من مشروعك.</p>
+  <nav class="toc" aria-label="الأقسام">
+    <a href="#why">1. المشكلة</a>
+    <a href="#three">2. التلات حاجات</a>
+    <a href="#maven">3. جوه الـ build</a>
+    <a href="#multi">4. Dockerfile بتاعنا</a>
+    <a href="#layers">5. الطبقات والكاش</a>
+    <a href="#vm">6. كونتينر ضد VM</a>
+    <a href="#compose">7. Compose</a>
+    <a href="#render">8. على Render</a>
+    <a href="#cmds">9. الأوامر</a>
+    <a href="#faq">10. أسئلة</a>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section id="why">
+  <h2><span class="n">1</span>المشكلة اللي Docker بيحلها</h2>
+  <p>أكتر جملة معروفة في البرمجة: <strong>"عندي بيشتغل!"</strong>. الكود بيشتغل على جهازك، وبيفشل على السيرفر لأن نسخة Java مختلفة، أو مكتبة ناقصة، أو إعداد مختلف.</p>
+  <div class="card">
+    <svg viewBox="0 0 800 250" role="img" aria-label="من غير Docker الكود بيفشل على السيرفر، ومع Docker نفس الصندوق بيشتغل في كل مكان">
+      <text x="400" y="26" text-anchor="middle" font-size="18" font-weight="700">من غير Docker</text>
+      <rect class="green" x="40" y="46" width="200" height="70" rx="12"/>
+      <text x="140" y="76" text-anchor="middle" font-size="15">جهازك</text>
+      <text x="140" y="98" text-anchor="middle" font-size="13" class="muted">Java 25 + مكتبات</text>
+      <rect class="red" x="560" y="46" width="200" height="70" rx="12"/>
+      <text x="660" y="76" text-anchor="middle" font-size="15">السيرفر</text>
+      <text x="660" y="98" text-anchor="middle" font-size="13" class="muted">Java 17؟ مكتبة ناقصة؟</text>
+      <path class="line flow" d="M240 81 H560"/>
+      <text x="400" y="74" text-anchor="middle" font-size="14">الكود</text>
+      <text x="400" y="104" text-anchor="middle" font-size="22">✗</text>
+
+      <text x="400" y="160" text-anchor="middle" font-size="18" font-weight="700">مع Docker</text>
+      <rect class="green" x="40" y="176" width="200" height="60" rx="12"/>
+      <text x="140" y="212" text-anchor="middle" font-size="15">جهازك</text>
+      <rect class="green" x="560" y="176" width="200" height="60" rx="12"/>
+      <text x="660" y="212" text-anchor="middle" font-size="15">السيرفر</text>
+      <rect class="brass" x="300" y="176" width="200" height="60" rx="12"/>
+      <text x="400" y="203" text-anchor="middle" font-size="15">صندوق جاهز</text>
+      <text x="400" y="223" text-anchor="middle" font-size="12" class="muted">كود + Java + كل حاجة</text>
+      <path class="line flow" d="M240 206 H300"/>
+      <path class="line flow" d="M500 206 H560"/>
+    </svg>
+  </div>
+  <div class="callout">
+    <strong>الفكرة:</strong> بدل ما نبعت الكود ونتمنى إن السيرفر يبقى مجهّز صح، بنبعت <strong>الكود + كل اللي محتاجه</strong> في صندوق واحد مقفول. الصندوق بيشتغل بنفس الشكل في أي مكان.
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="three">
+  <h2><span class="n">2</span>التلات حاجات الأساسية</h2>
+  <p>كل Docker بيدور حوالين 3 كلمات بس. لو فهمتهم، فهمت 80% منه.</p>
+  <div class="card">
+    <svg viewBox="0 0 820 260" role="img" aria-label="Dockerfile بـ build يطلع Image وبـ run يطلع Container">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+
+      <rect class="brass" x="20" y="70" width="200" height="120" rx="14"/>
+      <text x="120" y="108" text-anchor="middle" font-size="20" font-weight="700" class="mono">Dockerfile</text>
+      <text x="120" y="136" text-anchor="middle" font-size="14">الوصفة</text>
+      <text x="120" y="158" text-anchor="middle" font-size="12.5" class="muted">ملف نصي فيه الخطوات</text>
+
+      <path class="line" d="M220 130 H300" marker-end="url(#ar)"/>
+      <text x="260" y="116" text-anchor="middle" font-size="15" class="mono" style="fill:var(--brass);font-weight:700">build</text>
+
+      <rect class="blue" x="310" y="70" width="200" height="120" rx="14"/>
+      <text x="410" y="108" text-anchor="middle" font-size="20" font-weight="700" class="mono">Image</text>
+      <text x="410" y="136" text-anchor="middle" font-size="14">الصندوق المقفول</text>
+      <text x="410" y="158" text-anchor="middle" font-size="12.5" class="muted">جاهز، بيتحفظ وبيتنقل</text>
+
+      <path class="line" d="M510 130 H590" marker-end="url(#ar)"/>
+      <text x="550" y="116" text-anchor="middle" font-size="15" class="mono" style="fill:var(--brass);font-weight:700">run</text>
+
+      <rect class="green" x="600" y="70" width="200" height="120" rx="14"/>
+      <text x="700" y="108" text-anchor="middle" font-size="20" font-weight="700" class="mono">Container</text>
+      <text x="700" y="136" text-anchor="middle" font-size="14">الصندوق شغّال</text>
+      <text x="700" y="158" text-anchor="middle" font-size="12.5" class="muted">البرنامج بيشتغل فعليًا</text>
+
+      <text x="410" y="236" text-anchor="middle" font-size="14" class="muted">مرة واحدة: build · أي عدد: run</text>
+    </svg>
+  </div>
+
+  <table class="tbl">
+    <tr><th>المصطلح</th><th>التشبيه</th><th>الحقيقة</th><th>عندنا</th></tr>
+    <tr><td><code>Dockerfile</code></td><td>وصفة الأكل</td><td>ملف نصي بخطوات: ابدأ من كذا، انسخ كذا، شغّل كذا</td><td><code>server/Dockerfile</code></td></tr>
+    <tr><td>Image</td><td>الأكل المجمّد الجاهز</td><td>نتيجة الـ build. للقراءة فقط، ما بيتغيّرش</td><td>JRE + <code>app.jar</code></td></tr>
+    <tr><td>Container</td><td>الأكل وهو بيتسخّن ويتأكل</td><td>نسخة شغّالة من الـ image</td><td>الباك اند وهو بيستقبل طلبات</td></tr>
+  </table>
+  <div class="callout ok">من <strong>image واحدة</strong> تقدر تشغّل <strong>10 containers</strong>، زي ما من وصفة واحدة تعمل 10 أطباق. والـ image نفسها بتتنقل لأي سيرفر.</div>
+</section>
+
+<!-- 3 -->
+<section id="maven">
+  <h2><span class="n">3</span>إيه اللي بيحصل جوه الـ build</h2>
+  <p>ده الجزء اللي رسمته في ورقتك، وهو صح. الـ build مش بس "تغليف"، ده كمان بيبني الكود.</p>
+  <div class="card">
+    <svg viewBox="0 0 820 330" role="img" aria-label="خطوات الـ build: Maven ينزّل المكتبات ويبني jar ثم يتحط في image">
+      <rect class="brass" x="20" y="120" width="170" height="90" rx="14"/>
+      <text x="105" y="158" text-anchor="middle" font-size="19" font-weight="700" class="mono">Dockerfile</text>
+      <text x="105" y="184" text-anchor="middle" font-size="13" class="muted">+ كود المشروع</text>
+
+      <path class="line flow" d="M190 165 H250"/>
+
+      <rect x="250" y="20" width="360" height="290" rx="18" fill="none" stroke="var(--brass)" stroke-width="2" stroke-dasharray="8 6"/>
+      <text x="430" y="46" text-anchor="middle" font-size="15" style="fill:var(--brass);font-weight:700">docker build (بيحصل مرة وقت البناء)</text>
+
+      <rect class="box" x="275" y="62" width="310" height="62" rx="10"/>
+      <text x="430" y="88" text-anchor="middle" font-size="15" font-weight="700">1) Maven ينزّل المكتبات</text>
+      <text x="430" y="110" text-anchor="middle" font-size="12.5" class="muted">Spring, Postgres driver, Flyway...</text>
+
+      <rect class="box" x="275" y="140" width="310" height="62" rx="10"/>
+      <text x="430" y="166" text-anchor="middle" font-size="15" font-weight="700">2) Maven يبني الكود</text>
+      <text x="430" y="188" text-anchor="middle" font-size="12.5" class="muted">يحوّل .java إلى ملف واحد: app.jar</text>
+
+      <rect class="box" x="275" y="218" width="310" height="62" rx="10"/>
+      <text x="430" y="244" text-anchor="middle" font-size="15" font-weight="700">3) ننسخ الـ jar + JRE فقط</text>
+      <text x="430" y="266" text-anchor="middle" font-size="12.5" class="muted">من غير Maven ولا أدوات البناء</text>
+
+      <path class="line" d="M430 124 V140"/><path class="line" d="M430 202 V218"/>
+
+      <path class="line flow" d="M610 165 H650"/>
+      <rect class="blue" x="650" y="105" width="150" height="120" rx="14"/>
+      <text x="725" y="150" text-anchor="middle" font-size="19" font-weight="700" class="mono">Image</text>
+      <text x="725" y="176" text-anchor="middle" font-size="13">صغيرة ونضيفة</text>
+      <text x="725" y="198" text-anchor="middle" font-size="12.5" class="muted">JRE + app.jar</text>
+    </svg>
+  </div>
+  <div class="callout">
+    <strong>ملف الـ jar</strong> هو مشروعك كله مضغوط في ملف واحد (الكود بعد التحويل + المكتبات). أي جهاز فيه Java يقدر يشغّله بأمر واحد: <code>java -jar app.jar</code>.
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="multi">
+  <h2><span class="n">4</span>الـ Dockerfile بتاعنا سطر بسطر</h2>
+  <p>ده الملف الحقيقي في <code>server/Dockerfile</code>. فيه <strong>مرحلتين (multi-stage)</strong>: واحدة للبناء بأدوات تقيلة، وواحدة للتشغيل خفيفة.</p>
+<pre><span class="cm"># ---------- المرحلة 1: البناء ----------</span>
+<span class="kw">FROM</span> eclipse-temurin:25-jdk <span class="kw">AS</span> build   <span class="cm"># جهاز فيه JDK كامل (للبناء)</span>
+<span class="kw">WORKDIR</span> /build                        <span class="cm"># نشتغل جوه فولدر /build</span>
+<span class="kw">COPY</span> .mvn .mvn
+<span class="kw">COPY</span> mvnw pom.xml ./                  <span class="cm"># ننسخ تعريف المكتبات الأول</span>
+<span class="kw">RUN</span> ./mvnw -B -q dependency:go-offline   <span class="cm"># ننزّل المكتبات</span>
+<span class="kw">COPY</span> src src                          <span class="cm"># بعدين ننسخ الكود</span>
+<span class="kw">RUN</span> ./mvnw -B -q -DskipTests package   <span class="cm"># نبني الـ jar</span>
+
+<span class="cm"># ---------- المرحلة 2: التشغيل ----------</span>
+<span class="kw">FROM</span> eclipse-temurin:25-jre            <span class="cm"># جهاز فيه JRE بس (أخف)</span>
+<span class="kw">RUN</span> useradd --system --uid 10001 app   <span class="cm"># مستخدم عادي، مش root</span>
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> --from=build /build/target/server-0.0.1-SNAPSHOT.jar app.jar
+<span class="kw">USER</span> app
+<span class="kw">ENV</span> JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 ..."  <span class="cm"># حد الذاكرة</span>
+<span class="kw">EXPOSE</span> 8080
+<span class="kw">ENTRYPOINT</span> ["java", "-jar", "app.jar"]   <span class="cm"># أمر التشغيل</span></pre>
+
+  <div class="card">
+    <svg viewBox="0 0 800 220" role="img" aria-label="المرحلة الأولى كبيرة وبتتمسح، المرحلة التانية صغيرة وبتتحفظ">
+      <rect class="red" x="30" y="30" width="330" height="150" rx="14"/>
+      <text x="195" y="62" text-anchor="middle" font-size="16" font-weight="700">المرحلة 1: build</text>
+      <text x="195" y="90" text-anchor="middle" font-size="13">JDK + Maven + الكود + المكتبات</text>
+      <text x="195" y="114" text-anchor="middle" font-size="13" class="muted">حوالي 700 MB</text>
+      <text x="195" y="150" text-anchor="middle" font-size="14" style="font-weight:700">بتتمسح بعد البناء 🗑</text>
+
+      <path class="line flow" d="M360 105 H440"/>
+      <text x="400" y="92" text-anchor="middle" font-size="13">app.jar بس</text>
+
+      <rect class="green" x="440" y="30" width="330" height="150" rx="14"/>
+      <text x="605" y="62" text-anchor="middle" font-size="16" font-weight="700">المرحلة 2: run</text>
+      <text x="605" y="90" text-anchor="middle" font-size="13">JRE + app.jar</text>
+      <text x="605" y="114" text-anchor="middle" font-size="13" class="muted">أخف بكتير</text>
+      <text x="605" y="150" text-anchor="middle" font-size="14" style="font-weight:700">دي اللي بتتحفظ وتشتغل ✓</text>
+    </svg>
+  </div>
+  <div class="grid2">
+    <div class="callout ok"><strong>ليه مرحلتين؟</strong> الـ image النهائية صغيرة وأسرع في التحميل، ومفيهاش أدوات البناء فأأمن.</div>
+    <div class="callout ok"><strong>ليه مستخدم عادي؟</strong> لو حد اخترق التطبيق، مش هيبقى معاه صلاحيات كاملة على الصندوق.</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="layers">
+  <h2><span class="n">5</span>الطبقات (Layers) والكاش</h2>
+  <p>كل سطر في الـ Dockerfile بيعمل <strong>طبقة</strong>، زي طبقات كيكة. Docker بيحفظ كل طبقة. لو طبقة ما اتغيّرتش، بيستخدم النسخة المحفوظة بدل ما يعيد الشغل.</p>
+  <div class="card">
+    <svg viewBox="0 0 800 300" role="img" aria-label="لو غيّرت الكود تتعاد طبقات الكود بس، والمكتبات تفضل من الكاش">
+      <text x="200" y="26" text-anchor="middle" font-size="16" font-weight="700">لما بتغيّر الكود فقط</text>
+      <rect class="green" x="60" y="44" width="280" height="44" rx="8"/><text x="200" y="72" text-anchor="middle" font-size="14">COPY pom.xml (كاش ✓)</text>
+      <rect class="green" x="60" y="94" width="280" height="44" rx="8"/><text x="200" y="122" text-anchor="middle" font-size="14">تنزيل المكتبات (كاش ✓ سريع)</text>
+      <rect class="red" x="60" y="144" width="280" height="44" rx="8"/><text x="200" y="172" text-anchor="middle" font-size="14">COPY src (اتغيّر ✗)</text>
+      <rect class="red" x="60" y="194" width="280" height="44" rx="8"/><text x="200" y="222" text-anchor="middle" font-size="14">بناء الـ jar (يتعاد ✗)</text>
+      <text x="200" y="270" text-anchor="middle" font-size="13" class="muted">الـ build بياخد ثواني</text>
+
+      <text x="600" y="26" text-anchor="middle" font-size="16" font-weight="700">لما بتغيّر pom.xml</text>
+      <rect class="red" x="460" y="44" width="280" height="44" rx="8"/><text x="600" y="72" text-anchor="middle" font-size="14">COPY pom.xml (اتغيّر ✗)</text>
+      <rect class="red" x="460" y="94" width="280" height="44" rx="8"/><text x="600" y="122" text-anchor="middle" font-size="14">تنزيل المكتبات (يتعاد ✗)</text>
+      <rect class="red" x="460" y="144" width="280" height="44" rx="8"/><text x="600" y="172" text-anchor="middle" font-size="14">COPY src (يتعاد ✗)</text>
+      <rect class="red" x="460" y="194" width="280" height="44" rx="8"/><text x="600" y="222" text-anchor="middle" font-size="14">بناء الـ jar (يتعاد ✗)</text>
+      <text x="600" y="270" text-anchor="middle" font-size="13" class="muted">الـ build أبطأ</text>
+    </svg>
+  </div>
+  <div class="callout">عشان كده في الـ Dockerfile ننسخ <code>pom.xml</code> <strong>قبل</strong> <code>src</code>: المكتبات بتتغيّر نادرًا، والكود كل يوم. الترتيب ده بيوفّر دقايق في كل deploy.</div>
+</section>
+
+<!-- 6 -->
+<section id="vm">
+  <h2><span class="n">6</span>الـ Container مش Virtual Machine</h2>
+  <div class="card">
+    <svg viewBox="0 0 800 300" role="img" aria-label="مقارنة بين VM وContainer">
+      <text x="200" y="24" text-anchor="middle" font-size="17" font-weight="700">Virtual Machine</text>
+      <rect class="box" x="40" y="40" width="320" height="30" rx="6"/><text x="200" y="61" text-anchor="middle" font-size="13">الجهاز الفعلي</text>
+      <rect class="box" x="40" y="76" width="320" height="30" rx="6"/><text x="200" y="97" text-anchor="middle" font-size="13">Hypervisor</text>
+      <rect class="red" x="40" y="112" width="100" height="120" rx="8"/><text x="90" y="138" text-anchor="middle" font-size="12">نظام تشغيل كامل</text><text x="90" y="160" text-anchor="middle" font-size="12">+ تطبيق</text>
+      <rect class="red" x="150" y="112" width="100" height="120" rx="8"/><text x="200" y="138" text-anchor="middle" font-size="12">نظام تشغيل كامل</text><text x="200" y="160" text-anchor="middle" font-size="12">+ تطبيق</text>
+      <rect class="red" x="260" y="112" width="100" height="120" rx="8"/><text x="310" y="138" text-anchor="middle" font-size="12">نظام تشغيل كامل</text><text x="310" y="160" text-anchor="middle" font-size="12">+ تطبيق</text>
+      <text x="200" y="262" text-anchor="middle" font-size="13" class="muted">تقيل: GBs وبياخد دقايق يشتغل</text>
+
+      <text x="600" y="24" text-anchor="middle" font-size="17" font-weight="700">Containers</text>
+      <rect class="box" x="440" y="40" width="320" height="30" rx="6"/><text x="600" y="61" text-anchor="middle" font-size="13">الجهاز الفعلي</text>
+      <rect class="box" x="440" y="76" width="320" height="30" rx="6"/><text x="600" y="97" text-anchor="middle" font-size="13">نظام التشغيل + Docker (مشترك)</text>
+      <rect class="green" x="440" y="112" width="100" height="70" rx="8"/><text x="490" y="152" text-anchor="middle" font-size="12">تطبيق 1</text>
+      <rect class="green" x="550" y="112" width="100" height="70" rx="8"/><text x="600" y="152" text-anchor="middle" font-size="12">تطبيق 2</text>
+      <rect class="green" x="660" y="112" width="100" height="70" rx="8"/><text x="710" y="152" text-anchor="middle" font-size="12">تطبيق 3</text>
+      <text x="600" y="212" text-anchor="middle" font-size="13" class="muted">خفيف: MBs وبيشتغل في ثواني</text>
+    </svg>
+  </div>
+  <p>الـ Container بيشارك نظام تشغيل الجهاز، وبياخد بس اللي يحتاجه التطبيق. ده سبب إن الباك اند عندنا يشتغل على 512 MB RAM.</p>
+</section>
+
+<!-- 7 -->
+<section id="compose">
+  <h2><span class="n">7</span>Docker Compose: أكتر من Container مع بعض</h2>
+  <p>عندنا خدمتين محتاجين بعض: الباك اند والداتابيز. بدل ما تشغّل كل واحد بأمر طويل، بتكتبهم في ملف <code>compose.yaml</code> وتشغّلهم بأمر واحد.</p>
+<pre><span class="kw">services</span>:
+  <span class="kw">db</span>:
+    image: postgres:18
+    environment: { POSTGRES_DB: angularlab, ... }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [angularlab-db:/var/lib/postgresql]  <span class="cm"># يحفظ البيانات</span></pre>
+  <div class="card">
+    <svg viewBox="0 0 800 230" role="img" aria-label="على جهازك: Compose يشغّل Postgres، وعلى Render: Neon بدل Postgres المحلي">
+      <rect class="brass" x="20" y="20" width="360" height="190" rx="16"/>
+      <text x="200" y="48" text-anchor="middle" font-size="16" font-weight="700">على جهازك (Compose)</text>
+      <rect class="box" x="50" y="72" width="140" height="80" rx="10"/><text x="120" y="106" text-anchor="middle" font-size="14">الباك اند</text><text x="120" y="128" text-anchor="middle" font-size="12" class="muted">./mvnw spring-boot:run</text>
+      <rect class="blue" x="210" y="72" width="140" height="80" rx="10"/><text x="280" y="106" text-anchor="middle" font-size="14">Postgres</text><text x="280" y="128" text-anchor="middle" font-size="12" class="muted">container</text>
+      <path class="line flow" d="M190 112 H210"/>
+      <text x="200" y="186" text-anchor="middle" font-size="13" class="muted">للتطوير والاختبار</text>
+
+      <rect class="green" x="420" y="20" width="360" height="190" rx="16"/>
+      <text x="600" y="48" text-anchor="middle" font-size="16" font-weight="700">في الإنتاج</text>
+      <rect class="box" x="450" y="72" width="140" height="80" rx="10"/><text x="520" y="106" text-anchor="middle" font-size="14">الباك اند</text><text x="520" y="128" text-anchor="middle" font-size="12" class="muted">Render container</text>
+      <rect class="blue" x="610" y="72" width="140" height="80" rx="10"/><text x="680" y="106" text-anchor="middle" font-size="14">Neon</text><text x="680" y="128" text-anchor="middle" font-size="12" class="muted">خدمة خارجية</text>
+      <path class="line flow" d="M590 112 H610"/>
+      <text x="600" y="186" text-anchor="middle" font-size="13" class="muted">الداتابيز مش في Container</text>
+    </svg>
+  </div>
+  <div class="callout">الـ Compose عندنا للتطوير المحلي بس. في الإنتاج الداتابيز على Neon، فمفيش Compose على Render.</div>
+</section>
+
+<!-- 8 -->
+<section id="render">
+  <h2><span class="n">8</span>إيه اللي بيحصل لما تعمل Deploy على Render</h2>
+  <div class="card">
+    <svg viewBox="0 0 820 190" role="img" aria-label="من git push إلى الخدمة الشغالة">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+      <rect class="box" x="10" y="60" width="130" height="70" rx="10"/><text x="75" y="90" text-anchor="middle" font-size="14">git push</text><text x="75" y="112" text-anchor="middle" font-size="12" class="muted">main</text>
+      <path class="line" d="M140 95 H160" marker-end="url(#a2)"/>
+      <rect class="box" x="160" y="60" width="130" height="70" rx="10"/><text x="225" y="90" text-anchor="middle" font-size="14">GitHub</text><text x="225" y="112" text-anchor="middle" font-size="12" class="muted">الكود</text>
+      <path class="line" d="M290 95 H310" marker-end="url(#a2)"/>
+      <rect class="brass" x="310" y="60" width="130" height="70" rx="10"/><text x="375" y="90" text-anchor="middle" font-size="14">Render build</text><text x="375" y="112" text-anchor="middle" font-size="12" class="muted">Dockerfile ← Image</text>
+      <path class="line" d="M440 95 H460" marker-end="url(#a2)"/>
+      <rect class="blue" x="460" y="60" width="130" height="70" rx="10"/><text x="525" y="90" text-anchor="middle" font-size="14">Container</text><text x="525" y="112" text-anchor="middle" font-size="12" class="muted">يشتغل + env vars</text>
+      <path class="line" d="M590 95 H610" marker-end="url(#a2)"/>
+      <rect class="green" x="610" y="60" width="130" height="70" rx="10"/><text x="675" y="90" text-anchor="middle" font-size="14">Health Check</text><text x="675" y="112" text-anchor="middle" font-size="12" class="muted">UP ← Live ✓</text>
+    </svg>
+  </div>
+  <ol class="steps">
+    <li>Render بيسحب الكود من GitHub ويدخل فولدر <code>server</code>.</li>
+    <li>بيقرا الـ Dockerfile ويبني الـ image (Maven بيشتغل جواها).</li>
+    <li>بيشغّل Container منها، ويحقن المتغيرات (<code>DATABASE_URL</code> وغيرها) من إعداداتك.</li>
+    <li>التطبيق بيشتغل، وFlyway بيعمل الجداول في Neon.</li>
+    <li>Render بيسأل <code>/actuator/health</code>. لو رد UP، الخدمة تبقى Live ويدّيك اللينك.</li>
+  </ol>
+  <table class="tbl">
+    <tr><th>الحقل في Render</th><th>معناه</th></tr>
+    <tr><td>Root Directory = <code>server</code></td><td>الفولدر اللي فيه الباك اند جوه الريبو</td></tr>
+    <tr><td>Dockerfile Path</td><td>مكان الوصفة بالنسبة لجذر الريبو</td></tr>
+    <tr><td>Docker Build Context</td><td>الفولدر اللي Docker يشوف ملفاته وقت الـ build (لازم فيه <code>pom.xml</code> و<code>src</code>)</td></tr>
+    <tr><td>Environment Variables</td><td>الإعدادات السرية، بتتحقن وقت التشغيل مش وقت البناء</td></tr>
+    <tr><td>Health Check Path</td><td>العنوان اللي Render بيسأل منه "إنت شغّال؟"</td></tr>
+  </table>
+  <div class="callout warn"><strong>مهم:</strong> الباسوردات ما بتتكتبش في الـ Dockerfile ولا في الكود أبدًا. لأن الـ image ممكن تتنقل وتتشارك. مكانها المتغيرات في Render.</div>
+</section>
+
+<!-- 9 -->
+<section id="cmds">
+  <h2><span class="n">9</span>أوامر Docker المهمة</h2>
+<pre><span class="cm"># ابني image من الـ Dockerfile اللي في الفولدر الحالي</span>
+docker build -t angular-lab-server .
+
+<span class="cm"># شغّل container منها</span>
+docker run --rm -p 8080:8080 \
+  -e DATABASE_URL=... -e DATABASE_USER=... -e DATABASE_PASSWORD=... \
+  angular-lab-server
+
+<span class="cm"># اعرض الـ containers الشغّالة / كلها</span>
+docker ps
+docker ps -a
+
+<span class="cm"># شوف الـ logs / وقّف container</span>
+docker logs -f &lt;id&gt;
+docker stop &lt;id&gt;
+
+<span class="cm"># Compose: شغّل / وقّف كل الخدمات</span>
+docker compose up -d
+docker compose down</pre>
+  <table class="tbl">
+    <tr><th>الجزء</th><th>معناه</th></tr>
+    <tr><td><code>-t name</code></td><td>اسم للـ image</td></tr>
+    <tr><td><code>-p 8080:8080</code></td><td>اربط بورت جهازك ببورت الـ container</td></tr>
+    <tr><td><code>-e KEY=value</code></td><td>مرّر متغير بيئة</td></tr>
+    <tr><td><code>--rm</code></td><td>امسح الـ container لما يقف</td></tr>
+    <tr><td><code>-d</code></td><td>شغّله في الخلفية</td></tr>
+  </table>
+</section>
+
+<!-- 10 -->
+<section id="faq">
+  <h2><span class="n">10</span>أسئلة وأخطاء شائعة</h2>
+  <details><summary>لو مسحت الـ container، البيانات بتروح؟</summary><p>أيوه. الـ container مؤقت. عشان كده الداتابيز بيبقى ليها <strong>volume</strong> (في Compose) أو خدمة خارجية زي Neon. التطبيق نفسه ما بيخزّنش حاجة جواه.</p></details>
+  <details><summary>الفرق بين Image وContainer تاني؟</summary><p>Image = القالب الثابت. Container = نسخة شغّالة منه. زي الكلاس والـ object في البرمجة.</p></details>
+  <details><summary>ليه الـ build قال "pom.xml not found"؟</summary><p>الـ Build Context غلط. Docker مش شايف فولدر <code>server</code>. لازم الـ context يشاور على فولدر فيه <code>pom.xml</code>.</p></details>
+  <details><summary>ليه الفرونت ما بيستخدمش Docker؟</summary><p>الفرونت بعد الـ build مجرد ملفات ثابتة (HTML/JS/CSS). Vercel بيقدّمها مباشرة من غير تشغيل برنامج، فمفيش حاجة تتغلّف.</p></details>
+  <details><summary>هل لازم أثبّت Docker عندي؟</summary><p>للتجريب المحلي (compose وbuild) أيوه. للنشر على Render لأ، هو بيبني على جهازه.</p></details>
+  <details><summary>إزاي أنقل الباك اند من Render لمكان تاني؟</summary><p>أي مكان بيشغّل Docker (Fly.io، Railway، سيرفر VPS) يقدر يبني نفس الـ Dockerfile. تنقل المتغيرات وتغيّر لينك Vercel.</p></details>
+</section>
+
+<section style="margin-top:56px">
+  <div class="summary-box">
+    <h2 style="margin-top:0">الخلاصة</h2>
+    <ul style="margin:8px 0; padding-inline-start:22px">
+      <li><strong>Docker</strong> بيغلّف التطبيق مع كل اللي محتاجه في صندوق بيشتغل في أي مكان.</li>
+      <li><strong>Dockerfile</strong> (وصفة) ← <strong>build</strong> ← <strong>Image</strong> (صندوق جاهز) ← <strong>run</strong> ← <strong>Container</strong> (شغّال).</li>
+      <li>أثناء الـ build: Maven بينزّل المكتبات ويبني <code>app.jar</code>، وده اللي بيتحط في الـ image النهائية.</li>
+      <li>Multi-stage بيخلّي الـ image خفيفة، وترتيب الأسطر بيستفيد من الكاش.</li>
+      <li>على Render: ربط الريبو، بناء، تشغيل بالمتغيرات، فحص الصحة، ثم Live.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('theme');
+  var root = document.documentElement;
+  var modes = ['auto', 'light', 'dark'];
+  var labels = { auto: 'الوضع: تلقائي', light: 'الوضع: فاتح', dark: 'الوضع: داكن' };
+  var i = 0;
+  function apply() {
+    if (modes[i] === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', modes[i]);
+    btn.textContent = labels[modes[i]];
+  }
+  btn.addEventListener('click', function () { i = (i + 1) % modes.length; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

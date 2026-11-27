@@ -105,7 +105,7 @@ A section is marked done only when the learner presses Next or Quiz in the playe
 5. **No SEO plumbing.** There is no SSR or prerendering, `sitemap.xml` is maintained by hand (37 URLs), and every page shares one static description. (Phase 5.)
 6. **Quiz answers in the bundle.** This is acceptable for self-study, but it matters for Phase 8: the final exam must be graded on the server.
 7. **zone.js is still on** in a signals-first Angular 22 app whose lessons teach zoneless/OnPush. This looks like a deliberate choice, but it is undocumented.
-8. **Hard-coded EmailJS IDs** in `feedback.service.ts`. Move them to environment config when the backend arrives (Phase 3).
+8. **Hard-coded EmailJS IDs** in `feedback.service.ts`. Still there after Phase 3. They are public client IDs, so this is tidiness, not a leak.
 9. **Demo data in `src/assets/products.ts`.** It is a TypeScript module, bundled, not a served asset.
 10. **Tailwind 3.4.** Tailwind 4 exists. An upgrade is out of scope for every phase unless decided separately.
 11. **About 30 local branches** (`claude/*` and others) left over from earlier work. Worth pruning once their content is confirmed merged.
@@ -133,7 +133,7 @@ The order is deliberate: quick wins first, then the backend that the editor depe
 - **Done when:** each item is checked on desktop and at 390 px, with no regressions in navigation or progress.
 
 ### Phase 3 — Backend and database
-- **Status:** in progress on `phase-3/backend`. Done and tested locally: the `/server` API (accounts, session cookie with CSRF, idempotent progress API, merge), and in the app the sign-in/create-account page, the navbar account menu, the guest-first "save your progress" prompt, and the sync that merges a guest's `localStorage` into the account on sign-in. Not done: deploying to Neon and Render, and the `/api` rewrite in `vercel.json` (it needs the deployed server URL).
+- **Status:** done (Nov 2026). Live: frontend on Vercel, the `/server` API on Render (free, Frankfurt), PostgreSQL 18 on Neon (Frankfurt). Vercel rewrites `/api/*` to Render, so the session cookie stays first-party. Register, sign-in and progress sync were checked on the live site. Sign-in is rate limited per email and per address, and the sign-in form explains the wait while the free server wakes up. Server: 22 tests; frontend: 756 tests.
 - **Decisions made:** the backend lives in `/server` in this repository. Auth is a session cookie with an `/api` proxy on the frontend's own domain, because the cookie must be first-party. Guests can use everything; an account is offered after the first finished section and is required only for features that need one (the exam certificate and server-saved code).
 - **Verified versions (Nov 2026):** Spring Boot 4.2.0, Java 25, PostgreSQL 18 (Neon's default).
 - **Stack:** Spring Boot (latest stable; 4.x needs Java 17+, verify at spring.io), Spring Web, Data JPA, Security, PostgreSQL (managed free tier such as Neon or Supabase).
@@ -145,6 +145,7 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - On first login, merge the existing `localStorage` progress into the account. After that the server is the source of truth.
   - Secrets in environment variables, and a README covering local run and deploy.
 - **Done when:** register and login work from the app, progress follows the user across devices, old local progress is kept, and API failures are handled in the UI.
+- **Left for later:** Google sign-in, email verification and password reset (both need an email sender), and recent-activity sync.
 
 ### Phase 4 — Code editor and personal project
 - **Gate 0:** a proof of concept of a real multi-file Angular compile and preview in an isolated sandbox (WebContainers or a server-side build). The licensing and cost decision waits for explicit approval. No paid plan is accepted inside the PoC.

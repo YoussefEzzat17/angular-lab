@@ -11,6 +11,18 @@
         ],
         "createdAt": "2026-10-24T17:12:47.498Z",
         "reason": "model triage: <img> uses an Angular [src] binding to product.imageUrl, which the static scan reads as missing src"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "tahoma",
+        "createdAt": "2026-11-27T14:41:01.495Z",
+        "reason": "standalone Docker explainer doc, not app UI; system Arabic fallback stack, assistant decided"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "sf mono",
+        "createdAt": "2026-11-27T14:41:01.513Z",
+        "reason": "standalone Docker explainer doc, not app UI; system monospace stack, assistant decided"
       }
     ]
   }
