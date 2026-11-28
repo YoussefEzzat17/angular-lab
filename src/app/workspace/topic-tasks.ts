@@ -8,6 +8,7 @@ export type { TaskCheck, TopicTask } from './task-kit';
 import { DATA_TASKS } from './topic-tasks-data';
 import { NAV_TASKS } from './topic-tasks-nav';
 import { PERFORMANCE_TASKS } from './topic-tasks-performance';
+import { ADVANCED_TASKS, QUALITY_TASKS } from './topic-tasks-quality';
 
 /** The tasks, by lesson. Together they build one project: a small task board. */
 const FUNDAMENTALS_TASKS: Partial<Record<TopicId, TopicTask>> = {
@@ -562,6 +563,8 @@ export const TOPIC_TASKS: Partial<Record<TopicId, TopicTask>> = {
   ...NAV_TASKS,
   ...DATA_TASKS,
   ...PERFORMANCE_TASKS,
+  ...QUALITY_TASKS,
+  ...ADVANCED_TASKS,
 };
 
 export function taskFor(topicId: TopicId): TopicTask | undefined {
