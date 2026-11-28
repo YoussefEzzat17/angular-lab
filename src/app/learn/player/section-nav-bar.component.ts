@@ -1,4 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+
+import { LanguageService } from '../../core/i18n/language.service';
+import { translator } from '../../core/i18n/translator';
+import { lessonEn } from './lesson.en';
 
 export interface SectionNavItem {
   id: string;
@@ -18,15 +22,15 @@ export interface SectionNavItem {
   host: { class: 'sticky bottom-0 z-20 block' },
   template: `
     <nav class="border-t border-stone-800 bg-stone-950/95 pb-2 backdrop-blur lg:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-         aria-label="Section navigation">
+         [attr.aria-label]="tr('sectionNav.aria')">
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-6 sm:py-3">
 
         <!-- Previous -->
         @if (prevSection(); as prev) {
           <button type="button" (click)="go.emit(prev.id)"
             class="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-700 px-3 py-2 text-sm font-semibold text-stone-300 transition hover:bg-stone-800 sm:px-4">
-            <span>←</span>
-            <span class="hidden sm:inline max-w-[100px] truncate">{{ prev.title }}</span>
+            <span class="inline-block rtl:-scale-x-100">←</span>
+            <span class="hidden sm:inline max-w-[100px] truncate"><bdi [attr.lang]="language.englishOnly()">{{ prev.title }}</bdi></span>
           </button>
         } @else {
           <div class="w-10 sm:w-24"></div>
@@ -34,12 +38,12 @@ export interface SectionNavItem {
 
         <!-- Dots -->
         <div class="flex items-center" role="group"
-             [attr.aria-label]="'Section ' + (currentIndex() + 1) + ' of ' + sections().length">
+             [attr.aria-label]="tr('player.sectionOf', { number: currentIndex() + 1, count: sections().length })">
           @for (s of sections(); track s.id; let i = $index) {
             <button
               type="button"
               (click)="go.emit(s.id)"
-              [attr.aria-label]="'Section ' + (i + 1) + ': ' + s.title"
+              [attr.aria-label]="tr('sectionNav.dot', { number: i + 1, title: s.title })"
               [attr.aria-current]="s.id === currentSectionId() ? 'step' : null"
               class="group grid h-11 w-6 place-items-center rounded-full"
             >
@@ -59,15 +63,15 @@ export interface SectionNavItem {
         @if (isLastSection()) {
           <button type="button" (click)="goQuiz.emit()"
             class="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gold-solid px-3 py-2 text-sm font-semibold text-white transition hover:bg-gold-solid-hover sm:px-4">
-            <span class="hidden sm:inline">Take the Quiz</span>
-            <span class="sm:hidden">Quiz</span>
-            <span>→</span>
+            <span class="hidden sm:inline">{{ tr('sectionNav.takeQuiz') }}</span>
+            <span class="sm:hidden">{{ tr('player.quiz') }}</span>
+            <span class="inline-block rtl:-scale-x-100">→</span>
           </button>
         } @else if (nextSection(); as next) {
           <button type="button" (click)="completeAndGo.emit(next.id)"
             class="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gold-solid px-3 py-2 text-sm font-semibold text-white transition hover:bg-gold-solid-hover sm:px-4">
-            <span class="hidden sm:inline max-w-[100px] truncate">{{ next.title }}</span>
-            <span>→</span>
+            <span class="hidden sm:inline max-w-[100px] truncate"><bdi [attr.lang]="language.englishOnly()">{{ next.title }}</bdi></span>
+            <span class="inline-block rtl:-scale-x-100">→</span>
           </button>
         } @else {
           <div class="w-10 sm:w-24"></div>
@@ -82,6 +86,9 @@ export class SectionNavBarComponent {
   readonly go = output<string>();
   readonly completeAndGo = output<string>();
   readonly goQuiz = output<void>();
+
+  protected readonly language = inject(LanguageService);
+  protected readonly tr = translator('lesson', lessonEn);
 
   protected readonly currentIndex = () => this.sections().findIndex((s) => s.id === this.currentSectionId());
   protected readonly prevSection = (): SectionNavItem | null => {

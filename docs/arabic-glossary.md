@@ -140,3 +140,29 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | Faster, leaner apps | تطبيقات أسرع وأخف |
 | Test, protect and polish your app | اختبر تطبيقك واحمِه وحسّنه |
 | Tools for bigger, real-world apps | أدوات لتطبيقات أكبر وحقيقية |
+
+## Lesson player
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Section N of M | القسم N من M | no |
+| ~N min | حوالي N دقيقة (with the six plural forms) | no |
+| Save for later | احفظ لوقت لاحق | no |
+| Saved (button state) | محفوظ | no |
+| Lesson sections | أقسام الدرس | no |
+| done (screen-reader suffix) | مكتمل | no |
+| New (badge) | جديد | no |
+| optional | اختياري (اختيارية when it describes "ابنِها بنفسك") | no |
+| locked | مقفل | no |
+| Finish N more sections to unlock the quiz | أنهِ N أقسام أخرى لتفتح الاختبار (with the six plural forms) | no |
+| Ready to write it yourself? | جاهز لتكتبها بنفسك؟ | no |
+| practice (the in-lesson exercise) | التمرين | no |
+| code | الكود | no |
+| project | مشروع | no |
+| Section marked as done. | اكتمل القسم. | no |
+| Added to / Removed from Saved Topics | أُضيف إلى / أُزيل من الدروس المحفوظة | no |
+| The quiz is locked | الاختبار مقفل | no |
+| Section navigation | التنقل بين الأقسام | no |
+| Take the Quiz | ابدأ الاختبار | no |
+| ← / → (previous / next) | — | arrows flip in right-to-left so they point the way the reader moves |
+| Section and lesson titles | — | yes for now (lesson content; marked `lang="en"` inside an isolate) |
