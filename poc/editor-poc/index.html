@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Gate 0: in-browser Angular compile</title>
+<style>
+  body { font: 14px system-ui; margin: 24px; max-width: 980px }
+  table { border-collapse: collapse; width: 100% } td, th { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top }
+  .pass { background: #dff3e4 } .fail { background: #f7d9d4 } pre { white-space: pre-wrap; margin: 0; font-size: 12px }
+</style></head>
+<body>
+<h1>Gate 0: compile and run Angular 22 in the browser, no CLI</h1>
+<p id="status">running…</p>
+<table id="out"><thead><tr><th>Test</th><th>Result</th><th>Details</th><th>ms</th></tr></thead><tbody></tbody></table>
+<script>
+// A fresh host name per run: each one is its own site, so a killed runaway loop cannot stall the next run.
+let runs = 0;
+const runnerUrl = () => `http://run${++runs}.localhost:${location.port}/runner.html`;
+const MAIN = `import { bootstrapApplication } from '@angular/platform-browser';\nimport { App } from './app';\nbootstrapApplication(App).catch((e) => console.error(String(e)));\n`;
+const MAIN_ROUTER = (extra = '') => `import { bootstrapApplication } from '@angular/platform-browser';\nimport { provideRouter, withHashLocation } from '@angular/router';\nimport { App } from './app';\nimport { routes } from './routes';\nbootstrapApplication(App, { providers: [provideRouter(routes, withHashLocation())] }).catch((e) => console.error(String(e)));\n`;
+
+const TESTS = [
+  { name: '1. signal input / output / model across two files', files: {
+      'main.ts': MAIN,
+      'counter.ts': `import { Component, input, output, model } from '@angular/core';
+@Component({ selector: 'app-counter', template: \`<button id="inc" (click)="bump()">+</button><button id="reset" (click)="reset.emit()">reset</button><span id="v">{{ label() }}: {{ value() }}</span>\` })
+export class Counter {
+  label = input.required<string>();
+  step = input(1);
+  value = model(0);
+  reset = output<void>();
+  bump() { this.value.update((v) => v + this.step()); }
+}`,
+      'app.ts': `import { Component, signal } from '@angular/core';
+import { Counter } from './counter';
+@Component({ selector: 'app-root', imports: [Counter], template: \`<app-counter label="Clicks" [step]="2" [(value)]="total" (reset)="total.set(0)" /><p id="t">Total={{ total() }}</p>\` })
+export class App { total = signal(0); }` },
+    steps: [{ click: '#inc' }, { click: '#inc' }, { click: '#reset' }],
+    expect: [['Clicks: 0', 'Total=0'], ['Clicks: 2', 'Total=2'], ['Clicks: 4', 'Total=4'], ['Clicks: 0', 'Total=0']] },
+
+  { name: '2. service + DI + @for/@if + pipes (3 files)', files: {
+      'main.ts': MAIN,
+      'todo.service.ts': `import { Injectable, signal, computed } from '@angular/core';
+@Injectable({ providedIn: 'root' })
+export class TodoService { items = signal<string[]>(['learn', 'build']); count = computed(() => this.items().length); add(t: string) { this.items.update((l) => [...l, t]); } }`,
+      'app.ts': `import { Component, inject } from '@angular/core';
+import { UpperCasePipe } from '@angular/common';
+import { TodoService } from './todo.service';
+@Component({ selector: 'app-root', imports: [UpperCasePipe], template: \`<ul>@for (t of svc.items(); track t) {<li>{{ t | uppercase }}</li>}</ul>@if (svc.count() > 2) {<p>many</p>} @else {<p>few</p>}<button id="add" (click)="svc.add('ship')">add</button>\` })
+export class App { svc = inject(TodoService); }` },
+    steps: [{ click: '#add' }],
+    expect: [['LEARN', 'BUILD', 'few'], ['SHIP', 'many']] },
+
+  { name: '3. router with lazy loadComponent (dynamic import of a learner file)', files: {
+      'main.ts': MAIN_ROUTER(),
+      'routes.ts': `import { Routes } from '@angular/router';\nexport const routes: Routes = [{ path: '', component: (await import('./home')).Home }, { path: 'about', loadComponent: () => import('./about').then((m) => m.About) }];`.replace("component: (await import('./home')).Home", "loadComponent: () => import('./home').then((m) => m.Home)"),
+      'home.ts': `import { Component } from '@angular/core';\n@Component({ selector: 'app-home', template: '<h2>Home page</h2>' })\nexport class Home {}`,
+      'about.ts': `import { Component } from '@angular/core';\n@Component({ selector: 'app-about', template: '<h2>About page</h2>' })\nexport class About {}`,
+      'app.ts': `import { Component } from '@angular/core';\nimport { RouterLink, RouterOutlet } from '@angular/router';\n@Component({ selector: 'app-root', imports: [RouterLink, RouterOutlet], template: \`<a id="go" routerLink="/about">go</a><router-outlet />\` })\nexport class App {}` },
+    steps: [{ click: '#go', wait: 400 }],
+    expect: [['Home page'], ['About page']] },
+
+  { name: '4. reactive forms + validation', files: {
+      'main.ts': MAIN,
+      'app.ts': `import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+@Component({ selector: 'app-root', imports: [ReactiveFormsModule], template: \`<input id="n" [formControl]="name" /><p>{{ name.valid ? 'valid' : 'required' }}</p>\` })
+export class App { name = new FormControl('', Validators.required); }` },
+    steps: [{ type: { sel: '#n', value: 'Ann' } }],
+    expect: [['required'], ['valid']] },
+
+  { name: '5. @defer on timer', files: {
+      'main.ts': MAIN,
+      'app.ts': `import { Component } from '@angular/core';
+@Component({ selector: 'app-root', template: \`@defer (on timer(300ms)) {<p>Loaded</p>} @placeholder {<p>Waiting</p>}\` })
+export class App {}` },
+    steps: [{ wait: 600 }],
+    expect: [['Waiting'], ['Loaded']] },
+
+  { name: '6. signal queries: viewChild() + computed', files: {
+      'main.ts': MAIN,
+      'app.ts': `import { Component, computed, viewChild, ElementRef } from '@angular/core';
+@Component({ selector: 'app-root', template: \`<div #box></div><p>found={{ found() }}</p>\` })
+export class App { box = viewChild<ElementRef<HTMLElement>>('box'); found = computed(() => !!this.box()); }` },
+    expect: [['found=true']] },
+
+  { name: '7. console.log from learner code is captured', files: {
+      'main.ts': `console.log('hello from learner');\n` + MAIN,
+      'app.ts': `import { Component } from '@angular/core';\n@Component({ selector: 'app-root', template: 'ok' })\nexport class App {}` },
+    expect: [['ok']], expectLog: 'hello from learner' },
+
+  { name: '8. a TypeScript syntax error is reported, not hung', files: {
+      'main.ts': MAIN, 'app.ts': `export class App { oops = ; }` },
+    expectError: true },
+
+  { name: '9. a template runtime error is reported', files: {
+      'main.ts': MAIN,
+      'app.ts': `import { Component } from '@angular/core';\n@Component({ selector: 'app-root', template: '{{ missing.value }}' })\nexport class App { missing: any = null; }` },
+    expectLog: 'value' },
+
+  { name: '10. an infinite loop is killed and the page stays responsive', files: {
+      'main.ts': `while (true) {}\n`, 'app.ts': `export class App {}` },
+    killAfter: 2500, expectKilled: true, heartbeat: true },
+
+  { name: '11. learner code cannot reach the app page (cookies/DOM)', files: {
+      'main.ts': MAIN,
+      'app.ts': `import { Component } from '@angular/core';
+let out = 'reached';
+try { out = 'reached:' + parent.document.cookie; } catch { out = 'blocked'; }
+@Component({ selector: 'app-root', template: out })
+export class App {}` },
+    expect: [['blocked']] },
+];
+
+const rows = document.querySelector('tbody');
+const results = [];
+function runOne(t) {
+  return new Promise((resolve) => {
+    const started = performance.now();
+    const iframe = document.createElement('iframe');
+    iframe.src = runnerUrl(); iframe.style.cssText = 'width:300px;height:100px;position:fixed;left:-2000px';
+    const logs = []; let error = null, done = null, finished = false;
+    let beat = 0, maxGap = 0, last = performance.now(), timer;
+    if (t.heartbeat) timer = setInterval(() => { const n = performance.now(); maxGap = Math.max(maxGap, n - last); last = n; beat++; }, 50);
+    const finish = (extra) => {
+      if (finished) return; finished = true; clearInterval(timer); clearTimeout(killer); removeEventListener('message', onMsg); iframe.remove();
+      resolve({ logs, error, done, maxGap, beat, ms: Math.round(performance.now() - started), ...extra });
+    };
+    const killer = setTimeout(() => finish({ killed: true }), t.killAfter ?? 20000);
+    const onMsg = (e) => {
+      if (e.source !== iframe.contentWindow) return;
+      const m = e.data;
+      if (m.type === 'ready') iframe.contentWindow.postMessage({ type: 'run', files: t.files, entry: 'main.ts', steps: t.steps }, '*');
+      else if (m.type === 'log') logs.push(m.text);
+      else if (m.type === 'error') { error = error ?? m.message; if (!t.expectLog) setTimeout(() => finish(), 800); }
+      else if (m.type === 'done') { done = m; setTimeout(() => finish(), t.expectLog ? 300 : 0); }
+    };
+    addEventListener('message', onMsg);
+    document.body.append(iframe);
+  });
+}
+function judge(t, r) {
+  const why = [];
+  if (t.expectKilled) { if (!r.killed) why.push('was not killed'); if (r.maxGap > 600) why.push(`page froze ${Math.round(r.maxGap)}ms`); return { ok: !why.length, text: why.join('; ') || `killed after ${t.killAfter}ms, page heartbeat max gap ${Math.round(r.maxGap)}ms (${r.beat} beats)` }; }
+  if (t.expectError) return { ok: !!r.error, text: r.error ? 'reported: ' + r.error.slice(0, 160) : 'no error reported' };
+  if (r.killed) return { ok: false, text: 'timed out. error=' + r.error + ' logs=' + r.logs.join('|') };
+  if (t.expect) {
+    if (!r.done) return { ok: false, text: 'no result. error=' + r.error + ' logs=' + r.logs.join('|').slice(0, 300) };
+    t.expect.forEach((subs, i) => subs.forEach((s) => { if (!r.done.snaps[i]?.includes(s)) why.push(`step ${i}: missing "${s}" in "${(r.done.snaps[i] ?? '').replace(/\s+/g, ' ').slice(0, 80)}"`); }));
+  }
+  if (t.expectLog && !r.logs.concat(r.error ?? '').join('|').includes(t.expectLog)) why.push(`log "${t.expectLog}" not seen. logs=${r.logs.join('|').slice(0, 200)}`);
+  const tm = r.done?.timing;
+  return { ok: !why.length, text: why.join('; ') || (tm ? `loadTs ${Math.round(tm.loadTs)} compile ${Math.round(tm.compile)} boot ${Math.round(tm.boot)}` : 'ok') };
+}
+(async () => {
+  for (const t of TESTS) {
+    const r = await runOne(t);
+    const j = judge(t, r);
+    results.push({ name: t.name, ok: j.ok, text: j.text, ms: r.ms });
+    const tr = document.createElement('tr'); tr.className = j.ok ? 'pass' : 'fail';
+    tr.innerHTML = `<td>${t.name}</td><td>${j.ok ? 'PASS' : 'FAIL'}</td><td><pre></pre></td><td>${r.ms}</td>`;
+    tr.querySelector('pre').textContent = j.text; rows.append(tr);
+  }
+  document.getElementById('status').textContent = `done: ${results.filter((r) => r.ok).length}/${results.length} passed`;
+  window.__results = results; window.__done = true;
+})();
+</script></body></html>
