@@ -30,6 +30,13 @@ export const routes: Routes = [
     title: 'Create account',
   },
 
+  // ── Workspace: the learner's own project, with an editor and a live preview. A page of its own, like sign in. ──
+  {
+    path: 'workspace',
+    loadComponent: () => import('./workspace/workspace-page.component').then((m) => m.WorkspacePageComponent),
+    title: 'Workspace',
+  },
+
   // ── Home landing page (navbar + footer, no sidebar) ─────────────────────
   {
     path: '',
