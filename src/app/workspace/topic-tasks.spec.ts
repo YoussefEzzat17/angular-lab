@@ -3,7 +3,7 @@ import { STARTER_PROJECT, ProjectFiles } from './starters';
 import { TASK_TOPIC_IDS } from './task-topics';
 import { TOPIC_TASKS, taskFor } from './topic-tasks';
 
-const ORDER = ['getting-started', 'components', 'binding', 'pipes', 'directives', 'communication'] as const;
+const ORDER = ['getting-started', 'components', 'binding', 'pipes', 'directives', 'communication', 'template-tools', 'content-projection', 'lifecycle'] as const;
 
 /** The project of a learner who opened each task, then wrote that task's solution. */
 function projectAfterSolving(upTo: number): ProjectFiles {

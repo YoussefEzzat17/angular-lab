@@ -87,6 +87,10 @@ export class TaskCard {
 const STYLES_AFTER_DIRECTIVES = STYLES_AFTER_BINDING + `.card.highlight { background: #fffbeb; border-color: #d97706; }
 `;
 
+const STYLES_AFTER_PROJECTION = STYLES_AFTER_DIRECTIVES + `.panel { padding: 14px; border: 1px solid #d6d3d1; border-radius: 14px; }
+.panel h2 { margin: 0 0 10px; font-size: 16px; }
+`;
+
 /** The tasks, by lesson. Together they build one project: a small task board. */
 export const TOPIC_TASKS: Partial<Record<TopicId, TopicTask>> = {
   'getting-started': {
@@ -378,6 +382,256 @@ export class App {
   onToggled(done: boolean) {
     this.finished.update((n) => (done ? n + 1 : n - 1));
   }
+}
+`,
+    },
+  },
+
+  'template-tools': {
+    topicId: 'template-tools',
+    title: 'Tidy the summary',
+    intro: 'The summary below filters the same list twice and repeats its row markup. Name each result once with @let, then define the row once as a template and draw it wherever you need it.',
+    files: ['task-summary.ts', 'app.ts'],
+    checkpoint: {
+      'task-card.ts': CARD_AFTER_BINDING,
+      'app.ts': APP_AFTER_COMPONENTS,
+      'styles.css': STYLES_AFTER_DIRECTIVES,
+      'task-summary.ts': `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-task-summary',
+  template: \`
+    <h2>Summary</h2>
+    <p class="hint">{{ tasks.filter((t) => !t.done).length }} open, {{ tasks.filter((t) => t.done).length }} done</p>
+    @for (task of tasks; track task.id) {
+      <div class="card" [class.done]="task.done">{{ task.title }}</div>
+    }
+    <!-- TODO: keep each filtered list in a variable, and draw every row from one reusable piece of template. -->
+  \`,
+})
+export class TaskSummary {
+  tasks = [
+    { id: 1, title: 'Write the first component', done: true },
+    { id: 2, title: 'Learn pipes', done: false },
+    { id: 3, title: 'Add a directive', done: false },
+  ];
+}
+`,
+    },
+    checks: [
+      { label: 'In task-summary.ts, name a result once with @let: @let open = tasks.filter(...);', passes: (f) => has(f, 'task-summary.ts', /@let\s+\w+\s*=/) },
+      { label: 'Define the row once as a template: <ng-template #row let-task> … </ng-template>', passes: (f) => has(f, 'task-summary.ts', /<ng-template\s+#\w+/) },
+      { label: 'Draw it with ngTemplateOutlet and pass the task as its context', passes: (f) => has(f, 'task-summary.ts', /(\*ngTemplateOutlet|\[ngTemplateOutlet\])\s*=/) && has(f, 'task-summary.ts', /\$implicit/) },
+      { label: 'Import NgTemplateOutlet from @angular/common and add it to imports: [ ]', passes: (f) => has(f, 'task-summary.ts', /import\s*\{[^}]*\bNgTemplateOutlet\b[^}]*\}\s*from\s*'@angular\/common'/) && has(f, 'task-summary.ts', /imports\s*:\s*\[[^\]]*\bNgTemplateOutlet\b/) },
+      { label: 'In app.ts, import TaskSummary and show it with <app-task-summary />', passes: (f) => has(f, 'app.ts', /<app-task-summary\b/) && has(f, 'app.ts', /imports\s*:\s*\[[^\]]*\bTaskSummary\b/) },
+    ],
+    hint: 'A template is drawn with  <ng-container *ngTemplateOutlet="row; context: { $implicit: task }"></ng-container>.  Inside the template, let-task receives the $implicit value. @let works like a const in the template:  @let open = tasks.filter((t) => !t.done);  and it is then read as plain open.',
+    solution: {
+      'task-summary.ts': `import { Component } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+
+@Component({
+  selector: 'app-task-summary',
+  imports: [NgTemplateOutlet],
+  template: \`
+    @let open = tasks.filter((t) => !t.done);
+    @let finished = tasks.filter((t) => t.done);
+    <h2>Summary</h2>
+    <p class="hint">{{ open.length }} open, {{ finished.length }} done</p>
+
+    <ng-template #row let-task>
+      <div class="card" [class.done]="task.done">{{ task.title }}</div>
+    </ng-template>
+
+    @for (task of open; track task.id) {
+      <ng-container *ngTemplateOutlet="row; context: { \$implicit: task }"></ng-container>
+    }
+    @for (task of finished; track task.id) {
+      <ng-container *ngTemplateOutlet="row; context: { \$implicit: task }"></ng-container>
+    }
+  \`,
+})
+export class TaskSummary {
+  tasks = [
+    { id: 1, title: 'Write the first component', done: true },
+    { id: 2, title: 'Learn pipes', done: false },
+    { id: 3, title: 'Add a directive', done: false },
+  ];
+}
+`,
+      'app.ts': `import { Component } from '@angular/core';
+import { TaskSummary } from './task-summary';
+
+@Component({
+  selector: 'app-root',
+  imports: [TaskSummary],
+  template: \`
+    <h1>{{ title }}</h1>
+    <app-task-summary />
+  \`,
+})
+export class App {
+  title = 'Task Board';
+}
+`,
+    },
+  },
+
+  'content-projection': {
+    topicId: 'content-projection',
+    title: 'Build a reusable panel',
+    intro: 'A panel should wrap whatever its parent puts inside it. Let the panel project a title and its content, and use contentChild to notice when no title was given.',
+    files: ['panel.ts', 'app.ts'],
+    checkpoint: {
+      'task-card.ts': CARD_AFTER_BINDING,
+      'app.ts': APP_AFTER_COMPONENTS,
+      'styles.css': STYLES_AFTER_PROJECTION,
+      'panel.ts': `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-panel',
+  template: \`
+    <section class="panel">
+      <p class="hint">TODO: show whatever is placed between the panel's tags.</p>
+    </section>
+  \`,
+})
+export class Panel {}
+`,
+    },
+    checks: [
+      { label: 'In panel.ts, project the main content with a default slot: <ng-content></ng-content>', passes: (f) => has(f, 'panel.ts', /<ng-content\s*(\/>|>\s*<\/ng-content>)/) },
+      { label: 'Add a named slot for the title: <ng-content select="[panel-title]"></ng-content>', passes: (f) => has(f, 'panel.ts', /<ng-content\s+select\s*=\s*"\[[\w-]+\]"/) },
+      { label: 'Add heading = contentChild("heading") to the class', passes: (f) => has(f, 'panel.ts', /\bcontentChild\s*(?:<[^>]*>)?\s*\(\s*['"]\w+['"]/) },
+      { label: 'In app.ts, import Panel and wrap the cards in <app-panel>', passes: (f) => has(f, 'app.ts', /<app-panel\b/) && has(f, 'app.ts', /imports\s*:\s*\[[^\]]*\bPanel\b/) },
+      {
+        label: 'Send a title into the named slot: <h2 panel-title #heading>Today</h2>',
+        passes: (f) => {
+          const slot = /select\s*=\s*"\[([\w-]+)\]"/.exec(f['panel.ts'] ?? '');
+          return !!slot && new RegExp(`<\\w+[^>]*\\b${slot[1]}\\b`).test(f['app.ts'] ?? '');
+        },
+      },
+      {
+        label: 'Give that title the template reference that contentChild asks for',
+        passes: (f) => {
+          const query = /\bcontentChild\s*(?:<[^>]*>)?\s*\(\s*['"](\w+)['"]/.exec(f['panel.ts'] ?? '');
+          return !!query && new RegExp(`#${query[1]}\\b`).test(f['app.ts'] ?? '');
+        },
+      },
+    ],
+    hint: 'Content between <app-panel> and </app-panel> only shows if the panel has an ng-content for it. An element goes to the named slot when it matches the select, for example the attribute panel-title. contentChild("heading") finds the element marked #heading in what was projected; call heading() to read it, and it is undefined when nothing was given.',
+    solution: {
+      'panel.ts': `import { Component, contentChild } from '@angular/core';
+
+@Component({
+  selector: 'app-panel',
+  template: \`
+    <section class="panel">
+      <ng-content select="[panel-title]"></ng-content>
+      @if (!heading()) {
+        <h2>Untitled</h2>
+      }
+      <ng-content></ng-content>
+    </section>
+  \`,
+})
+export class Panel {
+  heading = contentChild('heading');
+}
+`,
+      'app.ts': `import { Component } from '@angular/core';
+import { Panel } from './panel';
+import { TaskCard } from './task-card';
+
+@Component({
+  selector: 'app-root',
+  imports: [Panel, TaskCard],
+  template: \`
+    <h1>{{ title }}</h1>
+    <app-panel>
+      <h2 panel-title #heading>Today</h2>
+      <app-task-card />
+      <app-task-card />
+    </app-panel>
+  \`,
+})
+export class App {
+  title = 'Task Board';
+}
+`,
+    },
+  },
+
+  lifecycle: {
+    topicId: 'lifecycle',
+    title: 'Start and stop a ticker',
+    intro: 'A component is created, lives for a while, and is destroyed. Make a ticker that starts counting when it is created and cleans up after itself when it is removed, then add a button that removes it so you can watch that happen.',
+    files: ['ticker.ts', 'app.ts'],
+    checkpoint: {
+      'task-card.ts': CARD_AFTER_BINDING,
+      'app.ts': APP_AFTER_COMPONENTS,
+      'styles.css': STYLES_AFTER_PROJECTION,
+      'ticker.ts': `import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-ticker',
+  template: \`<p class="hint">Seconds on the board: {{ seconds() }}</p>\`,
+})
+export class Ticker {
+  seconds = signal(0);
+
+  // TODO: start counting when the component is created, and stop when it is removed.
+}
+`,
+    },
+    checks: [
+      { label: 'In ticker.ts, implement OnInit and start a timer in ngOnInit() with setInterval', passes: (f) => has(f, 'ticker.ts', /ngOnInit\s*\(/) && has(f, 'ticker.ts', /\bsetInterval\s*\(/) },
+      { label: 'Make the timer add one to seconds every second: seconds.update(...)', passes: (f) => has(f, 'ticker.ts', /\bseconds\.(update|set)\s*\(/) },
+      { label: 'Clean up in ngOnDestroy() with clearInterval', passes: (f) => has(f, 'ticker.ts', /ngOnDestroy\s*\(/) && has(f, 'ticker.ts', /\bclearInterval\s*\(/) },
+      { label: 'Log a message in ngOnDestroy() so you can see it happen in the console', passes: (f) => /ngOnDestroy\s*\([^)]*\)\s*\{[\s\S]*?console\.log\(/.test(f['ticker.ts'] ?? '') },
+      { label: 'In app.ts, import Ticker and show it with <app-ticker />', passes: (f) => has(f, 'app.ts', /<app-ticker\b/) && has(f, 'app.ts', /imports\s*:\s*\[[^\]]*\bTicker\b/) },
+      { label: 'Wrap it in @if (showTicker()) and add a button that toggles that signal', passes: (f) => has(f, 'app.ts', /@if\s*\([^{]*\{\s*<app-ticker\b/) && has(f, 'app.ts', /<button[^>]*\(click\)/) },
+    ],
+    hint: 'Keep the timer id in a field:  private timer?: ReturnType<typeof setInterval>;  ngOnInit() stores setInterval(...) in it, and ngOnDestroy() calls clearInterval(this.timer). Press the Hide button and read the console panel: the destroy message appears at the moment the component is removed.',
+    solution: {
+      'ticker.ts': `import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-ticker',
+  template: \`<p class="hint">Seconds on the board: {{ seconds() }}</p>\`,
+})
+export class Ticker implements OnInit, OnDestroy {
+  seconds = signal(0);
+  private timer?: ReturnType<typeof setInterval>;
+
+  ngOnInit() {
+    this.timer = setInterval(() => this.seconds.update((n) => n + 1), 1000);
+    console.log('ticker started');
+  }
+
+  ngOnDestroy() {
+    clearInterval(this.timer);
+    console.log('ticker destroyed');
+  }
+}
+`,
+      'app.ts': `import { Component, signal } from '@angular/core';
+import { Ticker } from './ticker';
+
+@Component({
+  selector: 'app-root',
+  imports: [Ticker],
+  template: \`
+    <h1>{{ title }}</h1>
+    <button type="button" (click)="showTicker.set(!showTicker())">{{ showTicker() ? 'Hide' : 'Show' }} ticker</button>
+    @if (showTicker()) {
+      <app-ticker />
+    }
+  \`,
+})
+export class App {
+  title = 'Task Board';
+  showTicker = signal(true);
 }
 `,
     },
