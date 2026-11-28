@@ -121,4 +121,18 @@ describe('CourseSidebarComponent', () => {
     expect(state.collapsed()).toBe(!before);
     state.collapsed.set(before);
   });
+
+  it('draws each group\'s topics as branches of it, and the open lesson\'s steps as one tinted block under its topic', async () => {
+    const { root } = await setup(`/learn/${SIGNALS.id}/${SIGNALS.sections[0].id}`);
+
+    const branch = root.querySelector('[data-testid="curriculum-branch"]')!;
+    expect(branch.className).toContain('border-l');
+    expect(branch.closest('li')!.querySelector('button')!.textContent).toContain(GROUPED_TOPICS.find((g) => g.topics.some((t) => t.id === SIGNALS.id))!.title);
+    expect(branch.querySelectorAll(':scope > li > span[aria-hidden="true"]').length).toBe(branch.querySelectorAll(':scope > li').length);
+
+    const well = root.querySelectorAll('[data-testid="curriculum-sections"]');
+    expect(well.length).toBe(1);
+    expect(well[0].closest('li')!.querySelector(`a[href="/learn/${SIGNALS.id}"]`)).not.toBeNull();
+    expect(well[0].querySelectorAll(':scope > li').length).toBeGreaterThanOrEqual(SIGNALS.sections.length + 1);
+  });
 });

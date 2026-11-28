@@ -39,14 +39,16 @@ import type { TopicId } from '../../core/models/learning.models';
             </button>
 
             @if (isExpanded(group.id)) {
-              <ul [id]="'curriculum-group-' + group.id" class="mt-0.5 space-y-0.5 pb-1">
+              <!-- A line runs down from the group's icon (the icon's centre is 19px in), and each topic hangs off it on a short branch. -->
+              <ul [id]="'curriculum-group-' + group.id" class="ml-[1.1875rem] mt-0.5 space-y-0.5 border-l border-stone-800 pb-1" data-testid="curriculum-branch">
                 @for (topic of group.topics; track topic.id) {
-                  <li>
+                  <li class="relative pl-3.5">
+                    <span aria-hidden="true" class="absolute left-0 top-[22px] w-3 border-t border-stone-800"></span>
                     <a
                       [routerLink]="['/learn', topic.id]"
                       [attr.aria-current]="isCurrentTopic(topic.id) ? (isTopicOverview(topic.id) ? 'page' : 'true') : null"
                       [attr.title]="topic.title"
-                      class="flex min-h-11 items-center gap-2.5 rounded-xl pl-3 pr-2.5 text-sm transition"
+                      class="flex min-h-11 items-center gap-2.5 rounded-xl pl-2 pr-2.5 text-sm transition"
                       [class]="isCurrentTopic(topic.id) ? 'bg-gold-500/10 text-gold-300' : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'"
                     >
                       <app-topic-status-icon [status]="topic.status" [fraction]="sectionFraction(topic.id)" />
@@ -56,7 +58,8 @@ import type { TopicId } from '../../core/models/learning.models';
 
                     <!-- The current topic opens onto its sections -->
                     @if (isCurrentTopic(topic.id)) {
-                      <ul class="mb-1 ml-[1.375rem] mt-0.5 space-y-0.5 border-l border-stone-800 pl-2.5">
+                      <!-- The open lesson's steps sit in a tinted well with a gold edge, so they read as one block under their topic. -->
+                      <ul class="mb-1 ml-3 mt-0.5 space-y-0.5 rounded-none border-l-2 border-gold-400 bg-gold-500/[0.06] py-1 pl-2 pr-1" data-testid="curriculum-sections">
                         @for (sec of topic.sections; track sec.id) {
                           <li>
                             <a
@@ -64,7 +67,7 @@ import type { TopicId } from '../../core/models/learning.models';
                               [attr.aria-current]="isCurrentSection(topic.id, sec.id) ? 'page' : null"
                               [attr.title]="sec.title"
                               class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-[13px] transition"
-                              [class]="isCurrentSection(topic.id, sec.id) ? 'bg-stone-800 font-semibold text-gold-300' : 'text-stone-400 hover:bg-stone-800 hover:text-stone-100'"
+                              [class]="isCurrentSection(topic.id, sec.id) ? 'bg-gold-500/15 font-semibold text-gold-300' : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'"
                             >
                               @if (progress.isSectionDone(topic.id, sec.id)) {
                                 <app-icon name="check" class="h-3.5 w-3.5 shrink-0 text-emerald-400" />
@@ -90,7 +93,7 @@ import type { TopicId } from '../../core/models/learning.models';
                               title="Write the code yourself and watch it run. Optional."
                               data-testid="sidebar-build"
                               class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-[13px] transition"
-                              [class]="isCurrentSection(topic.id, 'build') ? 'bg-stone-800 font-semibold text-gold-300' : 'text-stone-400 hover:bg-stone-800 hover:text-stone-100'"
+                              [class]="isCurrentSection(topic.id, 'build') ? 'bg-gold-500/15 font-semibold text-gold-300' : build.isBuilt(topic.id) ? 'text-stone-300 hover:bg-stone-800 hover:text-stone-100' : 'text-gold-300 hover:bg-gold-500/10'"
                             >
                               @if (build.isBuilt(topic.id)) {
                                 <app-icon name="check" class="h-3.5 w-3.5 shrink-0 text-emerald-400" />
@@ -115,7 +118,7 @@ import type { TopicId } from '../../core/models/learning.models';
                               [attr.aria-current]="isCurrentSection(topic.id, 'quiz') ? 'page' : null"
                               data-testid="sidebar-quiz"
                               class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-[13px] transition"
-                              [class]="isCurrentSection(topic.id, 'quiz') ? 'bg-stone-800 font-semibold text-gold-300' : 'text-stone-400 hover:bg-stone-800 hover:text-stone-100'"
+                              [class]="isCurrentSection(topic.id, 'quiz') ? 'bg-gold-500/15 font-semibold text-gold-300' : 'text-stone-400 hover:bg-stone-800 hover:text-stone-100'"
                             >
                               <app-icon name="help" class="h-3.5 w-3.5 shrink-0" />
                               <span class="min-w-0 flex-1 truncate">Quiz</span>
