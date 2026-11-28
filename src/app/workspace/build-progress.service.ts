@@ -26,6 +26,8 @@ export class BuildProgressService {
   /** Lessons that have a task. */
   readonly totalTasks = TASK_TOPIC_IDS.length;
   readonly builtCount = computed(() => this.built().length);
+  /** The finished tasks, for keeping them in the account. */
+  readonly builtIds = this.built.asReadonly();
 
   constructor() {
     const stored = readStored<Partial<Stored>>(STORAGE_KEY, {});
@@ -55,6 +57,22 @@ export class BuildProgressService {
     this.markSeen(topicId);
     this.save();
     return true;
+  }
+
+  /** Adds tasks finished on another device. A tick is never taken away, so this only ever grows the list. */
+  mergeBuilt(ids: readonly string[]): void {
+    const incoming = known(ids).filter((id) => !this.built().includes(id));
+    if (!incoming.length) return;
+    this.built.update((ours) => [...ours, ...incoming]);
+    this.seen.update((ours) => [...ours, ...incoming.filter((id) => !ours.includes(id))]);
+    this.save();
+  }
+
+  /** Empties this browser's copy (signing out, where the account keeps the ticks). */
+  clearLocal(): void {
+    this.seen.set([]);
+    this.built.set([]);
+    this.save();
   }
 
   private save(): void {

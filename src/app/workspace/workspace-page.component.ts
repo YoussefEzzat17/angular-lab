@@ -6,18 +6,20 @@ import { IconComponent } from '../shared/icon.component';
 import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { PreviewPaneComponent } from './preview-pane.component';
+import { SaveStatusComponent } from './save-status.component';
 import { ENTRY_FILE, ProjectFiles } from './starters';
 import { WorkspaceService } from './workspace.service';
+import { downloadProject } from './zip';
 
 /**
- * The workspace: the learner's project with a code editor, a file list and a live preview. Everything is stored in this
- * browser for now. It works for guests, because nothing here needs an account.
+ * The workspace: the learner's project with a code editor, a file list and a live preview. It is stored in this browser, so
+ * it works for guests, and kept in the account too when the learner is signed in.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-workspace-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent],
+  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent],
   host: { class: 'theme-dark-scope block' },
   template: `
     <div class="flex h-dvh min-h-0 flex-col bg-stone-950 text-stone-100">
@@ -26,14 +28,15 @@ import { WorkspaceService } from './workspace.service';
           <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
         </a>
         <h1 class="text-sm font-semibold text-stone-200">Workspace</h1>
-        <span class="text-xs text-stone-400" aria-live="polite" data-testid="save-state">
-          {{ workspace.saveState() === 'saving' ? 'Saving…' : 'Saved in this browser' }}
-        </span>
+        <app-save-status />
 
         <div class="ml-auto flex flex-wrap items-center gap-2">
           @if (stale()) {
-            <span class="hidden text-xs text-stone-400 sm:inline" data-testid="stale-hint">Edited since the last run</span>
+            <span class="hidden text-xs font-semibold text-gold-300 sm:inline" data-testid="stale-hint">The preview is out of date. Press Run</span>
           }
+          <button type="button" (click)="download()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="download-zip">
+            Download .zip
+          </button>
           <button type="button" (click)="askResetFile()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-file">
             Reset file
           </button>
@@ -157,6 +160,12 @@ export class WorkspacePageComponent {
     this.preview().run(files);
     // Wide screens show both panels, so only a phone actually switches.
     if (typeof matchMedia !== 'undefined' && matchMedia('(min-width: 768px)').matches) this.panel.set('code');
+  }
+
+  /** Takes the project out of the browser as a .zip, so the learner owns their code. */
+  protected download(): void {
+    this.workspace.flush();
+    downloadProject(this.workspace.files());
   }
 
   protected askResetFile(): void {

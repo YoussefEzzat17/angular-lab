@@ -11,6 +11,7 @@ import { BuildProgressService } from './build-progress.service';
 import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { PreviewPaneComponent } from './preview-pane.component';
+import { SaveStatusComponent } from './save-status.component';
 import { ProjectFiles } from './starters';
 import { taskFor } from './topic-tasks';
 import { WorkspaceService } from './workspace.service';
@@ -23,7 +24,7 @@ import { WorkspaceService } from './workspace.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-task-page',
   standalone: true,
-  imports: [RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent],
+  imports: [RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent],
   template: `
     @if (task(); as t) {
       <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
@@ -69,6 +70,11 @@ import { WorkspaceService } from './workspace.service';
             <p class="mt-4 rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm font-semibold text-emerald-400" role="status" data-testid="task-complete">
               Task complete. Your project now has this lesson's code, and the next lesson builds on it.
             </p>
+            @if (stale()) {
+              <p class="mt-2 rounded-xl border border-gold-400/40 bg-gold-500/10 px-4 py-3 text-sm text-gold-200" role="status" data-testid="run-prompt">
+                The ticks come from reading your code. The preview is still showing the code from the last run, so press Run to see this working.
+              </p>
+            }
           }
 
           <div class="mt-4 flex flex-wrap gap-2">
@@ -109,9 +115,9 @@ import { WorkspaceService } from './workspace.service';
               </button>
             }
           </div>
-          <span class="text-xs text-stone-400" aria-live="polite">{{ workspace.saveState() === 'saving' ? 'Saving…' : 'Saved in this browser' }}</span>
+          <app-save-status />
           <div class="ml-auto flex items-center gap-2">
-            @if (stale()) { <span class="hidden text-xs text-stone-400 sm:inline" data-testid="stale-hint">Edited since the last run</span> }
+            @if (stale()) { <span class="hidden text-xs font-semibold text-gold-300 sm:inline" data-testid="stale-hint">The preview is out of date. Press Run</span> }
             <button type="button" (click)="askResetFile()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-file">Reset file</button>
             <button type="button" (click)="run()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover" data-testid="run">
               <app-icon name="play" class="h-4 w-4" />

@@ -5,6 +5,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { LearningFacade } from '../services/learning.facade';
 import { ToastService } from '../services/toast.service';
 import { AccountService } from './account.service';
+import { WorkspaceSyncService } from '../../workspace/workspace-sync.service';
 import { ProgressSyncService } from './progress-sync.service';
 
 /** The navbar's account corner: "Sign in" for a guest, an avatar with a small menu for someone signed in. */
@@ -56,6 +57,7 @@ import { ProgressSyncService } from './progress-sync.service';
 export class AccountMenuComponent {
   protected readonly account = inject(AccountService);
   private readonly sync = inject(ProgressSyncService);
+  private readonly workspaceSync = inject(WorkspaceSyncService);
   private readonly toast = inject(ToastService);
   private readonly facade = inject(LearningFacade);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -79,6 +81,8 @@ export class AccountMenuComponent {
 
   protected async signOut(): Promise<void> {
     this.open.set(false);
+    // The code project goes first: signing out clears this browser's copy once the account holds everything.
+    await this.workspaceSync.flush().catch(() => undefined);
     await this.sync.signOut();
     this.toast.info('Signed out', 'Your progress stays in your account.');
   }

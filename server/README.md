@@ -1,6 +1,6 @@
 # Angular Lab server
 
-Spring Boot API for accounts and learning progress. Java 25, Spring Boot 4.2, PostgreSQL 18.
+Spring Boot API for accounts, learning progress and the learner's code project. Java 25, Spring Boot 4.2, PostgreSQL 18.
 
 ## What it does
 
@@ -8,6 +8,7 @@ Spring Boot API for accounts and learning progress. Java 25, Spring Boot 4.2, Po
 - Login is an `al_session` cookie (HttpOnly, SameSite=Lax). Sessions are stored in Postgres, so they survive restarts.
 - CSRF protection with an `XSRF-TOKEN` cookie that Angular's `HttpClient` echoes back as `X-XSRF-TOKEN`.
 - Progress API for sections, topic completion, quiz attempts and bookmarks. Every write is idempotent, and every query is scoped to the logged-in user, which comes from the session and never from the request.
+- Workspace API (`GET` and `PUT /api/workspace`) keeps the learner's code project and finished Build it tasks in the account. The project is saved whole and guarded by a revision: a save made from an out-of-date revision gets `409` with the current project and writes nothing, so one device never overwrites another. Finished tasks are merged even then, because they only grow.
 - `POST /api/progress/merge` folds a browser's `localStorage` progress into the account. It only moves state forward (earliest completion, highest score, union of sections), so running it twice changes nothing.
 
 ## Run locally

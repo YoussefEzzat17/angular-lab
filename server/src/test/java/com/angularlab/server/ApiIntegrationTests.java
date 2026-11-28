@@ -274,4 +274,97 @@ class ApiIntegrationTests {
 			}
 		}
 	}
+
+	private static String project(int baseRevision, String content, String built) {
+		return "{\"baseRevision\":" + baseRevision + ",\"active\":\"app.ts\",\"files\":["
+				+ "{\"path\":\"app.ts\",\"content\":\"" + content + "\",\"base\":\"start\"},"
+				+ "{\"path\":\"ui/card.ts\",\"content\":\"card\",\"base\":null}],\"built\":[" + built + "]}";
+	}
+
+	@Test
+	void aNewAccountHasAnEmptyProjectAtRevisionZero() throws Exception {
+		Reply reply = registeredBrowser().get("/api/workspace");
+		assertEquals(200, reply.status());
+		assertEquals(0, (int) reply.<Integer>json("$.revision"));
+		assertEquals(0, ((java.util.List<?>) reply.json("$.files")).size());
+	}
+
+	@Test
+	void aSavedProjectComesBackWholeOnAnotherDevice() throws Exception {
+		String email = uniqueEmail();
+		Browser laptop = new Browser();
+		assertEquals(201, laptop.register(email).status());
+		Reply saved = laptop.write("PUT", "/api/workspace", project(0, "v1", "\"http\""));
+		assertEquals(200, saved.status());
+		assertEquals(1, (int) saved.<Integer>json("$.revision"));
+
+		Browser phone = new Browser();
+		assertEquals(200, phone.login(email, PASSWORD).status());
+		Reply loaded = phone.get("/api/workspace");
+		assertEquals("v1", loaded.json("$.files[0].content"));
+		assertEquals("start", loaded.json("$.files[0].base"));
+		assertEquals("ui/card.ts", loaded.json("$.files[1].path"));
+		org.junit.jupiter.api.Assertions.assertNull(loaded.json("$.files[1].base"));
+		assertEquals("app.ts", loaded.json("$.active"));
+		assertEquals("http", loaded.json("$.built[0]"));
+	}
+
+	@Test
+	void aSaveFromAnOutOfDateRevisionIsRefusedAndShowsWhatIsThere() throws Exception {
+		Browser browser = registeredBrowser();
+		assertEquals(200, browser.write("PUT", "/api/workspace", project(0, "from the laptop", "\"http\"")).status());
+
+		Reply stale = browser.write("PUT", "/api/workspace", project(0, "from the phone", "\"forms\""));
+		assertEquals(409, stale.status());
+		assertEquals("from the laptop", stale.json("$.files[0].content"));
+		assertEquals(1, (int) stale.<Integer>json("$.revision"));
+		// Nothing was overwritten, but a finished task is never lost: both devices' ticks are kept.
+		assertEquals(2, ((java.util.List<?>) stale.json("$.built")).size());
+		assertEquals("from the laptop", browser.get("/api/workspace").json("$.files[0].content"));
+
+		assertEquals(200, browser.write("PUT", "/api/workspace", project(1, "merged", "")).status());
+		assertEquals(2, (int) browser.get("/api/workspace").<Integer>json("$.revision"));
+	}
+
+	@Test
+	void savingTheSameProjectTwiceKeepsOneCopyOfEachFile() throws Exception {
+		Browser browser = registeredBrowser();
+		browser.write("PUT", "/api/workspace", project(0, "same", ""));
+		browser.write("PUT", "/api/workspace", project(1, "same", ""));
+		assertEquals(2, ((java.util.List<?>) browser.get("/api/workspace").json("$.files")).size());
+	}
+
+	@Test
+	void projectsAreKeptApartBetweenAccounts() throws Exception {
+		registeredBrowser().write("PUT", "/api/workspace", project(0, "private", ""));
+		Reply other = registeredBrowser().get("/api/workspace");
+		assertEquals(0, ((java.util.List<?>) other.json("$.files")).size());
+	}
+
+	@Test
+	void unsafePathsDuplicatesAndOversizedProjectsAreRejected() throws Exception {
+		Browser browser = registeredBrowser();
+		for (String path : new String[] {"../secret.ts", "/abs.ts", "a//b.ts", "notes.txt", "a b.ts"}) {
+			String body = "{\"baseRevision\":0,\"files\":[{\"path\":\"" + path + "\",\"content\":\"x\"}]}";
+			assertEquals(400, browser.write("PUT", "/api/workspace", body).status(), path);
+		}
+		String twice = "{\"baseRevision\":0,\"files\":[{\"path\":\"a.ts\",\"content\":\"x\"},{\"path\":\"a.ts\",\"content\":\"y\"}]}";
+		assertEquals(400, browser.write("PUT", "/api/workspace", twice).status());
+		String nul = "{\"baseRevision\":0,\"files\":[{\"path\":\"a.ts\",\"content\":\"x\\u0000\"}]}";
+		assertEquals(400, browser.write("PUT", "/api/workspace", nul).status());
+		String big = "x".repeat(190_000);
+		StringBuilder files = new StringBuilder();
+		for (int i = 0; i < 11; i++) {
+			files.append(i == 0 ? "" : ",").append("{\"path\":\"f").append(i).append(".ts\",\"content\":\"").append(big).append("\"}");
+		}
+		assertEquals(400, browser.write("PUT", "/api/workspace", "{\"baseRevision\":0,\"files\":[" + files + "]}").status());
+		assertEquals(0, (int) browser.get("/api/workspace").<Integer>json("$.revision"));
+	}
+
+	@Test
+	void theWorkspaceNeedsASignedInUserAndACsrfToken() throws Exception {
+		assertEquals(401, new Browser().get("/api/workspace").status());
+		Reply noToken = registeredBrowser().send("PUT", "/api/workspace", project(0, "x", ""), false);
+		org.junit.jupiter.api.Assertions.assertTrue(noToken.status() == 401 || noToken.status() == 403, "was " + noToken.status());
+	}
 }

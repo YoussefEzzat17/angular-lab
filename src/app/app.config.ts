@@ -6,6 +6,7 @@ import { routes } from './app.routes';
 import { AccountService } from './core/auth/account.service';
 import { ProgressSyncService } from './core/auth/progress-sync.service';
 import { AppTitleStrategy } from './core/services/app-title-strategy';
+import { WorkspaceSyncService } from './workspace/workspace-sync.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,6 +17,7 @@ export const appConfig: ApplicationConfig = {
     // Not awaited: a sleeping free-tier server must never keep the app from opening. Guests see the app straight away.
     provideAppInitializer(() => {
       inject(ProgressSyncService);
+      inject(WorkspaceSyncService);
       void inject(AccountService).restore();
     }),
     provideRouter(routes, withComponentInputBinding()),

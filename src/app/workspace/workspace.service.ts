@@ -39,7 +39,8 @@ function sanitise(raw: unknown): ProjectFiles | null {
 
 /**
  * The learner's project: its files, which one is open, and saving. Edits are written to this browser a moment after the
- * last keystroke and again when the tab is hidden, so nothing is lost on a reload. Nothing here reaches the server yet.
+ * last keystroke and again when the tab is hidden, so nothing is lost on a reload. Keeping the account's copy in step is
+ * WorkspaceSyncService's job; it reads `doc` and hands back a merged project through `adopt`.
  */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceService {
@@ -51,6 +52,8 @@ export class WorkspaceService {
   readonly paths = computed(() => Object.keys(this.files()).sort((a, b) => (a === ENTRY_FILE ? -1 : b === ENTRY_FILE ? 1 : a.localeCompare(b))));
   readonly activeContent = computed(() => this.files()[this.active()] ?? '');
   /** Paths whose content differs from what the learner was given, or that the learner added. */
+  /** The files plus what each was when the learner was given it: everything the account has to hold. */
+  readonly doc = computed(() => ({ files: this.files(), base: this.base() }));
   readonly changed = computed(() => new Set(this.paths().filter((p) => this.files()[p] !== this.base()[p])));
 
   private timer?: ReturnType<typeof setTimeout>;
@@ -129,6 +132,19 @@ export class WorkspaceService {
     const content = version ?? this.base()[path] ?? '';
     this.edit(path, content);
     if (version !== undefined) this.base.update((b) => ({ ...b, [path]: version }));
+  }
+
+  /** Replaces the project with a merged one from the account. Files with an unsafe name are dropped, the entry file is restored if missing. */
+  adopt(doc: { files: ProjectFiles; base: ProjectFiles }, active?: string): void {
+    const files = sanitise(doc.files);
+    if (!files) return this.reset();
+    if (!(ENTRY_FILE in files)) files[ENTRY_FILE] = STARTER_PROJECT[ENTRY_FILE];
+    const base = sanitise(doc.base) ?? {};
+    this.files.set(files);
+    this.base.set(Object.fromEntries(Object.entries(base).filter(([path]) => path in files)));
+    const current = this.active();
+    this.active.set(active && active in files ? active : current in files ? current : this.paths()[0]);
+    this.flush();
   }
 
   reset(): void {
