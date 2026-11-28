@@ -6,12 +6,14 @@ import { SearchPaletteService } from '../../core/services/search-palette.service
 import { ThemeService } from '../../core/services/theme.service';
 import { AccountMenuComponent } from '../../core/auth/account-menu.component';
 import { IconComponent } from '../../shared/icon.component';
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-top-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent],
+  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, TranslatePipe],
   // The host must not be a box of its own: a sticky header can only stick inside its parent, and the host is exactly as tall as the header.
   host: { class: 'contents' },
   template: `
@@ -74,7 +76,7 @@ import { IconComponent } from '../../shared/icon.component';
         >
           <app-icon name="search" class="h-4 w-4 shrink-0" />
           <span class="truncate sm:hidden">Search</span>
-          <span class="hidden truncate sm:inline">Search topics…</span>
+          <span class="hidden truncate sm:inline">{{ 'nav.searchTopics' | t }}</span>
           <kbd class="ml-auto hidden shrink-0 rounded border border-stone-700 px-1.5 py-0.5 text-[10px] sm:inline lg:hidden 2xl:inline">⌘K</kbd>
         </button>
 
@@ -83,7 +85,7 @@ import { IconComponent } from '../../shared/icon.component';
            class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
            aria-label="Journey">
           <app-icon name="map" class="h-4 w-4 shrink-0" />
-          Journey
+          {{ 'nav.journey' | t }}
         </a>
 
         <!-- Dashboard (lg+ only) -->
@@ -91,7 +93,7 @@ import { IconComponent } from '../../shared/icon.component';
            class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
            aria-label="Dashboard">
           <app-icon name="gauge" class="h-4 w-4 shrink-0" />
-          Dashboard
+          {{ 'nav.dashboard' | t }}
         </a>
 
         <!-- Workspace (lg+ only) -->
@@ -114,8 +116,13 @@ import { IconComponent } from '../../shared/icon.component';
         <a routerLink="/feedback" routerLinkActive="text-gold-300"
            class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 sm:flex">
           <app-icon name="message" class="h-4 w-4 shrink-0" />
-          Feedback
+          {{ 'nav.feedback' | t }}
         </a>
+
+        <button type="button" (click)="language.toggle()" [attr.aria-label]="'lang.switchLabel' | t"
+          class="grid h-11 shrink-0 place-items-center rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-gold-300">
+          <span [attr.lang]="language.lang() === 'ar' ? 'en' : 'ar'">{{ 'lang.switchTo' | t }}</span>
+        </button>
 
         <!-- Theme toggle -->
         <button type="button" (click)="theme.toggle()"
@@ -133,5 +140,6 @@ import { IconComponent } from '../../shared/icon.component';
 export class TopNavbarComponent {
   readonly facade = inject(LearningFacade);
   readonly theme = inject(ThemeService);
+  readonly language = inject(LanguageService);
   readonly searchPalette = inject(SearchPaletteService);
 }
