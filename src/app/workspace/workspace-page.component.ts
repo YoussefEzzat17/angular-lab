@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { IconComponent } from '../shared/icon.component';
 import { CodeEditorComponent } from './code-editor.component';
+import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { PreviewPaneComponent } from './preview-pane.component';
 import { ENTRY_FILE, ProjectFiles } from './starters';
 import { WorkspaceService } from './workspace.service';
@@ -16,7 +17,7 @@ import { WorkspaceService } from './workspace.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-workspace-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, PreviewPaneComponent],
+  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent],
   host: { class: 'theme-dark-scope block' },
   template: `
     <div class="flex h-dvh min-h-0 flex-col bg-stone-950 text-stone-100">
@@ -33,11 +34,11 @@ import { WorkspaceService } from './workspace.service';
           @if (stale()) {
             <span class="hidden text-xs text-stone-400 sm:inline" data-testid="stale-hint">Edited since the last run</span>
           }
-          <button type="button" (click)="resetFile()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-file">
+          <button type="button" (click)="askResetFile()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-file">
             Reset file
           </button>
           <button type="button" (click)="askResetProject()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-project">
-            {{ confirmingReset() ? 'Click again to reset all' : 'Reset project' }}
+            Reset project
           </button>
           <button type="button" (click)="run()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover" data-testid="run">
             <app-icon name="play" class="h-4 w-4" />
@@ -70,11 +71,10 @@ import { WorkspaceService } from './workspace.service';
                 </button>
                 @if (path !== entry) {
                   <button
-                    type="button" (click)="askDelete(path)" [attr.aria-label]="deleting() === path ? 'Confirm: delete ' + path : 'Delete ' + path"
+                    type="button" (click)="askDelete(path)" [attr.aria-label]="'Delete ' + path"
                     class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-stone-400 transition hover:bg-stone-800 hover:text-stone-100"
-                    [class.text-gold-300]="deleting() === path"
                   >
-                    <app-icon [name]="deleting() === path ? 'check' : 'trash'" class="h-4 w-4" />
+                    <app-icon name="trash" class="h-4 w-4" />
                   </button>
                 }
               </li>
@@ -109,6 +109,10 @@ import { WorkspaceService } from './workspace.service';
         </section>
       </main>
     </div>
+
+    @if (confirm(); as c) {
+      <app-confirm-dialog [title]="c.title" [message]="c.message" [confirmLabel]="c.confirmLabel" (confirmed)="accept()" (cancelled)="confirm.set(null)" />
+    }
   `,
   styles: `
     .tab-on { background: rgb(var(--card-surface)); color: rgb(var(--gold-300)); }
@@ -130,8 +134,8 @@ export class WorkspacePageComponent {
   protected readonly entry = ENTRY_FILE;
 
   protected readonly panel = signal<'code' | 'preview'>('code');
-  protected readonly confirmingReset = signal(false);
-  protected readonly deleting = signal<string | null>(null);
+  /** The question being asked before something is thrown away, or null. */
+  protected readonly confirm = signal<{ title: string; message: string; confirmLabel: string; action: () => void } | null>(null);
   protected readonly fileError = signal<string | null>(null);
   protected newName = '';
 
@@ -155,30 +159,48 @@ export class WorkspacePageComponent {
     if (typeof matchMedia !== 'undefined' && matchMedia('(min-width: 768px)').matches) this.panel.set('code');
   }
 
-  protected resetFile(): void {
-    this.workspace.resetFile(this.workspace.active());
+  protected askResetFile(): void {
+    const path = this.workspace.active();
+    if (!this.workspace.changed().has(path)) return; // nothing of the learner's to lose
+    this.confirm.set({
+      title: `Reset ${path}?`,
+      message: `Your changes in ${path} will be replaced with the starter version. This cannot be undone.`,
+      confirmLabel: 'Reset this file',
+      action: () => this.workspace.resetFile(path),
+    });
   }
 
-  /** Resetting everything needs a second click, because it discards the learner's work. */
+  /** Resetting everything throws away all of the learner's code, so it says exactly what will be lost and asks first. */
   protected askResetProject(): void {
-    if (!this.confirmingReset()) {
-      this.confirmingReset.set(true);
-      setTimeout(() => this.confirmingReset.set(false), 4000);
-      return;
-    }
-    this.confirmingReset.set(false);
-    this.workspace.reset();
-    this.run();
+    const total = this.workspace.paths().length;
+    const changed = this.workspace.changed().size;
+    const what = changed === 0
+      ? `Your project has ${total} ${total === 1 ? 'file' : 'files'} and you have not changed any of them yet.`
+      : `Your project has ${total} ${total === 1 ? 'file' : 'files'} and you have changed or added ${changed}.`;
+    this.confirm.set({
+      title: 'Delete your work and start over?',
+      message: `${what} If you continue, every file goes back to the starter project and all your code and progress in the workspace is deleted. This cannot be undone.`,
+      confirmLabel: 'Delete my work and reset',
+      action: () => {
+        this.workspace.reset();
+        this.run();
+      },
+    });
   }
 
   protected askDelete(path: string): void {
-    if (this.deleting() !== path) {
-      this.deleting.set(path);
-      setTimeout(() => this.deleting() === path && this.deleting.set(null), 4000);
-      return;
-    }
-    this.deleting.set(null);
-    this.workspace.deleteFile(path);
+    this.confirm.set({
+      title: `Delete ${path}?`,
+      message: `The file and everything in it will be deleted. This cannot be undone.`,
+      confirmLabel: 'Delete file',
+      action: () => this.workspace.deleteFile(path),
+    });
+  }
+
+  protected accept(): void {
+    const pending = this.confirm();
+    this.confirm.set(null);
+    pending?.action();
   }
 
   protected addFile(): void {
