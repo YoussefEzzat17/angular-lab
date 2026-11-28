@@ -3,7 +3,7 @@ import { STARTER_PROJECT, ProjectFiles } from './starters';
 import { TASK_TOPIC_IDS } from './task-topics';
 import { TOPIC_TASKS, taskFor } from './topic-tasks';
 
-const ORDER = ['getting-started', 'components', 'binding'] as const;
+const ORDER = ['getting-started', 'components', 'binding', 'pipes', 'directives', 'communication'] as const;
 
 /** The project of a learner who opened each task, then wrote that task's solution. */
 function projectAfterSolving(upTo: number): ProjectFiles {
@@ -19,7 +19,7 @@ function projectAfterSolving(upTo: number): ProjectFiles {
 }
 
 describe('topic tasks', () => {
-  it('have a task for each of the first three lessons, and look one up by topic', () => {
+  it('have a task for each lesson in ORDER, and look one up by topic', () => {
     for (const id of ORDER) expect(taskFor(id)?.topicId).toBe(id);
     expect(taskFor('rxjs')).toBeUndefined();
   });
