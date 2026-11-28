@@ -31,6 +31,11 @@ const LIB_FILES = {
   'rxjs': 'rxjs/index.js',
   'rxjs/operators': 'rxjs/operators/index.js',
 };
+// The CDK (drag and drop, overlay, ...) and a few locales, for the lessons that use them.
+for (const name of ['a11y', 'accordion', 'bidi', 'clipboard', 'coercion', 'collections', 'dialog', 'drag-drop', 'keycodes', 'layout', 'listbox', 'menu', 'observers', 'overlay', 'platform', 'portal', 'scrolling', 'stepper', 'table', 'text-field', 'tree']) {
+  LIB_FILES[`@angular/cdk/${name}`] = `@angular/cdk/${name}.mjs`;
+}
+for (const code of ['de', 'fr', 'es', 'it', 'ar', 'ja', 'he']) LIB_FILES[`@angular/common/locales/${code}`] = `@angular/common/locales/${code}.mjs`;
 const LIBS = Object.fromEntries(Object.entries(LIB_FILES).map(([name, file]) => [name, VENDOR + file]));
 
 const post = (message) => parent.postMessage(message, '*');

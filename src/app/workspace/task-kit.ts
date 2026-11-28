@@ -100,6 +100,11 @@ export const STYLES_LATER = STYLES_AFTER_PROJECTION + `.nav { display: flex; gap
 .error { margin: 0 0 8px; color: #be123c; font-size: 13px; }
 .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #e7e5e4; font-size: 12px; }
 .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card[cdkdrag] { cursor: grab; }
+.cdk-drag-preview { box-sizing: border-box; padding: 10px 12px; border: 1px solid #d6d3d1; border-radius: 10px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); }
+.cdk-drag-placeholder { opacity: 0.35; }
+.cdk-drag-animating, .cdk-drop-list-dragging .card:not(.cdk-drag-placeholder) { transition: transform 200ms ease; }
 `;
 
 /** The starter entry file: no providers yet. */

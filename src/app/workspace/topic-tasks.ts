@@ -6,6 +6,7 @@ import {
 
 export type { TaskCheck, TopicTask } from './task-kit';
 import { DATA_TASKS } from './topic-tasks-data';
+import { ADVANCED_MORE_TASKS } from './topic-tasks-advanced';
 import { NAV_TASKS } from './topic-tasks-nav';
 import { PERFORMANCE_TASKS } from './topic-tasks-performance';
 import { ADVANCED_TASKS, QUALITY_TASKS } from './topic-tasks-quality';
@@ -565,6 +566,7 @@ export const TOPIC_TASKS: Partial<Record<TopicId, TopicTask>> = {
   ...PERFORMANCE_TASKS,
   ...QUALITY_TASKS,
   ...ADVANCED_TASKS,
+  ...ADVANCED_MORE_TASKS,
 };
 
 export function taskFor(topicId: TopicId): TopicTask | undefined {

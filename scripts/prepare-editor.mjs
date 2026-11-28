@@ -16,8 +16,14 @@ rmSync(vendor, { recursive: true, force: true });
 mkdirSync(vendor, { recursive: true });
 
 cpSync(join(nm, 'monaco-editor/min/vs'), join(monaco, 'vs'), { recursive: true, filter: skipMaps });
-for (const pkg of ['core', 'compiler', 'common', 'platform-browser', 'router', 'forms']) {
+for (const pkg of ['core', 'compiler', 'common', 'platform-browser', 'router', 'forms', 'cdk']) {
   cpSync(join(nm, '@angular', pkg, 'fesm2022'), join(vendor, '@angular', pkg), { recursive: true, filter: skipMaps });
+}
+// A few locales for the internationalization lesson. Angular ships them as ES modules named .js; the preview's import map
+// points at .mjs files, so copy them under that name.
+for (const code of ['de', 'fr', 'es', 'it', 'ar', 'ja', 'he']) {
+  mkdirSync(join(vendor, '@angular/common/locales'), { recursive: true });
+  cpSync(join(nm, '@angular/common/locales', `${code}.js`), join(vendor, '@angular/common/locales', `${code}.mjs`));
 }
 cpSync(join(nm, 'rxjs/dist/esm'), join(vendor, 'rxjs'), { recursive: true, filter: skipMaps });
 
