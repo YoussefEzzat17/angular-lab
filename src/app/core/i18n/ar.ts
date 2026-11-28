@@ -16,6 +16,8 @@ export const ar: Translations<typeof en> = {
     workspace: 'مساحة العمل',
     savedTopics: 'الدروس المحفوظة',
     feedback: 'رأيك',
+    more: 'المزيد',
+    primaryAria: 'أقسام الموقع',
     toLight: 'غيّر إلى الوضع الفاتح',
     toDark: 'غيّر إلى الوضع الداكن',
   },
