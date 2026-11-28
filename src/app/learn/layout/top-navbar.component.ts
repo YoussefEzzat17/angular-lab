@@ -8,13 +8,12 @@ import { AccountMenuComponent } from '../../core/auth/account-menu.component';
 import { IconComponent } from '../../shared/icon.component';
 import { LanguageService } from '../../core/i18n/language.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { NavMoreMenuComponent } from './nav-more-menu.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-top-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, NavMoreMenuComponent, TranslatePipe],
+  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, TranslatePipe],
   // The host must not be a box of its own: a sticky header can only stick inside its parent, and the host is exactly as tall as the header.
   host: { class: 'contents' },
   template: `
@@ -89,30 +88,38 @@ import { NavMoreMenuComponent } from './nav-more-menu.component';
           </span>
         </a>
 
-        <app-nav-more-menu />
+        <!-- Saved topics (desktop; the phone has it in the bottom bar). Feedback lives in the footer. -->
+        <a routerLink="/bookmarks" routerLinkActive="bg-gold-500/10 text-gold-300"
+           [attr.aria-label]="'nav.savedTopics' | t" [attr.title]="'nav.savedTopics' | t"
+           class="hidden h-11 w-11 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-800 hover:text-gold-300 lg:grid">
+          <app-icon name="bookmark" class="h-[18px] w-[18px]" />
+        </a>
 
-        <!-- Theme toggle -->
-        <button type="button" (click)="theme.toggle()"
-          [attr.aria-label]="(theme.theme() === 'dark' ? 'nav.toLight' : 'nav.toDark') | t"
-          class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-800 hover:text-gold-300">
-          <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-4 w-4" />
-        </button>
+        <!-- Settings, grouped: language (names the other language in its own script, so it is a plain button and not a
+             toggle with aria-pressed; on a phone only the globe shows, the name stays for screen readers) and theme. -->
+        <div class="flex shrink-0 items-center rounded-xl border border-stone-800 bg-stone-900 p-0.5">
+          <button
+            type="button"
+            data-testid="language-switch"
+            (click)="language.toggle()"
+            class="flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-xs sm:min-w-[5.75rem] font-semibold text-stone-300 transition hover:bg-stone-800 hover:text-gold-300"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" class="shrink-0">
+              <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+            </svg>
+            <span class="hidden sm:inline" [attr.lang]="language.lang() === 'ar' ? 'en' : 'ar'">{{ 'lang.switchTo' | t }}</span>
+            <span class="sr-only">{{ 'lang.switchHint' | t }}</span>
+          </button>
+          <button type="button" (click)="theme.toggle()"
+            [attr.aria-label]="(theme.theme() === 'dark' ? 'nav.toLight' : 'nav.toDark') | t"
+            class="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-stone-400 transition hover:bg-stone-800 hover:text-gold-300">
+            <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-4 w-4" />
+          </button>
+        </div>
 
-        <!-- Account: "Sign in" for guests, avatar menu when signed in -->
+        <!-- Account, always the last thing in the row. Its slot has a fixed width so nothing before it shifts when the
+             account loads ("Sign in" or the avatar). -->
         <app-account-menu />
-
-        <!-- Language: names the other language in its own script. The label changes with the language, so this is a
-             plain button, not a toggle with aria-pressed. Keep it last and fixed-width: the account corner widens after
-             load, and anything before it shifts. -->
-        <button
-          type="button"
-          data-testid="language-switch"
-          (click)="language.toggle()"
-          class="grid h-11 w-16 shrink-0 place-items-center rounded-lg text-xs font-semibold text-stone-400 transition hover:bg-stone-800 hover:text-gold-300"
-        >
-          <span [attr.lang]="language.lang() === 'ar' ? 'en' : 'ar'">{{ 'lang.switchTo' | t }}</span>
-          <span class="sr-only">{{ 'lang.switchHint' | t }}</span>
-        </button>
       </div>
     </header>
   `,

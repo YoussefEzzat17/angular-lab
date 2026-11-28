@@ -19,7 +19,6 @@ export const en = {
     workspace: 'Workspace',
     savedTopics: 'Saved Topics',
     feedback: 'Feedback',
-    more: 'More',
     primaryAria: 'Site sections',
     toLight: 'Switch to light mode',
     toDark: 'Switch to dark mode',

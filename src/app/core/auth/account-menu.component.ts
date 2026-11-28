@@ -16,7 +16,7 @@ import { ProgressSyncService } from './progress-sync.service';
   standalone: true,
   imports: [RouterLink, IconComponent, TranslatePipe],
   host: {
-    class: 'relative shrink-0',
+    class: 'relative flex min-w-[3.75rem] shrink-0 justify-end',
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown.escape)': 'open.set(false)',
   },
