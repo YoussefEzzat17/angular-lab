@@ -27,6 +27,11 @@ const LIB_FILES = {
   '@angular/router': '@angular/router/router.mjs',
   '@angular/forms': '@angular/forms/forms.mjs',
   '@angular/forms/signals': '@angular/forms/signals.mjs',
+  '@angular/core/testing': '@angular/core/testing.mjs',
+  '@angular/common/testing': '@angular/common/testing.mjs',
+  '@angular/common/http/testing': '@angular/common/http-testing.mjs',
+  '@angular/platform-browser/testing': '@angular/platform-browser/testing.mjs',
+  '@angular/router/testing': '@angular/router/testing.mjs',
   'tslib': 'tslib.mjs',
   'rxjs': 'rxjs/index.js',
   'rxjs/operators': 'rxjs/operators/index.js',
@@ -150,6 +155,41 @@ function transformer(ts) {
   };
 }
 
+// Runs the learner's .spec.ts files with Jasmine and TestBed, instead of starting the app.
+const loadScript = (src) => new Promise((resolve, reject) => {
+  const script = document.createElement('script');
+  script.src = src;
+  script.onload = resolve;
+  script.onerror = () => reject(new Error('The test runner could not be loaded. Check your connection and run again.'));
+  document.head.append(script);
+});
+
+async function runTests(files, keyFor) {
+  await loadScript(VENDOR + 'jasmine.js');
+  await import('@angular/compiler');
+  const requirement = window.jasmineRequire;
+  const jasmine = requirement.core(requirement);
+  const env = jasmine.getEnv();
+  Object.assign(window, requirement.interface(jasmine, env), { jasmine });
+  env.configure({ random: false });
+  const specs = [];
+  let finished;
+  const done = new Promise((resolve) => { finished = resolve; });
+  env.addReporter({
+    specDone: (result) => specs.push({ name: result.fullName, status: result.status, messages: result.failedExpectations.map((e) => e.message) }),
+    jasmineDone: (result) => finished(result),
+  });
+  // @angular/core/testing registers its own beforeEach/afterEach hooks when it loads, so it must load after the globals above.
+  const { getTestBed } = await import('@angular/core/testing');
+  const { BrowserTestingModule, platformBrowserTesting } = await import('@angular/platform-browser/testing');
+  getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
+  const specFiles = Object.keys(files).filter((path) => /\.spec\.ts$/.test(path));
+  for (const path of specFiles) await import(keyFor(path));
+  env.execute();
+  await done;
+  post({ type: 'tests', specs, files: specFiles });
+}
+
 async function run(message) {
   const started = performance.now();
   await loadTypeScript();
@@ -160,7 +200,8 @@ async function run(message) {
     const base = normalise(dirname(from) + '/' + spec);
     return [base, base + '.ts', base + '/index.ts'].find((candidate) => candidate in files);
   };
-  if (!(message.entry in files)) return post({ type: 'error', message: `There is no ${message.entry}: the app needs a file that starts it.` });
+  const testing = message.mode === 'tests';
+  if (!testing && !(message.entry in files)) return post({ type: 'error', message: `There is no ${message.entry}: the app needs a file that starts it.` });
 
   const urls = {};
   for (const [path, source] of Object.entries(files)) {
@@ -178,10 +219,13 @@ async function run(message) {
       const where = problem.file && problem.start !== undefined ? `:${problem.file.getLineAndCharacterOfPosition(problem.start).line + 1}` : '';
       return post({ type: 'error', message: `${path}${where}: ${ts.flattenDiagnosticMessageText(problem.messageText, '\n')}` });
     }
+    let missing;
     let code = output.outputText.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]*)\2/g, (whole, before, quote, spec) => {
       const target = resolve(path, spec);
+      if (!target) missing ??= spec;
       return target ? `${before}${quote}${keyFor(target)}${quote}` : whole;
     });
+    if (missing) return post({ type: 'error', message: `${path}: there is no file for the import "${missing}". Check the name, or add the file (only .ts files can be imported).` });
     code = `import * as __ng from '@angular/core';\n${path === message.entry ? "import '@angular/compiler';\n" : ''}${code}`;
     urls[keyFor(path)] = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
   }
@@ -197,7 +241,8 @@ async function run(message) {
   map.textContent = JSON.stringify({ imports: { ...LIBS, ...urls } });
   document.head.append(map);
   try {
-    await import(keyFor(message.entry));
+    if (testing) await runTests(files, keyFor);
+    else await import(keyFor(message.entry));
   } catch (error) {
     if (/Failed to fetch dynamically imported module|Failed to resolve module/.test(String(error?.message))) {
       throw new Error('The preview could not load Angular. Check your connection and run again. If you run the site on your own computer, restart "npm start" so the dev server serves the editor files.');

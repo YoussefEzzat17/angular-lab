@@ -2,6 +2,7 @@ import { mergeCheckpoint } from './checkpoint';
 import { STARTER_PROJECT, ProjectFiles } from './starters';
 import { TASK_TOPIC_IDS } from './task-topics';
 import { TOPIC_TASKS, taskFor } from './topic-tasks';
+import type { TopicId } from '../core/models/learning.models';
 
 const ORDER = TASK_TOPIC_IDS;
 
@@ -21,7 +22,7 @@ function projectAfterSolving(upTo: number): ProjectFiles {
 describe('topic tasks', () => {
   it('have a task for each lesson in ORDER, and look one up by topic', () => {
     for (const id of ORDER) expect(taskFor(id)?.topicId).toBe(id);
-    expect(taskFor('testing')).toBeUndefined();
+    expect(taskFor('not-a-lesson' as unknown as TopicId)).toBeUndefined();
   });
 
   it('the light list of lessons with a task matches the tasks themselves', () => {

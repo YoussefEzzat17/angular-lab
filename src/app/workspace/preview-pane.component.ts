@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 
 import { ENTRY_FILE, ProjectFiles } from './starters';
 
@@ -14,8 +14,16 @@ export interface ConsoleLine {
   text: string;
 }
 
+export type RunMode = 'app' | 'tests';
+export interface TestSpec {
+  name: string;
+  status: 'passed' | 'failed' | 'pending' | 'excluded';
+  messages: string[];
+}
+
 type RunnerMessage =
   | { type: 'ready' }
+  | { type: 'tests'; specs: TestSpec[]; files: string[] }
   | { type: 'log'; level: ConsoleLine['level']; text: string }
   | { type: 'error'; message: string }
   | { type: 'done'; timing: { loadCompiler: number; compile: number; boot: number } };
@@ -34,7 +42,27 @@ type RunnerMessage =
     <div class="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-stone-800 bg-white" data-testid="preview-frame">
       <div #frames class="absolute inset-0"></div>
       @if (status() === 'idle') {
-        <p class="absolute inset-0 grid place-items-center text-sm text-stone-500">Press Run to see your app here.</p>
+        <p class="absolute inset-0 grid place-items-center text-sm text-stone-500">{{ mode() === 'tests' ? 'Press Run to run your tests.' : 'Press Run to see your app here.' }}</p>
+      }
+      @if (tests(); as results) {
+        <div class="absolute inset-0 overflow-auto bg-stone-950 p-4 text-sm text-stone-200" role="region" aria-label="Test results" data-testid="test-results">
+          @if (!results.length) {
+            <p class="text-stone-300" data-testid="test-summary">No tests found yet. Write a test with describe() and it() in a file that ends in .spec.ts.</p>
+          } @else {
+            <p class="font-semibold" [class.text-emerald-400]="failedCount() === 0" [class.text-rose-300]="failedCount() > 0" data-testid="test-summary">{{ summary() }}</p>
+            <ul class="mt-3 space-y-2">
+              @for (spec of results; track spec.name) {
+                <li [attr.data-status]="spec.status">
+                  <span class="mr-1.5" [class.text-emerald-400]="spec.status === 'passed'" [class.text-rose-300]="spec.status === 'failed'" aria-hidden="true">{{ spec.status === 'passed' ? '✓' : spec.status === 'failed' ? '✕' : '–' }}</span>
+                  {{ spec.name }}<span class="sr-only"> ({{ spec.status }})</span>
+                  @for (message of spec.messages; track $index) {
+                    <pre class="mt-1 whitespace-pre-wrap break-words rounded-lg bg-stone-900 p-2 font-mono text-xs text-rose-300">{{ message }}</pre>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
       }
       @if (status() === 'running') {
         <p class="absolute right-3 top-3 rounded-lg bg-stone-900/90 px-3 py-1.5 text-xs text-stone-300" role="status">Running…</p>
@@ -69,6 +97,16 @@ export class PreviewPaneComponent {
   readonly error = signal<string | null>(null);
   readonly lines = signal<readonly ConsoleLine[]>([]);
   readonly timing = signal<{ loadCompiler: number; compile: number; boot: number } | null>(null);
+  readonly mode = signal<RunMode>('app');
+  /** The results of the last test run, or null when the project was run as an app. */
+  readonly tests = signal<readonly TestSpec[] | null>(null);
+  protected readonly failedCount = computed(() => (this.tests() ?? []).filter((spec) => spec.status === 'failed').length);
+  protected readonly summary = computed(() => {
+    const specs = this.tests() ?? [];
+    const failed = this.failedCount();
+    const passed = specs.filter((spec) => spec.status === 'passed').length;
+    return failed ? `${failed} of ${specs.length} tests failed, ${passed} passed` : `All ${passed} tests passed`;
+  });
 
   private readonly frames = viewChild.required<ElementRef<HTMLElement>>('frames');
   private iframe?: HTMLIFrameElement;
@@ -79,9 +117,11 @@ export class PreviewPaneComponent {
     inject(DestroyRef).onDestroy(() => this.stop());
   }
 
-  /** Starts the project in a fresh sandbox. */
-  run(files: ProjectFiles): void {
+  /** Starts the project in a fresh sandbox. In 'tests' mode it runs the .spec.ts files instead of the app. */
+  run(files: ProjectFiles, mode: RunMode = 'app'): void {
     this.stop();
+    this.mode.set(mode);
+    this.tests.set(null);
     this.status.set('running');
     this.error.set(null);
     this.lines.set([]);
@@ -100,7 +140,10 @@ export class PreviewPaneComponent {
       const message = event.data as RunnerMessage;
       switch (message?.type) {
         case 'ready':
-          iframe.contentWindow?.postMessage({ type: 'run', files, entry: ENTRY_FILE }, '*');
+          iframe.contentWindow?.postMessage({ type: 'run', files, entry: ENTRY_FILE, mode }, '*');
+          break;
+        case 'tests':
+          this.tests.set(message.specs);
           break;
         case 'log':
           this.addLine({ level: message.level, text: message.text });

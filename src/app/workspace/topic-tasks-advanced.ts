@@ -426,4 +426,88 @@ export class ViewportInfo {
 `,
     },
   },
+
+  testing: {
+    topicId: 'testing',
+    title: 'Test the card and find the bug',
+    mode: 'tests',
+    intro: 'Write tests for the pricing helpers and for the task card, then press Run tests. One of your tests will fail because pricing.ts has a bug. Read the failure message, find the line, and fix the code until every test passes.',
+    files: ['pricing.spec.ts', 'task-card.spec.ts', 'pricing.ts'],
+    checkpoint: {
+      ...BASE,
+      'pricing.ts': `/** The price of a line: price times quantity. */
+export function totalOf(price: number, quantity: number): number {
+  return price * quantity;
+}
+
+/** The total after a discount given in percent: 10 means 10% off. */
+export function withDiscount(total: number, percent: number): number {
+  return total - percent;
+}
+`,
+      'pricing.spec.ts': `import { totalOf, withDiscount } from './pricing';
+
+// TODO: say what totalOf and withDiscount should do, one test each.
+`,
+      'task-card.spec.ts': `import { TestBed } from '@angular/core/testing';
+import { TaskCard } from './task-card';
+
+// TODO: check that the card shows its title, and that the Done button marks it as done.
+`,
+    },
+    checks: [
+      { label: 'In pricing.spec.ts, group tests with describe("...", () => { ... }) and write each one with it("...", () => { ... })', passes: (f) => has(f, 'pricing.spec.ts', /\bdescribe\s*\(/) && has(f, 'pricing.spec.ts', /\bit\s*\(/) },
+      { label: 'Test totalOf: expect(totalOf(10, 3)).toBe(30)', passes: (f) => has(f, 'pricing.spec.ts', /expect\s*\(\s*totalOf\s*\(\s*10\s*,\s*3\s*\)\s*\)\s*\.toBe\s*\(\s*30\s*\)/) },
+      { label: 'Test withDiscount: expect(withDiscount(50, 10)).toBe(45)', passes: (f) => has(f, 'pricing.spec.ts', /expect\s*\(\s*withDiscount\s*\(\s*50\s*,\s*10\s*\)\s*\)\s*\.(toBe|toBeCloseTo)\s*\(\s*45/) },
+      { label: 'In task-card.spec.ts, create the component the way Angular does: TestBed.createComponent(TaskCard)', passes: (f) => has(f, 'task-card.spec.ts', /TestBed\.createComponent\s*\(\s*TaskCard\s*\)/) },
+      { label: 'Render it with fixture.detectChanges(), and again after the click', passes: (f) => count(f, 'task-card.spec.ts', /fixture\.detectChanges\s*\(\s*\)/g) >= 2 },
+      { label: 'Click the button: fixture.nativeElement.querySelector("button").click()', passes: (f) => has(f, 'task-card.spec.ts', /querySelector\s*\(\s*['"]button['"]\s*\)\s*[!?]?\.click\s*\(/) },
+      { label: 'Check the page with expect(fixture.nativeElement...).toContain(...) or .toBeTrue()', passes: (f) => has(f, 'task-card.spec.ts', /expect\s*\([^;]*nativeElement[^;]*\)\s*\.\s*(toContain|toBe|toBeTrue|toEqual)\s*\(/) },
+      { label: 'Fix the bug in pricing.ts: withDiscount must take a percentage of the total off', passes: (f) => has(f, 'pricing.ts', /percent\s*\/\s*100|100\s*-\s*percent/) },
+    ],
+    hint: 'A test has three parts: arrange, act, assert. Run the pricing test first and read the failure: it says what was expected and what the function returned, which points at the line. 10% off 50 is 45, not 40, so withDiscount has to compute total * (1 - percent / 100). For the card: create it, call detectChanges() so Angular draws it, click the button, call detectChanges() again, then read fixture.nativeElement.',
+    solution: {
+      'pricing.ts': `/** The price of a line: price times quantity. */
+export function totalOf(price: number, quantity: number): number {
+  return price * quantity;
+}
+
+/** The total after a discount given in percent: 10 means 10% off. */
+export function withDiscount(total: number, percent: number): number {
+  return total * (1 - percent / 100);
+}
+`,
+      'pricing.spec.ts': `import { totalOf, withDiscount } from './pricing';
+
+describe('pricing', () => {
+  it('multiplies the price by the quantity', () => {
+    expect(totalOf(10, 3)).toBe(30);
+  });
+
+  it('takes the discount off the total', () => {
+    expect(withDiscount(50, 10)).toBe(45);
+  });
+});
+`,
+      'task-card.spec.ts': `import { TestBed } from '@angular/core/testing';
+import { TaskCard } from './task-card';
+
+describe('TaskCard', () => {
+  it('shows the title', () => {
+    const fixture = TestBed.createComponent(TaskCard);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Write the first component');
+  });
+
+  it('marks the card as done when the button is clicked', () => {
+    const fixture = TestBed.createComponent(TaskCard);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.card').classList.contains('done')).toBeTrue();
+  });
+});
+`,
+    },
+  },
 };

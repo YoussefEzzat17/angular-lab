@@ -18,6 +18,8 @@ export interface TopicTask {
    * learner never touched are updated, and files they edited are left exactly as they are (see mergeCheckpoint).
    */
   checkpoint: ProjectFiles;
+  /** 'tests' runs the learner's .spec.ts files with Jasmine and shows the results, instead of starting the app. */
+  mode?: 'app' | 'tests';
   checks: TaskCheck[];
   hint: string;
   /** One possible answer, for the files in `files` that the task asks the learner to change. */

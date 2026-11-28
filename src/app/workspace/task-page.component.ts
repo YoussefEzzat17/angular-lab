@@ -115,7 +115,7 @@ import { WorkspaceService } from './workspace.service';
             <button type="button" (click)="askResetFile()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-file">Reset file</button>
             <button type="button" (click)="run()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover" data-testid="run">
               <app-icon name="play" class="h-4 w-4" />
-              Run
+              {{ t.mode === 'tests' ? 'Run tests' : 'Run' }}
             </button>
           </div>
         </div>
@@ -213,7 +213,7 @@ export class TaskPageComponent {
     this.workspace.flush();
     const files = this.workspace.files();
     this.lastRun.set(files);
-    pane.run(files);
+    pane.run(files, this.task()?.mode ?? 'app');
   }
 
   protected askResetFile(): void {

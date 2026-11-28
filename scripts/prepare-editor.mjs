@@ -47,6 +47,8 @@ function addExtensions(dir) {
 addExtensions(join(vendor, 'rxjs'));
 
 cpSync(join(nm, 'tslib/tslib.es6.mjs'), join(vendor, 'tslib.mjs'));
+// Jasmine, for the testing lesson: the preview can run the learner's .spec.ts files.
+cpSync(join(nm, 'jasmine-core/lib/jasmine-core/jasmine.js'), join(vendor, 'jasmine.js'));
 cpSync(join(nm, 'typescript/lib/typescript.js'), join(vendor, 'typescript.js'));
 
 for (const f of ['public/editor/monaco/vs/loader.js', 'public/editor/runner/vendor/@angular/core/core.mjs', 'public/editor/runner/vendor/typescript.js']) {
