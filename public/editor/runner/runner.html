@@ -177,7 +177,14 @@ async function run(message) {
   map.type = 'importmap';
   map.textContent = JSON.stringify({ imports: { ...LIBS, ...urls } });
   document.head.append(map);
-  await import(keyFor(message.entry));
+  try {
+    await import(keyFor(message.entry));
+  } catch (error) {
+    if (/Failed to fetch dynamically imported module|Failed to resolve module/.test(String(error?.message))) {
+      throw new Error('The preview could not load Angular. Check your connection and run again. If you run the site on your own computer, restart "npm start" so the dev server serves the editor files.');
+    }
+    throw error;
+  }
   post({ type: 'done', timing: { loadCompiler: loaded - started, compile: compiled - loaded, boot: performance.now() - compiled } });
 }
 

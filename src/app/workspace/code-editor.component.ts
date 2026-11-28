@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, output, signal, viewChild } from '@angular/core';
 
 /** Monaco is served as static files from /editor/monaco (copied from node_modules by scripts/prepare-editor.mjs). */
 const MONACO_BASE = '/editor/monaco/vs';
@@ -43,8 +43,8 @@ function token(style: CSSStyleDeclaration, name: string, alpha = 1): string {
 
 /**
  * Monaco (the editor inside VS Code) showing one file at a time. Each file keeps its own model, so undo history and
- * cursor position survive switching tabs. Type checking is off: Monaco does not know Angular's types, and the preview
- * reports real errors when the code runs.
+ * cursor position survive switching tabs. Type checking and TypeScript completions are off: Monaco does not know
+ * Angular's types, and the preview reports real errors when the code runs.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,7 +98,9 @@ export class CodeEditorComponent {
       this.models.forEach((m) => m.dispose());
       this.models.clear();
     });
-    queueMicrotask(() => this.start());
+    // Not before the first render: the inputs are bound by then. Starting earlier worked only while Monaco was still
+    // loading, and failed with "input is required but no value is available" when it was already cached.
+    afterNextRender(() => this.start());
   }
 
   protected start(): void {
@@ -107,8 +109,15 @@ export class CodeEditorComponent {
       (monaco) => {
         if (this.destroyed) return;
         this.monaco = monaco;
-        this.create();
-        this.status.set('ready');
+        try {
+          this.create();
+          this.status.set('ready');
+        } catch (error) {
+          console.error('The editor failed to start', error);
+          this.editor?.dispose();
+          this.editor = undefined;
+          this.status.set('failed');
+        }
       },
       () => !this.destroyed && this.status.set('failed'),
     );
@@ -135,7 +144,14 @@ export class CodeEditorComponent {
       },
     });
     const ts = monaco.languages.typescript;
-    ts.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSuggestionDiagnostics: true });
+    ts.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: true, noSuggestionDiagnostics: true });
+    // Colouring does not need Monaco's TypeScript language service, and turning its features off keeps its 7 MB worker from
+    // being downloaded at all. The preview reports real errors when the code runs.
+    ts.typescriptDefaults.setModeConfiguration({
+      completionItems: false, hovers: false, documentSymbols: false, definitions: false, references: false, documentHighlights: false,
+      rename: false, diagnostics: false, documentRangeFormattingEdits: false, signatureHelp: false, onTypeFormattingEdits: false,
+      codeActions: false, inlayHints: false, selectionRanges: false,
+    });
     ts.typescriptDefaults.setCompilerOptions({ target: ts.ScriptTarget.ES2022, experimentalDecorators: true, allowNonTsExtensions: true, noResolve: true });
 
     this.editor = monaco.editor.create(el, {
