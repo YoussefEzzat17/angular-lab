@@ -38,7 +38,18 @@ const forward = (level) => (...args) => {
   const text = args.map((a) => (typeof a === 'string' ? a : safeJson(a))).join(' ');
   if (!text.startsWith('Angular is running in development mode')) post({ type: 'log', level, text });
 };
-const safeJson = (value) => { try { return typeof value === 'object' && value ? JSON.stringify(value) : String(value); } catch { return String(value); } };
+const HINTS = {
+  'NG0950': 'A required input has no value. Give it one where the component is used, for example <app-task-card title="Write it" />, or make the input optional.',
+};
+const safeJson = (value) => {
+  try {
+    if (value instanceof Error) {
+      const hint = HINTS[/NG0\d+/.exec(value.message)?.[0]];
+      return hint ? `${value.message}\n${hint}` : value.message;
+    }
+    return typeof value === 'object' && value ? JSON.stringify(value) : String(value);
+  } catch { return String(value); }
+};
 console.log = forward('log'); console.info = forward('log'); console.warn = forward('warn'); console.error = forward('error');
 addEventListener('error', (e) => post({ type: 'error', message: String(e.message) }));
 addEventListener('unhandledrejection', (e) => post({ type: 'error', message: String(e.reason?.message ?? e.reason) }));
