@@ -38,4 +38,8 @@ jobs:
       - name: Production build
         run: npm run build -- --configuration production
       - name: Lighthouse
-        run: npx --yes @lhci/cli@0.16.1 autorun
+        run: npx --yes @lhci/cli@0.16.1 autorun 2>&1 | tee lhci.log; exit ${PIPESTATUS[0]}
+      # Shows the scores and any failed assertion on the run itself, so a failure can be read without the logs.
+      - name: Lighthouse results
+        if: always()
+        run: node scripts/lhci-annotate.mjs
