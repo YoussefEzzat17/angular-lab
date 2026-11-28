@@ -7,6 +7,7 @@ import { CLOCK } from '../../core/services/clock';
 import { GamificationService } from '../../core/services/gamification.service';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
+import { BuildProgressService } from '../../workspace/build-progress.service';
 import { TOPIC_STATUS_LABELS, TopicStatusIconComponent } from '../../learn/sidebar/topic-status-icon.component';
 import { IconComponent, IconName } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
@@ -125,6 +126,17 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
         </div>
       </div>
 
+      <!-- Build it tasks: code the learner wrote in their own project -->
+      <a routerLink="/workspace" data-testid="open-workspace" class="card interactive-card mt-4 block p-5">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p class="flex items-center gap-2 text-lg font-bold text-stone-100">
+            <app-icon name="code" class="h-5 w-5 text-gold-400" />
+            Build it tasks
+          </p>
+          <p class="text-sm text-stone-400" data-testid="build-count">{{ buildProgress.builtCount() }} of {{ buildProgress.totalTasks }} done · open your project</p>
+        </div>
+      </a>
+
       <!-- Level and badges: the whole card opens the journey -->
       <a routerLink="/journey" data-testid="open-journey" class="card interactive-card mt-4 block p-5">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -208,6 +220,7 @@ export class DashboardComponent {
 
   protected readonly groupIcons = GROUP_ICONS;
   protected readonly statusLabels = TOPIC_STATUS_LABELS;
+  protected readonly buildProgress = inject(BuildProgressService);
   protected readonly activityIcons = ACTIVITY_ICONS;
 
   // SVG ring: radius 68, circumference = 2π × 68 ≈ 427.3

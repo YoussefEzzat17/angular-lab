@@ -27,6 +27,34 @@ export interface TopicTask {
 const has = (files: ProjectFiles, path: string, pattern: RegExp): boolean => pattern.test(files[path] ?? '');
 const count = (files: ProjectFiles, path: string, pattern: RegExp): number => (files[path]?.match(pattern) ?? []).length;
 
+/** The project as it stands once the components task is done. Opening a later task adds these if they are missing. */
+const CARD_AFTER_COMPONENTS = `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-task-card',
+  template: \`<div class="card">Write the first component</div>\`,
+})
+export class TaskCard {}
+`;
+
+const APP_AFTER_COMPONENTS = `import { Component } from '@angular/core';
+import { TaskCard } from './task-card';
+
+@Component({
+  selector: 'app-root',
+  imports: [TaskCard],
+  template: \`
+    <h1>{{ title }}</h1>
+    <p class="hint">Edit this file and press Run to see the change.</p>
+    <app-task-card />
+    <app-task-card />
+  \`,
+})
+export class App {
+  title = 'Task Board';
+}
+`;
+
 /** The tasks, by lesson. Together they build one project: a small task board. */
 export const TOPIC_TASKS: Partial<Record<TopicId, TopicTask>> = {
   'getting-started': {
@@ -86,31 +114,8 @@ export class TaskCard {}
     ],
     hint: 'The selector in task-card.ts is "app-task-card", so that is the tag to write in app.ts. A component can only be used in a template after it is listed in the imports of the component that uses it.',
     solution: {
-      'task-card.ts': `import { Component } from '@angular/core';
-
-@Component({
-  selector: 'app-task-card',
-  template: \`<div class="card">Write the first component</div>\`,
-})
-export class TaskCard {}
-`,
-      'app.ts': `import { Component } from '@angular/core';
-import { TaskCard } from './task-card';
-
-@Component({
-  selector: 'app-root',
-  imports: [TaskCard],
-  template: \`
-    <h1>{{ title }}</h1>
-    <p class="hint">Edit this file and press Run to see the change.</p>
-    <app-task-card />
-    <app-task-card />
-  \`,
-})
-export class App {
-  title = 'Task Board';
-}
-`,
+      'task-card.ts': CARD_AFTER_COMPONENTS,
+      'app.ts': APP_AFTER_COMPONENTS,
     },
   },
 
@@ -120,6 +125,8 @@ export class App {
     intro: 'Binding keeps the screen and the data in step. Give the task card a title, a done state and a button that changes it.',
     files: ['task-card.ts'],
     checkpoint: {
+      'task-card.ts': CARD_AFTER_COMPONENTS,
+      'app.ts': APP_AFTER_COMPONENTS,
       'styles.css': `h1 { margin: 0 0 4px; font-size: 22px; }
 .hint { margin: 0 0 16px; color: #78716c; font-size: 13px; }
 .card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px;

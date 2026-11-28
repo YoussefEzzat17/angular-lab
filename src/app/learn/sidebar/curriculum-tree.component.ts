@@ -4,6 +4,8 @@ import { TOPICS } from '../../core/data/topics';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
+import { BuildProgressService } from '../../workspace/build-progress.service';
+import { taskFor } from '../../workspace/topic-tasks';
 import { IconComponent } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
 import { TOPIC_STATUS_LABELS, TopicStatusIconComponent } from './topic-status-icon.component';
@@ -78,6 +80,54 @@ import type { TopicId } from '../../core/models/learning.models';
                             </a>
                           </li>
                         }
+
+                        <!-- The steps after the sections: an optional build task, then the quiz. -->
+                        @if (hasTask(topic.id)) {
+                          <li>
+                            <a
+                              [routerLink]="['/learn', topic.id, 'build']"
+                              [attr.aria-current]="isCurrentSection(topic.id, 'build') ? 'page' : null"
+                              title="Write the code yourself and watch it run. Optional."
+                              data-testid="sidebar-build"
+                              class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-[13px] transition"
+                              [class]="isCurrentSection(topic.id, 'build') ? 'bg-stone-800 font-semibold text-gold-300' : 'text-stone-400 hover:bg-stone-800 hover:text-stone-100'"
+                            >
+                              @if (build.isBuilt(topic.id)) {
+                                <app-icon name="check" class="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                              } @else {
+                                <app-icon name="code" class="h-3.5 w-3.5 shrink-0" />
+                              }
+                              <span class="min-w-0 flex-1 truncate">Build it</span>
+                              @if (build.isBuilt(topic.id)) {
+                                <span class="sr-only">, done</span>
+                              } @else if (build.isNew(topic.id)) {
+                                <span class="shrink-0 rounded-full bg-gold-500/15 px-1.5 text-[10px] font-semibold text-gold-300" data-testid="sidebar-build-new">New</span>
+                              } @else {
+                                <span class="shrink-0 text-[10px] text-stone-500">optional</span>
+                              }
+                            </a>
+                          </li>
+                        }
+                        <li>
+                          @if (progress.allSectionsDone(topic.id)) {
+                            <a
+                              [routerLink]="['/learn', topic.id, 'quiz']"
+                              [attr.aria-current]="isCurrentSection(topic.id, 'quiz') ? 'page' : null"
+                              data-testid="sidebar-quiz"
+                              class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-[13px] transition"
+                              [class]="isCurrentSection(topic.id, 'quiz') ? 'bg-stone-800 font-semibold text-gold-300' : 'text-stone-400 hover:bg-stone-800 hover:text-stone-100'"
+                            >
+                              <app-icon name="help" class="h-3.5 w-3.5 shrink-0" />
+                              <span class="min-w-0 flex-1 truncate">Quiz</span>
+                            </a>
+                          } @else {
+                            <span aria-disabled="true" data-testid="sidebar-quiz-locked" title="Finish the sections to unlock the quiz" class="flex min-h-10 cursor-not-allowed items-center gap-2 rounded-lg px-2 text-[13px] text-stone-500">
+                              <app-icon name="lock" class="h-3.5 w-3.5 shrink-0" />
+                              <span class="min-w-0 flex-1 truncate">Quiz</span>
+                              <span class="sr-only">, locked: finish the sections to unlock it</span>
+                            </span>
+                          }
+                        </li>
                       </ul>
                     }
                   </li>
@@ -93,6 +143,7 @@ import type { TopicId } from '../../core/models/learning.models';
 export class CurriculumTreeComponent {
   readonly facade = inject(LearningFacade);
   readonly progress = inject(ProgressService);
+  protected readonly build = inject(BuildProgressService);
   protected readonly sidebarState = inject(SidebarStateService);
 
   protected readonly groupIcons = GROUP_ICONS;
@@ -109,6 +160,10 @@ export class CurriculumTreeComponent {
         if (group && !expanded.has(group)) this.sidebarState.toggleGroup(group);
       });
     });
+  }
+
+  protected hasTask(topicId: TopicId): boolean {
+    return !!taskFor(topicId);
   }
 
   isExpanded(groupId: string): boolean {

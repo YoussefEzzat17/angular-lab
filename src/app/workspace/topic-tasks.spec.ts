@@ -56,6 +56,23 @@ describe('topic tasks', () => {
   }
 });
 
+describe('opening a task without having done the earlier ones', () => {
+  for (const id of ORDER) {
+    it(`${id}: the files it works in exist, no check passes, and the app still shows something`, () => {
+      const task = TOPIC_TASKS[id]!;
+      const merged = mergeCheckpoint({ ...STARTER_PROJECT }, { ...STARTER_PROJECT }, task.checkpoint).files;
+      for (const path of task.files) expect(merged[path]).withContext(path).toBeDefined();
+      for (const check of task.checks) expect(check.passes(merged)).withContext(check.label).toBeFalse();
+    });
+  }
+
+  it('a later task starts from a working project that already uses the card', () => {
+    const merged = mergeCheckpoint({ ...STARTER_PROJECT }, { ...STARTER_PROJECT }, TOPIC_TASKS.binding!.checkpoint).files;
+    expect(merged['app.ts']).toContain('<app-task-card />');
+    expect(merged['task-card.ts']).toContain('class TaskCard');
+  });
+});
+
 describe('mergeCheckpoint', () => {
   const base = { 'a.ts': 'old a', 'b.ts': 'old b' };
 

@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { TOPIC_GROUPS, TOPICS } from '../core/data/topics';
 import type { TopicId } from '../core/models/learning.models';
+import { FIRE_CONFETTI } from '../core/services/gamification.service';
+import { ProgressService } from '../core/services/progress.service';
+import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/icon.component';
+import { BuildProgressService } from './build-progress.service';
 import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { PreviewPaneComponent } from './preview-pane.component';
@@ -36,6 +40,12 @@ import { WorkspaceService } from './workspace.service';
         <h1 class="mt-3 text-2xl font-bold text-stone-100 [text-wrap:balance] sm:text-3xl" data-testid="task-title">{{ t.title }}</h1>
         <p class="mt-2 max-w-[60ch] text-sm text-stone-400">{{ t.intro }}</p>
 
+        @if (kept().length) {
+          <p class="mt-4 max-w-[70ch] rounded-xl border border-stone-800 bg-stone-900 px-4 py-3 text-sm text-stone-300" role="note" data-testid="kept-note">
+            We kept your own version of {{ kept().join(', ') }}. If the preview does not look the way this task expects, select that file and press Reset file to get the lesson's starter version.
+          </p>
+        }
+
         <section class="mt-5 rounded-2xl border border-stone-800 bg-stone-900 p-5 shadow-card sm:p-6" aria-labelledby="task-steps">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="task-steps" class="text-lg font-bold text-stone-100">Your task</h2>
@@ -54,6 +64,12 @@ import { WorkspaceService } from './workspace.service';
             }
           </ul>
           <p class="mt-3 text-xs text-stone-500">The ticks come from a quick look at your code. Press Run to see it work.</p>
+
+          @if (allDone()) {
+            <p class="mt-4 rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm font-semibold text-emerald-400" role="status" data-testid="task-complete">
+              Task complete. Your project now has this lesson's code, and the next lesson builds on it.
+            </p>
+          }
 
           <div class="mt-4 flex flex-wrap gap-2">
             <button type="button" (click)="showHint.set(!showHint())" [attr.aria-expanded]="showHint()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="hint-toggle">
@@ -114,6 +130,15 @@ import { WorkspaceService } from './workspace.service';
         </div>
       </div>
 
+      <nav class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pb-10 sm:px-6" aria-label="Where next">
+        <a [routerLink]="['/learn', topicId()]" class="inline-flex min-h-11 items-center rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="back-to-lesson">Back to the lesson</a>
+        @if (quizUnlocked()) {
+          <a [routerLink]="['/learn', topicId(), 'quiz']" class="inline-flex min-h-11 items-center rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover" data-testid="take-quiz">Take the quiz</a>
+        } @else {
+          <p class="text-sm text-stone-400" data-testid="quiz-locked-note">Finish the lesson's sections to unlock the quiz. Build it is optional and does not count toward it.</p>
+        }
+      </nav>
+
       @if (confirm(); as c) {
         <app-confirm-dialog [title]="c.title" [message]="c.message" [confirmLabel]="c.confirmLabel" (confirmed)="accept()" (cancelled)="confirm.set(null)" />
       }
@@ -132,11 +157,17 @@ export class TaskPageComponent {
   readonly topicId = input.required<TopicId>();
 
   protected readonly workspace = inject(WorkspaceService);
+  private readonly build = inject(BuildProgressService);
+  private readonly progress = inject(ProgressService);
+  private readonly toast = inject(ToastService);
+  private readonly fireConfetti = inject(FIRE_CONFETTI);
   protected readonly task = computed(() => taskFor(this.topicId()));
   private readonly topic = computed(() => TOPICS.find((t) => t.id === this.topicId()));
   protected readonly topicTitle = computed(() => this.topic()?.title ?? '');
   protected readonly groupTitle = computed(() => TOPIC_GROUPS.find((g) => g.id === this.topic()?.group)?.title ?? '');
 
+  /** Files of this lesson's starter that were not applied because the learner had changed them. */
+  protected readonly kept = signal<readonly string[]>([]);
   protected readonly showHint = signal(false);
   protected readonly showSolution = signal(false);
   protected readonly confirm = signal<{ title: string; message: string; confirmLabel: string; action: () => void } | null>(null);
@@ -146,6 +177,8 @@ export class TaskPageComponent {
     return (this.task()?.checks ?? []).map((c) => ({ label: c.label, ok: c.passes(files) }));
   });
   protected readonly doneCount = computed(() => this.results().filter((r) => r.ok).length);
+  protected readonly allDone = computed(() => this.results().length > 0 && this.doneCount() === this.results().length);
+  protected readonly quizUnlocked = computed(() => this.progress.allSectionsDone(this.topicId()));
   protected readonly solutionFiles = computed(() => Object.entries(this.task()?.solution ?? {}).map(([path, code]) => ({ path, code })));
 
   private readonly preview = viewChild(PreviewPaneComponent);
@@ -153,10 +186,22 @@ export class TaskPageComponent {
   protected readonly stale = computed(() => this.lastRun() !== null && this.lastRun() !== this.workspace.files());
 
   constructor() {
+    // The first time every check passes, celebrate once and remember it, so the lesson list can show a tick.
+    effect(() => {
+      if (!this.allDone()) return;
+      const id = this.topicId();
+      untracked(() => {
+        if (!this.build.markBuilt(id)) return;
+        this.fireConfetti();
+        this.toast.success('Task complete', 'Nice work. What you built stays in your project.');
+      });
+    });
+
     afterNextRender(() => {
       const task = this.task();
       if (!task) return;
-      this.workspace.applyCheckpoint(task.checkpoint);
+      this.build.markSeen(this.topicId());
+      this.kept.set(this.workspace.applyCheckpoint(task.checkpoint).kept);
       this.workspace.select(task.files.includes(this.workspace.active()) ? this.workspace.active() : task.files[0]);
       this.run();
     });
@@ -173,12 +218,14 @@ export class TaskPageComponent {
 
   protected askResetFile(): void {
     const path = this.workspace.active();
-    if (!this.workspace.changed().has(path)) return; // nothing of the learner's to lose
+    const starter = this.task()?.checkpoint[path] ?? undefined;
+    // Nothing of the learner's to lose when the file already is the starter version.
+    if (this.workspace.files()[path] === (starter ?? this.workspace.baseOf(path))) return;
     this.confirm.set({
       title: `Reset ${path}?`,
-      message: `Your changes in ${path} will be replaced with the starter version. This cannot be undone.`,
+      message: `Your changes in ${path} will be replaced with this lesson's starter version. This cannot be undone.`,
       confirmLabel: 'Reset this file',
-      action: () => this.workspace.resetFile(path),
+      action: () => this.workspace.resetFile(path, this.task()?.checkpoint[path]),
     });
   }
 

@@ -71,6 +71,11 @@ export class WorkspaceService {
     }
   }
 
+  /** What a file was when the learner was given it, or undefined. */
+  baseOf(path: string): string | undefined {
+    return this.base()[path];
+  }
+
   select(path: string): void {
     if (path in this.files()) {
       this.active.set(path);
@@ -115,9 +120,15 @@ export class WorkspaceService {
     return { added: merged.added, updated: merged.updated, kept: merged.kept };
   }
 
-  /** Puts one file back to what the learner was given. A file the learner added is emptied instead. */
-  resetFile(path: string): void {
-    if (path in this.files()) this.edit(path, this.base()[path] ?? '');
+  /**
+   * Puts one file back to what the learner was given, or to `version` when a lesson passes its own starter for it. A file
+   * the learner added is emptied. Either way the result counts as unchanged.
+   */
+  resetFile(path: string, version?: string): void {
+    if (!(path in this.files())) return;
+    const content = version ?? this.base()[path] ?? '';
+    this.edit(path, content);
+    if (version !== undefined) this.base.update((b) => ({ ...b, [path]: version }));
   }
 
   reset(): void {
