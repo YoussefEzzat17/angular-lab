@@ -50,4 +50,11 @@ describe('seoForUrl', () => {
     expect(seoForUrl('/dashboard', 'Dashboard').title).toBe('Angular Lab | Dashboard');
     expect(seoForUrl('/dashboard').title).toBe(HOME_TITLE);
   });
+
+  it('gives the pages that run only in the browser a description of their own', () => {
+    const paths = ['/dashboard', '/journey', '/history', '/bookmarks', '/workspace', '/login', '/register', '/feedback'];
+    const descriptions = paths.map((path) => seoForUrl(path, 'Page').description);
+    expect(descriptions.every((d) => d !== SITE_DESCRIPTION)).toBeTrue();
+    expect(new Set(descriptions).size).toBe(paths.length);
+  });
 });

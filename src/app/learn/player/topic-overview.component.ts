@@ -63,7 +63,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
             <p class="mt-0.5 text-sm text-stone-400">{{ doneSections() === 0 ? 'Each section takes a few minutes.' : 'Pick up at the next section.' }}</p>
           </div>
           <a [routerLink]="startPath()" class="btn-primary w-full sm:w-auto">
-            {{ doneSections() === 0 ? 'Start' : 'Continue' }}
+            {{ doneSections() === 0 ? 'Start' : 'Continue' }}<span class="sr-only"> the {{ t.title }} lesson</span>
             <app-icon name="chevron-right" class="h-4 w-4" />
           </a>
         </div>

@@ -58,7 +58,7 @@ export const SECTION_END_SETTLE_MS = 600;
             <button type="button"
               (click)="toggleBookmark()"
               [attr.aria-pressed]="isBookmarked()"
-              [attr.aria-label]="isBookmarked() ? 'Remove from saved' : 'Save this section for later'"
+              [attr.aria-label]="isBookmarked() ? 'Saved. Remove this section from saved' : 'Save for later: this section'"
               class="btn-base shrink-0 self-start border"
               [class]="isBookmarked() ? 'border-gold-500/40 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:border-gold-400/50 hover:text-gold-300'"
             >

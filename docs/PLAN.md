@@ -196,7 +196,17 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - `scripts/generate-sitemap.mjs` writes `sitemap.xml` after the build from the pages that were really written (196 URLs; the stale hand-written one is gone).
   - Browser-only code made safe for the build: theme and navbar use `DOCUMENT`; the code-block directive keeps code as plain text on the server (the browser adds the panel) and avoids `dataset` and `classList` spreading; the RxJS async-pipe demo starts its timer only in the browser (a timer that never ends would stall the build of that page); the first-visit welcome dialog only appears in the browser; app start-up skips sign-in lookup and syncing on the server.
   - Checked in a real browser on the production build: hydration reports 78 components and 4,745 nodes hydrated with none skipped; no hydration errors for a new learner or one with progress, bookmarks and the light theme; demos still respond after hydration. Lighthouse (mobile, local server with gzip): Performance 100, SEO 100, Accessibility 100 on the home page and a lesson section. The same lesson served client-only scored Performance 93 with a first paint of 2.6 s instead of 0.8 s, and view-source had no lesson text.
-  - Not done yet: Lighthouse CI in GitHub Actions; the initial bundle is 606.75 kB (hydration costs about 26 kB), over the 600 kB warning; link-preview image per lesson (all pages share one `og:image`); real-site Lighthouse numbers after deploy; other sections of the sitemap (no `lastmod`).
+  - Not done yet: see step 2 below.
+
+- **Status of Phase 5, step 2: checks that keep it that way.**
+  - `npm run build` now ends with two checks (`scripts/generate-sitemap.mjs`, `scripts/check-seo.mjs`). The second fails the build if any of the 196 public pages lacks one `h1`, its own title and description, a canonical link to its own address, `robots: index, follow` and an `og:title`, or if the first-visit dialog leaked into the HTML. It was shown to fail on a page with the canonical link removed.
+  - Pages that run only in the browser also have a description of their own, and `robots.txt` disallows `/api/`.
+  - Lighthouse CI (`lighthouserc.json`, job `lighthouse` in `.github/workflows/ci.yml`): home, a lesson overview and a lesson section, median of 3 runs, mobile. Fails if Performance < 90, Accessibility < 95 or SEO < 100 (and on `is-crawlable`, `meta-description`, `document-title`, `canonical`). Performance is 90 in CI and 95 in the goal because shared runners vary; local runs score 100.
+  - Run locally against all 34 lesson overviews and one section of each (68 pages): SEO 100 and Accessibility 100 on every page, Performance 100 on 65 and 92 to 99 on 3. It found two real problems, now fixed: the overview's "Start" link had no descriptive text (SEO 92), and the bookmark button's accessible name did not contain its visible text.
+  - The initial bundle is 595.83 kB, under the 600 kB warning: the home page is loaded on demand (it is written as HTML at build time, so it does not have to be in the first download). Hydration costs about 26 kB of that.
+  - Deviation from the goal: the plan listed the Journey page. It belongs to one learner, so it is `noindex` by design and its SEO score cannot be 100. The targets are measured on the home page, lesson overviews and lesson sections, which are the pages meant to be found.
+  - Not done: a link-preview image per lesson (all pages share one `og:image`); `lastmod` in the sitemap; real-site numbers over time.
+  - Search Console (the owner's step): add the site, then submit `https://angular-lab-omega.vercel.app/sitemap.xml`.
 
 ### Phase 6 — Arabic UI
 - **Stack:** Transloco (runtime switching, no per-language build).

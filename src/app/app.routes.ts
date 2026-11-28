@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home.component';
 import { membersGuard } from './core/guards/members.guard';
 import { SiteLayoutComponent } from './core/layout/site-layout.component';
 import { TOPICS } from './core/data/topics';
@@ -45,7 +44,8 @@ export const routes: Routes = [
     path: '',
     component: SiteLayoutComponent,
     children: [
-      { path: '', component: HomeComponent, title: 'Angular Lab' },
+      // Loaded on demand: the home page is written as HTML at build time, so it does not have to be in the first download.
+      { path: '', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent), title: 'Angular Lab' },
     ],
   },
 

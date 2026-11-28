@@ -8,6 +8,18 @@ export const HOME_TITLE = `${SITE_NAME} | Learn Angular by Building`;
 /** The description is built from the data, so it never goes stale when lessons are added. */
 export const SITE_DESCRIPTION = `Angular Lab is a hands-on playground for learning Angular — ${TOPICS.length} interactive lessons on signals, RxJS, forms, routing, HTTP and more.`;
 
+/** Pages that run only in the browser still get a description of their own, for the few places that show one. */
+const CLIENT_PAGE_DESCRIPTIONS: Record<string, string> = {
+  '/dashboard': 'Your progress, XP, streak and badges across the Angular Lab lessons.',
+  '/journey': `The learning path through all ${TOPICS.length} lessons, with what you have finished and what comes next.`,
+  '/history': 'Everything you did in Angular Lab, newest first.',
+  '/bookmarks': 'The lesson sections you saved for later.',
+  '/workspace': 'Write Angular code in your browser and watch it run, in a project that grows with every lesson.',
+  '/login': 'Sign in to keep your progress and code, and pick up on any device.',
+  '/register': 'Create an account to save your progress and code, and pick up on any device.',
+  '/feedback': 'Tell us what worked and what did not in Angular Lab.',
+};
+
 export interface PageSeo {
   title: string;
   description: string;
@@ -57,5 +69,5 @@ export function seoForUrl(url: string, pageTitle?: string): PageSeo {
   }
 
   const title = pageTitle && pageTitle !== SITE_NAME ? `${SITE_NAME} | ${pageTitle}` : HOME_TITLE;
-  return { title, description: SITE_DESCRIPTION, path, index: false };
+  return { title, description: CLIENT_PAGE_DESCRIPTIONS[path] ?? SITE_DESCRIPTION, path, index: false };
 }

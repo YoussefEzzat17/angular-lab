@@ -47,7 +47,7 @@ describe('AppTitleStrategy', () => {
   it('writes a description that carries the real number of lessons', async () => {
     const { router, meta } = setup();
 
-    await router.navigateByUrl('/dashboard');
+    await router.navigateByUrl('/untitled');
 
     expect(meta.getTag('name="description"')?.content).toContain(`${TOPICS.length} interactive lessons`);
   });
