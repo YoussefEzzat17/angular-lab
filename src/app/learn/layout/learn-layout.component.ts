@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, PLATFORM_ID, computed, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, pairwise, startWith } from 'rxjs';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { OnboardingDialogComponent } from '../../core/onboarding/onboarding-dialog.component';
@@ -147,7 +147,9 @@ export function scrollPageKey(url: string): string {
 export class LearnLayoutComponent {
   readonly sidebarState = inject(SidebarStateService);
   private readonly profile = inject(ProfileService);
-  readonly showOnboarding = computed(() => !this.profile.onboardingDone());
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  /** Only in the browser: the HTML written at build time is the same for everyone, and nobody has met this learner yet. */
+  readonly showOnboarding = computed(() => this.browser && !this.profile.onboardingDone());
   protected readonly facade = inject(LearningFacade);
   protected readonly groupIcons = GROUP_ICONS;
   private readonly progress = inject(ProgressService);

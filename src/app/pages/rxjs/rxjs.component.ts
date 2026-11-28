@@ -1,5 +1,5 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, OnDestroy, signal } from '@angular/core';
+import { AsyncPipe, isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject, input, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { CodeBlockDirective } from '../../shared/code-block.directive';
@@ -19,6 +19,7 @@ import { KnowledgeCheckComponent, KnowledgeCheckItem } from '../../shared/knowle
 import { LessonPlayerComponent } from '../../learn/player/lesson-player.component';
 import { LessonSectionDirective } from '../../learn/player/lesson-section.directive';
 import {
+  EMPTY,
   Observable,
   Subject,
   Subscription,
@@ -697,7 +698,8 @@ someStream$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(...);`;
   }
 
   // ── 6 · async pipe demo ─────────────────────────────────────
-  readonly asyncDemo$ = interval(700).pipe(map((n) => `tick #${n + 1}`));
+  // A ticking stream never finishes, so it starts only in the browser: building the page's HTML would wait on it forever.
+  readonly asyncDemo$ = isPlatformBrowser(inject(PLATFORM_ID)) ? interval(700).pipe(map((n) => `tick #${n + 1}`)) : EMPTY;
 
   readonly cheatSheet = [
     { op: 'map', desc: 'Transforms every value into a new one', use: 'map(x => x * 2)' },

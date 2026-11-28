@@ -17,6 +17,8 @@ describe('AppTitleStrategy', () => {
           { path: '', component: BlankComponent, title: 'Angular Lab' },
           { path: 'dashboard', component: BlankComponent, title: 'Dashboard' },
           { path: 'untitled', component: BlankComponent },
+          { path: 'learn/:topic', component: BlankComponent, title: 'A lesson' },
+          { path: 'learn/:topic/:section', component: BlankComponent, title: 'A lesson' },
         ]),
         { provide: TitleStrategy, useClass: AppTitleStrategy },
       ],
@@ -48,5 +50,31 @@ describe('AppTitleStrategy', () => {
     await router.navigateByUrl('/dashboard');
 
     expect(meta.getTag('name="description"')?.content).toContain(`${TOPICS.length} interactive lessons`);
+  });
+
+  it('writes a title, description, preview tags and canonical link for the section being read', async () => {
+    const { router, title, meta } = setup();
+    const topic = TOPICS.find((t) => t.id === 'signals')!;
+    const section = topic.sections[0];
+
+    await router.navigateByUrl(`/learn/signals/${section.id}?utm=x`);
+
+    expect(title.getTitle()).toBe(`Angular Lab | ${section.title} (Signals)`);
+    expect(meta.getTag('name="description"')?.content).toContain(section.title);
+    expect(meta.getTag('property="og:title"')?.content).toBe(title.getTitle());
+    expect(meta.getTag('property="og:url"')?.content).toBe(`https://angular-lab-omega.vercel.app/learn/signals/${section.id}`);
+    expect(meta.getTag('name="robots"')?.content).toBe('index, follow');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`https://angular-lab-omega.vercel.app/learn/signals/${section.id}`);
+  });
+
+  it('asks search engines to skip a learner\'s own pages and removes the canonical link', async () => {
+    const { router, meta } = setup();
+
+    await router.navigateByUrl('/learn/signals/basics');
+    expect(document.head.querySelector('link[rel="canonical"]')).not.toBeNull();
+
+    await router.navigateByUrl('/dashboard');
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex, follow');
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
   });
 });
