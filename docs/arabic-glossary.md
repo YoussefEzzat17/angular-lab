@@ -166,3 +166,26 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | Take the Quiz | ابدأ الاختبار | no |
 | ← / → (previous / next) | — | arrows flip in right-to-left so they point the way the reader moves |
 | Section and lesson titles | — | yes for now (lesson content; marked `lang="en"` inside an isolate) |
+
+## Home and not-found pages
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Learn Angular by building. | تعلّم Angular بالبناء. | "Angular" yes |
+| by (author) | من إعداد | no |
+| Start / Continue Learning → | ابدأ / تابع التعلّم ← | no (the arrow is written pointing left in the Arabic string) |
+| View Dashboard | افتح لوحة التقدم | no |
+| Your progress | تقدمك | no |
+| N/M topics | N/M درسًا (with the plural forms; the counter sits in a left-to-right isolate) | no |
+| Try it live | جرّب مباشرة | no |
+| interactive demos | أمثلة تفاعلية | no |
+| Quiz to complete | اختبار لإكمال الدرس | no |
+| Track progress | تابع تقدمك | no |
+| saved locally | محفوظ على جهازك | no |
+| Curriculum (eyebrow) | محتوى الكورس | no |
+| learning path | مسار تعلّم | no |
+| data binding | الـ data binding | yes |
+| RxJS, operators, subscribe | الـ operators | yes |
+| slides | شرائح عرض | no |
+| This page drifted away. | هذه الصفحة تاهت. | no |
+| Take me home | خذني إلى الرئيسية | no |

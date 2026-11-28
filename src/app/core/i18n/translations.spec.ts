@@ -3,6 +3,8 @@ import { LEVELS } from '../services/gamification-rules';
 import { TOPIC_STATUS_LABELS } from '../../learn/sidebar/topic-status-icon.component';
 import { SECTION_KIND_LABELS } from '../../shared/learning-icons';
 import { learnAr } from '../../learn/learn.ar';
+import { homeAr } from '../../pages/home/home.ar';
+import { homeEn } from '../../pages/home/home.en';
 import { learnEn } from '../../learn/learn.en';
 import { lessonAr } from '../../learn/player/lesson.ar';
 import { lessonEn } from '../../learn/player/lesson.en';
@@ -15,6 +17,7 @@ const PAIRS: [string, Dict, Dict][] = [
   ['core', en, ar],
   ['lesson', lessonEn, lessonAr],
   ['learn', learnEn, learnAr],
+  ['home', homeEn, homeAr],
 ];
 
 const isPlural = (v: unknown): v is Plural => typeof v === 'object' && v !== null && typeof (v as Plural).other === 'string';

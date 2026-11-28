@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+import { translator } from '../../core/i18n/translator';
+import { homeEn } from './home.en';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-signal-network',
   standalone: true,
   template: `
-    <svg viewBox="0 0 520 420" class="h-full w-full" role="img" aria-label="Diagram of an RxJS stream flowing through operators to subscribe">
+    <svg viewBox="0 0 520 420" class="h-full w-full" dir="ltr" role="img" [attr.aria-label]="tr('hero.networkAria')">
       <defs>
         <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#dbb877" stop-opacity="0.55" />
@@ -92,6 +95,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
 })
 export class SignalNetworkComponent {
+  protected readonly tr = translator('home', homeEn);
+
   /** SVG animations ignore the CSS media query, so the moving dots are left out for people who asked for less motion. */
   protected readonly animate = !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 

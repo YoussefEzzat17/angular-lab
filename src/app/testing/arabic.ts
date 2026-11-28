@@ -4,8 +4,9 @@ import { en } from '../core/i18n/en';
 import { LanguageService } from '../core/i18n/language.service';
 import { learnEn } from '../learn/learn.en';
 import { lessonEn } from '../learn/player/lesson.en';
+import { homeEn } from '../pages/home/home.en';
 
-const NAMESPACES = [...new Set([...Object.keys(en), ...Object.keys(lessonEn), ...Object.keys(learnEn), 'status', 'levels', 'sectionKinds', 'topics'])];
+const NAMESPACES = [...new Set([...Object.keys(en), ...Object.keys(lessonEn), ...Object.keys(learnEn), ...Object.keys(homeEn), 'status', 'levels', 'sectionKinds', 'topics'])];
 
 /** A translation key that leaked onto the screen, such as `nav.journey` or `overview.start`. */
 export const RAW_KEY = new RegExp(`\\b(${NAMESPACES.join('|')})\\.[a-zA-Z]+`);

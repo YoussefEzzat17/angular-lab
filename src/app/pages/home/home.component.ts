@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { GROUPED_TOPICS, LEVEL_LABEL, TOPIC_GROUPS, TOPICS, topicMinutes } from '../../core/data/topics';
+import { DataTextPipe } from '../../core/i18n/data-text.pipe';
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { translator } from '../../core/i18n/translator';
 import { ProgressService } from '../../core/services/progress.service';
+import { homeEn } from './home.en';
 import { SignalNetworkComponent } from './signal-network.component';
 import { IconComponent } from '../../shared/icon.component';
 import { TOPIC_ILLUSTRATIONS } from '../../shared/learning-icons';
@@ -11,7 +16,7 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent],
+  imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe],
   template: `
     <!-- ── Hero ───────────────────────────────────────────────────────── -->
     <section class="border-b border-stone-800 bg-stone-950">
@@ -21,30 +26,30 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
           <!-- Left: copy -->
           <div>
             <h1 class="text-4xl font-bold leading-tight tracking-tight text-stone-100 sm:text-5xl lg:text-6xl">
-              Learn Angular<br/>
-              <span class="text-gold-400">by building.</span>
+              {{ tr('hero.title') }}<br/>
+              <span class="text-gold-400">{{ tr('hero.accent') }}</span>
             </h1>
-            <p class="mt-3 text-sm text-stone-500">by <a href="https://youssef-ezzat.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-gold-400 hover:underline">Youssef Ezzat</a></p>
+            <p class="mt-3 text-sm text-stone-500">{{ tr('hero.by') }} <a href="https://youssef-ezzat.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-gold-400 hover:underline">Youssef Ezzat</a></p>
             <p class="mt-6 max-w-lg text-lg text-stone-400">
-              A hands-on playground for Angular's core concepts. Every topic is a real, interactive page you can read, click and experiment with — not just slides.
+              {{ tr('hero.intro') }}
             </p>
 
             <div class="mt-8 flex flex-wrap gap-3">
               <a [routerLink]="continuePath()"
                  class="w-full rounded-xl bg-gold-solid px-6 py-3 text-center font-semibold text-white shadow-lg shadow-gold-500/20 transition hover:bg-gold-solid-hover sm:w-auto">
-                {{ progress.completedCount() === 0 ? 'Start Learning →' : 'Continue Learning →' }}
+                {{ tr(progress.completedCount() === 0 ? 'hero.start' : 'hero.continue') }}
               </a>
               <a routerLink="/dashboard"
                  class="w-full rounded-xl border border-stone-700 px-6 py-3 text-center font-semibold text-stone-300 transition hover:bg-stone-800 sm:w-auto">
-                View Dashboard
+                {{ tr('hero.dashboard') }}
               </a>
             </div>
 
             @if (progress.completedCount() > 0) {
               <div class="mt-8 max-w-sm">
                 <div class="flex items-center justify-between text-xs text-stone-500">
-                  <span>Your progress</span>
-                  <span class="font-semibold text-gold-300">{{ progress.completedCount() }}/{{ progress.totalCount }} topics</span>
+                  <span>{{ tr('hero.progress') }}</span>
+                  <span class="font-semibold text-gold-300">{{ tr('hero.progressCount', { done: progress.completedCount(), count: progress.totalCount }) }}</span>
                 </div>
                 <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-800">
                   <div class="h-full rounded-full bg-gold-500 transition-all duration-500" [style.width.%]="progress.percent()"></div>
@@ -67,18 +72,18 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
         <div class="grid gap-6 sm:grid-cols-3">
           <div class="card">
             <app-icon name="play" class="mb-3 h-6 w-6 text-gold-400" />
-            <h2 class="font-bold text-stone-100">Try it live</h2>
-            <p class="mt-2 text-sm text-stone-400">Every topic has interactive demos you can modify and see update in real time.</p>
+            <h2 class="font-bold text-stone-100">{{ tr('why.tryTitle') }}</h2>
+            <p class="mt-2 text-sm text-stone-400">{{ tr('why.tryBody') }}</p>
           </div>
           <div class="card">
             <app-icon name="help" class="mb-3 h-6 w-6 text-gold-400" />
-            <h2 class="font-bold text-stone-100">Quiz to complete</h2>
-            <p class="mt-2 text-sm text-stone-400">Each topic ends with a quiz. Pass 75% to mark it complete and unlock the next.</p>
+            <h2 class="font-bold text-stone-100">{{ tr('why.quizTitle') }}</h2>
+            <p class="mt-2 text-sm text-stone-400">{{ tr('why.quizBody') }}</p>
           </div>
           <div class="card">
             <app-icon name="gauge" class="mb-3 h-6 w-6 text-gold-400" />
-            <h2 class="font-bold text-stone-100">Track progress</h2>
-            <p class="mt-2 text-sm text-stone-400">Your progress is saved locally. Pick up exactly where you left off, any time.</p>
+            <h2 class="font-bold text-stone-100">{{ tr('why.trackTitle') }}</h2>
+            <p class="mt-2 text-sm text-stone-400">{{ tr('why.trackBody') }}</p>
           </div>
         </div>
       </div>
@@ -88,17 +93,17 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
     <section class="bg-stone-950">
       <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div class="mb-10">
-          <p class="text-xs font-bold uppercase tracking-widest text-gold-400">Curriculum</p>
-          <h2 class="mt-2 text-3xl font-bold text-stone-100">{{ topics.length }} topics, one learning path</h2>
-          <p class="mt-2 text-stone-400">From data binding to performance — each topic builds on the last.</p>
+          <p class="text-xs font-bold uppercase tracking-widest text-gold-400">{{ tr('curriculum.eyebrow') }}</p>
+          <h2 class="mt-2 text-3xl font-bold text-stone-100">{{ tr('curriculum.heading', { count: topics.length }) }}</h2>
+          <p class="mt-2 text-stone-400">{{ tr('curriculum.sub') }}</p>
         </div>
 
         <div class="space-y-10">
           @for (group of groups; track group.id) {
             <div>
               <div class="mb-4 flex items-baseline gap-3">
-                <h3 class="font-bold text-stone-100">{{ group.title }}</h3>
-                <span class="text-xs text-stone-500">{{ group.blurb }}</span>
+                <h3 class="font-bold text-stone-100">{{ group.title | data: 'groups' : group.id }}</h3>
+                <span class="text-xs text-stone-500">{{ group.blurb | data: 'groupBlurbs' : group.id }}</span>
               </div>
               <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @for (topic of group.topics; track topic.id) {
@@ -115,16 +120,16 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
                     <span class="text-2xl">{{ topic.icon }}</span>
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center justify-between gap-2">
-                        <p class="font-semibold text-stone-100">{{ topic.title }}</p>
+                        <p class="font-semibold text-stone-100"><bdi [attr.lang]="language.englishOnly()">{{ topic.title }}</bdi></p>
                         @if (progress.isCompleted(topic.path)) {
                           <app-icon name="check" class="h-4 w-4 shrink-0 text-emerald-400" />
-                          <span class="sr-only">, completed</span>
+                          <span class="sr-only">{{ tr('curriculum.completed') }}</span>
                         } @else {
-                          <span class="text-gold-400 opacity-0 transition group-hover:opacity-100">→</span>
+                          <span class="inline-block text-gold-400 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100">→</span>
                         }
                       </div>
-                      <p class="mt-0.5 text-xs text-stone-500 line-clamp-3">{{ topic.description }}</p>
-                      <p class="mt-1 text-[11px] font-semibold text-stone-500">{{ levelLabel[topic.level] }} · {{ minutes(topic) }} min</p>
+                      <p class="mt-0.5 text-xs text-stone-500 line-clamp-3"><bdi [attr.lang]="language.englishOnly()">{{ topic.description }}</bdi></p>
+                      <p class="mt-1 text-[11px] font-semibold text-stone-500">{{ levelLabel[topic.level] | data: 'levels' : topic.level }} · {{ 'common.minutes' | t: { count: minutes(topic) } }}</p>
                     </div>
                     </div>
                   </a>
@@ -140,6 +145,8 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
 })
 export class HomeComponent {
   readonly progress = inject(ProgressService);
+  protected readonly language = inject(LanguageService);
+  protected readonly tr = translator('home', homeEn);
   readonly topics = TOPICS;
   readonly groups = GROUPED_TOPICS;
   readonly levelLabel = LEVEL_LABEL;
