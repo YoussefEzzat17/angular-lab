@@ -39,6 +39,7 @@ describe('Arabic interface: home and not-found pages', () => {
     expect(text).toContain('مبتدئ ·');
     expect(root.querySelector('a[href] p bdi')!.getAttribute('lang')).toBe('en');
     expect(root.querySelector('svg[role="img"]')!.getAttribute('aria-label')).toContain('RxJS');
+    expect(root.querySelector('svg[role="img"]')!.classList).withContext('code labels such as .subscribe() must not reorder').toContain('[direction:ltr]');
     root.querySelectorAll('a[href^="/learn"] span.text-gold-400').forEach((arrow) => expect(arrow.classList).toContain('rtl:-scale-x-100'));
 
     expect(RAW_KEY.test(text)).withContext(text).toBeFalse();

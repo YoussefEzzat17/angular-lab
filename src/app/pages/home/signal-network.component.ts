@@ -8,7 +8,7 @@ import { homeEn } from './home.en';
   selector: 'app-signal-network',
   standalone: true,
   template: `
-    <svg viewBox="0 0 520 420" class="h-full w-full" dir="ltr" role="img" [attr.aria-label]="tr('hero.networkAria')">
+    <svg viewBox="0 0 520 420" class="h-full w-full [direction:ltr]" role="img" [attr.aria-label]="tr('hero.networkAria')">
       <defs>
         <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#dbb877" stop-opacity="0.55" />
