@@ -94,3 +94,49 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | Performance | الأداء | no |
 | Quality & Safety | الجودة والأمان | no |
 | Going Further | خطوات أبعد | no |
+
+## Lesson layout and sidebar
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Skip to content | تخطَّ إلى المحتوى | no |
+| Sidebar | الشريط الجانبي | no |
+| Expand sidebar | افتح الشريط الجانبي | no |
+| Collapse sidebar | اطوِ الشريط الجانبي | no |
+| Collapsed sidebar | الشريط الجانبي مطويّ | no |
+| Topics (sidebar heading) | الدروس | no |
+| Course Topics | دروس الكورس | no |
+| Course navigation | التنقل في الكورس | no |
+| Close topics | أغلق قائمة الدروس | no |
+| course | كورس | no (the everyday word learners use, not دورة) |
+| Learner (default name) | متعلّم | no |
+| Level | المستوى | no |
+| streak (N-day streak) | N يوم متتالي (with the six plural forms) | no |
+| XP | XP | yes (kept next to its number inside a left-to-right isolate) |
+| to go (XP left) | بقي … للمستوى التالي | no |
+| top level | أعلى مستوى | no |
+| Open your journey | افتح رحلتك | no |
+
+## Level ranks
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Newcomer | وافد جديد | no |
+| Explorer | مستكشف | no |
+| Builder | بنّاء | no |
+| Craftsman | حِرَفي | no |
+| Architect | معماري | no |
+| Expert | خبير | no |
+| Angular Wizard | ساحر Angular | no ("Angular" stays English) |
+
+## Topic group descriptions
+
+| English | Arabic |
+|---|---|
+| How templates and components work | كيف تعمل الـ templates والـ components |
+| Collect input and move between pages | اجمع مدخلات المستخدم وتنقّل بين الصفحات |
+| State that updates itself | حالة تحدّث نفسها بنفسها |
+| Share logic and talk to a server | شارك المنطق وتواصل مع الخادم |
+| Faster, leaner apps | تطبيقات أسرع وأخف |
+| Test, protect and polish your app | اختبر تطبيقك واحمِه وحسّنه |
+| Tools for bigger, real-world apps | أدوات لتطبيقات أكبر وحقيقية |

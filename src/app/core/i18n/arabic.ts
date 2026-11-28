@@ -1,3 +1,4 @@
+import { learnAr } from '../../learn/learn.ar';
 import { lessonAr } from '../../learn/player/lesson.ar';
 import { ar, arData } from './ar';
 import type { ArabicBundle, Dict } from './types';
@@ -10,7 +11,7 @@ const ARABIC_RANGE = 'U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897
  * navigation never shows English first), and the self-hosted font. The font covers only the Arabic range: English
  * words inside Arabic text keep the system font the English site uses.
  */
-export const arabicBundle: ArabicBundle = { core: ar as Dict, data: arData, areas: { lesson: lessonAr as Dict } };
+export const arabicBundle: ArabicBundle = { core: ar as Dict, data: arData, areas: { lesson: lessonAr as Dict, learn: learnAr as Dict } };
 
 export function addArabicFont(doc: Document): void {
   if (typeof FontFace === 'undefined' || !doc.fonts || [...doc.fonts].some((face) => face.family === FAMILY)) return;

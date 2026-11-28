@@ -17,6 +17,9 @@ import { TOPICS } from '../../core/data/topics';
 import type { TopicId } from '../../core/models/learning.models';
 import { IconComponent } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
+import { DataTextPipe } from '../../core/i18n/data-text.pipe';
+import { translator } from '../../core/i18n/translator';
+import { learnEn } from '../learn.en';
 import { TopNavbarComponent } from './top-navbar.component';
 import { LearnFooterComponent } from './learn-footer.component';
 
@@ -34,7 +37,7 @@ export function scrollPageKey(url: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-learn-layout',
   standalone: true,
-  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, OnboardingDialogComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent],
+  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, OnboardingDialogComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, DataTextPipe],
   template: `
     @if (showOnboarding()) {
       <app-onboarding-dialog (closed)="onOnboardingClosed()" />
@@ -47,8 +50,8 @@ export function scrollPageKey(url: string): string {
     <div class="relative flex h-dvh flex-col overflow-hidden">
       <!-- First Tab stop: jump past the header and sidebar. A plain #fragment would resolve against <base href>, so focus moves in code. -->
       <a href="#learn-main" (click)="skipToContent($event)" data-testid="skip-link"
-         class="sr-only rounded-xl bg-gold-solid px-4 py-3 text-sm font-semibold text-white shadow-float focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[60]">
-        Skip to content
+         class="sr-only rounded-xl bg-gold-solid px-4 py-3 text-sm font-semibold text-white shadow-float focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:z-[60]">
+        {{ tr('layout.skipToContent') }}
       </a>
 
       <!-- Top navbar — full width, always visible -->
@@ -59,7 +62,7 @@ export function scrollPageKey(url: string): string {
 
       <!-- Desktop sidebar -->
       <aside
-        class="hidden h-full lg:flex lg:flex-col lg:border-r lg:border-stone-800 lg:bg-stone-950 lg:transition-all lg:duration-300"
+        class="hidden h-full lg:flex lg:flex-col lg:border-e lg:border-stone-800 lg:bg-stone-950 lg:transition-all lg:duration-300"
         [style.width]="sidebarState.collapsed() ? '72px' : '280px'"
         [style.overflow]="sidebarState.collapsed() ? 'visible' : 'hidden'"
       >
@@ -68,16 +71,16 @@ export function scrollPageKey(url: string): string {
         } @else {
           <!-- Rail mode: one entry per curriculum group (icon in a ring that fills with the group's sections, topics done
                beneath). Hover or focus names it; a click opens the sidebar on that group. -->
-          <nav aria-label="Collapsed sidebar" class="flex h-full flex-col items-center gap-2 py-3">
+          <nav [attr.aria-label]="tr('layout.railAria')" class="flex h-full flex-col items-center gap-2 py-3">
             <button
               type="button"
               (click)="sidebarState.toggleCollapsed()"
-              aria-label="Expand sidebar"
+              [attr.aria-label]="tr('layout.expand')"
               class="group relative grid h-11 w-11 shrink-0 place-items-center rounded-xl text-stone-400 transition hover:bg-stone-800 hover:text-gold-300"
             >
-              <app-icon name="chevron-right" class="h-4 w-4" />
-              <span aria-hidden="true" class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-stone-800 px-3 py-2 text-xs font-semibold text-stone-100 shadow-float group-hover:block group-focus-visible:block">
-                Expand sidebar
+              <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" />
+              <span aria-hidden="true" class="pointer-events-none absolute start-full top-1/2 z-50 ms-3 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-stone-800 px-3 py-2 text-xs font-semibold text-stone-100 shadow-float group-hover:block group-focus-visible:block">
+                {{ tr('layout.expand') }}
               </span>
             </button>
 
@@ -89,7 +92,7 @@ export function scrollPageKey(url: string): string {
                   <button
                     type="button"
                     (click)="openGroup(group.id)"
-                    [attr.aria-label]="group.title + ': ' + group.completedCount + ' of ' + group.topics.length + ' topics completed. Opens the sidebar.'"
+                    [attr.aria-label]="tr('layout.groupAria', { group: (group.title | data: 'groups' : group.id), done: group.completedCount, count: group.topics.length })"
                     [attr.aria-current]="currentGroup() === group.id ? 'true' : null"
                     class="group relative flex w-14 flex-col items-center gap-1 rounded-xl pb-1.5 pt-2 transition"
                     [class]="currentGroup() === group.id ? 'bg-gold-500/15 text-gold-300' : 'text-stone-400 hover:bg-stone-800 hover:text-stone-100'"
@@ -106,11 +109,11 @@ export function scrollPageKey(url: string): string {
                       </svg>
                       <app-icon [name]="groupIcons[group.id]" class="h-[18px] w-[18px] text-gold-400" />
                     </span>
-                    <span class="text-[11px] font-semibold tabular-nums" aria-hidden="true">{{ group.completedCount }}/{{ group.topics.length }}</span>
-                    <span aria-hidden="true" class="pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-stone-800 px-3 py-2 text-left shadow-float group-hover:block group-focus-visible:block">
-                      <span class="block text-xs font-semibold text-stone-100">{{ group.title }}</span>
+                    <span class="text-[11px] font-semibold tabular-nums" aria-hidden="true"><bdi dir="ltr">{{ group.completedCount }}/{{ group.topics.length }}</bdi></span>
+                    <span aria-hidden="true" class="pointer-events-none absolute start-full top-1/2 z-50 ms-3 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-stone-800 px-3 py-2 text-start shadow-float group-hover:block group-focus-visible:block">
+                      <span class="block text-xs font-semibold text-stone-100">{{ group.title | data: 'groups' : group.id }}</span>
                       <span class="mt-0.5 block text-[11px] text-stone-400">
-                        {{ group.completedCount }} of {{ group.topics.length }} topics done · {{ groupSections(group.id).done }}/{{ groupSections(group.id).total }} sections
+                        {{ tr('layout.groupTip', { done: group.completedCount, count: group.topics.length, sectionsDone: groupSections(group.id).done, sections: groupSections(group.id).total }) }}
                       </span>
                     </span>
                   </button>
@@ -152,6 +155,7 @@ export class LearnLayoutComponent {
   readonly showOnboarding = computed(() => this.browser && !this.profile.onboardingDone());
   protected readonly facade = inject(LearningFacade);
   protected readonly groupIcons = GROUP_ICONS;
+  protected readonly tr = translator('learn', learnEn);
   private readonly progress = inject(ProgressService);
   private readonly document = inject(DOCUMENT);
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');

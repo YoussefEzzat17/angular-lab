@@ -7,6 +7,8 @@ import { filter } from 'rxjs';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
 import { IconComponent } from '../../shared/icon.component';
 import { CourseSidebarComponent } from './course-sidebar.component';
+import { translator } from '../../core/i18n/translator';
+import { learnEn } from '../learn.en';
 
 /** Pull-down distance (px) that dismisses the sheet, or a shorter but quick flick. */
 const DISMISS_DISTANCE = 100;
@@ -35,7 +37,7 @@ const CLOSE_MS = 320;
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Course navigation"
+        [attr.aria-label]="tr('sidebar.sheetAria')"
         cdkTrapFocus
         [cdkTrapFocusAutoCapture]="true"
         class="sheet-panel fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col rounded-t-3xl border-t-2 border-gold-400 bg-stone-900 shadow-[0_-10px_32px_rgb(var(--gold-400)/0.22)] lg:hidden"
@@ -57,12 +59,12 @@ const CLOSE_MS = 320;
         <!-- A brass grip marks this as a sheet lifted above the page -->
         <div aria-hidden="true" class="mx-auto h-1 w-9 rounded-full bg-gold-400 mt-3"></div>
         <div class="flex items-center justify-between border-b border-stone-800 px-4 py-3">
-          <p class="font-bold text-stone-100">Course Topics</p>
+          <p class="font-bold text-stone-100">{{ tr('sidebar.sheetTitle') }}</p>
           <button
             type="button"
             (click)="sidebarState.closeDrawer()"
-            class="-mr-2 grid h-11 w-11 place-items-center rounded-xl text-stone-400 transition hover:bg-stone-800 hover:text-stone-100"
-            aria-label="Close topics"
+            class="-me-2 grid h-11 w-11 place-items-center rounded-xl text-stone-400 transition hover:bg-stone-800 hover:text-stone-100"
+            [attr.aria-label]="tr('sidebar.closeSheet')"
           ><app-icon name="close" class="h-5 w-5" /></button>
         </div>
         </div>
@@ -87,6 +89,7 @@ const CLOSE_MS = 320;
 })
 export class TopicsSheetComponent {
   protected readonly sidebarState = inject(SidebarStateService);
+  protected readonly tr = translator('learn', learnEn);
   protected readonly dragY = signal(0);
   protected readonly dragging = signal(false);
   /** True while the sheet slides away after closing; it stays mounted until the slide is done. */

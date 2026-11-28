@@ -1,6 +1,9 @@
 import { LEVEL_LABEL, TOPIC_GROUPS } from '../data/topics';
+import { LEVELS } from '../services/gamification-rules';
 import { TOPIC_STATUS_LABELS } from '../../learn/sidebar/topic-status-icon.component';
 import { SECTION_KIND_LABELS } from '../../shared/learning-icons';
+import { learnAr } from '../../learn/learn.ar';
+import { learnEn } from '../../learn/learn.en';
 import { lessonAr } from '../../learn/player/lesson.ar';
 import { lessonEn } from '../../learn/player/lesson.en';
 import { ar, arData } from './ar';
@@ -11,6 +14,7 @@ import type { Dict, Plural } from './types';
 const PAIRS: [string, Dict, Dict][] = [
   ['core', en, ar],
   ['lesson', lessonEn, lessonAr],
+  ['learn', learnEn, learnAr],
 ];
 
 const isPlural = (v: unknown): v is Plural => typeof v === 'object' && v !== null && typeof (v as Plural).other === 'string';
@@ -61,14 +65,17 @@ describe('translation files', () => {
   it('puts the Arabic of every lazy area in the Arabic bundle', () => {
     expect(Object.keys(arabicBundle.areas)).toEqual(PAIRS.slice(1).map(([name]) => name));
     expect(arabicBundle.areas.lesson).toBe(lessonAr);
+    expect(arabicBundle.areas.learn).toBe(learnAr);
   });
 
-  it('has Arabic, keyed by id, for every group, level, status and section kind in the data', () => {
+  it('has Arabic, keyed by id, for every group, blurb, level, rank, status and section kind in the data', () => {
     const missing = (english: Record<string, string>, arabic: Record<string, string>) =>
       Object.keys(english).filter((id) => !arabic[id]?.trim()).concat(Object.keys(arabic).filter((id) => !(id in english)));
     expect(missing(Object.fromEntries(TOPIC_GROUPS.map((g) => [g.id, g.title])), arData.groups)).toEqual([]);
     expect(missing(LEVEL_LABEL, arData.levels)).toEqual([]);
     expect(missing(TOPIC_STATUS_LABELS, arData.status)).toEqual([]);
     expect(missing(SECTION_KIND_LABELS, arData.sectionKinds)).toEqual([]);
+    expect(missing(Object.fromEntries(TOPIC_GROUPS.map((g) => [g.id, g.blurb])), arData.groupBlurbs)).toEqual([]);
+    expect(missing(Object.fromEntries(LEVELS.map((l) => [String(l.number), l.title])), arData.ranks)).toEqual([]);
   });
 });

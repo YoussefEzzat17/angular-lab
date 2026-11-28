@@ -31,13 +31,16 @@ export type TranslationParams = Record<string, string | number>;
  */
 export interface ArabicData {
   groups: Record<TopicGroup, string>;
+  groupBlurbs: Record<TopicGroup, string>;
+  /** Gamification level names (`LEVELS`), keyed by level number. */
+  ranks: Record<string, string>;
   levels: Record<TopicLevel, string>;
   status: Record<TopicStatus, string>;
   sectionKinds: Record<SectionKind, string>;
 }
 
 /** The lazy areas that keep their own pair of translation files. */
-export type Area = 'lesson';
+export type Area = 'lesson' | 'learn';
 
 export interface ArabicBundle {
   core: Dict;
