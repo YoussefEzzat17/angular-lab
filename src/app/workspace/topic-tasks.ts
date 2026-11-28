@@ -5,6 +5,7 @@ import {
 } from './task-kit';
 
 export type { TaskCheck, TopicTask } from './task-kit';
+import { DATA_TASKS } from './topic-tasks-data';
 import { NAV_TASKS } from './topic-tasks-nav';
 
 /** The tasks, by lesson. Together they build one project: a small task board. */
@@ -558,6 +559,7 @@ export class App {
 export const TOPIC_TASKS: Partial<Record<TopicId, TopicTask>> = {
   ...FUNDAMENTALS_TASKS,
   ...NAV_TASKS,
+  ...DATA_TASKS,
 };
 
 export function taskFor(topicId: TopicId): TopicTask | undefined {

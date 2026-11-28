@@ -1,24 +1,8 @@
 import type { TopicId } from '../core/models/learning.models';
 import {
   APP_AFTER_COMPONENTS, APP_AFTER_ROUTING, CARD_AFTER_BINDING, MAIN_PLAIN, MAIN_WITH_ROUTER, PAGES_TS, ROUTES_AFTER_ROUTING,
-  STYLES_LATER, count, has, type TopicTask,
+  STYLES_LATER, SHOW_IN_APP, count, has, type TopicTask,
 } from './task-kit';
-
-const SHOW_IN_APP = (selector: string, className: string, file: string) => `import { Component } from '@angular/core';
-import { ${className} } from './${file}';
-
-@Component({
-  selector: 'app-root',
-  imports: [${className}],
-  template: \`
-    <h1>{{ title }}</h1>
-    <${selector} />
-  \`,
-})
-export class App {
-  title = 'Task Board';
-}
-`;
 
 /** Forms, navigation and the reactive lessons: forms, routing, guards, signals, signal forms and RxJS. */
 export const NAV_TASKS: Partial<Record<TopicId, TopicTask>> = {

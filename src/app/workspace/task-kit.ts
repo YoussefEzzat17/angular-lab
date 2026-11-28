@@ -167,3 +167,21 @@ export class App {
   title = 'Task Board';
 }
 `;
+
+/** An app.ts that imports one component and shows it under the title. */
+export const SHOW_IN_APP = (selector: string, className: string, file: string) => `import { Component } from '@angular/core';
+import { ${className} } from './${file}';
+
+@Component({
+  selector: 'app-root',
+  imports: [${className}],
+  template: \`
+    <h1>{{ title }}</h1>
+    <${selector} />
+  \`,
+})
+export class App {
+  title = 'Task Board';
+}
+`;
+
