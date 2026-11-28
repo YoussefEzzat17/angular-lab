@@ -189,3 +189,43 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | slides | شرائح عرض | no |
 | This page drifted away. | هذه الصفحة تاهت. | no |
 | Take me home | خذني إلى الرئيسية | no |
+
+## Progress pages (dashboard, journey, history, bookmarks)
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Dashboard (eyebrow) | لوحة التقدم | no |
+| Welcome back, | أهلًا بعودتك، | no |
+| Your learning / dashboard | لوحة / تقدمك | no |
+| N-day streak | N يوم متتالٍ (six plural forms) | no |
+| Overall progress | التقدم الكلي | no |
+| % complete | % مكتمل | no |
+| Start Learning → / Continue → | ابدأ التعلّم ← / تابع ← | no |
+| topic(s) (ring label) | درس / دروس | no |
+| Complete / Remaining | مكتمل / متبقي | no |
+| Day streak | أيام متتالية | no |
+| Build it tasks | مهام ابنِها بنفسك | no |
+| N of M done · open your project | N من M مكتملة · افتح مشروعك | no |
+| Level N · | المستوى N · | no |
+| badges | شارات | no |
+| Topics by group | الدروس حسب المجموعة | no |
+| Recent activity | آخر نشاط | no |
+| View full history | عرض السجل كاملًا | no |
+| From Newcomer to Angular Wizard | من وافد جديد إلى ساحر Angular | "Angular" yes |
+| World N · | العالم N · | no |
+| You are here | أنت هنا | no |
+| Badges / Earned / Locked | الشارات / مكتسبة / مقفلة | no |
+| History | السجل | no |
+| Back to dashboard | ارجع إلى لوحة التقدم | no (arrow written pointing the reading direction) |
+| No history yet | لا سجل بعد | no |
+| All / Sections / Quizzes passed / Quizzes failed | الكل / الأقسام / اختبارات ناجحة / اختبارات راسبة | no |
+| All topics | كل الدروس | no |
+| Today / Yesterday | اليوم / أمس | no |
+| Completed section in / Passed quiz — / Attempted quiz — | أكملت قسمًا في / نجحت في اختبار — / حاولت اختبار — | no |
+| Show N more | أظهر N أخرى | no |
+| MY BOOKMARKS | محفوظاتي | no |
+| Saved Sections | الأقسام المحفوظة | no |
+| N saved | N محفوظ (six plural forms) | no |
+| Remove … from saved | أزل … من المحفوظات | no |
+| No bookmarks yet | لا محفوظات بعد | no |
+| Badge titles and descriptions | — | yes for now (content; marked `lang="en"`) |

@@ -5,6 +5,8 @@ import { SECTION_KIND_LABELS } from '../../shared/learning-icons';
 import { learnAr } from '../../learn/learn.ar';
 import { homeAr } from '../../pages/home/home.ar';
 import { homeEn } from '../../pages/home/home.en';
+import { progressAr } from '../../pages/progress.ar';
+import { progressEn } from '../../pages/progress.en';
 import { learnEn } from '../../learn/learn.en';
 import { lessonAr } from '../../learn/player/lesson.ar';
 import { lessonEn } from '../../learn/player/lesson.en';
@@ -18,6 +20,7 @@ const PAIRS: [string, Dict, Dict][] = [
   ['lesson', lessonEn, lessonAr],
   ['learn', learnEn, learnAr],
   ['home', homeEn, homeAr],
+  ['progress', progressEn, progressAr],
 ];
 
 const isPlural = (v: unknown): v is Plural => typeof v === 'object' && v !== null && typeof (v as Plural).other === 'string';

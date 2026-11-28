@@ -40,7 +40,7 @@ export interface ArabicData {
 }
 
 /** The lazy areas that keep their own pair of translation files. */
-export type Area = 'lesson' | 'learn' | 'home';
+export type Area = 'lesson' | 'learn' | 'home' | 'progress';
 
 export interface ArabicBundle {
   core: Dict;
