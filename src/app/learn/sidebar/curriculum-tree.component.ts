@@ -5,7 +5,7 @@ import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
 import { BuildProgressService } from '../../workspace/build-progress.service';
-import { taskFor } from '../../workspace/topic-tasks';
+import { hasTask } from '../../workspace/task-topics';
 import { IconComponent } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
 import { TOPIC_STATUS_LABELS, TopicStatusIconComponent } from './topic-status-icon.component';
@@ -163,7 +163,7 @@ export class CurriculumTreeComponent {
   }
 
   protected hasTask(topicId: TopicId): boolean {
-    return !!taskFor(topicId);
+    return hasTask(topicId);
   }
 
   isExpanded(groupId: string): boolean {

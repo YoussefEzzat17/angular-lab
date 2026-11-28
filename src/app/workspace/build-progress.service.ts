@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 
 import type { TopicId } from '../core/models/learning.models';
 import { readStored, writeStored } from '../core/services/safe-storage';
-import { TOPIC_TASKS } from './topic-tasks';
+import { TASK_TOPIC_IDS, hasTask } from './task-topics';
 
 const STORAGE_KEY = 'angular-lab:build:v1';
 
@@ -12,7 +12,7 @@ interface Stored {
 }
 
 const known = (ids: unknown): TopicId[] =>
-  Array.isArray(ids) ? ids.filter((id): id is TopicId => typeof id === 'string' && id in TOPIC_TASKS) : [];
+  Array.isArray(ids) ? ids.filter((id): id is TopicId => typeof id === 'string' && hasTask(id as TopicId)) : [];
 
 /**
  * Which "Build it" tasks the learner has opened and which they have finished. Finishing is optional and never gates the
@@ -24,7 +24,7 @@ export class BuildProgressService {
   private readonly built = signal<readonly TopicId[]>([]);
 
   /** Lessons that have a task. */
-  readonly totalTasks = Object.keys(TOPIC_TASKS).length;
+  readonly totalTasks = TASK_TOPIC_IDS.length;
   readonly builtCount = computed(() => this.built().length);
 
   constructor() {
@@ -39,7 +39,7 @@ export class BuildProgressService {
 
   /** A task nobody has opened yet is "new", so the first visit gets a small nudge. */
   isNew(topicId: TopicId): boolean {
-    return topicId in TOPIC_TASKS && !this.seen().includes(topicId) && !this.isBuilt(topicId);
+    return hasTask(topicId) && !this.seen().includes(topicId) && !this.isBuilt(topicId);
   }
 
   markSeen(topicId: TopicId): void {

@@ -1,5 +1,6 @@
 import { mergeCheckpoint } from './checkpoint';
 import { STARTER_PROJECT, ProjectFiles } from './starters';
+import { TASK_TOPIC_IDS } from './task-topics';
 import { TOPIC_TASKS, taskFor } from './topic-tasks';
 
 const ORDER = ['getting-started', 'components', 'binding'] as const;
@@ -21,6 +22,10 @@ describe('topic tasks', () => {
   it('have a task for each of the first three lessons, and look one up by topic', () => {
     for (const id of ORDER) expect(taskFor(id)?.topicId).toBe(id);
     expect(taskFor('rxjs')).toBeUndefined();
+  });
+
+  it('the light list of lessons with a task matches the tasks themselves', () => {
+    expect([...TASK_TOPIC_IDS].map(String).sort()).toEqual(Object.keys(TOPIC_TASKS).sort());
   });
 
   for (const [i, id] of ORDER.entries()) {

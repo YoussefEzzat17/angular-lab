@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { TOPIC_GROUPS, TOPICS } from '../../core/data/topics';
 import { BuildProgressService } from '../../workspace/build-progress.service';
-import { taskFor } from '../../workspace/topic-tasks';
+import { hasTask } from '../../workspace/task-topics';
 import { BookmarkService } from '../../core/services/bookmark.service';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
@@ -223,7 +223,7 @@ export class LessonPlayerComponent {
   protected readonly groupTitle = computed(() => TOPIC_GROUPS.find((g) => g.id === this.topicMeta()?.group)?.title ?? '');
 
   /** Lessons with a build task show a "Build it" tab next to the quiz. */
-  protected readonly hasTask = computed(() => !!taskFor(this.topicId()));
+  protected readonly hasTask = computed(() => hasTask(this.topicId()));
   protected readonly isLastSection = computed(() => {
     const sections = this.topicMeta()?.sections ?? [];
     return sections.length > 0 && this.activeSectionId() === sections[sections.length - 1].id;

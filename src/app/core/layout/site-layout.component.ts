@@ -23,7 +23,10 @@ import { MobileNavComponent } from '../../shared/mobile-nav.component';
 
       <app-mobile-nav />
 
-      <app-topics-sheet />
+      <!-- The phone's topic list is only needed once someone opens it, so it loads after the page is idle. -->
+      @defer (on idle) {
+        <app-topics-sheet />
+      }
     </div>
   `,
 })

@@ -1,7 +1,7 @@
 import { Type } from '@angular/core';
 import { ResolveFn, Routes } from '@angular/router';
 import { TOPICS } from '../core/data/topics';
-import { taskFor } from '../workspace/topic-tasks';
+import { hasTask } from '../workspace/task-topics';
 import type { TopicId } from '../core/models/learning.models';
 import { completedGuard, quizUnlockedGuard } from './learn.guards';
 
@@ -68,7 +68,7 @@ export const LEARN_ROUTES: Routes = [
       },
       // Static child routes must stay BEFORE ':section', otherwise 'build', 'quiz' and 'complete' match as section ids.
       // 'build' exists only for lessons that have a task.
-      ...(taskFor(t.id as TopicId)
+      ...(hasTask(t.id as TopicId)
         ? [{ path: 'build', loadComponent: () => import('../workspace/task-page.component').then((m) => m.TaskPageComponent), title: topicTitle('build it') }]
         : []),
       { path: 'quiz', canActivate: [quizUnlockedGuard], loadComponent: () => import('./quiz/quiz.component').then((m) => m.QuizComponent), title: topicTitle('quiz') },
