@@ -2,37 +2,45 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, isDevMode, signal } from '@angular/core';
 
 import { readStored, writeStored } from '../services/safe-storage';
-import { en, type Plural, type TranslationKey, type Translations } from './en';
+import { en, type CoreKey } from './en';
+import type { ArabicBundle, ArabicData, Area, Dict, Plural, TranslationParams } from './types';
 
 export type Lang = 'en' | 'ar';
-export type TranslationParams = Record<string, string | number>;
 
 const STORAGE_KEY = 'angular-lab:lang';
+/** First strong isolate and pop directional isolate: the text form of `<bdi>`, so a name or number cannot drag punctuation across it. */
+const FSI = '\u2068';
+const PDI = '\u2069';
 
-function lookup(dict: Translations, key: string): string | Plural | undefined {
+function lookup(dict: Dict | undefined, key: string): string | Plural | undefined {
   let node: unknown = dict;
   for (const part of key.split('.')) node = (node as Record<string, unknown> | undefined)?.[part];
-  return typeof node === 'string' || (typeof node === 'object' && node !== null && 'other' in node) ? (node as string | Plural) : undefined;
+  if (typeof node === 'string') return node;
+  return typeof node === 'object' && node !== null && typeof (node as Plural).other === 'string' ? (node as Plural) : undefined;
 }
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly dict = signal<Translations>(en);
+  private readonly arabic = signal<ArabicBundle | null>(null);
+  private readonly pluralRules = { en: new Intl.PluralRules('en'), ar: new Intl.PluralRules('ar') };
 
   readonly lang = signal<Lang>('en');
   readonly dir = computed(() => (this.lang() === 'ar' ? 'rtl' : 'ltr'));
 
-  /** Applies a saved Arabic choice. Called after the first render so hydration sees the same English DOM the server wrote. */
+  /** Applies a saved Arabic choice. Called after the first render, so hydration finds the same English DOM the server wrote. */
   restore(): Promise<void> {
     if (!this.isBrowser) return Promise.resolve();
     return readStored<unknown>(STORAGE_KEY, 'en') === 'ar' ? this.use('ar') : Promise.resolve();
   }
 
   async use(lang: Lang): Promise<void> {
-    const dict = lang === 'ar' ? (await import('./ar')).ar : en;
-    this.dict.set(dict);
+    if (lang === 'ar') {
+      const { arabicBundle, addArabicFont } = await import('./arabic');
+      this.arabic.set(arabicBundle);
+      if (this.isBrowser) addArabicFont(this.document);
+    }
     this.lang.set(lang);
     const root = this.document.documentElement;
     root.lang = lang;
@@ -44,17 +52,33 @@ export class LanguageService {
     return this.use(this.lang() === 'ar' ? 'en' : 'ar');
   }
 
-  /** Reads the active language (so templates and computeds re-run on a switch) and falls back to English, never to the key. */
-  t(key: TranslationKey, params?: TranslationParams): string {
-    let value = lookup(this.dict(), key) ?? lookup(en, key);
+  /** A core string. Reads the active language, so templates and computeds follow a switch. */
+  t(key: CoreKey, params?: TranslationParams): string {
+    return this.translate('core', en, key, params);
+  }
+
+  /** A text whose English lives in the data, e.g. `data('groups', group.id, group.title)`. */
+  data<K extends keyof ArabicData>(kind: K, id: keyof ArabicData[K], english: string): string {
+    return (this.lang() === 'ar' && (this.arabic()?.data[kind][id] as string | undefined)) || english;
+  }
+
+  /** Falls back to English when Arabic lacks the key, and never shows the key itself. */
+  translate(area: 'core' | Area, english: Dict, key: string, params?: TranslationParams): string {
+    const lang = this.lang();
+    const arabic = this.arabic();
+    let value = (lang === 'ar' && arabic ? lookup(area === 'core' ? arabic.core : arabic.areas[area], key) : undefined) ?? lookup(english, key);
     if (value === undefined) {
-      if (isDevMode()) throw new Error(`Missing translation key: ${key}`);
+      if (isDevMode()) throw new Error(`Missing translation key: ${area}:${key}`);
       return '';
     }
     if (typeof value !== 'string') {
-      const count = Number(params?.['count'] ?? 0);
-      value = value[new Intl.PluralRules(this.lang()).select(count) as keyof Plural] ?? value.other;
+      const form = this.pluralRules[lang].select(Number(params?.['count'] ?? 0)) as keyof Plural;
+      value = value[form] ?? value.other;
     }
-    return params ? value.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) => String(params[name] ?? match)) : value;
+    if (!params) return value;
+    return value.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) => {
+      if (!(name in params)) return match;
+      return lang === 'ar' ? `${FSI}${params[name]}${PDI}` : String(params[name]);
+    });
   }
 }

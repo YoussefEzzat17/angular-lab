@@ -1,32 +1,52 @@
-/** A count-dependent message. Arabic uses all six forms; English needs only `one` and `other`. */
-export interface Plural {
-  zero?: string;
-  one?: string;
-  two?: string;
-  few?: string;
-  many?: string;
-  other: string;
-}
+import type { KeyOf } from './types';
 
+/**
+ * English for the chrome that every page shows (navbar, sidebar, shared labels). It ships in the main bundle, so the
+ * prerendered pages and the first paint never wait for it. Strings used by one lazy area live next to that area.
+ */
 export const en = {
   nav: {
+    homeAria: 'Angular Lab home',
+    progressTitle: 'Progress: {{percent}}% — {{done}} of {{total}} topics complete',
+    topicsUnit: { one: 'topic', other: 'topics' },
+    start: 'Start →',
+    continue: 'Continue →',
+    searchAria: 'Search topics (⌘K)',
+    search: 'Search',
     searchTopics: 'Search topics…',
     journey: 'Journey',
     dashboard: 'Dashboard',
-    topicCount: { one: '{{count}} topic', other: '{{count}} topics' },
+    workspace: 'Workspace',
+    savedTopics: 'Saved Topics',
     feedback: 'Feedback',
+    toLight: 'Switch to light mode',
+    toDark: 'Switch to dark mode',
+  },
+  account: {
+    signIn: 'Sign in',
+    menu: 'Account menu',
+    signOut: 'Sign out',
   },
   lang: {
+    /** Always the other language, in its own script. */
     switchTo: 'العربية',
-    switchLabel: 'Switch the interface to Arabic',
+    switchHint: 'Switch the interface to Arabic',
+  },
+  sidebar: {
+    curriculum: 'Course curriculum',
+    topicsCompleted: 'topics completed',
+    buildIt: 'Build it',
+    buildItTitle: 'Write the code yourself and watch it run. Optional.',
+    new: 'New',
+    optional: 'optional',
+    quiz: 'Quiz',
+    quizLockedTitle: 'Finish the sections to unlock the quiz',
+    quizLockedSr: ', locked: finish the sections to unlock it',
+  },
+  common: {
+    doneSuffix: ', done',
+    minutes: { other: '{{count}} min' },
   },
 };
 
-type Shape<T> = { [K in keyof T]: T[K] extends string ? string : T[K] extends Plural ? Plural : Shape<T[K]> };
-export type Translations = Shape<typeof en>;
-
-type Paths<T, P extends string = ''> = {
-  [K in keyof T & string]: T[K] extends string | Plural ? `${P}${K}` : Paths<T[K], `${P}${K}.`>;
-}[keyof T & string];
-/** Every key that exists in English, e.g. `'nav.home'`. A typo is a compile error in templates and code. */
-export type TranslationKey = Paths<typeof en>;
+export type CoreKey = KeyOf<typeof en>;

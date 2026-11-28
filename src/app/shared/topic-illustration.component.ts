@@ -44,7 +44,7 @@ export type IllustrationName =
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-topic-illustration',
   standalone: true,
-  host: { 'aria-hidden': 'true', class: 'block' },
+  host: { 'aria-hidden': 'true', class: 'block', dir: 'ltr' },
   template: `
     <svg viewBox="0 0 240 170" class="h-auto w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
       @switch (name()) {

@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LEVEL_LABEL, TOPICS, TOPIC_GROUPS } from '../../core/data/topics';
+import { LanguageService } from '../../core/i18n/language.service';
+import { translator } from '../../core/i18n/translator';
+import { DataTextPipe } from '../../core/i18n/data-text.pipe';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { lessonEn } from './lesson.en';
 import { ProgressService } from '../../core/services/progress.service';
 import { ProgressRingComponent } from '../../shared/progress-ring.component';
 import { IconComponent } from '../../shared/icon.component';
@@ -12,33 +17,33 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent],
+  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe],
   template: `
     @if (topic(); as t) {
       <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <!-- Header -->
-        <nav aria-label="Breadcrumb">
+        <nav [attr.aria-label]="tr('overview.breadcrumb')">
           <ol class="flex flex-wrap items-center gap-x-1.5 text-sm text-stone-400">
-            <li class="flex items-center gap-1.5"><app-icon [name]="groupIcon()" class="h-4 w-4 text-gold-400" />{{ groupTitle() }}</li>
-            <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600" /></li>
-            <li aria-current="page" class="text-stone-200">{{ t.title }}</li>
+            <li class="flex items-center gap-1.5"><app-icon [name]="groupIcon()" class="h-4 w-4 text-gold-400" />{{ groupTitle() | data: 'groups' : t.group }}</li>
+            <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600 rtl:-scale-x-100" /></li>
+            <li aria-current="page" class="text-stone-200"><bdi [attr.lang]="englishOnly()">{{ t.title }}</bdi></li>
           </ol>
         </nav>
         <div class="theme-dark-scope mt-4 grid h-44 place-items-center overflow-hidden rounded-2xl border border-gold-400/30 bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 shadow-featured sm:h-48" aria-hidden="true">
           <app-topic-illustration [name]="illustration()" class="block w-full max-w-[15rem] py-2" />
         </div>
-        <h1 class="mt-5 text-3xl font-bold text-stone-100 [text-wrap:balance] sm:text-4xl">{{ t.title }}</h1>
-        <p class="mt-2 max-w-[60ch] text-stone-400">{{ t.description }}</p>
+        <h1 class="mt-5 text-3xl font-bold text-stone-100 [text-wrap:balance] sm:text-4xl"><bdi [attr.lang]="englishOnly()">{{ t.title }}</bdi></h1>
+        <p class="mt-2 max-w-[60ch] text-stone-400"><bdi [attr.lang]="englishOnly()">{{ t.description }}</bdi></p>
         <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-stone-400">
-          <span class="rounded-full border border-stone-700 px-3 py-1 text-xs font-semibold text-stone-300" data-testid="topic-level">{{ levelLabel[t.level] }}</span>
-          <span>~{{ totalMinutes() }} min · {{ t.sections.length }} sections</span>
+          <span class="rounded-full border border-stone-700 px-3 py-1 text-xs font-semibold text-stone-300" data-testid="topic-level">{{ levelLabel[t.level] | data: 'levels' : t.level }}</span>
+          <span>{{ tr('overview.meta', { minutes: totalMinutes(), count: t.sections.length }) }}</span>
         </p>
         <!-- Before you start -->
         @if (prerequisites().length) {
           <div class="card mt-6 p-5" data-testid="prerequisites">
-            <p class="font-semibold text-stone-100">Before you start</p>
+            <p class="font-semibold text-stone-100">{{ tr('overview.beforeYouStart') }}</p>
             <p class="mt-0.5 text-sm text-stone-400">
-              {{ allPrerequisitesDone() ? 'You have finished the topics this one builds on.' : 'This topic builds on these. Finishing them first makes it easier (you can still start now).' }}
+              {{ tr(allPrerequisitesDone() ? 'overview.prerequisitesDone' : 'overview.prerequisitesTodo') }}
             </p>
             <ul class="mt-3 flex flex-wrap gap-2">
               @for (pre of prerequisites(); track pre.topic.id) {
@@ -47,7 +52,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
                      class="inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm transition hover:bg-stone-800"
                      [class]="pre.done ? 'border-emerald-500/40 text-emerald-300' : 'border-stone-700 text-stone-300'">
                     <app-topic-status-icon [status]="pre.status" [fraction]="pre.fraction" />
-                    {{ pre.topic.title }}<span class="sr-only">{{ pre.done ? ' (finished)' : ' (not finished yet)' }}</span>
+                    <bdi [attr.lang]="englishOnly()"> {{ pre.topic.title }}</bdi><span class="sr-only">{{ tr(pre.done ? 'overview.finished' : 'overview.notFinished') }}</span>
                   </a>
                 </li>
               }
@@ -57,25 +62,25 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
 
         <!-- Progress + start -->
         <div class="card card-featured mt-8 flex flex-wrap items-center gap-4 p-5">
-          <app-progress-ring [percent]="sectionPercent()" [ariaText]="doneSections() + ' of ' + t.sections.length + ' sections done'" [size]="56" [strokeWidth]="5" />
+          <app-progress-ring [percent]="sectionPercent()" [ariaText]="tr('overview.sectionsDone', { done: doneSections(), count: t.sections.length })" [size]="56" [strokeWidth]="5" />
           <div class="min-w-0 flex-1">
-            <p class="font-semibold text-stone-100">{{ doneSections() }} of {{ t.sections.length }} sections done</p>
-            <p class="mt-0.5 text-sm text-stone-400">{{ doneSections() === 0 ? 'Each section takes a few minutes.' : 'Pick up at the next section.' }}</p>
+            <p class="font-semibold text-stone-100">{{ tr('overview.sectionsDone', { done: doneSections(), count: t.sections.length }) }}</p>
+            <p class="mt-0.5 text-sm text-stone-400">{{ tr(doneSections() === 0 ? 'overview.firstHint' : 'overview.nextHint') }}</p>
           </div>
           <a [routerLink]="startPath()" class="btn-primary w-full sm:w-auto">
-            {{ doneSections() === 0 ? 'Start' : 'Continue' }}<span class="sr-only"> the {{ t.title }} lesson</span>
-            <app-icon name="chevron-right" class="h-4 w-4" />
+            {{ tr(doneSections() === 0 ? 'overview.start' : 'overview.continue') }}<span class="sr-only">{{ tr('overview.startSr', { title: t.title }) }}</span>
+            <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" />
           </a>
         </div>
         <!-- Objectives -->
         @if (objectives().length) {
           <div class="mt-8">
-            <h2 class="text-lg font-bold">What you'll learn</h2>
+            <h2 class="text-lg font-bold">{{ tr('overview.whatYoullLearn') }}</h2>
             <ul class="mt-3 space-y-2">
               @for (obj of objectives(); track obj.text) {
                 <li class="flex items-start gap-2.5 text-sm text-stone-300">
                   <app-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" />
-                  {{ obj.text }}
+                  <bdi [attr.lang]="englishOnly()"> {{ obj.text }} </bdi>
                 </li>
               }
             </ul>
@@ -84,7 +89,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
 
         <!-- Sections list -->
         <div class="mt-8">
-          <h2 class="text-lg font-bold">Sections</h2>
+          <h2 class="text-lg font-bold">{{ tr('overview.sections') }}</h2>
           <div class="mt-3 space-y-2">
             @for (sec of t.sections; track sec.id; let i = $index) {
               <a [routerLink]="['/learn', t.id, sec.id]"
@@ -98,13 +103,13 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
                   }
                 </span>
                 <span class="min-w-0 flex-1">
-                  <span class="block font-semibold text-stone-100">{{ sec.title }}</span>
+                  <span class="block font-semibold text-stone-100"><bdi [attr.lang]="englishOnly()">{{ sec.title }}</bdi></span>
                   <span class="mt-0.5 flex items-center gap-1.5 text-xs text-stone-500">
-                    <app-icon [name]="kindIcons[sec.kind]" class="h-3.5 w-3.5" />{{ kindLabels[sec.kind] }} · {{ sec.minutes }} min
+                    <app-icon [name]="kindIcons[sec.kind]" class="h-3.5 w-3.5" />{{ kindLabels[sec.kind] | data: 'sectionKinds' : sec.kind }} · {{ 'common.minutes' | t: { count: sec.minutes } }}
                   </span>
                 </span>
                 @if (isSectionDone(sec.id)) {
-                  <span class="sr-only">, done</span>
+                  <span class="sr-only">{{ 'common.doneSuffix' | t }}</span>
                 }
               </a>
             }
@@ -115,25 +120,25 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
         <div class="card mt-6 p-5" [class.card-featured]="allSectionsDone() && !isCompleted()">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p class="font-semibold">Final Quiz</p>
+              <p class="font-semibold">{{ tr('overview.finalQuiz') }}</p>
               <p class="mt-0.5 text-sm text-stone-400">
                 @if (isCompleted()) {
-                  Passed · Best score {{ bestScore() }}/6
+                  {{ tr('overview.passed', { score: bestScore() + '/6' }) }}
                 } @else if (allSectionsDone()) {
-                  Every section is done: you're ready
+                  {{ tr('overview.ready') }}
                 } @else {
-                  Complete all sections to unlock
+                  {{ tr('overview.locked') }}
                 }
               </p>
             </div>
             @if (allSectionsDone()) {
               <a [routerLink]="['/learn', t.id, 'quiz']" class="btn-secondary">
                 <app-icon name="help" class="h-4 w-4" />
-                {{ isCompleted() ? 'Retake quiz' : 'Take the quiz' }}
+                {{ tr(isCompleted() ? 'overview.retake' : 'overview.take') }}
               </a>
             } @else {
               <span class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-800 px-4 text-sm text-stone-500">
-                <app-icon name="lock" class="h-4 w-4" /> Locked
+                <app-icon name="lock" class="h-4 w-4" /> {{ tr('overview.lockedBadge') }}
               </span>
             }
           </div>
@@ -150,7 +155,11 @@ export class TopicOverviewComponent {
   /** Set on the parent route in learn.routes.ts. */
   private readonly topicId = this.route.snapshot.data['topicId'] as TopicId;
 
+  protected readonly tr = translator('lesson', lessonEn);
+  private readonly language = inject(LanguageService);
   protected readonly levelLabel = LEVEL_LABEL;
+  /** The objectives are lesson content and stay English for now: mark them so an Arabic page reads them as English. */
+  protected readonly englishOnly = computed(() => (this.language.lang() === 'ar' ? 'en' : null));
 
   /** Loaded with this page, so the objectives of all lessons stay out of the first download. */
   protected readonly objectives = signal<TopicObjective[]>([]);

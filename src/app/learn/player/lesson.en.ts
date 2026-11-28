@@ -1,0 +1,27 @@
+/** English for the lesson pages. Imported only by them, so it stays out of the first download. Arabic: `lesson.ar.ts`. */
+export const lessonEn = {
+  overview: {
+    breadcrumb: 'Breadcrumb',
+    meta: { other: '~{{minutes}} min · {{count}} sections' },
+    beforeYouStart: 'Before you start',
+    prerequisitesDone: 'You have finished the topics this one builds on.',
+    prerequisitesTodo: 'This topic builds on these. Finishing them first makes it easier (you can still start now).',
+    finished: ' (finished)',
+    notFinished: ' (not finished yet)',
+    sectionsDone: { other: '{{done}} of {{count}} sections done' },
+    firstHint: 'Each section takes a few minutes.',
+    nextHint: 'Pick up at the next section.',
+    start: 'Start',
+    continue: 'Continue',
+    startSr: ' the {{title}} lesson',
+    whatYoullLearn: "What you'll learn",
+    sections: 'Sections',
+    finalQuiz: 'Final Quiz',
+    passed: 'Passed · Best score {{score}}',
+    ready: "Every section is done: you're ready",
+    locked: 'Complete all sections to unlock',
+    retake: 'Retake quiz',
+    take: 'Take the quiz',
+    lockedBadge: 'Locked',
+  },
+};

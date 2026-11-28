@@ -126,7 +126,7 @@ describe('CourseSidebarComponent', () => {
     const { root } = await setup(`/learn/${SIGNALS.id}/${SIGNALS.sections[0].id}`);
 
     const branch = root.querySelector('[data-testid="curriculum-branch"]')!;
-    expect(branch.className).toContain('border-l');
+    expect(branch.className).toContain('border-s');
     expect(branch.closest('li')!.querySelector('button')!.textContent).toContain(GROUPED_TOPICS.find((g) => g.topics.some((t) => t.id === SIGNALS.id))!.title);
     expect(branch.querySelectorAll(':scope > li > span[aria-hidden="true"]').length).toBe(branch.querySelectorAll(':scope > li').length);
 
