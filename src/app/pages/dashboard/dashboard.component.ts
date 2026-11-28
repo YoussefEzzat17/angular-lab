@@ -64,10 +64,6 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
                  class="inline-flex min-h-11 items-center rounded-xl bg-gold-solid px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gold-solid-hover">
                 {{ facade.completedCount() === 0 ? 'Start Learning →' : 'Continue →' }}
               </a>
-              <a routerLink="/products"
-                 class="rounded-xl border border-gold-400/30 px-5 py-2.5 text-sm font-semibold text-gold-200 transition hover:bg-gold-500/10">
-                Demo app
-              </a>
             </div>
           </div>
 

@@ -21,7 +21,7 @@
 
 ## Overview
 
-Angular Lab teaches Angular through **34 lessons**. Each lesson is split into short sections and closed by a final quiz. Each one explains *why* a concept exists and what problem it solves, shows a small animated diagram of what is actually happening, and gives you a live example you can click, edit and watch update in the browser. A small movie-and-series **demo app** shows several of these concepts working together in one real feature.
+Angular Lab teaches Angular through **34 lessons**. Each lesson is split into short sections and closed by a final quiz. Each one explains *why* a concept exists and what problem it solves, shows a small animated diagram of what is actually happening, and gives you a live example you can click, edit and watch update in the browser. Each lesson also ends with a **Build it** task: you write real code in an in-browser editor and grow one personal Task Board project, lesson by lesson.
 
 It is built with modern Angular only: standalone components, signals, the `@if` / `@for` / `@switch` control flow and signal inputs — no NgModules. There is no backend; everything runs in the browser.
 
@@ -67,13 +67,13 @@ It is built with modern Angular only: standalone components, signals, the `@if` 
     </td>
     <td width="33%" valign="top">
       <b>⌘ Command palette</b><br>
-      <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> finds any topic, any section of a lesson, or a demo page, best match first.
+      <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> finds any topic or any section of a lesson, best match first.
     </td>
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <b>🎬 Demo app</b><br>
-      Browse titles, a persistent Watchlist (duplicate detection, remove, clear all) and My List. Both survive a refresh.
+      <b>🛠️ Build it tasks</b><br>
+      An in-browser editor with a live preview. Every lesson adds one feature to your own Task Board, with checks, a hint and a solution.
     </td>
     <td width="33%" valign="top">
       <b>✉️ Feedback form</b><br>
@@ -178,7 +178,7 @@ The lessons are grouped, and the order below is the recommended learning path (i
 
 Each lesson has its own overview at `/learn/<id>`, and its sections at `/learn/<id>/<section>`. The quiz is at `/learn/<id>/quiz` and opens only after all sections are done. `/learn` opens the first lesson, and the old paths (such as `/binding`) redirect to `/learn/<id>`.
 
-**Demo app:** `/products` (browse titles) · `/products/:id` (details) · `/watchlist` · `/favorites`. **Also:** `/dashboard` (progress), `/bookmarks` (Saved Topics), `/guards/members` (guard demo), `/feedback`. The home page is at `/`.
+**Also:** `/dashboard` (progress), `/bookmarks` (Saved Topics), `/guards/members` (guard demo), `/feedback`. The home page is at `/`.
 
 ## Tech stack
 
@@ -240,7 +240,7 @@ src/app/
 │   ├── learn.routes.ts   /learn/:topic routes and the lesson page loaders
 │   └── learn.guards.ts   quizUnlockedGuard, which locks the quiz until all sections are done
 ├── pages/             one folder per lesson, plus the home, dashboard, journey, history, bookmarks,
-│                      demo (products, product-details, watchlist, favorites, movies, feedback),
+│                      movies (the HTTP lesson), feedback,
 │                      guards/members and not-found pages
 ├── shared/            reusable UI: page-header, lesson-card, empty-state, knowledge-check, mobile-nav,
 │                      predict-output, order-steps, term (glossary), topic-illustration, progress-ring,

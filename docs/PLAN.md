@@ -28,7 +28,6 @@ There is no backend. Everything runs in the browser.
 src/
   index.html            static <title>, meta description, Open Graph tags
   main.ts, styles.css
-  assets/products.ts    demo product data (TypeScript, bundled)
   app/
     app.config.ts       providers: zone CD, HttpClient (withXhr), router (withComponentInputBinding)
     app.routes.ts       top-level routes
@@ -85,7 +84,6 @@ Everything is in `localStorage`, read and written through `core/services/safe-st
 | `angular-lab:profile` | `ProfileService` | name, onboarding/tour flags, active days (streaks) |
 | `angular-lab:gamification` | `GamificationService` | badges already celebrated (XP and badges are derived from progress) |
 | `angular-lab:bookmarks` | `BookmarkService` | section bookmarks |
-| `angular-lab:favorites`, `angular-lab:watchlist` | demo services | demo app state |
 | `angular-lab:theme`, `angular-lab:sidebar-collapsed` | UI services | preferences |
 
 A section is marked done only when the learner presses Next or Quiz in the player (`LessonPlayerComponent` → `LearningFacade.completeSection`). `completeSection` is idempotent and logs activity only the first time.
@@ -106,7 +104,7 @@ A section is marked done only when the learner presses Next or Quiz in the playe
 6. **Quiz answers in the bundle.** This is acceptable for self-study, but it matters for Phase 8: the final exam must be graded on the server.
 7. **zone.js is still on** in a signals-first Angular 22 app whose lessons teach zoneless/OnPush. This looks like a deliberate choice, but it is undocumented.
 8. **Hard-coded EmailJS IDs** in `feedback.service.ts`. Still there after Phase 3. They are public client IDs, so this is tidiness, not a leak.
-9. **Demo data in `src/assets/products.ts`.** It is a TypeScript module, bundled, not a served asset.
+9. **Demo app removed.** The movie demo (`/products`, `/favorites`, `/watchlist`) was not tied to any lesson, and the Build it tasks now cover what it showed. Its old links redirect to the home page.
 10. **Tailwind 3.4.** Tailwind 4 exists. An upgrade is out of scope for every phase unless decided separately.
 11. **About 30 local branches** (`claude/*` and others) left over from earlier work. Worth pruning once their content is confirmed merged.
 12. **`CODE_REVIEW_REPORT.md` is partly out of date.** H2 (duplicate activity) and H4 (unguarded `complete` route) are already fixed in code, and L11 (`randomUUID` fallback) is handled.

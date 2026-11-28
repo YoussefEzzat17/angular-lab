@@ -457,13 +457,3 @@ export const GROUPED_TOPICS = TOPIC_GROUPS.map((group) => ({
   ...group,
   topics: TOPICS.filter((topic) => topic.group === group.id),
 }));
-
-export interface DemoLink {
-  path: string;
-  label: string;
-}
-
-export const DEMO_LINKS: DemoLink[] = [
-  { path: '/products', label: 'Browse titles' },
-  { path: '/favorites', label: 'My List' },
-];

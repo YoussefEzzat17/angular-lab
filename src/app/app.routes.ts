@@ -16,6 +16,9 @@ export const routes: Routes = [
   { path: 'learn/movies', redirectTo: 'learn/http', pathMatch: 'full' },
   { path: 'learn/movies/:section', redirectTo: 'learn/http/:section' },
 
+  // ── The demo app was removed: its old links land on the home page ──────
+  ...['products', 'products/:id', 'favorites', 'watchlist'].map((path) => ({ path, redirectTo: '', pathMatch: 'full' as const })),
+
   // ── Sign in / create account: a page of its own, no navbar or sidebar ────
   {
     path: 'login',
@@ -56,10 +59,6 @@ export const routes: Routes = [
       { path: 'history',      loadComponent: () => import('./pages/history/history.component').then((m) => m.HistoryComponent),                  title: 'History' },
       { path: 'bookmarks',    loadComponent: () => import('./pages/bookmarks/bookmarks.component').then((m) => m.BookmarksComponent),            title: 'My Bookmarks' },
       { path: 'learn',        loadChildren: () => import('./learn/learn.routes').then((m) => m.LEARN_ROUTES) },
-      { path: 'products',     loadComponent: () => import('./pages/products/products.component').then((m) => m.ProductsComponent),              title: 'Demo app: Browse titles' },
-      { path: 'products/:id', loadComponent: () => import('./pages/product-details/product-details.component').then((m) => m.ProductDetailsComponent), title: 'Demo app: Title details' },
-      { path: 'favorites',    loadComponent: () => import('./pages/favorites/favorites.component').then((m) => m.FavoritesComponent),           title: 'Demo app: My List' },
-      { path: 'watchlist',    loadComponent: () => import('./pages/watchlist/watchlist.component').then((m) => m.WatchlistComponent),           title: 'Demo app: Watchlist' },
       { path: 'feedback',     loadComponent: () => import('./pages/feedback/feedback.component').then((m) => m.FeedbackComponent),              title: 'Feedback' },
       { path: 'guards/members', canActivate: [membersGuard], loadComponent: () => import('./pages/guards/members.component').then((m) => m.MembersComponent), title: 'Members Area' },
     ],

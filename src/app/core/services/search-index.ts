@@ -1,6 +1,6 @@
-import { DEMO_LINKS, TOPICS } from '../data/topics';
+import { TOPICS } from '../data/topics';
 
-export type SearchKind = 'topic' | 'section' | 'demo';
+export type SearchKind = 'topic' | 'section';
 
 export interface SearchItem {
   path: string;
@@ -12,14 +12,13 @@ export interface SearchItem {
 
 export const MAX_SEARCH_RESULTS = 12;
 
-/** Every topic, every section of every topic, and the demo-app pages. */
+/** Every topic and every section of every topic. */
 export function buildSearchIndex(): SearchItem[] {
   return [
     ...TOPICS.map((t): SearchItem => ({ path: t.path, icon: t.icon, title: t.title, description: t.description, kind: 'topic' })),
     ...TOPICS.flatMap((t) =>
       t.sections.map((s): SearchItem => ({ path: `${t.path}/${s.id}`, icon: t.icon, title: s.title, description: `${t.title} · section`, kind: 'section' })),
     ),
-    ...DEMO_LINKS.map((d): SearchItem => ({ path: d.path, icon: '🎬', title: d.label, description: 'Demo app', kind: 'demo' })),
   ];
 }
 
@@ -41,7 +40,7 @@ export function searchIndex(index: SearchItem[], query: string, limit = MAX_SEAR
   if (!q) {
     return index.filter((item) => item.kind !== 'section');
   }
-  const kindOrder: Record<SearchKind, number> = { topic: 0, section: 1, demo: 2 };
+  const kindOrder: Record<SearchKind, number> = { topic: 0, section: 1 };
   return index
     .map((item, position) => ({ item, position, score: score(item, q) }))
     .filter((r) => r.score !== Infinity)

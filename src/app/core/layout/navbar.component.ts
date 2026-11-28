@@ -4,8 +4,6 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter } from 'rxjs';
 
 import { GROUPED_TOPICS, TOPICS } from '../data/topics';
-import { CartService } from '../services/cart.service';
-import { FavoritesService } from '../services/favorites.service';
 import { ProgressService } from '../services/progress.service';
 import { SearchPaletteService } from '../services/search-palette.service';
 import { IconComponent } from '../../shared/icon.component';
@@ -85,33 +83,6 @@ import { ThemeService } from '../services/theme.service';
             }
           </div>
 
-          <div class="relative">
-            <button
-              type="button"
-              class="flex items-center gap-1 rounded-lg px-3 py-2 transition hover:text-gold-400"
-              [class.text-gold-400]="demoOpen() || isDemoActive()"
-              (click)="toggleDemo($event)"
-            >
-              Demo App
-              <app-icon name="chevron-down" class="h-4 w-4 transition" [class.rotate-180]="demoOpen()" />
-            </button>
-
-            @if (demoOpen()) {
-              <div
-                class="absolute left-1/2 top-full mt-2 w-64 -translate-x-1/2 rounded-2xl border border-stone-800 bg-stone-900 p-2 shadow-float"
-                (click)="$event.stopPropagation()"
-              >
-                <a routerLink="/products" routerLinkActive="bg-gold-500/10 text-gold-300" class="flex items-center justify-between rounded-xl px-3 py-2.5 transition hover:bg-stone-800" (click)="closeAll()">
-                  <span>Browse titles</span>
-                </a>
-                <a routerLink="/favorites" routerLinkActive="bg-gold-500/10 text-gold-300" class="flex items-center justify-between rounded-xl px-3 py-2.5 transition hover:bg-stone-800" (click)="closeAll()">
-                  <span>My List</span>
-                  <span class="rounded-full bg-stone-800 px-2 py-0.5 text-xs text-stone-400">{{ favorites.ids().length }}</span>
-                </a>
-              </div>
-            }
-          </div>
-
           <a
             routerLink="/feedback"
             routerLinkActive="text-gold-400"
@@ -136,7 +107,6 @@ import { ThemeService } from '../services/theme.service';
           >
             <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-4 w-4" />
           </button>
-          <a routerLink="/watchlist" class="inline-flex min-h-11 items-center rounded-full bg-gold-500/15 px-3 py-2 text-gold-300 transition hover:bg-gold-500/25">Watchlist {{ cart.count() }}</a>
         </div>
 
         <div class="flex items-center gap-2 lg:hidden">
@@ -156,9 +126,6 @@ import { ThemeService } from '../services/theme.service';
           >
             <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-5 w-5" />
           </button>
-          <a routerLink="/watchlist" class="rounded-full bg-gold-500/15 px-3 py-2 text-sm font-medium text-gold-300" aria-label="Watchlist, {{ cart.count() }} titles">
-            {{ cart.count() }}
-          </a>
           <button
             type="button"
             class="grid h-11 w-11 place-items-center rounded-xl text-stone-100 transition hover:bg-stone-800"
@@ -215,15 +182,6 @@ import { ThemeService } from '../services/theme.service';
               }
             }
 
-            <p class="mt-3 px-3 text-xs font-bold uppercase tracking-wider text-gold-400">Demo App</p>
-            <a routerLink="/products" routerLinkActive="bg-gold-500/15 text-gold-300" class="flex min-h-11 items-center rounded-xl px-3 py-2 hover:bg-stone-800" (click)="closeMenu()">
-              Browse titles
-            </a>
-            <a routerLink="/favorites" routerLinkActive="bg-gold-500/15 text-gold-300" class="flex min-h-11 items-center justify-between rounded-xl px-3 py-2 hover:bg-stone-800" (click)="closeMenu()">
-              My List
-              <span class="rounded-full bg-stone-800 px-2 py-0.5 text-sm text-stone-400">{{ favorites.ids().length }}</span>
-            </a>
-
             <a
               routerLink="/feedback"
               routerLinkActive="bg-gold-500/15 text-gold-300"
@@ -232,8 +190,6 @@ import { ThemeService } from '../services/theme.service';
             >
               Feedback
             </a>
-
-            <a routerLink="/watchlist" (click)="closeMenu()" class="mt-3 flex min-h-11 items-center border-t border-stone-800 px-3 pt-3 text-sm text-stone-400 hover:text-gold-300">Watchlist · {{ cart.count() }} titles</a>
           </div>
         </div>
       }
@@ -241,19 +197,14 @@ import { ThemeService } from '../services/theme.service';
   `,
 })
 export class NavbarComponent implements OnDestroy {
-  readonly cart = inject(CartService);
-  readonly favorites = inject(FavoritesService);
   readonly progress = inject(ProgressService);
   readonly searchPalette = inject(SearchPaletteService);
   readonly theme = inject(ThemeService);
   readonly menuOpen = signal(false);
   readonly topicsOpen = signal(false);
-  readonly demoOpen = signal(false);
 
   readonly topics = TOPICS;
   readonly groups = GROUPED_TOPICS;
-
-  private readonly demoPaths = new Set(['/products', '/favorites']);
 
   private readonly router = inject(Router);
 
@@ -275,21 +226,9 @@ export class NavbarComponent implements OnDestroy {
     return this.router.url.split('?')[0].startsWith('/learn/');
   }
 
-  isDemoActive(): boolean {
-    const url = this.router.url.split('?')[0];
-    return this.demoPaths.has(url) || url.startsWith('/products/');
-  }
-
   toggleTopics(event: Event): void {
     event.stopPropagation();
-    this.demoOpen.set(false);
     this.topicsOpen.update((open) => !open);
-  }
-
-  toggleDemo(event: Event): void {
-    event.stopPropagation();
-    this.topicsOpen.set(false);
-    this.demoOpen.update((open) => !open);
   }
 
   toggleMenu(): void {
@@ -303,13 +242,11 @@ export class NavbarComponent implements OnDestroy {
   closeAll(): void {
     this.menuOpen.set(false);
     this.topicsOpen.set(false);
-    this.demoOpen.set(false);
   }
 
   @HostListener('document:click')
   onDocumentClick(): void {
     this.topicsOpen.set(false);
-    this.demoOpen.set(false);
   }
 
   @HostListener('document:keydown.escape')

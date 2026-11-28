@@ -7,14 +7,11 @@ import { FIRE_CONFETTI } from '../core/services/gamification.service';
 import { auditAccessibility } from '../testing/a11y-audit';
 import { BookmarksComponent } from './bookmarks/bookmarks.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
-import { FavoritesComponent } from './favorites/favorites.component';
 import { FeedbackComponent } from './feedback/feedback.component';
 import { HistoryComponent } from './history/history.component';
 import { HomeComponent } from './home/home.component';
 import { JourneyComponent } from './journey/journey.component';
 import { NotFoundComponent } from './not-found/not-found.component';
-import { ProductsComponent } from './products/products.component';
-import { WatchlistComponent } from './watchlist/watchlist.component';
 import type { Type } from '@angular/core';
 
 const PAGES: [string, Type<unknown>][] = [
@@ -23,9 +20,6 @@ const PAGES: [string, Type<unknown>][] = [
   ['journey', JourneyComponent],
   ['history', HistoryComponent],
   ['bookmarks', BookmarksComponent],
-  ['watchlist', WatchlistComponent],
-  ['favorites', FavoritesComponent],
-  ['demo browse', ProductsComponent],
   ['feedback', FeedbackComponent],
   ['not found', NotFoundComponent],
 ];

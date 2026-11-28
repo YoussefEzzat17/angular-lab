@@ -136,22 +136,6 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
       </div>
     </section>
 
-    <!-- ── Demo app CTA ───────────────────────────────────────────────── -->
-    <section class="border-t border-stone-800 bg-stone-900">
-      <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div class="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-widest text-gold-400">Bonus</p>
-            <h2 class="mt-1 text-xl font-bold text-stone-100">A real demo app, built with these concepts</h2>
-            <p class="mt-1 text-sm text-stone-400">Browse a movie catalog, add to My List — all powered by the Angular patterns you learn here.</p>
-          </div>
-          <div class="flex shrink-0 flex-wrap gap-3">
-            <a routerLink="/products" class="rounded-xl bg-gold-solid px-5 py-2.5 font-semibold text-white transition hover:bg-gold-solid-hover">Browse titles →</a>
-            <a routerLink="/favorites" class="rounded-xl border border-stone-700 px-5 py-2.5 font-semibold text-stone-200 transition hover:bg-stone-800">My List</a>
-          </div>
-        </div>
-      </div>
-    </section>
   `,
 })
 export class HomeComponent {
