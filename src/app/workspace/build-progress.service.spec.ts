@@ -18,7 +18,7 @@ describe('BuildProgressService', () => {
     expect(s.isNew('binding')).toBeTrue();
     s.markSeen('binding');
     expect(s.isNew('binding')).toBeFalse();
-    expect(s.isNew('rxjs')).toBeFalse();
+    expect(s.isNew('testing')).toBeFalse();
   });
 
   it('reports a task as finished once, so it is celebrated once, and remembers it after a reload', () => {
@@ -32,7 +32,7 @@ describe('BuildProgressService', () => {
   });
 
   it('ignores stored ids it does not know', () => {
-    localStorage.setItem(KEY, JSON.stringify({ seen: ['nope', 'binding', 4], built: ['rxjs', 'components'] }));
+    localStorage.setItem(KEY, JSON.stringify({ seen: ['nope', 'binding', 4], built: ['testing', 'components'] }));
     const s = create();
     expect(s.isBuilt('components')).toBeTrue();
     expect(s.builtCount()).toBe(1);

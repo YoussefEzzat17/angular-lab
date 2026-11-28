@@ -1,98 +1,14 @@
 import type { TopicId } from '../core/models/learning.models';
-import type { ProjectFiles } from './starters';
+import {
+  APP_AFTER_COMPONENTS, CARD_AFTER_BINDING, CARD_AFTER_COMPONENTS, STYLES_AFTER_BINDING, STYLES_AFTER_DIRECTIVES, STYLES_AFTER_PROJECTION,
+  count, has, type TopicTask,
+} from './task-kit';
 
-export interface TaskCheck {
-  label: string;
-  /** A quick look at the code, not a run of it: it ticks as the learner writes, and can be fooled. */
-  passes: (files: ProjectFiles) => boolean;
-}
-
-export interface TopicTask {
-  topicId: TopicId;
-  title: string;
-  intro: string;
-  /** The files the learner works in, in tab order. The first one opens. */
-  files: string[];
-  /**
-   * Starter files for this lesson, added to the learner's project when they open the task. New files appear, files the
-   * learner never touched are updated, and files they edited are left exactly as they are (see mergeCheckpoint).
-   */
-  checkpoint: ProjectFiles;
-  checks: TaskCheck[];
-  hint: string;
-  /** One possible answer, for the files in `files` that the task asks the learner to change. */
-  solution: ProjectFiles;
-}
-
-const has = (files: ProjectFiles, path: string, pattern: RegExp): boolean => pattern.test(files[path] ?? '');
-const count = (files: ProjectFiles, path: string, pattern: RegExp): number => (files[path]?.match(pattern) ?? []).length;
-
-/** The project as it stands once the components task is done. Opening a later task adds these if they are missing. */
-const CARD_AFTER_COMPONENTS = `import { Component } from '@angular/core';
-
-@Component({
-  selector: 'app-task-card',
-  template: \`<div class="card">Write the first component</div>\`,
-})
-export class TaskCard {}
-`;
-
-const APP_AFTER_COMPONENTS = `import { Component } from '@angular/core';
-import { TaskCard } from './task-card';
-
-@Component({
-  selector: 'app-root',
-  imports: [TaskCard],
-  template: \`
-    <h1>{{ title }}</h1>
-    <p class="hint">Edit this file and press Run to see the change.</p>
-    <app-task-card />
-    <app-task-card />
-  \`,
-})
-export class App {
-  title = 'Task Board';
-}
-`;
-
-const STYLES_AFTER_BINDING = `h1 { margin: 0 0 4px; font-size: 22px; }
-.hint { margin: 0 0 16px; color: #78716c; font-size: 13px; }
-.card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px;
-        border: 1px solid #d6d3d1; border-radius: 10px; }
-.card.done { background: #ecfdf5; border-color: #6ee7b7; text-decoration: line-through; color: #57534e; }
-.card button { margin-left: auto; }
-`;
-
-const CARD_AFTER_BINDING = `import { Component } from '@angular/core';
-
-@Component({
-  selector: 'app-task-card',
-  template: \`
-    <div class="card" [class.done]="done">
-      {{ title }}
-      <button type="button" (click)="toggle()">{{ done ? 'Undo' : 'Done' }}</button>
-    </div>
-  \`,
-})
-export class TaskCard {
-  title = 'Write the first component';
-  done = false;
-
-  toggle() {
-    this.done = !this.done;
-  }
-}
-`;
-
-const STYLES_AFTER_DIRECTIVES = STYLES_AFTER_BINDING + `.card.highlight { background: #fffbeb; border-color: #d97706; }
-`;
-
-const STYLES_AFTER_PROJECTION = STYLES_AFTER_DIRECTIVES + `.panel { padding: 14px; border: 1px solid #d6d3d1; border-radius: 14px; }
-.panel h2 { margin: 0 0 10px; font-size: 16px; }
-`;
+export type { TaskCheck, TopicTask } from './task-kit';
+import { NAV_TASKS } from './topic-tasks-nav';
 
 /** The tasks, by lesson. Together they build one project: a small task board. */
-export const TOPIC_TASKS: Partial<Record<TopicId, TopicTask>> = {
+const FUNDAMENTALS_TASKS: Partial<Record<TopicId, TopicTask>> = {
   'getting-started': {
     topicId: 'getting-started',
     title: 'Make the app yours',
@@ -636,6 +552,12 @@ export class App {
 `,
     },
   },
+};
+
+/** One record per group of lessons, kept in separate files so no file grows too large. */
+export const TOPIC_TASKS: Partial<Record<TopicId, TopicTask>> = {
+  ...FUNDAMENTALS_TASKS,
+  ...NAV_TASKS,
 };
 
 export function taskFor(topicId: TopicId): TopicTask | undefined {

@@ -4,7 +4,7 @@ import type { TopicId } from '../core/models/learning.models';
  * Which lessons have a "Build it" task. Kept apart from topic-tasks.ts (the tasks' text and solutions) so the sidebar,
  * which is part of the app shell, does not pull all of that into the first download. A spec keeps the two in step.
  */
-export const TASK_TOPIC_IDS: readonly TopicId[] = ['getting-started', 'components', 'binding', 'pipes', 'directives', 'communication', 'template-tools', 'content-projection', 'lifecycle'];
+export const TASK_TOPIC_IDS: readonly TopicId[] = ['getting-started', 'components', 'binding', 'pipes', 'directives', 'communication', 'template-tools', 'content-projection', 'lifecycle', 'forms', 'routing', 'guards', 'signals', 'signal-forms', 'rxjs'];
 
 export function hasTask(topicId: TopicId): boolean {
   return TASK_TOPIC_IDS.includes(topicId);

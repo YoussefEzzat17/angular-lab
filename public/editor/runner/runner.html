@@ -10,7 +10,7 @@
 </head>
 <body><app-root></app-root>
 <script>
-// The preview sandbox. The app loads this page in an iframe with sandbox="allow-scripts" (no allow-same-origin), so it
+// The preview sandbox. The app loads this page in an iframe with sandbox="allow-scripts allow-forms" (no allow-same-origin), so it
 // has no access to the app's cookies, storage or DOM. It receives raw TypeScript files from the app, compiles them in the
 // browser, and boots the learner's Angular app. Angular's JIT compiler turns the templates into UI at run time, so
 // there is no "ng build" step.
@@ -51,6 +51,9 @@ const safeJson = (value) => {
   } catch { return String(value); }
 };
 console.log = forward('log'); console.info = forward('log'); console.warn = forward('warn'); console.error = forward('error');
+// A <form> may fire its submit event (allow-forms), but a native submit would navigate the preview away. Handlers on the
+// form run first (they are deeper in the tree), so cancelling here only stops the browser's own submit.
+document.addEventListener('submit', (e) => e.preventDefault());
 addEventListener('error', (e) => post({ type: 'error', message: String(e.message) }));
 addEventListener('unhandledrejection', (e) => post({ type: 'error', message: String(e.reason?.message ?? e.reason) }));
 

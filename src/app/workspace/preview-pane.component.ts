@@ -21,7 +21,7 @@ type RunnerMessage =
   | { type: 'done'; timing: { loadCompiler: number; compile: number; boot: number } };
 
 /**
- * Runs the learner's project in a sandboxed iframe and shows the result. The iframe has `sandbox="allow-scripts"` and no
+ * Runs the learner's project in a sandboxed iframe and shows the result. The iframe has `sandbox="allow-scripts allow-forms"` and no
  * `allow-same-origin`, so the learner's code cannot read this app's cookies, storage or page. Each run starts a fresh
  * iframe, which also stops whatever the previous run left behind.
  */
@@ -88,7 +88,9 @@ export class PreviewPaneComponent {
     this.timing.set(null);
 
     const iframe = document.createElement('iframe');
-    iframe.setAttribute('sandbox', 'allow-scripts');
+    // allow-forms lets a <form> fire its submit event (without it the browser blocks the submit and (ngSubmit) never runs).
+    // The runner cancels the native submit afterwards, so a form can never navigate the preview away.
+    iframe.setAttribute('sandbox', 'allow-scripts allow-forms');
     iframe.title = 'Preview of your app';
     iframe.className = 'h-full w-full border-0 bg-white';
     this.iframe = iframe;
