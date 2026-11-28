@@ -50,7 +50,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.625
   arabic:
-    fontFamily: "'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "'Alexandria', ui-sans-serif, system-ui, sans-serif"
     fontWeight: 400
     lineHeight: 1.75
 rounded:
@@ -177,7 +177,7 @@ Every color is an RGB triplet CSS variable in `src/styles.css`, exposed to Tailw
 **Display Font:** system sans (`ui-sans-serif, system-ui`), no webfont loaded
 **Body Font:** system sans
 **Label/Mono Font:** system monospace (`ui-monospace, SFMono-Regular, Menlo…`)
-**Arabic Font:** IBM Plex Sans Arabic (400 and 600, self-hosted, Arabic range only), loaded only when the Arabic interface is chosen. English words inside Arabic text keep the system sans; code keeps the monospace.
+**Arabic Font:** Alexandria (one variable font file, 400 and 600 used, self-hosted, Arabic range only), loaded only when the Arabic interface is chosen. English words inside Arabic text keep the system sans; code keeps the monospace.
 
 **Character:** The native system face, set firmly: semibold and bold carry the hierarchy, and size jumps are kept for titles. It reads as a familiar tool rather than a magazine, so the live examples get the attention. Monospace marks anything that is real code: identifiers, values and output.
 
@@ -188,7 +188,7 @@ Every color is an RGB triplet CSS variable in `src/styles.css`, exposed to Tailw
 - **Body** (400, 0.875rem / 14px, line-height 1.43): the default size for nearly all lesson and UI copy. Page intros go up to 1rem in Pencil Grey, at most `max-w-3xl` (~48rem).
 - **Label** (700, 11px, uppercase, 0.05em tracking, Lamp Brass): eyebrows, curriculum group headings, panel kickers. 12px semibold for metadata and captions.
 - **Code** (400, 0.75rem, monospace, Candle Wax on Workshop Night): code blocks; inline values in Lamplight.
-- **Arabic** (same sizes and weights; 700 renders as 600): body line height 1.75, headings 1.4, and no uppercase or letter spacing, which break the joining of letters. Set once under `:root[lang='ar']` in `src/styles.css`.
+- **Arabic** (same sizes and weights): body line height 1.75, headings 1.4, and no uppercase or letter spacing, which break the joining of letters. Set once under `:root[lang='ar']` in `src/styles.css`.
 
 ### Named Rules
 **The Semibold Spine Rule.** Hierarchy comes from weight (600 for controls and emphasis, 700 for headings) before size. Don't push body copy above 16px to create emphasis.

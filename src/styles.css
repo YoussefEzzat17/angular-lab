@@ -152,7 +152,7 @@
 
   /* Arabic: its own font (registered only when Arabic is chosen, see core/i18n/arabic.ts), more line height,
      and no letter spacing or capitals, which break the joining of letters. English inside keeps the system font. */
-  :root[lang='ar'] body { font-family: 'IBM Plex Sans Arabic', theme('fontFamily.sans'); line-height: 1.75; }
+  :root[lang='ar'] body { font-family: 'Alexandria', theme('fontFamily.sans'); line-height: 1.75; }
   :root[lang='ar'] body :is(p, li, dd, dt, label, blockquote, td, th, figcaption) { line-height: 1.75; }
   :root[lang='ar'] body :is(h1, h2, h3, h4, h5, h6) { line-height: 1.4; }
   :root[lang='ar'] .uppercase:not(:lang(en)) { text-transform: none; }

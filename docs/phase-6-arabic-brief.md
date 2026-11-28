@@ -149,7 +149,7 @@ bdi, .isolate { unicode-bidi: isolate; }
 
 ## 7. Typography
 
-- Add an Arabic font: **IBM Plex Sans Arabic** or **Noto Sans Arabic** (pick one, explain why). Self-host a subset (Arabic and Latin ranges, 400 and 600 weights), `font-display: swap`, `size-adjust` to limit layout shift. **Load it only when Arabic is active** (a `<link rel="preload">` or a font-face injected on switch), so English pages pay nothing and CLS stays 0.
+- Add an Arabic font: **Alexandria** (decided: variable font, one file, self-hosted). Self-host a subset (Arabic and Latin ranges, 400 and 600 weights), `font-display: swap`, `size-adjust` to limit layout shift. **Load it only when Arabic is active** (a `<link rel="preload">` or a font-face injected on switch), so English pages pay nothing and CLS stays 0.
 - Arabic needs more line height: body about 1.75, headings about 1.4. Set them with an `[dir=rtl]` or `[lang=ar]` scope, not by editing every component.
 - Do not use letter spacing or uppercase transforms on Arabic (they break joining). Check `tracking-*` and `uppercase` on labels.
 - Code stays in the existing monospace font.
