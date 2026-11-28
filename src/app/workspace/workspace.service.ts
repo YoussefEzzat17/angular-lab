@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 
 import { readStored, writeStored } from '../core/services/safe-storage';
+import { CheckpointResult, mergeCheckpoint } from './checkpoint';
 import { ENTRY_FILE, ProjectFiles, STARTER_PROJECT } from './starters';
 
 const STORAGE_KEY = 'angular-lab:workspace:v1';
@@ -101,6 +102,17 @@ export class WorkspaceService {
     this.files.update(({ [path]: _gone, ...rest }) => rest);
     if (this.active() === path) this.active.set(this.paths()[0]);
     this.scheduleSave();
+  }
+
+  /** Adds a lesson's starter files to the project. See mergeCheckpoint for what is and is not overwritten. */
+  applyCheckpoint(checkpoint: ProjectFiles): Pick<CheckpointResult, 'added' | 'updated' | 'kept'> {
+    const merged = mergeCheckpoint(this.files(), this.base(), checkpoint);
+    if (merged.added.length || merged.updated.length) {
+      this.files.set(merged.files);
+      this.base.set(merged.base);
+      this.scheduleSave();
+    }
+    return { added: merged.added, updated: merged.updated, kept: merged.kept };
   }
 
   /** Puts one file back to what the learner was given. A file the learner added is emptied instead. */

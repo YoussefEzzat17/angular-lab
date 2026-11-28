@@ -1,6 +1,7 @@
 import { Type } from '@angular/core';
 import { ResolveFn, Routes } from '@angular/router';
 import { TOPICS } from '../core/data/topics';
+import { taskFor } from '../workspace/topic-tasks';
 import type { TopicId } from '../core/models/learning.models';
 import { completedGuard, quizUnlockedGuard } from './learn.guards';
 
@@ -65,7 +66,11 @@ export const LEARN_ROUTES: Routes = [
         loadComponent: () => import('./player/topic-overview.component').then((m) => m.TopicOverviewComponent),
         title: t.title,
       },
-      // Static child routes must stay BEFORE ':section', otherwise 'quiz' and 'complete' match as section ids.
+      // Static child routes must stay BEFORE ':section', otherwise 'build', 'quiz' and 'complete' match as section ids.
+      // 'build' exists only for lessons that have a task.
+      ...(taskFor(t.id as TopicId)
+        ? [{ path: 'build', loadComponent: () => import('../workspace/task-page.component').then((m) => m.TaskPageComponent), title: topicTitle('build it') }]
+        : []),
       { path: 'quiz', canActivate: [quizUnlockedGuard], loadComponent: () => import('./quiz/quiz.component').then((m) => m.QuizComponent), title: topicTitle('quiz') },
       { path: 'complete', canActivate: [completedGuard], loadComponent: () => import('./quiz/topic-complete.component').then((m) => m.TopicCompleteComponent), title: topicTitle('complete') },
       // /learn/:topic/:section → the topic page (pilots receive 'section' via withComponentInputBinding)

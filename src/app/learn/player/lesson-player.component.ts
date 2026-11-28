@@ -3,6 +3,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, contentC
 import { Router, RouterLink } from '@angular/router';
 
 import { TOPIC_GROUPS, TOPICS } from '../../core/data/topics';
+import { taskFor } from '../../workspace/topic-tasks';
 import { BookmarkService } from '../../core/services/bookmark.service';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
@@ -99,6 +100,15 @@ export const SECTION_END_SETTLE_MS = 600;
                   </a>
                 </li>
               }
+              @if (hasTask()) {
+                <li>
+                  <a [routerLink]="['/learn', t.id, 'build']" data-testid="build-tab"
+                     class="-mb-px flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-semibold text-stone-300 transition hover:border-stone-600 hover:text-gold-300">
+                    <app-icon name="code" class="h-4 w-4" />
+                    Build it
+                  </a>
+                </li>
+              }
               <li>
                 @if (quizUnlocked()) {
                   <a [routerLink]="['/learn', t.id, 'quiz']"
@@ -182,6 +192,9 @@ export class LessonPlayerComponent {
   protected readonly topicMeta = computed(() => TOPICS.find((t) => t.id === this.topicId()) ?? null);
 
   protected readonly groupTitle = computed(() => TOPIC_GROUPS.find((g) => g.id === this.topicMeta()?.group)?.title ?? '');
+
+  /** Lessons with a build task show a "Build it" tab next to the quiz. */
+  protected readonly hasTask = computed(() => !!taskFor(this.topicId()));
 
   protected readonly quizUnlocked = computed(() => this.progress.allSectionsDone(this.topicId()));
 
