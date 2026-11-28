@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview</title>
+<style>
+  body { margin: 0; padding: 16px; font: 15px/1.5 system-ui, sans-serif; color: #1c1917; background: #fff; }
+</style>
+</head>
+<body><app-root></app-root>
+<script>
+// The preview sandbox. The app loads this page in an iframe with sandbox="allow-scripts" (no allow-same-origin), so it
+// has no access to the app's cookies, storage or DOM. It receives raw TypeScript files from the app, compiles them in the
+// browser, and boots the learner's Angular app. Angular's JIT compiler turns the templates into UI at run time, so
+// there is no "ng build" step.
+const VENDOR = new URL('vendor/', location.href).href;
+const LIB_FILES = {
+  '@angular/core': '@angular/core/core.mjs',
+  '@angular/core/primitives/di': '@angular/core/primitives-di.mjs',
+  '@angular/core/primitives/signals': '@angular/core/primitives-signals.mjs',
+  '@angular/core/rxjs-interop': '@angular/core/rxjs-interop.mjs',
+  '@angular/compiler': '@angular/compiler/compiler.mjs',
+  '@angular/common': '@angular/common/common.mjs',
+  '@angular/common/http': '@angular/common/http.mjs',
+  '@angular/platform-browser': '@angular/platform-browser/platform-browser.mjs',
+  '@angular/router': '@angular/router/router.mjs',
+  '@angular/forms': '@angular/forms/forms.mjs',
+  '@angular/forms/signals': '@angular/forms/signals.mjs',
+  'tslib': 'tslib.mjs',
+  'rxjs': 'rxjs/index.js',
+  'rxjs/operators': 'rxjs/operators/index.js',
+};
+const LIBS = Object.fromEntries(Object.entries(LIB_FILES).map(([name, file]) => [name, VENDOR + file]));
+
+const post = (message) => parent.postMessage(message, '*');
+const forward = (level) => (...args) => {
+  const text = args.map((a) => (typeof a === 'string' ? a : safeJson(a))).join(' ');
+  if (!text.startsWith('Angular is running in development mode')) post({ type: 'log', level, text });
+};
+const HINTS = {
+  'NG0950': 'A required input has no value. Give it one where the component is used, for example <app-task-card title="Write it" />, or make the input optional.',
+};
+const safeJson = (value) => {
+  try {
+    if (value instanceof Error) {
+      const hint = HINTS[/NG0\d+/.exec(value.message)?.[0]];
+      return hint ? `${value.message}\n${hint}` : value.message;
+    }
+    return typeof value === 'object' && value ? JSON.stringify(value) : String(value);
+  } catch { return String(value); }
+};
+console.log = forward('log'); console.info = forward('log'); console.warn = forward('warn'); console.error = forward('error');
+addEventListener('error', (e) => post({ type: 'error', message: String(e.message) }));
+addEventListener('unhandledrejection', (e) => post({ type: 'error', message: String(e.reason?.message ?? e.reason) }));
+
+let compilerLoading;
+const loadTypeScript = () => (compilerLoading ??= new Promise((ok, fail) => {
+  const script = document.createElement('script');
+  script.src = VENDOR + 'typescript.js';
+  script.onload = ok;
+  script.onerror = () => fail(new Error('The compiler could not be loaded. Check your connection and run again.'));
+  document.head.append(script);
+}));
+
+const normalise = (path) => { const out = []; for (const part of path.split('/')) { if (part === '..') out.pop(); else if (part && part !== '.') out.push(part); } return out.join('/'); };
+const dirname = (path) => path.split('/').slice(0, -1).join('/');
+
+// The Angular JIT does not recognise signal-based members (input(), model(), output(), viewChild()...) by itself, because
+// Angular's own build rewrites them first. This does the same rewrite: it adds the decorator metadata the JIT reads.
+// Loops also get a time guard, so a runaway loop throws an error after two seconds instead of freezing the tab.
+function transformer(ts) {
+  const NAMES = { input: 'Input', model: 'Input', output: 'Output', viewChild: 'ViewChild', viewChildren: 'ViewChildren', contentChild: 'ContentChild', contentChildren: 'ContentChildren' };
+  return (ctx) => (sourceFile) => {
+    const f = ctx.factory;
+    const ng = (name) => f.createPropertyAccessExpression(f.createIdentifier('__ng'), name);
+    const flag = (value) => (value ? f.createTrue() : f.createFalse());
+    const aliasOf = (options, fallback) => {
+      if (options && ts.isObjectLiteralExpression(options)) {
+        for (const p of options.properties) if (ts.isPropertyAssignment(p) && p.name.getText() === 'alias' && ts.isStringLiteral(p.initializer)) return p.initializer.text;
+      }
+      return fallback;
+    };
+    const decoratorsFor = (member) => {
+      const call = member.initializer;
+      if (!call || !ts.isCallExpression(call)) return null;
+      let fn, required = false;
+      if (ts.isIdentifier(call.expression)) fn = call.expression.text;
+      else if (ts.isPropertyAccessExpression(call.expression) && ts.isIdentifier(call.expression.expression) && call.expression.name.text === 'required') { fn = call.expression.expression.text; required = true; }
+      if (!fn || !NAMES[fn]) return null;
+      const name = member.name.getText();
+      const args = call.arguments;
+      const make = (decorator, ...a) => f.createDecorator(f.createCallExpression(ng(decorator), undefined, a));
+      if (fn === 'input' || fn === 'model') {
+        const alias = aliasOf(required ? args[0] : args[1], name);
+        const config = f.createObjectLiteralExpression([
+          f.createPropertyAssignment('isSignal', f.createTrue()), f.createPropertyAssignment('alias', f.createStringLiteral(alias)),
+          f.createPropertyAssignment('required', flag(required)), ...(fn === 'input' ? [f.createPropertyAssignment('transform', f.createIdentifier('undefined'))] : []),
+        ]);
+        return fn === 'model' ? [make('Input', config), make('Output', f.createStringLiteral(alias + 'Change'))] : [make('Input', config)];
+      }
+      if (fn === 'output') return [make('Output', f.createStringLiteral(aliasOf(args[0], name)))];
+      const extra = args.length > 1 ? [f.createSpreadAssignment(args[1])] : [];
+      return [make(NAMES[fn], args[0], f.createObjectLiteralExpression([...extra, f.createPropertyAssignment('isSignal', f.createTrue())]))];
+    };
+    const guarded = (loop) => {
+      const count = f.createUniqueName('count'), started = f.createUniqueName('started');
+      const check = f.createIfStatement(
+        f.createBinaryExpression(
+          f.createBinaryExpression(f.createBinaryExpression(f.createPrefixUnaryExpression(ts.SyntaxKind.PlusPlusToken, count), ts.SyntaxKind.PercentToken, f.createNumericLiteral(1000)), ts.SyntaxKind.EqualsEqualsEqualsToken, f.createNumericLiteral(0)),
+          ts.SyntaxKind.AmpersandAmpersandToken,
+          f.createBinaryExpression(f.createBinaryExpression(f.createCallExpression(f.createPropertyAccessExpression(f.createIdentifier('Date'), 'now'), undefined, []), ts.SyntaxKind.MinusToken, started), ts.SyntaxKind.GreaterThanToken, f.createNumericLiteral(2000)),
+        ),
+        f.createThrowStatement(f.createNewExpression(f.createIdentifier('Error'), undefined, [f.createStringLiteral('This loop has been running for over 2 seconds. Is it infinite?')])),
+      );
+      const body = ts.isBlock(loop.statement) ? loop.statement.statements : [loop.statement];
+      const newBody = f.createBlock([check, ...body], true);
+      const updated = ts.isForStatement(loop) ? f.updateForStatement(loop, loop.initializer, loop.condition, loop.incrementor, newBody)
+        : ts.isWhileStatement(loop) ? f.updateWhileStatement(loop, loop.expression, newBody)
+        : ts.isDoStatement(loop) ? f.updateDoStatement(loop, newBody, loop.expression)
+        : ts.isForOfStatement(loop) ? f.updateForOfStatement(loop, loop.awaitModifier, loop.initializer, loop.expression, newBody)
+        : f.updateForInStatement(loop, loop.initializer, loop.expression, newBody);
+      const declare = (id, init) => f.createVariableDeclaration(id, undefined, undefined, init);
+      return f.createBlock([
+        f.createVariableStatement(undefined, f.createVariableDeclarationList([declare(count, f.createNumericLiteral(0)), declare(started, f.createCallExpression(f.createPropertyAccessExpression(f.createIdentifier('Date'), 'now'), undefined, []))], ts.NodeFlags.Let)),
+        updated,
+      ], true);
+    };
+    const visit = (node) => {
+      if (ts.isClassDeclaration(node) && (ts.getDecorators(node) ?? []).some((d) => /^(Component|Directive)\b/.test(d.expression.getText()))) {
+        const members = node.members.map((m) => {
+          if (!ts.isPropertyDeclaration(m) || (ts.getDecorators(m) ?? []).length) return m;
+          const add = decoratorsFor(m);
+          return add ? f.updatePropertyDeclaration(m, [...add, ...(ts.getModifiers(m) ?? [])], m.name, m.questionToken, m.type, m.initializer) : m;
+        });
+        node = f.updateClassDeclaration(node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, members);
+      }
+      const visited = ts.visitEachChild(node, visit, ctx);
+      return ts.isForStatement(visited) || ts.isWhileStatement(visited) || ts.isDoStatement(visited) || ts.isForOfStatement(visited) || ts.isForInStatement(visited) ? guarded(visited) : visited;
+    };
+    return ts.visitNode(sourceFile, visit);
+  };
+}
+
+async function run(message) {
+  const started = performance.now();
+  await loadTypeScript();
+  const loaded = performance.now();
+  const files = message.files;
+  const keyFor = (path) => 'virtual:/' + path;
+  const resolve = (from, spec) => {
+    const base = normalise(dirname(from) + '/' + spec);
+    return [base, base + '.ts', base + '/index.ts'].find((candidate) => candidate in files);
+  };
+  if (!(message.entry in files)) return post({ type: 'error', message: `There is no ${message.entry}: the app needs a file that starts it.` });
+
+  const urls = {};
+  for (const [path, source] of Object.entries(files)) {
+    if (!path.endsWith('.ts')) continue;
+    let output;
+    try {
+      output = ts.transpileModule(source, {
+        fileName: path, reportDiagnostics: true,
+        compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, experimentalDecorators: true, useDefineForClassFields: false },
+        transformers: { before: [transformer(ts)] },
+      });
+    } catch (error) { return post({ type: 'error', message: `${path}: ${error.message}` }); }
+    const problem = output.diagnostics?.find((d) => d.category === ts.DiagnosticCategory.Error);
+    if (problem) {
+      const where = problem.file && problem.start !== undefined ? `:${problem.file.getLineAndCharacterOfPosition(problem.start).line + 1}` : '';
+      return post({ type: 'error', message: `${path}${where}: ${ts.flattenDiagnosticMessageText(problem.messageText, '\n')}` });
+    }
+    let code = output.outputText.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]*)\2/g, (whole, before, quote, spec) => {
+      const target = resolve(path, spec);
+      return target ? `${before}${quote}${keyFor(target)}${quote}` : whole;
+    });
+    code = `import * as __ng from '@angular/core';\n${path === message.entry ? "import '@angular/compiler';\n" : ''}${code}`;
+    urls[keyFor(path)] = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+  }
+  const compiled = performance.now();
+
+  if (files['styles.css']) {
+    const style = document.createElement('style');
+    style.textContent = files['styles.css'];
+    document.head.append(style);
+  }
+  const map = document.createElement('script');
+  map.type = 'importmap';
+  map.textContent = JSON.stringify({ imports: { ...LIBS, ...urls } });
+  document.head.append(map);
+  try {
+    await import(keyFor(message.entry));
+  } catch (error) {
+    if (/Failed to fetch dynamically imported module|Failed to resolve module/.test(String(error?.message))) {
+      throw new Error('The preview could not load Angular. Check your connection and run again. If you run the site on your own computer, restart "npm start" so the dev server serves the editor files.');
+    }
+    throw error;
+  }
+  post({ type: 'done', timing: { loadCompiler: loaded - started, compile: compiled - loaded, boot: performance.now() - compiled } });
+}
+
+addEventListener('message', (event) => {
+  if (event.source === parent && event.data?.type === 'run') run(event.data).catch((error) => post({ type: 'error', message: String(error?.message ?? error) }));
+});
+post({ type: 'ready' });
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+
+import { IconComponent } from '../shared/icon.component';
+import { CodeEditorComponent } from './code-editor.component';
+import { ConfirmDialogComponent } from './confirm-dialog.component';
+import { PreviewPaneComponent } from './preview-pane.component';
+import { ENTRY_FILE, ProjectFiles } from './starters';
+import { WorkspaceService } from './workspace.service';
+
+/**
+ * The workspace: the learner's project with a code editor, a file list and a live preview. Everything is stored in this
+ * browser for now. It works for guests, because nothing here needs an account.
+ */
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-workspace-page',
+  standalone: true,
+  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent],
+  host: { class: 'theme-dark-scope block' },
+  template: `
+    <div class="flex h-dvh min-h-0 flex-col bg-stone-950 text-stone-100">
+      <header class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stone-800 bg-stone-900 px-3 py-2 sm:px-4">
+        <a routerLink="/" class="flex min-h-11 items-center gap-1 rounded-lg px-1 text-base font-bold">
+          <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
+        </a>
+        <h1 class="text-sm font-semibold text-stone-200">Workspace</h1>
+        <span class="text-xs text-stone-400" aria-live="polite" data-testid="save-state">
+          {{ workspace.saveState() === 'saving' ? 'Saving…' : 'Saved in this browser' }}
+        </span>
+
+        <div class="ml-auto flex flex-wrap items-center gap-2">
+          @if (stale()) {
+            <span class="hidden text-xs text-stone-400 sm:inline" data-testid="stale-hint">Edited since the last run</span>
+          }
+          <button type="button" (click)="askResetFile()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-file">
+            Reset file
+          </button>
+          <button type="button" (click)="askResetProject()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-project">
+            Reset project
+          </button>
+          <button type="button" (click)="run()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover" data-testid="run">
+            <app-icon name="play" class="h-4 w-4" />
+            Run
+          </button>
+        </div>
+      </header>
+
+      <!-- On a phone one panel shows at a time; from md up everything is side by side. -->
+      <div class="flex gap-2 border-b border-stone-800 px-3 py-2 md:hidden" role="tablist" aria-label="Workspace panels">
+        <button type="button" role="tab" [attr.aria-selected]="panel() === 'code'" (click)="panel.set('code')" class="min-h-11 flex-1 rounded-xl text-sm font-semibold" [class.tab-on]="panel() === 'code'">Code</button>
+        <button type="button" role="tab" [attr.aria-selected]="panel() === 'preview'" (click)="panel.set('preview')" class="min-h-11 flex-1 rounded-xl text-sm font-semibold" [class.tab-on]="panel() === 'preview'">Preview</button>
+      </div>
+
+      <main class="grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]" [class.on-code]="panel() === 'code'">
+        <nav class="min-h-0 flex-col gap-1 overflow-auto md:flex" [class.hidden]="panel() !== 'code'" [class.flex]="panel() === 'code'" aria-label="Project files">
+          <ul class="flex flex-row gap-1 overflow-x-auto md:flex-col md:overflow-x-visible">
+            @for (path of workspace.paths(); track path) {
+              <li class="flex shrink-0 items-center md:shrink">
+                <button
+                  type="button" (click)="workspace.select(path)" [attr.aria-current]="path === workspace.active() ? 'true' : null"
+                  class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 text-left font-mono text-xs transition"
+                  [class.file-on]="path === workspace.active()" [attr.data-testid]="'file-' + path"
+                >
+                  <app-icon name="file" class="h-4 w-4 shrink-0" />
+                  <span class="truncate">{{ path }}</span>
+                  @if (workspace.changed().has(path)) {
+                    <span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400" title="Changed" aria-label="changed"></span>
+                  }
+                </button>
+                @if (path !== entry) {
+                  <button
+                    type="button" (click)="askDelete(path)" [attr.aria-label]="'Delete ' + path"
+                    class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-stone-400 transition hover:bg-stone-800 hover:text-stone-100"
+                  >
+                    <app-icon name="trash" class="h-4 w-4" />
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+
+          <form (ngSubmit)="addFile()" class="mt-1 flex items-center gap-1 md:mt-2">
+            <label class="sr-only" for="new-file">New file name</label>
+            <input
+              id="new-file" name="newFile" [(ngModel)]="newName" placeholder="new-file.ts" autocomplete="off" spellcheck="false"
+              class="min-h-11 w-full min-w-0 rounded-xl border border-stone-700 bg-stone-900 px-2.5 font-mono text-xs text-stone-100 outline-none focus:border-gold-400"
+              data-testid="new-file"
+            />
+            <button type="submit" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-stone-700 text-stone-200 hover:bg-stone-800" aria-label="Add file">
+              <app-icon name="plus" class="h-4 w-4" />
+            </button>
+          </form>
+          @if (fileError(); as message) {
+            <p class="text-xs" style="color: rgb(var(--status-rose))" role="alert">{{ message }}</p>
+          }
+        </nav>
+
+        <section class="min-h-0 overflow-hidden rounded-xl border border-stone-800" [class.hidden]="panel() !== 'code'" [class.md:block]="true" aria-label="Editor">
+          <app-code-editor
+            [path]="workspace.active()" [value]="workspace.activeContent()" [paths]="workspace.paths()"
+            (valueChange)="workspace.edit($event.path, $event.value)" (run)="run()"
+          />
+        </section>
+
+        <section class="min-h-0" [class.hidden]="panel() !== 'preview'" [class.md:block]="true" aria-label="Preview">
+          <app-preview-pane />
+        </section>
+      </main>
+    </div>
+
+    @if (confirm(); as c) {
+      <app-confirm-dialog [title]="c.title" [message]="c.message" [confirmLabel]="c.confirmLabel" (confirmed)="accept()" (cancelled)="confirm.set(null)" />
+    }
+  `,
+  styles: `
+    .tab-on { background: rgb(var(--card-surface)); color: rgb(var(--gold-300)); }
+    .file-on { background: rgb(var(--card-surface)); color: rgb(var(--gold-300)); }
+    nav button:not(.file-on) { color: rgb(var(--stone-300)); }
+    nav button:not(.file-on):hover { background: rgb(var(--stone-800)); }
+    /* On a phone the file list takes its own height and the editor (or the preview) fills the rest. */
+    main { grid-template-rows: minmax(0, 1fr); }
+    main.on-code { grid-template-rows: auto minmax(0, 1fr); }
+    @media (min-width: 768px) {
+      main, main.on-code { grid-template-rows: minmax(0, 1fr); }
+      section.hidden { display: block; }
+      nav.hidden { display: flex; }
+    }
+  `,
+})
+export class WorkspacePageComponent {
+  protected readonly workspace = inject(WorkspaceService);
+  protected readonly entry = ENTRY_FILE;
+
+  protected readonly panel = signal<'code' | 'preview'>('code');
+  /** The question being asked before something is thrown away, or null. */
+  protected readonly confirm = signal<{ title: string; message: string; confirmLabel: string; action: () => void } | null>(null);
+  protected readonly fileError = signal<string | null>(null);
+  protected newName = '';
+
+  private readonly preview = viewChild.required(PreviewPaneComponent);
+  private readonly lastRun = signal<ProjectFiles | null>(null);
+  /** True when the files differ from what the preview is showing. */
+  protected readonly stale = computed(() => this.lastRun() !== null && this.lastRun() !== this.workspace.files());
+
+  constructor() {
+    afterNextRender(() => this.run(false));
+  }
+
+  /** Runs the project. Pressing Run on a phone also switches to the preview, because only one panel shows there. */
+  protected run(showPreview = true): void {
+    this.workspace.flush();
+    const files = this.workspace.files();
+    this.lastRun.set(files);
+    if (showPreview) this.panel.set('preview');
+    this.preview().run(files);
+    // Wide screens show both panels, so only a phone actually switches.
+    if (typeof matchMedia !== 'undefined' && matchMedia('(min-width: 768px)').matches) this.panel.set('code');
+  }
+
+  protected askResetFile(): void {
+    const path = this.workspace.active();
+    if (!this.workspace.changed().has(path)) return; // nothing of the learner's to lose
+    this.confirm.set({
+      title: `Reset ${path}?`,
+      message: `Your changes in ${path} will be replaced with the starter version. This cannot be undone.`,
+      confirmLabel: 'Reset this file',
+      action: () => this.workspace.resetFile(path),
+    });
+  }
+
+  /** Resetting everything throws away all of the learner's code, so it says exactly what will be lost and asks first. */
+  protected askResetProject(): void {
+    const total = this.workspace.paths().length;
+    const changed = this.workspace.changed().size;
+    const what = changed === 0
+      ? `Your project has ${total} ${total === 1 ? 'file' : 'files'} and you have not changed any of them yet.`
+      : `Your project has ${total} ${total === 1 ? 'file' : 'files'} and you have changed or added ${changed}.`;
+    this.confirm.set({
+      title: 'Delete your work and start over?',
+      message: `${what} If you continue, every file goes back to the starter project and all your code and progress in the workspace is deleted. This cannot be undone.`,
+      confirmLabel: 'Delete my work and reset',
+      action: () => {
+        this.workspace.reset();
+        this.run();
+      },
+    });
+  }
+
+  protected askDelete(path: string): void {
+    this.confirm.set({
+      title: `Delete ${path}?`,
+      message: `The file and everything in it will be deleted. This cannot be undone.`,
+      confirmLabel: 'Delete file',
+      action: () => this.workspace.deleteFile(path),
+    });
+  }
+
+  protected accept(): void {
+    const pending = this.confirm();
+    this.confirm.set(null);
+    pending?.action();
+  }
+
+  protected addFile(): void {
+    const error = this.workspace.addFile(this.newName);
+    this.fileError.set(error);
+    if (!error) this.newName = '';
+  }
+}

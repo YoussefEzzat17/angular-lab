@@ -1,0 +1,147 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>runner</title></head>
+<body><app-root></app-root>
+<script>
+// The sandbox page. It is served from a different site than the app, so learner code that runs here cannot reach the
+// app's cookies, storage or DOM. It receives raw TypeScript files, compiles them, and boots the app.
+const V = '/vendor';
+const LIBS = {
+  '@angular/core': `${V}/@angular/core/core.mjs`,
+  '@angular/core/primitives/di': `${V}/@angular/core/primitives-di.mjs`,
+  '@angular/core/primitives/signals': `${V}/@angular/core/primitives-signals.mjs`,
+  '@angular/core/rxjs-interop': `${V}/@angular/core/rxjs-interop.mjs`,
+  '@angular/compiler': `${V}/@angular/compiler/compiler.mjs`,
+  '@angular/common': `${V}/@angular/common/common.mjs`,
+  '@angular/common/http': `${V}/@angular/common/http.mjs`,
+  '@angular/platform-browser': `${V}/@angular/platform-browser/platform-browser.mjs`,
+  '@angular/router': `${V}/@angular/router/router.mjs`,
+  '@angular/forms': `${V}/@angular/forms/forms.mjs`,
+  '@angular/forms/signals': `${V}/@angular/forms/signals.mjs`,
+  'tslib': `${V}/tslib.mjs`,
+  'rxjs': `${V}/rxjs/index.js`,
+  'rxjs/operators': `${V}/rxjs/operators/index.js`,
+};
+const post = (m) => parent.postMessage(m, '*');
+const send = (level) => (...a) => post({ type: 'log', level, text: a.map(String).join(' ') });
+console.log = send('log'); console.warn = send('warn'); console.error = send('error');
+addEventListener('error', (e) => post({ type: 'error', message: String(e.message) }));
+addEventListener('unhandledrejection', (e) => post({ type: 'error', message: String(e.reason) }));
+
+let tsReady;
+const loadTs = () => (tsReady ??= new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = `${V}/typescript.js`; s.onload = ok; s.onerror = () => no(new Error('typescript failed to load'));
+  document.head.append(s);
+}));
+
+const norm = (p) => { const out = []; for (const s of p.split('/')) { if (s === '..') out.pop(); else if (s && s !== '.') out.push(s); } return out.join('/'); };
+const dir = (p) => p.split('/').slice(0, -1).join('/');
+
+// What Angular's own JIT build does for signal-based members: add the decorator metadata the JIT reads.
+function signalMembers(ts) {
+  const NAMES = { input: 'Input', model: 'Input', output: 'Output', viewChild: 'ViewChild', viewChildren: 'ViewChildren', contentChild: 'ContentChild', contentChildren: 'ContentChildren' };
+  return (ctx) => (sf) => {
+    const f = ctx.factory;
+    const ng = (n) => f.createPropertyAccessExpression(f.createIdentifier('__ng'), n);
+    const flag = (b) => (b ? f.createTrue() : f.createFalse());
+    const aliasOf = (opts, fallback) => {
+      if (opts && ts.isObjectLiteralExpression(opts)) {
+        for (const p of opts.properties) if (ts.isPropertyAssignment(p) && p.name.getText() === 'alias' && ts.isStringLiteral(p.initializer)) return p.initializer.text;
+      }
+      return fallback;
+    };
+    const decoratorsFor = (m) => {
+      const c = m.initializer;
+      if (!c || !ts.isCallExpression(c)) return null;
+      let fn, required = false;
+      if (ts.isIdentifier(c.expression)) fn = c.expression.text;
+      else if (ts.isPropertyAccessExpression(c.expression) && ts.isIdentifier(c.expression.expression) && c.expression.name.text === 'required') { fn = c.expression.expression.text; required = true; }
+      if (!fn || !NAMES[fn]) return null;
+      const name = m.name.getText();
+      const args = c.arguments;
+      const make = (dn, ...a) => f.createDecorator(f.createCallExpression(ng(dn), undefined, a));
+      if (fn === 'input' || fn === 'model') {
+        const opts = required ? args[0] : args[1];
+        const alias = aliasOf(opts, name);
+        const cfg = f.createObjectLiteralExpression([
+          f.createPropertyAssignment('isSignal', f.createTrue()), f.createPropertyAssignment('alias', f.createStringLiteral(alias)),
+          f.createPropertyAssignment('required', flag(required)), ...(fn === 'input' ? [f.createPropertyAssignment('transform', f.createIdentifier('undefined'))] : []),
+        ]);
+        const out = [make('Input', cfg)];
+        if (fn === 'model') out.push(make('Output', f.createStringLiteral(alias + 'Change')));
+        return out;
+      }
+      if (fn === 'output') return [make('Output', f.createStringLiteral(aliasOf(args[0], name)))];
+      const extra = args.length > 1 ? [f.createSpreadAssignment(args[1])] : [];
+      return [make(NAMES[fn], args[0], f.createObjectLiteralExpression([...extra, f.createPropertyAssignment('isSignal', f.createTrue())]))];
+    };
+    const visit = (node) => {
+      if (ts.isClassDeclaration(node) && (ts.getDecorators(node) ?? []).some((d) => /^(Component|Directive)\b/.test(d.expression.getText()))) {
+        const members = node.members.map((m) => {
+          if (!ts.isPropertyDeclaration(m) || (ts.getDecorators(m) ?? []).length) return m;
+          const add = decoratorsFor(m);
+          return add ? f.updatePropertyDeclaration(m, [...add, ...(ts.getModifiers(m) ?? [])], m.name, m.questionToken, m.type, m.initializer) : m;
+        });
+        node = f.updateClassDeclaration(node, node.modifiers, node.name, node.typeParameters, node.heritageClauses, members);
+      }
+      return ts.visitEachChild(node, visit, ctx);
+    };
+    return ts.visitNode(sf, visit);
+  };
+}
+
+async function run(msg) {
+  const t0 = performance.now();
+  await loadTs();
+  const t1 = performance.now();
+  const files = msg.files;
+  const keyFor = (p) => 'virtual:/' + p;
+  const resolve = (from, spec) => {
+    const base = norm(dir(from) + '/' + spec);
+    return [base, base + '.ts', base + '/index.ts'].find((c) => c in files);
+  };
+  const urls = {};
+  for (const [path, src] of Object.entries(files)) {
+    if (!path.endsWith('.ts')) continue;
+    let js;
+    try {
+      js = ts.transpileModule(src, {
+        fileName: path, reportDiagnostics: true,
+        compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, experimentalDecorators: true, useDefineForClassFields: false },
+        transformers: { before: [signalMembers(ts)] },
+      });
+    } catch (e) { return post({ type: 'error', message: `${path}: ${e.message}` }); }
+    const bad = js.diagnostics?.find((d) => d.category === ts.DiagnosticCategory.Error);
+    if (bad) return post({ type: 'error', message: `${path}: ${ts.flattenDiagnosticMessageText(bad.messageText, '\n')}` });
+    let code = js.outputText.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]*)\2/g, (m, pre, q, spec) => {
+      const hit = resolve(path, spec);
+      return hit ? `${pre}${q}${keyFor(hit)}${q}` : m;
+    });
+    code = `import * as __ng from '@angular/core';\n${path === msg.entry ? "import '@angular/compiler';\n" : ''}${code}`;
+    urls[keyFor(path)] = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+  }
+  const t2 = performance.now();
+  const map = document.createElement('script');
+  map.type = 'importmap';
+  map.textContent = JSON.stringify({ imports: { ...LIBS, ...urls } });
+  document.head.append(map);
+  await import(keyFor(msg.entry));
+  const t3 = performance.now();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const snaps = [];
+  await wait(250);
+  snaps.push(document.body.innerText);
+  const t4 = performance.now();
+  for (const step of msg.steps ?? []) {
+    if (step.click) document.querySelector(step.click).click();
+    if (step.type) { const el = document.querySelector(step.type.sel); el.value = step.type.value; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    await wait(step.wait ?? 150);
+    snaps.push(document.body.innerText);
+  }
+  post({ type: 'done', snaps, timing: { loadTs: t1 - t0, compile: t2 - t1, boot: t3 - t2, firstRender: t4 - t3 } });
+}
+
+addEventListener('message', (e) => { if (e.source === parent && e.data?.type === 'run') run(e.data).catch((err) => post({ type: 'error', message: String(err?.message ?? err) })); });
+post({ type: 'ready' });
+</script>
+</body></html>

@@ -4,7 +4,7 @@ export const ICON_NAMES = [
   'download', 'search', 'sun', 'moon', 'chevron-down', 'menu', 'close', 'check', 'alert', 'info',
   'chevron-left', 'chevron-right', 'copy', 'bookmark', 'lock', 'book', 'play', 'list', 'help', 'layers',
   'compass', 'zap', 'database', 'gauge', 'grid', 'map', 'clock', 'home', 'flame', 'message',
-  'mail', 'eye', 'eye-off', 'user', 'log-out',
+  'mail', 'eye', 'eye-off', 'user', 'log-out', 'code', 'file', 'refresh', 'plus', 'trash',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -183,6 +183,32 @@ export type IconName = (typeof ICON_NAMES)[number];
       @case ('flame') {
         <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.4 1.8 1.4 3 2.6 3.6.2-2.6 1.4-5.2 3.3-7.1-.1 3.2 3.5 6 3.5 11.1C18.5 18.3 15.9 21 12 21z" />
+        </svg>
+      }
+      @case ('code') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4.5l-4 15" />
+        </svg>
+      }
+      @case ('file') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+          <path d="M14 3v5h5" />
+        </svg>
+      }
+      @case ('refresh') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" />
+        </svg>
+      }
+      @case ('plus') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      }
+      @case ('trash') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3" />
         </svg>
       }
       @case ('mail') {

@@ -3,6 +3,8 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, contentC
 import { Router, RouterLink } from '@angular/router';
 
 import { TOPIC_GROUPS, TOPICS } from '../../core/data/topics';
+import { BuildProgressService } from '../../workspace/build-progress.service';
+import { hasTask } from '../../workspace/task-topics';
 import { BookmarkService } from '../../core/services/bookmark.service';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
@@ -99,6 +101,24 @@ export const SECTION_END_SETTLE_MS = 600;
                   </a>
                 </li>
               }
+              @if (hasTask()) {
+                <li>
+                  <a [routerLink]="['/learn', t.id, 'build']" data-testid="build-tab"
+                     class="-mb-px flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-semibold text-stone-300 transition hover:border-stone-600 hover:text-gold-300">
+                    @if (build.isBuilt(t.id)) {
+                      <app-icon name="check" class="h-4 w-4 text-emerald-400" />
+                    } @else {
+                      <app-icon name="code" class="h-4 w-4" />
+                    }
+                    Build it
+                    @if (build.isNew(t.id)) {
+                      <span class="rounded-full bg-gold-500/15 px-1.5 text-[10px] font-semibold text-gold-300">New</span>
+                    } @else if (!build.isBuilt(t.id)) {
+                      <span class="text-[10px] font-normal text-stone-500">optional</span>
+                    }
+                  </a>
+                </li>
+              }
               <li>
                 @if (quizUnlocked()) {
                   <a [routerLink]="['/learn', t.id, 'quiz']"
@@ -132,6 +152,24 @@ export const SECTION_END_SETTLE_MS = 600;
             <ng-container [ngTemplateOutlet]="sec.tpl" [ngTemplateOutletInjector]="sectionInjector" />
           }
         }
+        <!-- After the last section: a pointer to the optional build task, so it is not missed. -->
+        @if (hasTask() && isLastSection()) {
+          <aside class="mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="bridge-title" data-testid="build-bridge">
+            <div class="flex flex-col gap-4 rounded-2xl border border-stone-800 bg-stone-900 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div>
+                <h2 id="bridge-title" class="text-base font-bold text-stone-100">Ready to write it yourself?</h2>
+                <p class="mt-1 max-w-[60ch] text-sm text-stone-400">
+                  The practice above checks that you understood the idea. <strong class="font-semibold text-stone-200">Build it</strong> is optional:
+                  you write the code in your own project and watch it run. You can do it now or after the quiz.
+                </p>
+              </div>
+              <a [routerLink]="['/learn', topicId(), 'build']" class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-xl border border-gold-500/50 px-4 text-sm font-semibold text-gold-300 transition hover:bg-gold-500/10 sm:self-center">
+                <app-icon name="code" class="h-4 w-4" />
+                Build it
+              </a>
+            </div>
+          </aside>
+        }
         <!-- Reaching this marker means the learner has seen the whole section. -->
         <div #endOfSection aria-hidden="true" data-testid="end-of-section" class="h-px"></div>
       </div>
@@ -153,6 +191,7 @@ export class LessonPlayerComponent {
   readonly section = input<string>();
 
   protected readonly facade = inject(LearningFacade);
+  protected readonly build = inject(BuildProgressService);
   private readonly progress = inject(ProgressService);
   private readonly bookmarks = inject(BookmarkService);
   private readonly toast = inject(ToastService);
@@ -182,6 +221,13 @@ export class LessonPlayerComponent {
   protected readonly topicMeta = computed(() => TOPICS.find((t) => t.id === this.topicId()) ?? null);
 
   protected readonly groupTitle = computed(() => TOPIC_GROUPS.find((g) => g.id === this.topicMeta()?.group)?.title ?? '');
+
+  /** Lessons with a build task show a "Build it" tab next to the quiz. */
+  protected readonly hasTask = computed(() => hasTask(this.topicId()));
+  protected readonly isLastSection = computed(() => {
+    const sections = this.topicMeta()?.sections ?? [];
+    return sections.length > 0 && this.activeSectionId() === sections[sections.length - 1].id;
+  });
 
   protected readonly quizUnlocked = computed(() => this.progress.allSectionsDone(this.topicId()));
 

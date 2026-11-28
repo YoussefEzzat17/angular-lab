@@ -94,6 +94,14 @@ import { IconComponent } from '../../shared/icon.component';
           Dashboard
         </a>
 
+        <!-- Workspace (lg+ only) -->
+        <a routerLink="/workspace" routerLinkActive="text-gold-300 bg-gold-500/10"
+           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
+           aria-label="Workspace">
+          <app-icon name="code" class="h-4 w-4 shrink-0" />
+          Workspace
+        </a>
+
         <!-- Saved Topics (lg+ only) -->
         <a routerLink="/bookmarks" routerLinkActive="text-gold-300 bg-gold-500/10"
            class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"

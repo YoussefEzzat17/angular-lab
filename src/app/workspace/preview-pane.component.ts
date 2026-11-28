@@ -1,0 +1,149 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+
+import { ENTRY_FILE, ProjectFiles } from './starters';
+
+/** The sandbox page (public/editor/runner/runner.html). It is shipped with the site as a static file. */
+const RUNNER_URL = '/editor/runner/runner.html';
+/** If the sandbox has not reported back by then, stop waiting: the app probably never starts (or the network failed). */
+const WATCHDOG_MS = 20_000;
+const MAX_LOG_LINES = 200;
+
+export type RunStatus = 'idle' | 'running' | 'ready' | 'error';
+export interface ConsoleLine {
+  level: 'log' | 'warn' | 'error';
+  text: string;
+}
+
+type RunnerMessage =
+  | { type: 'ready' }
+  | { type: 'log'; level: ConsoleLine['level']; text: string }
+  | { type: 'error'; message: string }
+  | { type: 'done'; timing: { loadCompiler: number; compile: number; boot: number } };
+
+/**
+ * Runs the learner's project in a sandboxed iframe and shows the result. The iframe has `sandbox="allow-scripts"` and no
+ * `allow-same-origin`, so the learner's code cannot read this app's cookies, storage or page. Each run starts a fresh
+ * iframe, which also stops whatever the previous run left behind.
+ */
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-preview-pane',
+  standalone: true,
+  host: { class: 'flex h-full min-h-0 flex-col gap-2' },
+  template: `
+    <div class="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-stone-800 bg-white" data-testid="preview-frame">
+      <div #frames class="absolute inset-0"></div>
+      @if (status() === 'idle') {
+        <p class="absolute inset-0 grid place-items-center text-sm text-stone-500">Press Run to see your app here.</p>
+      }
+      @if (status() === 'running') {
+        <p class="absolute right-3 top-3 rounded-lg bg-stone-900/90 px-3 py-1.5 text-xs text-stone-300" role="status">Running…</p>
+      }
+    </div>
+
+    @if (error(); as message) {
+      <p role="alert" class="error-panel rounded-xl px-3 py-2.5 font-mono text-xs" data-testid="preview-error">{{ message }}</p>
+    }
+
+    <div class="max-h-40 min-h-14 overflow-auto rounded-xl border border-stone-800 bg-stone-950 p-2 font-mono text-xs" aria-label="Console" data-testid="preview-console" role="log">
+      @if (!lines().length) {
+        <p class="px-1 text-stone-500">console.log output appears here.</p>
+      }
+      @for (line of lines(); track $index) {
+        <p class="whitespace-pre-wrap break-words px-1 py-0.5" [class.text-stone-300]="line.level === 'log'" [class.log-warn]="line.level === 'warn'" [class.log-error]="line.level === 'error'">{{ line.text }}</p>
+      }
+    </div>
+  `,
+  styles: `
+    .error-panel {
+      background: rgb(var(--panel-danger-bg));
+      border: 1px solid rgb(var(--status-rose-strong) / 0.5);
+      color: rgb(var(--status-rose));
+    }
+    .log-warn { color: rgb(var(--gold-300)); }
+    .log-error { color: rgb(var(--status-rose)); }
+  `,
+})
+export class PreviewPaneComponent {
+  readonly status = signal<RunStatus>('idle');
+  readonly error = signal<string | null>(null);
+  readonly lines = signal<readonly ConsoleLine[]>([]);
+  readonly timing = signal<{ loadCompiler: number; compile: number; boot: number } | null>(null);
+
+  private readonly frames = viewChild.required<ElementRef<HTMLElement>>('frames');
+  private iframe?: HTMLIFrameElement;
+  private listener?: (event: MessageEvent) => void;
+  private watchdog?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.stop());
+  }
+
+  /** Starts the project in a fresh sandbox. */
+  run(files: ProjectFiles): void {
+    this.stop();
+    this.status.set('running');
+    this.error.set(null);
+    this.lines.set([]);
+    this.timing.set(null);
+
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', 'allow-scripts');
+    iframe.title = 'Preview of your app';
+    iframe.className = 'h-full w-full border-0 bg-white';
+    this.iframe = iframe;
+
+    this.listener = (event: MessageEvent) => {
+      if (event.source !== iframe.contentWindow) return;
+      const message = event.data as RunnerMessage;
+      switch (message?.type) {
+        case 'ready':
+          iframe.contentWindow?.postMessage({ type: 'run', files, entry: ENTRY_FILE }, '*');
+          break;
+        case 'log':
+          this.addLine({ level: message.level, text: message.text });
+          break;
+        case 'error':
+          if (this.status() === 'running') {
+            this.status.set('error');
+            this.error.set(message.message);
+            clearTimeout(this.watchdog);
+          } else {
+            this.addLine({ level: 'error', text: message.message });
+          }
+          break;
+        case 'done':
+          clearTimeout(this.watchdog);
+          this.timing.set(message.timing);
+          if (this.status() === 'running') this.status.set('ready');
+          break;
+      }
+    };
+    addEventListener('message', this.listener);
+    this.watchdog = setTimeout(() => {
+      if (this.status() !== 'running') return;
+      this.status.set('error');
+      this.error.set('The preview did not start. Check your connection, or look for code that never finishes, then run again.');
+      this.dropFrame();
+    }, WATCHDOG_MS);
+
+    iframe.src = RUNNER_URL;
+    this.frames().nativeElement.append(iframe);
+  }
+
+  private addLine(line: ConsoleLine): void {
+    this.lines.update((lines) => [...lines, line].slice(-MAX_LOG_LINES));
+  }
+
+  private stop(): void {
+    clearTimeout(this.watchdog);
+    if (this.listener) removeEventListener('message', this.listener);
+    this.listener = undefined;
+    this.dropFrame();
+  }
+
+  private dropFrame(): void {
+    this.iframe?.remove();
+    this.iframe = undefined;
+  }
+}
