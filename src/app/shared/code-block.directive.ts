@@ -1,5 +1,5 @@
-import { AfterViewInit, DestroyRef, Directive, ElementRef, effect, inject, input } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { AfterViewInit, DestroyRef, Directive, ElementRef, PLATFORM_ID, effect, inject, input } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 
 export type CodeLanguage = 'ts' | 'html' | 'css' | 'json' | 'shell';
 
@@ -131,6 +131,7 @@ export class CodeBlockDirective implements AfterViewInit {
 
   private readonly pre: HTMLPreElement = inject(ElementRef<HTMLPreElement>).nativeElement;
   private readonly document = inject(DOCUMENT);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private panel?: HTMLElement;
   private label?: HTMLElement;
@@ -158,6 +159,9 @@ export class CodeBlockDirective implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    // When pages are written at build time the code stays as plain text in the <pre>: that is what a search engine reads, and
+    // wrapping it in a panel on the server would not match the template the browser later hydrates. The browser adds the panel.
+    if (!this.browser) return;
     this.ready = true;
     const bound = this.appCode();
     this.render(bound !== undefined ? (bound ?? '') : (this.pre.textContent ?? ''));
@@ -165,8 +169,9 @@ export class CodeBlockDirective implements AfterViewInit {
 
   private render(raw: string): void {
     const code = normalizeCode(raw);
-    const data = this.pre.dataset;
-    const plain = data['plain'] !== undefined || (data['code'] === undefined && isDiagram(code));
+    // Attributes rather than `dataset`: the server's DOM (used when pages are written at build time) has no dataset.
+    const data = (name: string) => this.pre.getAttribute(`data-${name}`);
+    const plain = data('plain') !== null || (data('code') === null && isDiagram(code));
 
     if (!code.trim() || plain) {
       this.pre.textContent = code;
@@ -174,9 +179,9 @@ export class CodeBlockDirective implements AfterViewInit {
       return;
     }
 
-    const lang = (data['lang'] as CodeLanguage | undefined) ?? detectLanguage(code);
+    const lang = (data('lang') as CodeLanguage | null) ?? detectLanguage(code);
     this.code = code;
-    this.languageLabel = data['file'] ?? LANGUAGE_LABELS[lang] ?? LANGUAGE_LABELS.ts;
+    this.languageLabel = data('file') ?? LANGUAGE_LABELS[lang] ?? LANGUAGE_LABELS.ts;
     this.pre.innerHTML = highlight(code, lang);
 
     this.ensurePanel();
@@ -197,7 +202,7 @@ export class CodeBlockDirective implements AfterViewInit {
     if (this.panel) return;
     const doc = this.document;
     const pre = this.pre;
-    const classes = [...pre.classList];
+    const classes = (pre.getAttribute('class') ?? '').split(/\s+/).filter(Boolean);
 
     const panel = doc.createElement('figure');
     panel.className = ['code-panel', ...classes.filter((c) => MARGIN_CLASS.test(c))].join(' ');
@@ -299,8 +304,8 @@ export class CodeBlockDirective implements AfterViewInit {
     const button = this.copyButton;
     const status = this.status;
     if (!button || !status) return;
-    const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘C' : 'Ctrl+C';
-    button.dataset['state'] = state;
+    const shortcut = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘C' : 'Ctrl+C';
+    button.setAttribute('data-state', state);
     if (state === 'copied') {
       button.innerHTML = `${CHECK_ICON}<span>Copied</span>`;
       button.setAttribute('aria-label', 'Copied');

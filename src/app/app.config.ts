@@ -1,5 +1,7 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ApplicationConfig, PLATFORM_ID, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { provideClientHydration } from '@angular/platform-browser';
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -16,11 +18,15 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withXhr()),
     // Not awaited: a sleeping free-tier server must never keep the app from opening. Guests see the app straight away.
     provideAppInitializer(() => {
+      // Prerendering runs this on a server at build time, where nobody is signed in and there is no session to look up.
+      if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
       inject(ProgressSyncService);
       inject(WorkspaceSyncService);
       void inject(AccountService).restore();
     }),
     provideRouter(routes, withComponentInputBinding()),
+    // Picks up the HTML the build wrote for the public pages instead of drawing them again.
+    provideClientHydration(),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
   ]
 };

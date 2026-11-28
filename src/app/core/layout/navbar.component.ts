@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, HostListener, inject, OnDestroy, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -197,6 +198,7 @@ import { ThemeService } from '../services/theme.service';
   `,
 })
 export class NavbarComponent implements OnDestroy {
+  private readonly document = inject(DOCUMENT);
   readonly progress = inject(ProgressService);
   readonly searchPalette = inject(SearchPaletteService);
   readonly theme = inject(ThemeService);
@@ -218,7 +220,7 @@ export class NavbarComponent implements OnDestroy {
       .subscribe(() => this.closeAll());
 
     effect(() => {
-      document.body.style.overflow = this.menuOpen() ? 'hidden' : '';
+      this.document.body.style.overflow = this.menuOpen() ? 'hidden' : '';
     });
   }
 
@@ -262,6 +264,6 @@ export class NavbarComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    document.body.style.overflow = '';
+    this.document.body.style.overflow = '';
   }
 }

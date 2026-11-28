@@ -209,7 +209,7 @@ The app reloads on every save — change a component and watch the concept it te
 | Command | What it does |
 | --- | --- |
 | `npm start` | Dev server on `http://localhost:4200` |
-| `npm run build` | Production build into `dist/angular-lab/` |
+| `npm run build` | Production build into `dist/angular-lab/`. It writes the home page, every lesson overview and every lesson section as HTML, and a `sitemap.xml` of those pages |
 | `npm test` | Unit tests (Karma + Jasmine). Besides unit tests it renders every lesson section and every page and audits them for accessibility |
 
 ### Feedback form (optional)

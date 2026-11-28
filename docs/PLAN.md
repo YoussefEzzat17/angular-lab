@@ -100,7 +100,7 @@ A section is marked done only when the learner presses Next or Quiz in the playe
 2. **Stale comments.** `learn.routes.ts` says only the pilot topics use the player "until Phase 3 splits them", and `topics.ts` says `legacyPath` stays "until Phase 2 ships". All 34 topics now use `LessonPlayerComponent`, so both comments refer to an older plan whose phase numbers clash with this one.
 3. **Two "movies" entry points.** There is a lesson at `/learn/movies` (topic id `movies`) and a separate top-level `/movies` route with the title "Fetch API & HTTP". Phase 2 renames the demo, so both should be handled.
 4. **Silent quiz redirect.** `quizUnlockedGuard` redirects without telling the learner why. (Phase 2.)
-5. **No SEO plumbing.** There is no SSR or prerendering, `sitemap.xml` is maintained by hand (37 URLs), and every page shares one static description. (Phase 5.)
+5. **SEO plumbing: addressed in Phase 5 (below).** Pages are prerendered, titles and descriptions are per page, and the sitemap is generated from the build.
 6. **Quiz answers in the bundle.** This is acceptable for self-study, but it matters for Phase 8: the final exam must be graded on the server.
 7. **zone.js is still on** in a signals-first Angular 22 app whose lessons teach zoneless/OnPush. This looks like a deliberate choice, but it is undocumented.
 8. **Hard-coded EmailJS IDs** in `feedback.service.ts`. Still there after Phase 3. They are public client IDs, so this is tidiness, not a leak.
@@ -179,6 +179,24 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - Lazy loading, image and font optimisation, bundle budgets.
   - Lighthouse CI on mobile: Performance ≥ 95 and SEO = 100 on key pages.
 - **Done when:** the targets are met on the home, topic and journey pages, every page has a unique title and description, the sitemap works, and view-source shows the lesson content.
+
+- **Status of Phase 5 (Nov 2026, branch `phase-5/seo`), step 1: per-page SEO, prerendering, sitemap.**
+  - Which pages are written as HTML at build time (SSG) and which stay in the browser (CSR), by one rule: *is the page the same for everyone, and is its text what a search engine or link preview should read?*
+
+    | Pages | Mode | Why |
+    |---|---|---|
+    | Home, 34 lesson overviews, 161 lesson sections (196 pages) | **Prerender** | Same for everyone; this is the content to be found |
+    | Dashboard, Journey, History, Bookmarks | Client | Built from this learner's progress |
+    | Workspace, Build it (`/learn/<id>/build`) | Client | The learner's own code, an editor and a sandbox |
+    | Quiz, Complete (`/learn/<id>/quiz`, `/complete`) | Client | Guarded by the learner's progress |
+    | Sign in, Create account, Feedback, Members, 404, old links | Client | Forms and redirects; nothing to be found |
+
+  - How: `@angular/ssr` and `@angular/platform-server` (pinned to the same 22.2.x as the other Angular packages), `outputMode: static` and `prerender` in `angular.json`, `src/app/app.routes.server.ts` (one entry per lesson, because the app gives each lesson its own literal path), `provideClientHydration()`. The build writes `index.html` per page and `index.csr.html` for everything else; `vercel.json` now falls back to `/index.csr.html` (the old fallback, `/index.html`, is the prerendered home page).
+  - Per page: `seoForUrl` (`core/services/page-seo.ts`) gives each public page its own title and description; `AppTitleStrategy` writes description, `og:*`, `twitter:*`, canonical and `robots` (`noindex, follow` is the default in `index.html`; public pages replace it with `index, follow`). A unit test checks that all 196 titles differ.
+  - `scripts/generate-sitemap.mjs` writes `sitemap.xml` after the build from the pages that were really written (196 URLs; the stale hand-written one is gone).
+  - Browser-only code made safe for the build: theme and navbar use `DOCUMENT`; the code-block directive keeps code as plain text on the server (the browser adds the panel) and avoids `dataset` and `classList` spreading; the RxJS async-pipe demo starts its timer only in the browser (a timer that never ends would stall the build of that page); the first-visit welcome dialog only appears in the browser; app start-up skips sign-in lookup and syncing on the server.
+  - Checked in a real browser on the production build: hydration reports 78 components and 4,745 nodes hydrated with none skipped; no hydration errors for a new learner or one with progress, bookmarks and the light theme; demos still respond after hydration. Lighthouse (mobile, local server with gzip): Performance 100, SEO 100, Accessibility 100 on the home page and a lesson section. The same lesson served client-only scored Performance 93 with a first paint of 2.6 s instead of 0.8 s, and view-source had no lesson text.
+  - Not done yet: Lighthouse CI in GitHub Actions; the initial bundle is 606.75 kB (hydration costs about 26 kB), over the 600 kB warning; link-preview image per lesson (all pages share one `og:image`); real-site Lighthouse numbers after deploy; other sections of the sitemap (no `lastmod`).
 
 ### Phase 6 — Arabic UI
 - **Stack:** Transloco (runtime switching, no per-language build).
