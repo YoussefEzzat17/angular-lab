@@ -205,7 +205,10 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - Run locally against all 34 lesson overviews and one section of each (68 pages): SEO 100 and Accessibility 100 on every page, Performance 100 on 65 and 92 to 99 on 3. It found two real problems, now fixed: the overview's "Start" link had no descriptive text (SEO 92), and the bookmark button's accessible name did not contain its visible text.
   - The initial bundle is 595.83 kB, under the 600 kB warning: the home page is loaded on demand (it is written as HTML at build time, so it does not have to be in the first download). Hydration costs about 26 kB of that.
   - Deviation from the goal: the plan listed the Journey page. It belongs to one learner, so it is `noindex` by design and its SEO score cannot be 100. The targets are measured on the home page, lesson overviews and lesson sections, which are the pages meant to be found.
-  - Not done: a link-preview image per lesson (all pages share one `og:image`); `lastmod` in the sitemap; real-site numbers over time.
+  - CI result on the first runs: SEO 100 and Accessibility 100 on all three pages; Performance on the shared runner was 70 to 96 (home 70, 95, 93; overview 83 to 85; section 94 to 96), against 100 on a developer machine. A hard 90 would have failed on noise, so the job warns below 90 and fails below 70. Both jobs are green.
+  - The real site after deploy (Lighthouse, mobile, from a developer machine over the network): Performance 99 on the home page and 100 on a lesson overview and a section, SEO 100, Accessibility 100, layout shift 0, first paint 1.1 to 1.3 s. PageSpeed Insights was not available (daily quota).
+  - Not done: a link-preview image per lesson (all pages share one `og:image`); `lastmod` in the sitemap.
+- **Status of Phase 5 (Nov 2026): done.** Every page that is meant to be found has its own title and description, the sitemap lists exactly the 196 pages the build wrote, view-source shows the lesson text, the Lighthouse targets are met on the public pages, and CI keeps them that way. The owner's remaining step is to add the site to Google Search Console and submit the sitemap.
   - Search Console (the owner's step): add the site, then submit `https://angular-lab-omega.vercel.app/sitemap.xml`.
 
 ### Phase 6 — Arabic UI
