@@ -20,7 +20,8 @@ export class SaveStatusComponent {
     if (!this.account.signedIn()) return 'Saved in this browser';
     switch (this.sync.status()) {
       case 'error':
-        return 'Saved on this device. Will retry saving to your account';
+        // The code is safe here, so say so briefly. The reason (offline, server asleep) does not change what the learner can do.
+        return 'Saved · retrying sync';
       case 'syncing':
         return 'Saving to your account…';
       default:
