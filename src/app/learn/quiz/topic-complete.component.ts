@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TOPICS } from '../../core/data/topics';
 import { ProgressService } from '../../core/services/progress.service';
+import { FeedbackPromptComponent } from '../../shared/feedback-prompt.component';
 import { IconComponent } from '../../shared/icon.component';
 import { QUIZ_RULES, type TopicId } from '../../core/models/learning.models';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, FeedbackPromptComponent],
   template: `
     @if (topic(); as t) {
       <section class="mx-auto max-w-2xl px-4 py-16 sm:px-6 text-center">
@@ -53,6 +54,8 @@ import { QUIZ_RULES, type TopicId } from '../../core/models/learning.models';
             Review topic
           </a>
         </div>
+
+        <app-feedback-prompt />
       </section>
     }
   `,

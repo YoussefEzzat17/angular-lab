@@ -9,6 +9,7 @@ import { BookmarkService } from '../../core/services/bookmark.service';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
 import { ToastService } from '../../core/services/toast.service';
+import { FeedbackPromptComponent } from '../../shared/feedback-prompt.component';
 import { IconComponent } from '../../shared/icon.component';
 import { SECTION_KIND_ICONS, SECTION_KIND_LABELS } from '../../shared/learning-icons';
 import { IN_LESSON_PLAYER } from '../../shared/lesson-context';
@@ -24,7 +25,7 @@ export const SECTION_END_SETTLE_MS = 600;
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-player',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent],
+  imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent, FeedbackPromptComponent],
   template: `
     <div class="flex min-h-[calc(100dvh-4rem)] flex-col">
       <!-- Lesson header: where you are, what this section is, and every step of the topic -->
@@ -169,6 +170,10 @@ export const SECTION_END_SETTLE_MS = 600;
               </a>
             </div>
           </aside>
+        }
+        <!-- The last section ends with a quiet invitation to say what was unclear. -->
+        @if (isLastSection()) {
+          <app-feedback-prompt />
         }
         <!-- Reaching this marker means the learner has seen the whole section. -->
         <div #endOfSection aria-hidden="true" data-testid="end-of-section" class="h-px"></div>

@@ -40,6 +40,10 @@ export const ar: Translations<typeof en> = {
     quizLockedTitle: 'أنهِ الأقسام لتفتح الاختبار',
     quizLockedSr: '، مقفل: أنهِ الأقسام لتفتحه',
   },
+  feedback: {
+    prompt: 'وجدت شيئًا غير واضح أو خاطئ في هذا الدرس؟',
+    link: 'أرسل رأيك',
+  },
   common: {
     doneSuffix: '، تم',
     minutes: {

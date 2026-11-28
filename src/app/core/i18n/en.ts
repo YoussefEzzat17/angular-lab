@@ -44,6 +44,10 @@ export const en = {
     quizLockedTitle: 'Finish the sections to unlock the quiz',
     quizLockedSr: ', locked: finish the sections to unlock it',
   },
+  feedback: {
+    prompt: 'Found something unclear or wrong in this lesson?',
+    link: 'Send feedback',
+  },
   common: {
     doneSuffix: ', done',
     minutes: { other: '{{count}} min' },
