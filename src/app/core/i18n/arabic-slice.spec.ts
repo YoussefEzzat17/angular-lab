@@ -5,16 +5,8 @@ import { TopNavbarComponent } from '../../learn/layout/top-navbar.component';
 import { TopicOverviewComponent } from '../../learn/player/topic-overview.component';
 import { CourseSidebarComponent } from '../../learn/sidebar/course-sidebar.component';
 import { auditAccessibility } from '../../testing/a11y-audit';
+import { PHYSICAL, RAW_KEY, visibleText } from '../../testing/arabic';
 import { LanguageService } from './language.service';
-
-/** A translation key that leaked onto the screen, such as `nav.journey` or `overview.start`. */
-const RAW_KEY = /\b(nav|account|lang|sidebar|common|status|levels|sectionKinds|topics|overview)\.[a-zA-Z]+/;
-const PHYSICAL = /(^|\s)(ml|mr|pl|pr|left|right)-|(^|\s)border-[lr](-\d)?(\s|$)|(^|\s)text-(left|right)(\s|$)|(^|\s)rounded-[lr]-/;
-
-function visibleText(root: HTMLElement): string {
-  const attrs = Array.from(root.querySelectorAll('[aria-label], [title]')).map((el) => `${el.getAttribute('aria-label') ?? ''} ${el.getAttribute('title') ?? ''}`);
-  return `${root.textContent} ${attrs.join(' ')}`;
-}
 
 describe('Arabic interface (stage 1 slice)', () => {
   let root: HTMLElement;

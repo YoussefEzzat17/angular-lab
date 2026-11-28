@@ -44,6 +44,30 @@ export const en = {
     quizLockedTitle: 'Finish the sections to unlock the quiz',
     quizLockedSr: ', locked: finish the sections to unlock it',
   },
+  mobileNav: {
+    aria: 'Main navigation',
+    home: 'Home',
+    topics: 'Topics',
+    saved: 'Saved',
+  },
+  search: {
+    placeholder: 'Search topics… (e.g. signals, forms, interceptor)',
+    empty: 'Nothing matches "{{query}}". Try a topic or a word from a lesson, like signals or routing.',
+  },
+  toast: {
+    dismiss: 'Dismiss notification',
+  },
+  savePrompt: {
+    aria: 'Save your progress',
+    title: 'Your progress is saved on this device only.',
+    body: 'Create a free account to keep it and pick up on any device.',
+    register: 'Create account',
+    notNow: 'Not now',
+  },
+  footer: {
+    tagline: 'A hands-on playground for learning Angular.',
+    madeBy: 'Made by',
+  },
   feedback: {
     prompt: 'Found something unclear or wrong in this lesson?',
     link: 'Send feedback',

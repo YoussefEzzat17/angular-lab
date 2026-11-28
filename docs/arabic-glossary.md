@@ -62,6 +62,17 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | breadcrumb (landmark name) | مسار التنقل | no |
 | minute(s) | دقيقة، دقيقتان، دقائق | no |
 | Switch to English (language switch) | English | yes (named in its own language) |
+| Home (phone bar) | الرئيسية | no |
+| Topics (phone bar) | الدروس | no |
+| Saved (phone bar) | المحفوظة | no |
+| Main navigation (landmark name) | التنقل الرئيسي | no |
+| Dismiss notification | أغلق الإشعار | no |
+| Save your progress | احفظ تقدمك | no |
+| Create account | أنشئ حسابًا | no |
+| Not now | ليس الآن | no (a fixed phrase, not a verb: the polite way to put an offer off) |
+| Made by | من إعداد | no |
+| playground (as in "a hands-on playground") | ساحة عملية | no |
+| Esc, ⌘K (keys) | — | yes |
 
 ## Data labels
 

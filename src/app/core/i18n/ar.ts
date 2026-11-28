@@ -40,6 +40,30 @@ export const ar: Translations<typeof en> = {
     quizLockedTitle: 'أنهِ الأقسام لتفتح الاختبار',
     quizLockedSr: '، مقفل: أنهِ الأقسام لتفتحه',
   },
+  mobileNav: {
+    aria: 'التنقل الرئيسي',
+    home: 'الرئيسية',
+    topics: 'الدروس',
+    saved: 'المحفوظة',
+  },
+  search: {
+    placeholder: 'ابحث في الدروس… (مثل signals أو forms أو interceptor)',
+    empty: 'لا شيء يطابق «{{query}}». جرّب اسم درس أو كلمة من الشرح، مثل signals أو routing.',
+  },
+  toast: {
+    dismiss: 'أغلق الإشعار',
+  },
+  savePrompt: {
+    aria: 'احفظ تقدمك',
+    title: 'تقدمك محفوظ على هذا الجهاز فقط.',
+    body: 'أنشئ حسابًا مجانيًا لتحتفظ به وتكمل من أي جهاز.',
+    register: 'أنشئ حسابًا',
+    notNow: 'ليس الآن',
+  },
+  footer: {
+    tagline: 'ساحة عملية لتعلّم Angular.',
+    madeBy: 'من إعداد',
+  },
   feedback: {
     prompt: 'وجدت شيئًا غير واضح أو خاطئ في هذا الدرس؟',
     link: 'أرسل رأيك',
