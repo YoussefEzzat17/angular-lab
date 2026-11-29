@@ -35,7 +35,7 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
   selector: 'app-flatten-demo',
   standalone: true,
   template: `
-    <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="modeAria()">
+    <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="modeAria()" dir="ltr">
       @for (m of modes; track m.id) {
         <button
           type="button"
@@ -47,7 +47,7 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
             mode() === m.id ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'
           "
         >
-          {{ m.id }}
+          <code dir="ltr">{{ m.id }}</code>
         </button>
       }
     </div>
