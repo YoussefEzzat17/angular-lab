@@ -42,11 +42,14 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
     import('../pages/resource/resource.component.ar').then((m) => m.ResourceArComponent),
   interceptor: () =>
     import('../pages/interceptor/interceptor.component.ar').then((m) => m.InterceptorArComponent),
+  facade: () => import('../pages/facade/facade.component.ar').then((m) => m.FacadeArComponent),
   images: () => import('../pages/images/images.component.ar').then((m) => m.ImagesArComponent),
   testing: () => import('../pages/testing/testing.component.ar').then((m) => m.TestingArComponent),
   accessibility: () =>
     import('../pages/accessibility/accessibility.component.ar').then((m) => m.AccessibilityArComponent),
   security: () => import('../pages/security/security.component.ar').then((m) => m.SecurityArComponent),
+  'error-handling': () =>
+    import('../pages/error-handling/error-handling.component.ar').then((m) => m.ErrorHandlingArComponent),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {
