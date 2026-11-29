@@ -37,6 +37,7 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
     import('../pages/signal-forms/signal-forms.component.ar').then((m) => m.SignalFormsArComponent),
   rxjs: () => import('../pages/rxjs/rxjs.component.ar').then((m) => m.RxjsArComponent),
   di: () => import('../pages/di/di.component.ar').then((m) => m.DiArComponent),
+  http: () => import('../pages/movies/movies.component.ar').then((m) => m.MoviesArComponent),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {
