@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { map, startWith } from 'rxjs';
@@ -38,7 +38,7 @@ export function snapshotOf(control: AbstractControl): ControlSnapshot {
   standalone: true,
   imports: [ReactiveFormsModule],
   template: `
-    <label for="state-email" class="mt-4 block text-sm font-medium text-stone-200">Email (required, valid email, no spaces)</label>
+    <label for="state-email" class="mt-4 block text-sm font-medium text-stone-200">{{ fieldLabel() }}</label>
     <input
       id="state-email"
       type="text"
@@ -60,16 +60,25 @@ export function snapshotOf(control: AbstractControl): ControlSnapshot {
       }
     </dl>
     <p class="mt-3 rounded-xl bg-stone-950 p-3 font-mono text-xs text-stone-300" data-testid="state-errors">
-      errors: {{ snapshot().errorKeys.length ? '{ ' + snapshot().errorKeys.join(', ') + ' }' : 'null' }}
+      {{ errorsPrefix() }}{{ snapshot().errorKeys.length ? '{ ' + snapshot().errorKeys.join(', ') + ' }' : 'null' }}
     </p>
 
     <div class="mt-3 flex flex-wrap gap-2">
-      <button type="button" data-testid="state-touch" (click)="control.markAsTouched()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-800">markAsTouched()</button>
-      <button type="button" data-testid="state-reset" (click)="control.reset('')" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-800">reset()</button>
+      <button type="button" data-testid="state-touch" (click)="control.markAsTouched()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-800">{{ touchLabel() }}</button>
+      <button type="button" data-testid="state-reset" (click)="control.reset('')" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-800">{{ resetLabel() }}</button>
     </div>
   `,
 })
 export class ControlStateDemoComponent {
+  readonly fieldLabel = input('Email (required, valid email, no spaces)');
+  readonly requiredMsg = input(ERROR_MESSAGES['required']);
+  readonly emailMsg = input(ERROR_MESSAGES['email']);
+  readonly noSpacesMsg = input(ERROR_MESSAGES['noSpaces']);
+  readonly fallbackMsg = input('This value is not valid.');
+  readonly errorsPrefix = input('errors: ');
+  readonly touchLabel = input('markAsTouched()');
+  readonly resetLabel = input('reset()');
+
   readonly control = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email, noSpaces] });
 
   readonly snapshot = toSignal(
@@ -98,6 +107,9 @@ export class ControlStateDemoComponent {
 
   message(): string {
     const first = this.snapshot().errorKeys[0];
-    return ERROR_MESSAGES[first] ?? 'This value is not valid.';
+    if (first === 'required') return this.requiredMsg();
+    if (first === 'email') return this.emailMsg();
+    if (first === 'noSpaces') return this.noSpacesMsg();
+    return this.fallbackMsg();
   }
 }

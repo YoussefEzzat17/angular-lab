@@ -515,7 +515,7 @@ import { RecapComponent } from '../../shared/recap.component';
         <p class="mt-2 text-sm text-stone-400">Put the steps of a safe submit in order.</p>
         <app-order-steps
           [steps]="submitSteps"
-          explanation="Marking everything touched first makes every hidden error appear, so the user sees what is wrong. Only a valid form is sent, and the server validates once more because the browser cannot be trusted."
+          [explanation]="submitExplanation"
         />
       </app-lesson-card>
 
@@ -529,7 +529,7 @@ import { RecapComponent } from '../../shared/recap.component';
 export class FormsComponent {
   readonly section = input<string>();
 
-  readonly checkItems: KnowledgeCheckItem[] = [
+  protected readonly checkItems: KnowledgeCheckItem[] = [
     {
       question: 'In Template-Driven forms, what does #nameField="ngModel" give you access to?',
       answer: 'The control\'s validation state (valid, invalid, touched, dirty) directly in the template, without touching the component class.',
@@ -563,45 +563,45 @@ removeGenre(i: number) { this.genres.removeAt(i); }
   <input [formControl]="control" />
 }`;
 
-  readonly mistakeEarlyWrong = `@if (email.invalid) {
+  readonly mistakeEarlyWrong: string = `@if (email.invalid) {
   <small>Enter a valid email.</small>      <!-- shows on a fresh form -->
 }`;
-  readonly mistakeEarlyRight = `@if (email.invalid && (email.touched || email.dirty)) {
+  readonly mistakeEarlyRight: string = `@if (email.invalid && (email.touched || email.dirty)) {
   <small>Enter a valid email.</small>
 }`;
 
-  readonly recapTemplate = [
+  protected readonly recapTemplate = [
     'Template-driven forms keep the model in the template with ngModel.',
     'Every ngModel inside a form needs a name attribute.',
     'Good for small, simple forms.',
   ];
-  readonly recapReactive = [
+  protected readonly recapReactive = [
     'Reactive forms build the model in the class with FormGroup and FormControl.',
     'The template only reflects the model with formGroup and formControlName.',
     'FormArray holds a list you add to and remove from in code.',
   ];
-  readonly recapValidation = [
+  protected readonly recapValidation = [
     'A validator is a function; a control is valid when none of them return an error.',
     'Show messages only after touched or dirty.',
     'Always validate again on the server.',
   ];
-  readonly recapCompare = [
+  protected readonly recapCompare = [
     'Template-driven: simple. Reactive: testable and flexible.',
     'Signal Forms are the newest option, built on signals.',
     'All three still work in Angular 22.',
   ];
-  readonly recapTry = [
+  protected readonly recapTry = [
     'markAllAsTouched() makes every hidden error appear on submit.',
     'Only a valid form should send data.',
     'Next stop: routing, moving between pages.',
   ];
 
-  readonly validatorCode = `export const noSpaces: ValidatorFn = (control) =>
+  readonly validatorCode: string = `export const noSpaces: ValidatorFn = (control) =>
   /\\s/.test(control.value ?? '') ? { noSpaces: true } : null;
 
 email = new FormControl('', [Validators.required, Validators.email, noSpaces]);`;
 
-  readonly touchedChallenge: PredictChallenge = {
+  protected readonly touchedChallenge: PredictChallenge = {
     question: 'A user clicks into an empty required field and then clicks away without typing anything. Which flags are true now?',
     options: [
       { id: 'touched', text: 'touched is true, dirty is false' },
@@ -613,12 +613,15 @@ email = new FormControl('', [Validators.required, Validators.email, noSpaces]);`
     explanation: 'touched means the user visited the field (it lost focus). dirty means the value was changed by the user. Leaving without typing changes nothing, so only touched is true. That is why error messages usually check touched or dirty.',
   };
 
-  readonly submitSteps = [
+  protected readonly submitSteps = [
     'The user presses Submit',
     'markAllAsTouched() makes every hidden error visible',
     'The code checks form.valid',
     'If valid, the value is sent to the server, which validates again',
   ];
+
+  protected readonly submitExplanation: string =
+    'Marking everything touched first makes every hidden error appear, so the user sees what is wrong. Only a valid form is sent, and the server validates once more because the browser cannot be trusted.';
 
   success = false;
   contactSuccess = false;
