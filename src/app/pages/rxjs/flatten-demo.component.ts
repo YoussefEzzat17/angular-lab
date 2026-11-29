@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { Subject, Subscription, concatMap, defer, finalize, map, mergeMap, switchMap, tap, timer } from 'rxjs';
 
 export type FlattenMode = 'switchMap' | 'mergeMap' | 'concatMap';
@@ -35,7 +35,7 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
   selector: 'app-flatten-demo',
   standalone: true,
   template: `
-    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Flattening operator">
+    <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="modeAria()">
       @for (m of modes; track m.id) {
         <button
           type="button"
@@ -60,7 +60,7 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
         (click)="send()"
         class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover"
       >
-        Send request #{{ nextId() }}
+        {{ sendLabel() }} #{{ nextId() }}
       </button>
       <button
         type="button"
@@ -68,16 +68,16 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
         (click)="setMode(mode())"
         class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-300 hover:bg-stone-800"
       >
-        Reset
+        {{ resetLabel() }}
       </button>
-      <span class="text-xs text-stone-500">Each request takes 1.5 seconds. Click it 3 times fast.</span>
+      <span class="text-xs text-stone-500">{{ hint() }}</span>
     </div>
 
     <div class="mt-4 space-y-2" aria-live="polite">
       @for (lane of lanes(); track lane.id) {
         <div class="rounded-xl border border-stone-800 bg-stone-900 px-3 py-2" [attr.data-testid]="'lane-' + lane.id">
           <div class="flex items-center justify-between gap-2 text-sm">
-            <span class="font-semibold text-stone-100">Request #{{ lane.id }}</span>
+            <span class="font-semibold text-stone-100">{{ requestLabel() }} #{{ lane.id }}</span>
             <span class="text-xs font-bold" [attr.data-testid]="'lane-status-' + lane.id" [class]="statusClass(lane.status)">{{ statusLabel(lane.status) }}</span>
           </div>
           <div class="mt-2 h-2 overflow-hidden rounded-full bg-stone-800">
@@ -88,17 +88,28 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
           </div>
         </div>
       } @empty {
-        <p class="rounded-xl bg-stone-950 p-4 text-sm text-stone-500">No requests yet — press the button.</p>
+        <p class="rounded-xl bg-stone-950 p-4 text-sm text-stone-500">{{ emptyLabel() }}</p>
       }
     </div>
 
     <p class="mt-4 rounded-xl bg-stone-950 p-3 text-sm text-stone-300" data-testid="flatten-results">
-      Answers received, in order:
+      {{ answersLabel() }}
       <strong class="text-emerald-300">{{ answers().length ? answers().join(', ') : '—' }}</strong>
     </p>
   `,
 })
 export class FlattenDemoComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly modeAria = input('Flattening operator');
+  readonly sendLabel = input('Send request');
+  readonly resetLabel = input('Reset');
+  readonly hint = input('Each request takes 1.5 seconds. Click it 3 times fast.');
+  readonly requestLabel = input('Request');
+  readonly emptyLabel = input('No requests yet — press the button.');
+  readonly answersLabel = input('Answers received, in order:');
+  readonly blurbs = input<Partial<Record<FlattenMode, string>>>({});
+  readonly statusLabels = input<Partial<Record<RequestStatus, string>>>({});
+
   readonly modes = MODES;
   readonly mode = signal<FlattenMode>('switchMap');
   readonly lanes = signal<RequestLane[]>([]);
@@ -114,11 +125,11 @@ export class FlattenDemoComponent {
   }
 
   blurb(): string {
-    return MODES.find((m) => m.id === this.mode())?.blurb ?? '';
+    return this.blurbs()[this.mode()] ?? MODES.find((m) => m.id === this.mode())?.blurb ?? '';
   }
 
   statusLabel(status: RequestStatus): string {
-    return STATUS_LABEL[status];
+    return this.statusLabels()[status] ?? STATUS_LABEL[status];
   }
 
   statusClass(status: RequestStatus): string {

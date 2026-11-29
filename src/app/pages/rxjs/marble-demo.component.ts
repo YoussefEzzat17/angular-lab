@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { Observable, debounceTime, filter, map, scan, take } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 
@@ -89,7 +89,7 @@ export function runOperator(inputMarble: string, id: OperatorId): Timeline {
   selector: 'app-marble-demo',
   standalone: true,
   template: `
-    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Operator">
+    <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="operatorAria()">
       @for (op of operators; track op.id) {
         <button
           type="button"
@@ -103,22 +103,22 @@ export function runOperator(inputMarble: string, id: OperatorId): Timeline {
         </button>
       }
     </div>
-    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Input stream">
-      @for (input of inputs; track input.id) {
+    <div class="mt-2 flex flex-wrap gap-2" role="group" [attr.aria-label]="inputAria()">
+      @for (entry of displayInputs(); track entry.id) {
         <button
           type="button"
-          [attr.data-testid]="'input-' + input.id"
-          [attr.aria-pressed]="inputId() === input.id"
-          (click)="inputId.set(input.id)"
+          [attr.data-testid]="'input-' + entry.id"
+          [attr.aria-pressed]="inputId() === entry.id"
+          (click)="inputId.set(entry.id)"
           class="min-h-11 rounded-xl border px-4 text-sm"
-          [class]="inputId() === input.id ? 'border-emerald-400 text-emerald-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
+          [class]="inputId() === entry.id ? 'border-emerald-400 text-emerald-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
         >
-          {{ input.label }} <span class="font-mono text-xs text-stone-500">{{ input.marble }}</span>
+          {{ entry.label }} <span class="font-mono text-xs text-stone-500">{{ entry.marble }}</span>
         </button>
       }
     </div>
 
-    <p class="mt-3 text-sm text-stone-400" data-testid="op-blurb">{{ current().blurb }}</p>
+    <p class="mt-3 text-sm text-stone-400" data-testid="op-blurb">{{ currentBlurb() }}</p>
     <pre class="mt-2 overflow-x-auto rounded-xl bg-stone-950 p-3 text-xs text-gold-200">source$.pipe({{ current().code }})</pre>
 
     <div class="mt-4 overflow-x-auto rounded-xl bg-stone-950 p-4">
@@ -144,13 +144,22 @@ export function runOperator(inputMarble: string, id: OperatorId): Timeline {
       </div>
     </div>
     <p class="mt-3 rounded-xl bg-stone-950 p-3 text-sm text-stone-300" data-testid="marble-summary">
-      In: <strong class="text-emerald-300">{{ values(source()) }}</strong> · Out: <strong class="text-gold-300">{{ values(result()) }}</strong>
+      {{ inLabel() }} <strong class="text-emerald-300">{{ values(source()) }}</strong> · {{ outLabel() }} <strong class="text-gold-300">{{ values(result()) }}</strong>
     </p>
   `,
 })
 export class MarbleDemoComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly operatorAria = input('Operator');
+  readonly inputAria = input('Input stream');
+  readonly inLabel = input('In:');
+  readonly outLabel = input('Out:');
+  readonly emptyLabel = input('nothing');
+  readonly steadyLabel = input('Steady');
+  readonly burstLabel = input('Burst then pause');
+  readonly blurbs = input<Partial<Record<OperatorId, string>>>({});
+
   readonly operators = OPERATORS;
-  readonly inputs = INPUTS;
   readonly operator = signal<OperatorId>('map');
   readonly inputId = signal('steady');
 
@@ -159,7 +168,18 @@ export class MarbleDemoComponent {
   readonly source = computed(() => parseMarble(this.inputMarble()));
   readonly result = computed(() => runOperator(this.inputMarble(), this.operator()));
 
+  readonly displayInputs = computed(() =>
+    INPUTS.map((entry) => ({
+      ...entry,
+      label: entry.id === 'steady' ? this.steadyLabel() : entry.id === 'burst' ? this.burstLabel() : entry.label,
+    })),
+  );
+
   private readonly step = 28;
+
+  currentBlurb(): string {
+    return this.blurbs()[this.operator()] ?? this.current().blurb;
+  }
 
   x(frame: number): number {
     return frame * this.step;
@@ -171,6 +191,6 @@ export class MarbleDemoComponent {
   }
 
   values(t: Timeline): string {
-    return t.marbles.length ? t.marbles.map((m) => m.value).join(', ') : 'nothing';
+    return t.marbles.length ? t.marbles.map((m) => m.value).join(', ') : this.emptyLabel();
   }
 }

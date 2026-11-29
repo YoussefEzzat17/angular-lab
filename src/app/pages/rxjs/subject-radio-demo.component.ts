@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { BehaviorSubject, ReplaySubject, Subject, Subscription } from 'rxjs';
 
 export type StationKind = 'subject' | 'behavior' | 'replay';
@@ -36,7 +36,7 @@ const STATIONS: StationOption[] = [
   selector: 'app-subject-radio-demo',
   standalone: true,
   template: `
-    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Type of Subject">
+    <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="stationAria()">
       @for (option of stations; track option.id) {
         <button
           type="button"
@@ -58,12 +58,12 @@ const STATIONS: StationOption[] = [
 
     <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-800 bg-stone-950 p-4">
       <div>
-        <p class="text-xs font-bold tracking-wider text-stone-500">📻 THE STATION</p>
+        <p class="text-xs font-bold tracking-wider text-stone-500">📻 {{ stationTitle() }}</p>
         <p class="mt-1 text-lg font-bold text-stone-100" data-testid="on-air">
           @if (songs() === 0) {
-            Nothing broadcast yet
+            {{ nothingOnAir() }}
           } @else {
-            On air: ♪{{ songs() }}
+            {{ onAirPrefix() }} ♪{{ songs() }}
           }
         </p>
       </div>
@@ -74,7 +74,7 @@ const STATIONS: StationOption[] = [
           (click)="broadcast()"
           class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover"
         >
-          next(♪{{ songs() + 1 }}) — broadcast
+          next(♪{{ songs() + 1 }}) — {{ broadcastLabel() }}
         </button>
         <button
           type="button"
@@ -82,7 +82,7 @@ const STATIONS: StationOption[] = [
           (click)="setKind(kind())"
           class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-300 hover:bg-stone-800"
         >
-          Reset
+          {{ resetLabel() }}
         </button>
       </div>
     </div>
@@ -93,7 +93,7 @@ const STATIONS: StationOption[] = [
           <div class="flex items-center justify-between gap-2">
             <p class="font-semibold text-stone-100"><span aria-hidden="true">{{ listener.emoji }}</span> {{ listener.name }}</p>
             <span class="text-xs font-bold" [class]="isTuned(listener.id) ? 'text-emerald-300' : 'text-stone-500'">
-              {{ isTuned(listener.id) ? '● listening' : '○ not listening' }}
+              {{ isTuned(listener.id) ? listeningLabel() : notListeningLabel() }}
             </span>
           </div>
           <button
@@ -109,12 +109,12 @@ const STATIONS: StationOption[] = [
           >
             {{ isTuned(listener.id) ? 'unsubscribe()' : 'subscribe()' }}
           </button>
-          <p class="mt-3 text-xs text-stone-500">Heard so far:</p>
+          <p class="mt-3 text-xs text-stone-500">{{ heardLabel() }}</p>
           <div class="mt-1 flex min-h-8 flex-wrap gap-1.5" [attr.data-testid]="'heard-' + listener.id">
             @for (song of heardBy(listener.id); track $index) {
               <span class="rounded-md bg-gold-500/15 px-2 py-0.5 text-xs font-semibold text-gold-300">♪{{ song }}</span>
             } @empty {
-              <span class="text-xs text-stone-600">nothing yet</span>
+              <span class="text-xs text-stone-600">{{ nothingYet() }}</span>
             }
           </div>
         </div>
@@ -125,24 +125,47 @@ const STATIONS: StationOption[] = [
   `,
 })
 export class SubjectRadioDemoComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly stationAria = input('Type of Subject');
+  readonly stationTitle = input('THE STATION');
+  readonly nothingOnAir = input('Nothing broadcast yet');
+  readonly onAirPrefix = input('On air:');
+  readonly broadcastLabel = input('broadcast');
+  readonly resetLabel = input('Reset');
+  readonly listeningLabel = input('● listening');
+  readonly notListeningLabel = input('○ not listening');
+  readonly heardLabel = input('Heard so far:');
+  readonly nothingYet = input('nothing yet');
+  readonly blurbs = input<Partial<Record<StationKind, string>>>({});
+  readonly initialNote = input('Try it: press subscribe() on Ali, then broadcast a song.');
+  readonly newStationNote = input('New station. Press subscribe() on a listener, then broadcast a song.');
+  readonly reachedNote = input('next(♪{{song}}) reached {{names}}.');
+  readonly nobodyNote = input('next(♪{{song}}) went out, but nobody is subscribed — it is gone for a plain Subject.');
+  readonly replayNote = input('{{name}} subscribed and instantly received {{count}} remembered song(s).');
+  readonly lateNote = input('{{name}} subscribed late. Songs ♪1–♪{{songs}} already played, and a plain Subject does not replay them.');
+  readonly freshNote = input('{{name}} subscribed. Now broadcast a song.');
+  readonly leftNote = input('{{name}} unsubscribed and will not hear the next songs.');
+
   readonly stations = STATIONS;
   readonly listeners = LISTENERS;
 
   readonly kind = signal<StationKind>('subject');
   readonly songs = signal(0);
-  readonly note = signal('Try it: press subscribe() on Ali, then broadcast a song.');
+  readonly note = signal('');
 
   private readonly tuned = signal<Record<string, boolean>>({});
   private readonly heard = signal<Record<string, number[]>>({});
   private readonly subscriptions = new Map<string, Subscription>();
   private station: Subject<number> = this.createStation('subject');
+  private primed = false;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.unsubscribeAll());
   }
 
   currentBlurb(): string {
-    return STATIONS.find((s) => s.id === this.kind())?.blurb ?? '';
+    this.ensureInitialNote();
+    return this.blurbs()[this.kind()] ?? STATIONS.find((s) => s.id === this.kind())?.blurb ?? '';
   }
 
   isTuned(id: string): boolean {
@@ -160,7 +183,8 @@ export class SubjectRadioDemoComponent {
     this.tuned.set({});
     this.heard.set({});
     this.station = this.createStation(kind);
-    this.note.set('New station. Press subscribe() on a listener, then broadcast a song.');
+    this.note.set(this.newStationNote());
+    this.primed = true;
   }
 
   toggle(id: string): void {
@@ -179,9 +203,16 @@ export class SubjectRadioDemoComponent {
     const listening = this.listeners.filter((l) => this.isTuned(l.id)).map((l) => l.name);
     this.note.set(
       listening.length
-        ? `next(♪${song}) reached ${listening.join(', ')}.`
-        : `next(♪${song}) went out, but nobody is subscribed — it is gone for a plain Subject.`,
+        ? this.fill(this.reachedNote(), { song: String(song), names: listening.join(', ') })
+        : this.fill(this.nobodyNote(), { song: String(song) }),
     );
+  }
+
+  private ensureInitialNote(): void {
+    if (!this.primed) {
+      this.note.set(this.initialNote());
+      this.primed = true;
+    }
   }
 
   private tuneIn(id: string): void {
@@ -195,11 +226,11 @@ export class SubjectRadioDemoComponent {
     const name = this.nameOf(id);
     const replayed = this.heardBy(id).length - before;
     if (replayed > 0) {
-      this.note.set(`${name} subscribed and instantly received ${replayed} remembered song${replayed > 1 ? 's' : ''}.`);
+      this.note.set(this.fill(this.replayNote(), { name, count: String(replayed) }));
     } else if (this.songs() > 0) {
-      this.note.set(`${name} subscribed late. Songs ♪1–♪${this.songs()} already played, and a plain Subject does not replay them.`);
+      this.note.set(this.fill(this.lateNote(), { name, songs: String(this.songs()) }));
     } else {
-      this.note.set(`${name} subscribed. Now broadcast a song.`);
+      this.note.set(this.fill(this.freshNote(), { name }));
     }
   }
 
@@ -207,7 +238,11 @@ export class SubjectRadioDemoComponent {
     this.subscriptions.get(id)?.unsubscribe();
     this.subscriptions.delete(id);
     this.tuned.update((t) => ({ ...t, [id]: false }));
-    this.note.set(`${this.nameOf(id)} unsubscribed and will not hear the next songs.`);
+    this.note.set(this.fill(this.leftNote(), { name: this.nameOf(id) }));
+  }
+
+  private fill(template: string, vars: Record<string, string>): string {
+    return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? '');
   }
 
   private nameOf(id: string): string {

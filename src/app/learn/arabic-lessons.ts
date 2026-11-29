@@ -33,6 +33,7 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
     import('../pages/signals-playground/signals-playground.component.ar').then(
       (m) => m.SignalsPlaygroundArComponent,
     ),
+  rxjs: () => import('../pages/rxjs/rxjs.component.ar').then((m) => m.RxjsArComponent),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {
