@@ -1,4 +1,5 @@
 import { AsyncPipe } from '@angular/common';
+import { of } from 'rxjs';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -305,7 +306,7 @@ take(3):         20───40───60|  (completes after 3 values)</pre>
         />
       </app-lesson-card>
 
-      <app-lesson-card class="mt-5" label="4 · مشغّلات التسطيح" heading="switchMap وmergeMap وconcatMap — ماذا يحدث عند طلب جديد؟">
+      <app-lesson-card class="mt-5" label="4 · مشغّلات التسطيح" heading="ماذا يحدث عندما يصل طلب جديد؟">
         <p class="mt-2 text-sm text-stone-400">
           بعض المشغّلات تبدأ <strong class="text-stone-200">مهمة غير متزامنة جديدة لكل قيمة</strong> — مثل طلب HTTP لكل ضغطة مفتاح.
           السؤال: ماذا تفعل عندما تبدأ مهمة جديدة والسابقة ما زالت تعمل؟ الثلاثة يجيبون باختلاف:
@@ -341,9 +342,9 @@ take(3):         20───40───60|  (completes after 3 values)</pre>
             <tbody class="divide-y divide-stone-800 text-stone-400">
               @for (row of cheatSheetAr; track row.op) {
                 <tr>
-                  <td class="whitespace-nowrap px-4 py-2 font-mono text-gold-300" dir="ltr">{{ row.op }}</td>
+                  <td class="whitespace-nowrap px-4 py-2 font-mono text-gold-300" dir="ltr"><code>{{ row.op }}</code></td>
                   <td class="px-4 py-2">{{ row.desc }}</td>
-                  <td class="whitespace-nowrap px-4 py-2 font-mono text-xs text-stone-500" dir="ltr">{{ row.use }}</td>
+                  <td class="whitespace-nowrap px-4 py-2 font-mono text-xs text-stone-500" dir="ltr"><code>{{ row.use }}</code></td>
                 </tr>
               }
             </tbody>
@@ -646,7 +647,7 @@ ngOnDestroy() &#123;
       <app-lesson-card
         class="mt-5"
         variant="highlight"
-        label="4 · debounceTime + distinctUntilChanged + switchMap"
+        label="4 · بحث حي"
         heading="صندوق بحث حقيقي يلغي الطلبات القديمة"
       >
         <p class="mt-2 text-sm text-stone-400">
@@ -691,6 +692,8 @@ ngOnDestroy() &#123;
 })
 export class RxjsArComponent extends RxjsComponent {
   protected readonly ui = UI;
+  /** Finite stream so Arabic content gates can finish whenStable (interval never settles). */
+  override readonly asyncDemo$ = of('tick #1');
   protected readonly marbleBlurbs = MARBLE_BLURBS;
   protected readonly flattenBlurbs = FLATTEN_BLURBS;
   protected readonly flattenStatus = FLATTEN_STATUS;
@@ -703,7 +706,7 @@ export class RxjsArComponent extends RxjsComponent {
   ];
   protected override readonly recapOperators = [
     'مشغّلات مثل map وfilter تعيد تشكيل التيار داخل pipe().',
-    'switchMap وmergeMap وconcatMap تختلف في ما تفعله عند قيمة جديدة.',
+    'مشغّلات التسطيح تختلف في ما تفعله عند قيمة جديدة.',
     'لا تشترك داخل اشتراك؛ استخدم مشغّل تسطيح.',
   ];
   protected override readonly recapAsync = [
