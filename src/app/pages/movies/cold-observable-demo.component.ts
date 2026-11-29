@@ -82,7 +82,7 @@ type Listener = 'A' | 'B';
         type="button"
         data-testid="cold-reset"
         (click)="reset()"
-        class="ml-auto min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200"
+        class="ms-auto min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200"
       >
         Reset
       </button>

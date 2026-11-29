@@ -95,7 +95,7 @@ export function openGate(visitor: Visitor, destination: Destination): GateResult
           [attr.data-testid]="'visitor-' + v.id"
           [attr.aria-pressed]="visitor() === v.id"
           (click)="visitor.set(v.id)"
-          class="min-h-11 rounded-xl border px-4 text-left text-sm transition"
+          class="min-h-11 rounded-xl border px-4 text-start text-sm transition"
           [class]="visitor() === v.id ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
         >
           <span class="block font-semibold">{{ v.label }}</span>
@@ -112,7 +112,7 @@ export function openGate(visitor: Visitor, destination: Destination): GateResult
           [attr.data-testid]="'dest-' + d.id"
           [attr.aria-pressed]="destination() === d.id"
           (click)="destination.set(d.id)"
-          class="min-h-11 rounded-xl border px-4 text-left text-sm transition"
+          class="min-h-11 rounded-xl border px-4 text-start text-sm transition"
           [class]="destination() === d.id ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
         >
           <span class="block font-mono font-semibold">{{ d.path }}</span>

@@ -49,7 +49,7 @@ interface Candidate {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="An X-ray and a shared dictionary">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">DevTools</strong> is the X-ray: it shows the components inside the page, their data, and how long checks take.</li>
               <li><strong class="text-stone-100">The style guide</strong> is the shared dictionary: the same words and shapes everywhere, so anyone can read anyone's code.</li>
             </ul>
@@ -98,7 +98,7 @@ interface Candidate {
             <div class="mt-3 grid gap-4 sm:grid-cols-2">
               <div class="rounded-xl bg-stone-800 p-4">
                 <p class="font-bold text-gold-300">Components</p>
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-300">
+                <ul class="mt-2 list-disc space-y-1 ps-5 text-sm text-stone-300">
                   <li>See the tree of components and directives.</li>
                   <li>Click one to read its inputs, outputs and state.</li>
                   <li>Edit a value and watch the page change.</li>
@@ -107,7 +107,7 @@ interface Candidate {
               </div>
               <div class="rounded-xl bg-stone-800 p-4">
                 <p class="font-bold text-gold-300">Profiler</p>
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-300">
+                <ul class="mt-2 list-disc space-y-1 ps-5 text-sm text-stone-300">
                   <li>Record while you click around.</li>
                   <li>See each change detection run and how long it took.</li>
                   <li>Find the component that is checked too often.</li>
@@ -188,7 +188,7 @@ interface Candidate {
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <app-lesson-card class="mt-10" label="NAMES" heading="Files, classes and selectors">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Thing</th><th class="px-4 py-2 font-semibold">Recommended</th><th class="px-4 py-2 font-semibold">Older habit</th></tr>
                 </thead>
@@ -210,7 +210,7 @@ interface Candidate {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="STRUCTURE" heading="Habits that keep a project readable">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>One concept per file, and keep files small.</li>
               <li>Group by feature (<code class="text-gold-300">cart/</code>, <code class="text-gold-300">checkout/</code>), not by type (<code class="text-gold-300">components/</code>, <code class="text-gold-300">services/</code>).</li>
               <li>Put things used only by the template as <code class="text-gold-300">protected</code>, and mark inputs, outputs and queries <code class="text-gold-300">readonly</code>.</li>

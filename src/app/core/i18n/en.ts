@@ -90,6 +90,8 @@ export const en = {
   common: {
     doneSuffix: ', done',
     minutes: { other: '{{count}} min' },
+    /** Banner above English-only lesson bodies, quizzes and Build it tasks. */
+    englishOnly: 'The content below is in English only.',
   },
 };
 

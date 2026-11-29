@@ -50,7 +50,7 @@ interface TestResult {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="A smoke alarm for your code">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Quiet</strong> while everything works. You do not think about it.</li>
               <li><strong class="text-stone-100">Loud</strong> the moment something breaks, and it points to the room.</li>
               <li><strong class="text-stone-100">Cheap</strong> compared to finding the fire by smell.</li>
@@ -88,7 +88,7 @@ interface TestResult {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="THE WORDS" heading="describe, it and expect">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><code class="text-gold-300">describe('name', () => {{ '{' }} ... {{ '}' }})</code> groups tests about one thing.</li>
               <li><code class="text-gold-300">it('does something', () => {{ '{' }} ... {{ '}' }})</code> is one test. Write the name as a sentence.</li>
               <li><code class="text-gold-300">expect(actual).toBe(expected)</code> checks the answer. There are others such as <code class="text-gold-300">toEqual</code> and <code class="text-gold-300">toContain</code>.</li>

@@ -41,7 +41,7 @@ interface MockRoute {
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" label="THE MENTAL MODEL" heading="A receptionist with a directory" tone="amber">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">The URL</strong> is the name of the room you ask for.</li>
           <li><strong class="text-stone-100">The routes</strong> are the receptionist's directory: "products/:id is room 4".</li>
           <li><strong class="text-stone-100">The router</strong> reads the directory top to bottom and sends you to the first room that fits.</li>
@@ -112,7 +112,7 @@ interface MockRoute {
       <ng-template appLessonSection="matching">
       <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <app-lesson-card class="mt-10" label="HOW A URL IS MATCHED" heading="Top to bottom, first match wins">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li>The router walks the list from the first route down and <strong class="text-stone-100">stops at the first one that fits</strong>.</li>
           <li><code class="text-gold-300">products/:id</code> fits <code class="text-gold-300">products/42</code> and captures <code class="text-gold-300">id = '42'</code>. The colon marks a dynamic part.</li>
           <li>A route like <code class="text-gold-300">products</code> must use up the whole URL, so it does not catch <code class="text-gold-300">products/42</code>.</li>
@@ -122,7 +122,7 @@ interface MockRoute {
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" variant="highlight" label="TRY IT" heading="Type a URL and watch the router search">
-        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+        <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
           <li>Try <strong class="text-stone-200">/products/42</strong>. Which route wins, and what does it capture?</li>
           <li>Try <strong class="text-stone-200">/settings</strong>. Every route says "no match" until the wildcard.</li>
           <li>Tick the checkbox to put <strong class="text-stone-200">**</strong> first, and try the same URLs again.</li>
@@ -188,7 +188,7 @@ goToLogin() &#123;
               type="number"
               [ngModel]="productId()"
               (ngModelChange)="productId.set($event)"
-              class="ml-2 w-24 rounded-lg border border-stone-700 bg-stone-800 px-3 py-1.5 text-stone-100 focus:border-gold-400 focus:outline-none"
+              class="ms-2 w-24 rounded-lg border border-stone-700 bg-stone-800 px-3 py-1.5 text-stone-100 focus:border-gold-400 focus:outline-none"
             />
           </label>
           <button
@@ -226,7 +226,7 @@ goToLogin() &#123;
       </app-common-mistake>
 
       <app-lesson-card class="mt-5" variant="danger" label="ONE MORE" heading="A routing mistake to avoid">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Putting the wildcard route first.</strong> The <code class="text-gold-300">**</code> route matches everything, so it must be the last one in the list.</li>
         </ul>
       </app-lesson-card>
@@ -285,7 +285,7 @@ goToLogin() &#123;
         </div>
         <div class="mt-4 rounded-xl border border-stone-700 bg-stone-900 p-4" aria-live="polite">
           <p class="text-xs text-stone-500">URL: <code class="text-gold-300">{{ url() }}</code>
-            @if (waiting()) { <span class="ml-2 text-amber-300">router is waiting for the resolver…</span> }
+            @if (waiting()) { <span class="ms-2 text-amber-300">router is waiting for the resolver…</span> }
           </p>
           <p class="mt-3 text-lg font-bold text-gold-200">{{ pageTitle() }}</p>
           <p class="mt-1 text-sm text-stone-400">{{ pageBody() }}</p>

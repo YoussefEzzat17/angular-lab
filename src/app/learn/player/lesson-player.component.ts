@@ -9,6 +9,7 @@ import { BookmarkService } from '../../core/services/bookmark.service';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
 import { ToastService } from '../../core/services/toast.service';
+import { EnglishOnlyNoticeComponent } from '../../shared/english-only-notice.component';
 import { FeedbackPromptComponent } from '../../shared/feedback-prompt.component';
 import { IconComponent } from '../../shared/icon.component';
 import { SECTION_KIND_ICONS, SECTION_KIND_LABELS } from '../../shared/learning-icons';
@@ -30,7 +31,7 @@ export const SECTION_END_SETTLE_MS = 600;
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-player',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent, FeedbackPromptComponent, DataTextPipe, TopicTextPipe],
+  imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent, FeedbackPromptComponent, EnglishOnlyNoticeComponent, DataTextPipe, TopicTextPipe],
   template: `
     <div class="flex min-h-[calc(100dvh-4rem)] flex-col">
       <!-- Lesson header: where you are, what this section is, and every step of the topic -->
@@ -154,14 +155,23 @@ export const SECTION_END_SETTLE_MS = 600;
       <!-- Moves to the next section from the bottom bar are announced here, since focus stays on that bar. -->
       <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
 
+      @if (language.lang() === 'ar') {
+        <div class="mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6">
+          <app-english-only-notice />
+        </div>
+      }
+
       <!-- Content. Sections were written as standalone pages, so their top padding and first margin tighten under the
            header. The scroll margin keeps a control focused by keyboard clear of the sticky bar (and the mobile nav). -->
       <div class="flex-1 [&>section>:first-child]:mt-0 [&>section]:pt-6 sm:[&>section]:pt-8 [&_*]:scroll-mb-[calc(10rem+env(safe-area-inset-bottom))] lg:[&_*]:scroll-mb-24">
-        @for (sec of sectionDirectives(); track sec.appLessonSection()) {
-          @if (sec.appLessonSection() === activeSectionId()) {
-            <ng-container [ngTemplateOutlet]="sec.tpl" [ngTemplateOutletInjector]="sectionInjector" />
+        <!-- Lesson bodies stay English: lang/dir pin them so mixed punctuation stays correct inside an RTL page. -->
+        <div [attr.lang]="language.englishOnly()" [attr.dir]="language.lang() === 'ar' ? 'ltr' : null">
+          @for (sec of sectionDirectives(); track sec.appLessonSection()) {
+            @if (sec.appLessonSection() === activeSectionId()) {
+              <ng-container [ngTemplateOutlet]="sec.tpl" [ngTemplateOutletInjector]="sectionInjector" />
+            }
           }
-        }
+        </div>
         <!-- After the last section: a pointer to the optional build task, so it is not missed. -->
         @if (hasTask() && isLastSection()) {
           <aside class="mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6" aria-labelledby="bridge-title" data-testid="build-bridge">

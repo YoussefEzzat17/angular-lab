@@ -40,7 +40,7 @@ export interface PredictChallenge {
           [attr.data-testid]="'predict-option-' + option.id"
           [attr.aria-checked]="selected() === option.id"
           (click)="choose(option.id)"
-          class="min-h-11 rounded-xl border px-4 py-2 text-left font-mono text-sm transition"
+          class="min-h-11 rounded-xl border px-4 py-2 text-start font-mono text-sm transition"
           [class]="optionClass(option.id)"
         >
           {{ option.text }}

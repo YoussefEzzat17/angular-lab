@@ -23,7 +23,7 @@ export interface KnowledgeCheckItem {
               [attr.aria-expanded]="isOpen(i)"
               [attr.aria-controls]="'kc-panel-' + i"
               (click)="toggle(i)"
-              class="flex w-full items-center justify-between gap-3 text-left"
+              class="flex w-full items-center justify-between gap-3 text-start"
             >
               <span class="font-semibold text-stone-100">Q: {{ item.question }}</span>
               <span class="shrink-0 text-[rgb(var(--panel-danger-heading))] transition" [class.rotate-180]="isOpen(i)">▾</span>

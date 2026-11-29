@@ -67,7 +67,7 @@ const INPUT =
 
           <app-lesson-card class="mt-5" label="4 · COMPARE" heading="Three ways to build a form">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Kind</th><th class="px-4 py-2 font-semibold">Data lives in</th><th class="px-4 py-2 font-semibold">Good for</th></tr>
                 </thead>
@@ -99,7 +99,7 @@ const INPUT =
       <ng-template appLessonSection="model">
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <app-lesson-card class="mt-10" label="THE STEPS" heading="Model, form, binding">
-            <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-stone-300">
+            <ol class="mt-3 list-decimal space-y-2 ps-5 text-sm text-stone-300">
               <li>Make a <strong class="text-stone-100">signal</strong> that holds the shape of your data.</li>
               <li>Call <code class="text-gold-300">form(model)</code>. You get a field for every property.</li>
               <li>Import <code class="text-gold-300">FormField</code> and bind each input with <code class="text-gold-300">[formField]</code>.</li>
@@ -148,7 +148,7 @@ const INPUT =
               Every rule takes an optional message.
             </p>
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Rule</th><th class="px-4 py-2 font-semibold">Means</th></tr>
                 </thead>

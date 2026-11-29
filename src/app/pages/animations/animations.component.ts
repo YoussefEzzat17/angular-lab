@@ -61,7 +61,7 @@ interface Row {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="Entrances and exits on a stage">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Enter:</strong> when Angular adds the element, it adds your CSS class so it can play its entrance.</li>
               <li><strong class="text-stone-100">Leave:</strong> when Angular is about to remove it, it adds a class and <em>waits</em> for the exit to finish before removing it.</li>
               <li><strong class="text-stone-100">In between:</strong> nothing moves. Keep animations short, 150 to 400 milliseconds.</li>
@@ -69,7 +69,7 @@ interface Row {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="3 · WHEN TO ANIMATE" heading="Animate to explain, not to show off">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Good: items added or removed, a panel opening, a message appearing.</li>
               <li>Careful: anything that loops, flashes, or moves a lot. It can cause discomfort or make text hard to read.</li>
               <li>Always: give people who ask for less motion a calmer version.</li>
@@ -167,7 +167,7 @@ interface Row {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="HOW" heading="Keep the change, drop the movement">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Do not remove the feedback. A row should still appear and disappear, just without sliding.</li>
               <li>Make animations nearly instant (<code class="text-gold-300">1ms</code>) rather than deleting them, so Angular still has an animation to wait for.</li>
               <li>This lesson's own animations follow the setting. Turn on "reduce motion" in your system to see rows change without sliding.</li>

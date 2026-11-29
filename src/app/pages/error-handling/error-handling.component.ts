@@ -59,7 +59,7 @@ class DemoErrorHandler {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="Three safety nets, from close to far">
-            <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-stone-300">
+            <ol class="mt-3 list-decimal space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Close:</strong> catch the error right where it happens (<code class="text-gold-300">try/catch</code>, <code class="text-gold-300">catchError</code>) and recover.</li>
               <li><strong class="text-stone-100">Middle:</strong> show the user a clear state with a way to try again.</li>
               <li><strong class="text-stone-100">Far:</strong> one global handler that logs everything that got through.</li>
@@ -168,7 +168,7 @@ class DemoErrorHandler {
                   </div>
                 }
                 @case ('data') {
-                  <ul class="list-disc space-y-1 pl-5 text-sm text-stone-200"><li>Spirited Away</li><li>My Neighbor Totoro</li><li>Castle in the Sky</li></ul>
+                  <ul class="list-disc space-y-1 ps-5 text-sm text-stone-200"><li>Spirited Away</li><li>My Neighbor Totoro</li><li>Castle in the Sky</li></ul>
                 }
                 @default { <p class="text-sm text-stone-500">Press "Load the list".</p> }
               }
@@ -176,7 +176,7 @@ class DemoErrorHandler {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="A GOOD ERROR MESSAGE" heading="Say what happened, what it means, what to do">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">What:</strong> "We could not load your list."</li>
               <li><strong class="text-stone-100">Reassure:</strong> "Nothing was lost."</li>
               <li><strong class="text-stone-100">What next:</strong> a Retry button, or a link to go back.</li>

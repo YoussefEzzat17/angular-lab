@@ -59,7 +59,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="The CDK moves the picture, you move the data">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">cdkDropList</strong> marks a container where items can land.</li>
               <li><strong class="text-stone-100">cdkDrag</strong> marks an item that can be picked up.</li>
               <li><strong class="text-stone-100">The drop event</strong> tells you the old and new position. You update your array, and the page follows.</li>

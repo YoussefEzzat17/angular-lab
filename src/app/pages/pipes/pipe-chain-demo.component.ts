@@ -74,7 +74,7 @@ export function chainTemplate(chosen: StepId[]): string {
           [class]="position(step.id) > 0 ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
         >
           @if (position(step.id) > 0) {
-            <span class="mr-1 text-xs font-bold" data-testid="step-position">{{ position(step.id) }}.</span>
+            <span class="me-1 text-xs font-bold" data-testid="step-position">{{ position(step.id) }}.</span>
           }
           {{ step.syntax }}
         </button>

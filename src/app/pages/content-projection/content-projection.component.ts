@@ -78,7 +78,7 @@ import { CounterDemoComponent, FancyCardComponent, SlotCardComponent, TabPanelCo
                     <p class="text-sm text-stone-200">Just a sentence of text.</p>
                   }
                   @case ('list') {
-                    <ul class="list-disc space-y-1 pl-5 text-sm text-stone-200">
+                    <ul class="list-disc space-y-1 ps-5 text-sm text-stone-200">
                       <li>A list</li>
                       <li>of three</li>
                       <li>items</li>
@@ -124,7 +124,7 @@ import { CounterDemoComponent, FancyCardComponent, SlotCardComponent, TabPanelCo
           </app-common-mistake>
 
           <app-lesson-card class="mt-5" label="GOOD TO KNOW" heading="Two small rules">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Content that matches no slot, and there is no plain <code class="text-gold-300">&lt;ng-content /&gt;</code>, is simply not shown. No error is raised.</li>
               <li>You can move content to a slot it does not match by hand with <code class="text-gold-300">ngProjectAs</code>, for example on an <code class="text-gold-300">&lt;ng-container&gt;</code>.</li>
             </ul>

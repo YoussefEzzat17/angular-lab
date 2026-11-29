@@ -309,3 +309,11 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | Could not save your progress / code | تعذّر حفظ تقدمك / الكود | no |
 | Two devices changed the same file | جهازان غيّرا الملف نفسه | no |
 | Badge unlocked / Level up! | شارة جديدة / ارتقيت مستوى! | badge titles stay English for now |
+
+## RTL pass and English-only notice (Stage 4)
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| The content below is in English only. | المحتوى أدناه بالإنجليزية فقط. | no (banner is Arabic UI) |
+| Lesson bodies / quiz questions / Build it task text | — | yes (`lang="en"` `dir="ltr"` on the content that follows the banner) |
+| Logical utilities | `ms`/`me`/`ps`/`pe`/`start`/`end`/`text-start`/`border-s` | code panels and diagrams stay physical LTR |

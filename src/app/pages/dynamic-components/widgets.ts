@@ -31,8 +31,8 @@ export class ChartWidgetComponent {
       <p class="text-xs font-bold tracking-wider text-gold-300">TABLE</p>
       <p class="text-sm text-stone-100">{{ title() }}</p>
       <table class="mt-2 w-full text-xs text-stone-300">
-        <tr><td class="py-0.5">Ada</td><td class="text-right">12</td></tr>
-        <tr><td class="py-0.5">Grace</td><td class="text-right">9</td></tr>
+        <tr><td class="py-0.5">Ada</td><td class="text-end">12</td></tr>
+        <tr><td class="py-0.5">Grace</td><td class="text-end">9</td></tr>
       </table>
     </div>
   `,

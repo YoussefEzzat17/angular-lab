@@ -33,7 +33,7 @@ import { LessonSectionDirective } from '../../learn/player/lesson-section.direct
       </app-page-header>
 
       <app-lesson-card class="mt-10" label="THE MENTAL MODEL" heading="Signals work like spreadsheet cells" tone="amber">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">signal()</strong> is a cell that holds a value, like <code class="text-gold-300">A1 = 50</code>.</li>
           <li><strong class="text-stone-100">computed()</strong> is a formula cell, like <code class="text-gold-300">C1 = A1 * B1</code>. Change A1 and C1 fixes itself — you never update it by hand.</li>
           <li><strong class="text-stone-100">effect()</strong> is an alert that fires whenever a cell it watches changes. It is how you run a <app-term term="side-effect">side effect</app-term>: save a file, send a log, ping a server.</li>
@@ -216,7 +216,7 @@ readonly finalPrice = computed(() =&gt; this.price() * this.quantity());</pre>
         </app-lesson-card>
 
         <app-lesson-card class="mt-5" label="CHOOSING" heading="computed, linkedSignal or effect?">
-          <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+          <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
             <li><code class="text-gold-300">computed()</code>: the value is <em>always</em> worked out from others. Nobody sets it.</li>
             <li><code class="text-gold-300">linkedSignal()</code>: worked out from others, <em>and</em> the user can override it until the source changes.</li>
             <li><code class="text-gold-300">effect()</code>: do something outside the signals, such as log or save. Never a way to compute a value.</li>

@@ -124,7 +124,7 @@ export function runOperator(inputMarble: string, id: OperatorId): Timeline {
     <div class="mt-4 overflow-x-auto rounded-xl bg-stone-950 p-4">
       <p class="font-mono text-xs text-stone-500">in</p>
       <div class="relative mt-1 h-10" [style.width.px]="width()" data-testid="timeline-in" aria-hidden="true">
-        <div class="absolute left-0 right-0 top-1/2 h-px bg-stone-700"></div>
+        <div class="absolute inset-x-0 top-1/2 h-px bg-stone-700"></div>
         @for (m of source().marbles; track m.frame) {
           <span class="absolute top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-emerald-500/20 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400" [style.left.px]="x(m.frame)">{{ m.value }}</span>
         }
@@ -134,7 +134,7 @@ export function runOperator(inputMarble: string, id: OperatorId): Timeline {
       </div>
       <p class="mt-3 font-mono text-xs text-stone-500">out</p>
       <div class="relative mt-1 h-10" [style.width.px]="width()" data-testid="timeline-out" aria-hidden="true">
-        <div class="absolute left-0 right-0 top-1/2 h-px bg-stone-700"></div>
+        <div class="absolute inset-x-0 top-1/2 h-px bg-stone-700"></div>
         @for (m of result().marbles; track m.frame + '-' + m.value) {
           <span class="absolute top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-gold-500/20 text-xs font-bold text-gold-300 ring-1 ring-gold-400" [style.left.px]="x(m.frame)">{{ m.value }}</span>
         }

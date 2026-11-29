@@ -65,7 +65,7 @@ export const BINDINGS: BindingInfo[] = [
           [attr.data-testid]="'binding-' + b.id"
           [attr.aria-pressed]="selectedId() === b.id"
           (click)="selectedId.set(b.id)"
-          class="min-h-11 rounded-xl border px-4 py-2 text-left font-mono text-sm transition"
+          class="min-h-11 rounded-xl border px-4 py-2 text-start font-mono text-sm transition"
           [class]="selectedId() === b.id ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-200 hover:bg-stone-800'"
         >
           {{ b.snippet }}

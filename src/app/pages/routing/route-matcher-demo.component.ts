@@ -130,7 +130,7 @@ export function matchRoute(url: string, routes: RouteRule[]): MatchResult {
           <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-stone-800 text-xs font-bold text-stone-300" aria-hidden="true">{{ i + 1 }}</span>
           <code class="font-mono text-gold-300">path: '{{ route.path }}'</code>
           <span class="text-stone-400">{{ route.redirectTo ? '→ redirects to ' + route.redirectTo : route.component }}</span>
-          <span class="ml-auto text-xs font-bold" [attr.data-testid]="'route-state-' + i">{{ stateLabel(i) }}</span>
+          <span class="ms-auto text-xs font-bold" [attr.data-testid]="'route-state-' + i">{{ stateLabel(i) }}</span>
         </li>
       }
     </ol>

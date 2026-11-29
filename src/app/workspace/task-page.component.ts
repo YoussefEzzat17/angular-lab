@@ -7,6 +7,7 @@ import type { TopicId } from '../core/models/learning.models';
 import { FIRE_CONFETTI } from '../core/services/gamification.service';
 import { ProgressService } from '../core/services/progress.service';
 import { ToastService } from '../core/services/toast.service';
+import { EnglishOnlyNoticeComponent } from '../shared/english-only-notice.component';
 import { IconComponent } from '../shared/icon.component';
 import { BuildProgressService } from './build-progress.service';
 import { CodeEditorComponent } from './code-editor.component';
@@ -26,19 +27,23 @@ import { workspaceEn } from './workspace.en';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-task-page',
   standalone: true,
-  imports: [RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent],
+  imports: [RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent, EnglishOnlyNoticeComponent],
   template: `
     @if (task(); as t) {
       <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <nav [attr.aria-label]="tr('breadcrumbAria')">
           <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-stone-400">
             <li lang="en" dir="ltr">{{ groupTitle() }}</li>
-            <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600" /></li>
+            <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600 rtl:-scale-x-100" /></li>
             <li><a [routerLink]="['/learn', topicId()]" class="rounded font-medium text-stone-300 underline-offset-4 hover:text-gold-300 hover:underline" lang="en" dir="ltr">{{ topicTitle() }}</a></li>
-            <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600" /></li>
+            <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600 rtl:-scale-x-100" /></li>
             <li aria-current="page" class="text-stone-200">{{ tr('buildIt') }}</li>
           </ol>
         </nav>
+
+        <div class="mt-4">
+          <app-english-only-notice />
+        </div>
 
         <h1 class="mt-3 text-2xl font-bold text-stone-100 [text-wrap:balance] sm:text-3xl" data-testid="task-title" lang="en" dir="ltr">{{ t.title }}</h1>
         <p class="mt-2 max-w-[60ch] text-sm text-stone-400" lang="en" dir="ltr">{{ t.intro }}</p>

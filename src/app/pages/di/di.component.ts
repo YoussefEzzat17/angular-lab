@@ -180,7 +180,7 @@ export class DiPrivateCounterComponent {
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" variant="highlight" label="SEE IT · WHO GETS WHICH INSTANCE?" heading="Provide a service at different levels of the tree">
-        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+        <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
           <li>Press <strong class="text-stone-200">+1 item</strong> on Card #1. Every component shows 1, because they all share the root instance.</li>
           <li>Switch on <strong class="text-stone-200">Provide here</strong> for ProductListComponent. The list and its two cards now share a new cart. The header and the app still use the root one.</li>
           <li>Also switch it on for Card #2. It leaves the list's cart and gets a cart of its own.</li>
@@ -225,7 +225,7 @@ export class DiPrivateCounterComponent {
 
 
       <app-lesson-card class="mt-5" variant="danger" label="COMMON MISTAKES" heading="Dependency injection mistakes to avoid">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Expecting shared state but getting copies.</strong> A service listed in a component's <code class="text-gold-300">providers</code> is created again for that component. Use <code class="text-gold-300">providedIn: 'root'</code> when everyone should share one.</li>
           <li><strong class="text-stone-100">Creating a service with new.</strong> <code class="text-gold-300">new CartService()</code> skips DI, so it cannot get its own dependencies and is hard to replace in tests. Use <code class="text-gold-300">inject(CartService)</code>.</li>
           <li><strong class="text-stone-100">Two services that need each other.</strong> A circular dependency is a design smell. Move the shared part into a third service.</li>
@@ -267,7 +267,7 @@ export class DiPrivateCounterComponent {
         </app-lesson-card>
 
         <app-lesson-card class="mt-5" label="GOOD TO KNOW" heading="What it needs">
-          <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+          <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
             <li>The service must provide itself (<code class="text-gold-300">&#64;Service()</code> or <code class="text-gold-300">providedIn: 'root'</code>).</li>
             <li>It returns a function. Call it and <code class="text-gold-300">await</code> the result, and you get the one shared instance.</li>
             <li>You can prefetch on idle time with <code class="text-gold-300">&#123; prefetch: onIdle &#125;</code>, so the click feels instant.</li>

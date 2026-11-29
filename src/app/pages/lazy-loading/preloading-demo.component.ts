@@ -74,7 +74,7 @@ export function backgroundKb(strategy: PreloadStrategy, routes: LazyRoute[] = LA
           type="button"
           [attr.data-testid]="'visit-' + route.path.slice(1)"
           (click)="visit(route)"
-          class="rounded-xl border border-stone-800 bg-stone-900 p-3 text-left hover:bg-stone-800"
+          class="rounded-xl border border-stone-800 bg-stone-900 p-3 text-start hover:bg-stone-800"
         >
           <p class="font-mono text-sm font-semibold text-stone-100">{{ route.path }}</p>
           <p class="mt-1 text-xs text-stone-500">{{ route.kb }} KB chunk</p>

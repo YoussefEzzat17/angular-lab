@@ -245,19 +245,19 @@ placeOrder() {
       <div class="mt-10 grid gap-5 md:grid-cols-2">
         <app-lesson-card class="md:col-span-2" label="8 · TWO COMMON FLAVOURS" heading="Which kind of facade do you need?">
           <div class="mt-3 overflow-x-auto">
-            <table class="w-full min-w-[34rem] text-left text-sm">
+            <table class="w-full min-w-[34rem] text-start text-sm">
               <thead>
                 <tr class="text-xs uppercase tracking-wider text-gold-300">
-                  <th class="py-2 pr-4">Flavour</th>
-                  <th class="py-2 pr-4">What it hides</th>
+                  <th class="py-2 pe-4">Flavour</th>
+                  <th class="py-2 pe-4">What it hides</th>
                   <th class="py-2">Example</th>
                 </tr>
               </thead>
               <tbody class="text-stone-300">
                 @for (row of flavours; track row.name) {
                   <tr class="border-t border-stone-800 align-top">
-                    <td class="py-2 pr-4 font-semibold text-stone-100">{{ row.name }}</td>
-                    <td class="py-2 pr-4 text-stone-400">{{ row.hides }}</td>
+                    <td class="py-2 pe-4 font-semibold text-stone-100">{{ row.name }}</td>
+                    <td class="py-2 pe-4 text-stone-400">{{ row.hides }}</td>
                     <td class="py-2 text-stone-400">{{ row.example }}</td>
                   </tr>
                 }
@@ -287,19 +287,19 @@ placeOrder() {
 
         <app-lesson-card class="md:col-span-2" label="11 · NOT TO BE CONFUSED WITH" heading="Facade vs. its look-alikes">
           <div class="mt-3 overflow-x-auto">
-            <table class="w-full min-w-[34rem] text-left text-sm">
+            <table class="w-full min-w-[34rem] text-start text-sm">
               <thead>
                 <tr class="text-xs uppercase tracking-wider text-gold-300">
-                  <th class="py-2 pr-4">Pattern</th>
-                  <th class="py-2 pr-4">Purpose</th>
+                  <th class="py-2 pe-4">Pattern</th>
+                  <th class="py-2 pe-4">Purpose</th>
                   <th class="py-2">In one line</th>
                 </tr>
               </thead>
               <tbody class="text-stone-300">
                 @for (row of lookalikes; track row.name) {
                   <tr class="border-t border-stone-800 align-top">
-                    <td class="py-2 pr-4 font-semibold text-stone-100">{{ row.name }}</td>
-                    <td class="py-2 pr-4 text-stone-400">{{ row.purpose }}</td>
+                    <td class="py-2 pe-4 font-semibold text-stone-100">{{ row.name }}</td>
+                    <td class="py-2 pe-4 text-stone-400">{{ row.purpose }}</td>
                     <td class="py-2 text-stone-400">{{ row.line }}</td>
                   </tr>
                 }

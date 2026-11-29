@@ -94,6 +94,7 @@ export const ar: Translations<typeof en> = {
       many: '{{count}} دقيقة',
       other: '{{count}} دقيقة',
     },
+    englishOnly: 'المحتوى أدناه بالإنجليزية فقط.',
   },
 };
 

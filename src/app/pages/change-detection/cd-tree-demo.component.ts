@@ -83,7 +83,7 @@ const ALL_DEFAULT: Record<string, CdStrategy> = Object.fromEntries(CD_TREE.map((
           role="listitem"
           class="flex flex-wrap items-center gap-2 rounded-xl border bg-stone-900 px-3 py-2"
           [class]="isChecked(node.id) ? 'border-emerald-500/50' : 'border-stone-800'"
-          [style.margin-left.rem]="node.depth * 1.5"
+          [style.margin-inline-start.rem]="node.depth * 1.5"
           [attr.data-testid]="'node-' + node.id"
         >
           <span class="min-w-0 flex-1 text-sm font-semibold text-stone-100">{{ node.name }}</span>
@@ -101,7 +101,7 @@ const ALL_DEFAULT: Record<string, CdStrategy> = Object.fromEntries(CD_TREE.map((
           >
             {{ strategies()[node.id] === 'onpush' ? 'OnPush' : 'Default' }}
           </button>
-          <span class="w-24 text-right text-xs font-bold" [attr.data-testid]="'status-' + node.id" [class]="statusClass(node.id)">
+          <span class="w-24 text-end text-xs font-bold" [attr.data-testid]="'status-' + node.id" [class]="statusClass(node.id)">
             {{ statusText(node.id) }}
           </span>
         </div>

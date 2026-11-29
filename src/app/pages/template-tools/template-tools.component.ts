@@ -156,7 +156,7 @@ interface CartLine {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="RULES" heading="Where a @let variable can be used">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>It is <strong class="text-stone-100">read-only</strong>. You cannot assign to it later.</li>
               <li>You can use it only <strong class="text-stone-100">after</strong> the line that declares it, in the same template or one nested inside.</li>
               <li>It is handy for unwrapping a signal once: <code class="text-gold-300">&#64;let user = currentUser();</code></li>
@@ -225,12 +225,12 @@ interface CartLine {
                 <input [id]="'qty-' + line.id" type="number" min="0" [value]="line.qty" (input)="setQty(line.id, $any($event.target).valueAsNumber)"
                        class="w-16 rounded-lg border border-stone-600 bg-stone-800 px-2 py-1 text-stone-100 focus:border-gold-400 focus:outline-none" />
               </td>
-              <td class="px-3 py-2 text-right text-gold-300">{{ line.price * line.qty }}</td>
+              <td class="px-3 py-2 text-end text-gold-300">{{ line.price * line.qty }}</td>
             </ng-template>
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
-                  <tr><th class="px-3 py-2 font-semibold">Item</th><th class="px-3 py-2 font-semibold">Price</th><th class="px-3 py-2 font-semibold">Qty</th><th class="px-3 py-2 text-right font-semibold">Line total</th></tr>
+                  <tr><th class="px-3 py-2 font-semibold">Item</th><th class="px-3 py-2 font-semibold">Price</th><th class="px-3 py-2 font-semibold">Qty</th><th class="px-3 py-2 text-end font-semibold">Line total</th></tr>
                 </thead>
                 <tbody class="divide-y divide-stone-800">
                   @for (line of cart(); track line.id) {
@@ -239,7 +239,7 @@ interface CartLine {
                 </tbody>
                 @let total = grandTotal();
                 <tfoot class="bg-stone-900">
-                  <tr><td class="px-3 py-2 font-semibold text-stone-200" colspan="3">Grand total</td><td class="px-3 py-2 text-right font-bold text-gold-300">{{ total }}</td></tr>
+                  <tr><td class="px-3 py-2 font-semibold text-stone-200" colspan="3">Grand total</td><td class="px-3 py-2 text-end font-bold text-gold-300">{{ total }}</td></tr>
                 </tfoot>
               </table>
             </div>

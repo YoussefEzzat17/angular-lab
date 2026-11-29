@@ -49,7 +49,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="2 · THE MENTAL MODEL" heading="A TV and its remote" tone="amber">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">The screen</strong> shows whatever the component knows. That is interpolation and property binding: data flows <strong class="text-stone-100">down</strong>, from the class to the template.</li>
               <li><strong class="text-stone-100">The remote</strong> tells the component what the user did. That is event binding: events flow <strong class="text-stone-100">up</strong>, from the template to the class.</li>
               <li><strong class="text-stone-100">A shared whiteboard</strong> is two-way binding: either side can write on it, and both always see the same thing.</li>
@@ -286,7 +286,7 @@ import { RecapComponent } from '../../shared/recap.component';
       </app-common-mistake>
 
       <app-lesson-card class="mt-5" label="TWO MORE TO WATCH FOR" heading="Syntax slips that stop the page compiling">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Banana-in-a-box backwards.</strong> It is <code class="text-gold-300">[(ngModel)]</code>: square brackets outside, round inside.</li>
           <li><strong class="text-stone-100">Forgetting FormsModule.</strong> Without it in the component's <code class="text-gold-300">imports</code>, Angular says it can't bind to <code class="text-gold-300">ngModel</code>.</li>
         </ul>

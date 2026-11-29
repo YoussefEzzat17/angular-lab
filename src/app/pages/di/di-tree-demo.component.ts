@@ -67,7 +67,7 @@ const INSTANCE_STYLES = [
           role="listitem"
           class="flex flex-wrap items-center gap-2 rounded-xl border bg-stone-900 px-3 py-2"
           [class]="row.style"
-          [style.margin-left.rem]="row.node.depth * 1.5"
+          [style.margin-inline-start.rem]="row.node.depth * 1.5"
           [attr.data-testid]="'di-node-' + row.node.id"
         >
           <span class="min-w-0 flex-1">
@@ -94,7 +94,7 @@ const INSTANCE_STYLES = [
           >
             +1 item
           </button>
-          <span class="w-14 text-right text-sm font-bold text-stone-100" [attr.data-testid]="'di-count-' + row.node.id" [attr.aria-label]="row.count + ' items in this cart'">
+          <span class="w-14 text-end text-sm font-bold text-stone-100" [attr.data-testid]="'di-count-' + row.node.id" [attr.aria-label]="row.count + ' items in this cart'">
             {{ row.count }}
           </span>
         </div>

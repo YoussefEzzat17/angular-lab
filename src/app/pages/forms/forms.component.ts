@@ -460,7 +460,7 @@ import { RecapComponent } from '../../shared/recap.component';
       </app-common-mistake>
 
       <app-lesson-card class="mt-5" variant="danger" label="TWO MORE" heading="Other validation mistakes to avoid">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">No name on an ngModel inside a form.</strong> Angular needs <code class="text-gold-300">name="email"</code> on every <code class="text-gold-300">ngModel</code> inside a form so it can register the control.</li>
           <li><strong class="text-stone-100">Trusting client-side validation alone.</strong> Anyone can bypass the browser, so the server must validate again.</li>
         </ul>
@@ -474,7 +474,7 @@ import { RecapComponent } from '../../shared/recap.component';
       <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <app-lesson-card class="mt-10" label="COMPARISON" heading="Template-driven or reactive?">
         <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-start text-sm">
             <thead class="bg-stone-800 text-stone-300">
               <tr>
                 <th class="px-4 py-2 font-semibold">Question</th>

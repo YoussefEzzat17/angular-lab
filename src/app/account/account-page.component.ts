@@ -127,7 +127,7 @@ export function safeReturnUrl(url: string | undefined | null): string {
                 <label for="account-name" class="mb-1.5 block text-sm font-medium text-stone-200">{{ tr('name') }} <span class="font-normal text-stone-500">{{ tr('optional') }}</span></label>
                 <div class="relative">
                   <app-icon name="user" class="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
-                  <input id="account-name" formControlName="name" type="text" autocomplete="name" maxlength="80" [placeholder]="tr('namePlaceholder')" class="field" />
+                  <input id="account-name" formControlName="name" type="text" autocomplete="name" maxlength="80" [placeholder]="tr('namePlaceholder')" dir="auto" class="field" />
                 </div>
               </div>
             }
@@ -154,7 +154,7 @@ export function safeReturnUrl(url: string | undefined | null): string {
                 <input
                   id="account-password" formControlName="password" [type]="showPassword() ? 'text' : 'password'"
                   [attr.autocomplete]="isRegister() ? 'new-password' : 'current-password'" maxlength="72"
-                  [placeholder]="isRegister() ? tr('passwordPlaceholderNew') : tr('passwordPlaceholder')"
+                  [placeholder]="isRegister() ? tr('passwordPlaceholderNew') : tr('passwordPlaceholder')" dir="ltr"
                   class="field has-action" [class.invalid]="errors().password" [attr.aria-invalid]="errors().password ? 'true' : null"
                   [attr.aria-describedby]="errors().password ? 'account-password-error' : null" data-testid="account-password" #passwordField
                 />

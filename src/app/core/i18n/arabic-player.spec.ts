@@ -63,6 +63,20 @@ describe('Arabic interface: lesson player', () => {
     expect(auditAccessibility(root).length).toBe(englishFindings);
   });
 
+  it('shows an English-only notice and pins lesson bodies to lang=en dir=ltr', async () => {
+    expect(render().querySelector('[data-testid="english-only-notice"]')).toBeNull();
+
+    await useArabic();
+    const root = render();
+    const notice = root.querySelector('[data-testid="english-only-notice"]')!;
+    expect(notice.textContent!.trim()).toBe('المحتوى أدناه بالإنجليزية فقط.');
+    expect(notice.closest('[lang="en"]')).toBeNull();
+
+    const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
+    expect(body).toBeTruthy();
+    expect(body!.textContent).toContain('Interpolation body');
+  });
+
   it('saving a section shows an Arabic toast', async () => {
     await useArabic();
     const success = spyOn(TestBed.inject(ToastService), 'success');

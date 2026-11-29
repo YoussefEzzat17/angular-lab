@@ -56,7 +56,7 @@ interface Mode {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="A meal served ready, then the table gets its cutlery">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">The server</strong> cooks the dish (the HTML) and sends it, so the guest can start looking at it at once.</li>
               <li><strong class="text-stone-100">The browser</strong> then loads Angular and <em>hydrates</em> the page: it attaches the click handlers to the HTML that is already there.</li>
               <li><strong class="text-stone-100">No redraw.</strong> Hydration reuses the existing HTML instead of throwing it away.</li>
@@ -142,7 +142,7 @@ interface Mode {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="SAFE HABITS" heading="Three ways to stay safe">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Inject, do not reach for globals.</strong> Use <code class="text-gold-300">inject(DOCUMENT)</code> instead of <code class="text-gold-300">document</code>.</li>
               <li><strong class="text-stone-100">Wait for the browser.</strong> Put DOM work in <code class="text-gold-300">afterNextRender()</code>, which never runs on the server.</li>
               <li><strong class="text-stone-100">Check the platform</strong> with <code class="text-gold-300">isPlatformBrowser(inject(PLATFORM_ID))</code> when you must branch.</li>
