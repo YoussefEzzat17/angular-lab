@@ -13,14 +13,15 @@ import { ToastService } from '../services/toast.service';
 @Component({
   standalone: true,
   imports: [LessonPlayerComponent, LessonSectionDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Default,
   template: `
-    <app-lesson-player [topicId]="'guards'" [section]="'can-activate'">
-      <ng-template appLessonSection="why"><p>Guards why body</p></ng-template>
-      <ng-template appLessonSection="can-activate"><p>Guards canActivate body</p></ng-template>
-      <ng-template appLessonSection="simulator"><p>Simulator body</p></ng-template>
+    <app-lesson-player [topicId]="'rxjs'" [section]="'operators'">
+      <ng-template appLessonSection="observables"><p>RxJS observables body</p></ng-template>
+      <ng-template appLessonSection="operators"><p>RxJS operators body</p></ng-template>
+      <ng-template appLessonSection="async-pipe"><p>Async pipe body</p></ng-template>
+      <ng-template appLessonSection="subjects"><p>Subjects body</p></ng-template>
+      <ng-template appLessonSection="memory-leaks"><p>Memory leaks body</p></ng-template>
       <ng-template appLessonSection="try-it"><p>Try-it body</p></ng-template>
-      <ng-template appLessonSection="five-kinds"><p>Five kinds body</p></ng-template>
     </app-lesson-player>
   `,
 })
@@ -49,7 +50,7 @@ describe('Arabic interface: lesson player', () => {
     const header = root.querySelector('header')!;
 
     expect(header.querySelector('nav')!.getAttribute('aria-label')).toBe('مسار التنقل');
-    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('النماذج والتنقل');
+    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('التفاعلية');
     expect(header.querySelectorAll('ol app-icon.rtl\\:-scale-x-100').length).toBe(2);
     expect(header.querySelector('h1')!.textContent).toBeTruthy();
     expect(header.querySelector('h1 bdi')).toBeNull();
@@ -71,7 +72,7 @@ describe('Arabic interface: lesson player', () => {
 
     const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
     expect(body).toBeTruthy();
-    expect(body!.textContent).toContain('Guards canActivate body');
+    expect(body!.textContent).toContain('RxJS operators body');
   });
 
   it('saving a section shows an Arabic toast', async () => {
