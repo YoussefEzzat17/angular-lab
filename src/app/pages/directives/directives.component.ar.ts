@@ -46,6 +46,15 @@ const UI = {
   code: 'الكود',
   sees: 'ما يراه المستخدم',
   frame: 'النتيجة في المتصفح',
+  trackModeAria: 'بما تُتتبَّع القائمة',
+  trackListAria: 'أفلام',
+  trackNoteAria: 'ملاحظة للموضع',
+  trackNotePlaceholder: 'اكتب ملاحظة',
+  trackRemove: 'احذف أول فيلم',
+  trackReload: 'أعد التحميل (نفس الأفلام، كائنات جديدة)',
+  trackReset: 'إعادة تعيين',
+  trackBuilt: 'صفوف بُنيت:',
+  trackDestroyed: 'صفوف أُهملت:',
 } as const;
 
 /**
@@ -226,7 +235,17 @@ const UI = {
               جرّب كل زرّ وراقب أين تذهب الملاحظة.
               ثم اضغط «إعادة تحميل» لترى ماذا يحدث عندما تصل الأفلام نفسها ككائنات جديدة.
             </p>
-            <app-track-demo />
+            <app-track-demo
+              [modeAria]="ui.trackModeAria"
+              [listAria]="ui.trackListAria"
+              [noteAria]="ui.trackNoteAria"
+              [notePlaceholder]="ui.trackNotePlaceholder"
+              [removeLabel]="ui.trackRemove"
+              [reloadLabel]="ui.trackReload"
+              [resetLabel]="ui.trackReset"
+              [builtLabel]="ui.trackBuilt"
+              [destroyedLabel]="ui.trackDestroyed"
+            />
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="قاعدة عملية" heading="أيّهما أستخدم؟">

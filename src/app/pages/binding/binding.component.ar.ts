@@ -13,7 +13,7 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
 import { PredictChallenge, PredictOutputComponent } from '../../shared/predict-output.component';
 import { RecapComponent } from '../../shared/recap.component';
 import { AttributePropertyDemoComponent } from './attribute-property-demo.component';
-import { BindingDecoderDemoComponent } from './binding-decoder-demo.component';
+import { BINDINGS, BindingDecoderDemoComponent, BindingInfo } from './binding-decoder-demo.component';
 import { BindingComponent } from './binding.component';
 
 /** Shared chrome labels for widgets inside this Arabic lesson. */
@@ -44,7 +44,54 @@ const UI = {
   code: 'الكود',
   sees: 'ما يراه المستخدم',
   frame: 'النتيجة في المتصفح',
+  decoderGroupAria: 'صيغ الربط',
+  decoderClass: 'الـ class',
+  decoderTemplate: 'الـ template',
+  decoderAngular: 'Angular:',
+  decoderUseFor: 'استخدمه لـ:',
+  apField: 'حقل يبدأ بالقيمة الظاهرة أدناه',
+  apRead: 'اقرأ الاثنين',
+  apAttribute: 'سمة HTML',
+  apProperty: 'خاصية DOM',
+  apPress: 'اضغط الزر',
 } as const;
+
+const AR_BINDINGS: BindingInfo[] = BINDINGS.map((b) => {
+  switch (b.id) {
+    case 'interpolation':
+      return {
+        ...b,
+        name: 'Interpolation',
+        directionText: 'class → template',
+        angularDoes: 'يضع القيمة في الصفحة كنص، ويحدّث النص كلما تغيّرت القيمة.',
+        useFor: 'لعرض شيء: اسم، سعر، عدد.',
+      };
+    case 'property':
+      return {
+        ...b,
+        name: 'Property binding',
+        directionText: 'class → template',
+        angularDoes: 'يضبط خاصية العنصر بالقيمة الحقيقية، فتبقى القيمة المنطقية منطقية.',
+        useFor: 'للتحكّم بعنصر: disabled، hidden، src، أو class في CSS.',
+      };
+    case 'event':
+      return {
+        ...b,
+        name: 'Event binding',
+        directionText: 'template → class',
+        angularDoes: 'يستمع للحدث ويشغّل دالتك عند حدوثه. $event يحمل تفاصيل الحدث.',
+        useFor: 'للتفاعل مع المستخدم: نقرة، مفتاح، أو تغيّر إدخال.',
+      };
+    case 'two-way':
+      return {
+        ...b,
+        name: 'Two-way binding',
+        directionText: 'class ↔ template',
+        angularDoes: 'يعرض القيمة في الحقل ويكتب كل تغيير في الـ class: ربط خاصية وربط حدث في واحد.',
+        useFor: 'لحقول النماذج حيث يعدّل المستخدم قيمة تعرضها أنت أيضًا.',
+      };
+  }
+});
 
 /**
  * Arabic body for Binding. Logic and demos come from the English component; only copy and the
@@ -101,7 +148,14 @@ const UI = {
 
           <app-lesson-card class="mt-5" variant="highlight" label="3 · جرّب" heading="اقرأ الأنواع الأربعة للربط">
             <p class="mt-2 text-sm text-stone-400">اضغط كل صيغة وشاهد اتجاه السهم.</p>
-            <app-binding-decoder-demo />
+            <app-binding-decoder-demo
+              [bindings]="arBindings"
+              [groupAria]="ui.decoderGroupAria"
+              [classLabel]="ui.decoderClass"
+              [templateLabel]="ui.decoderTemplate"
+              [angularLabel]="ui.decoderAngular"
+              [useForLabel]="ui.decoderUseFor"
+            />
           </app-lesson-card>
           <app-recap class="mt-5" [items]="recap0" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
@@ -178,15 +232,14 @@ const UI = {
                   [disabled]="isNotAvailable"
                   class="rounded-xl bg-gold-solid px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:bg-stone-700"
                 >
-                  Play episode
+                  تشغيل الحلقة
                 </button>
                 <button
                   type="button"
                   (click)="isNotAvailable = !isNotAvailable"
                   class="rounded-xl border border-stone-700 px-3 py-2 text-xs font-semibold text-stone-300 hover:bg-stone-800"
-                  dir="ltr"
                 >
-                  Toggle isNotAvailable
+                  بدّل <code class="text-gold-300" dir="ltr">isNotAvailable</code>
                 </button>
               </div>
               <p class="mt-4 text-xs text-stone-500">
@@ -210,10 +263,10 @@ const UI = {
               [frameLabel]="ui.frame"
             >
               <div class="h-3 overflow-hidden rounded-full bg-stone-800"><div class="h-full rounded-full bg-gold-400" [style.width.%]="progress"></div></div>
-              <p class="mt-3 text-sm" dir="ltr" [class.text-gold-300]="progress >= 70" [class.text-stone-400]="progress < 70">
-                {{ progress >= 70 ? 'Almost done' : 'Keep going' }} ({{ progress }}%)
+              <p class="mt-3 text-sm" [class.text-gold-300]="progress >= 70" [class.text-stone-400]="progress < 70">
+                {{ progress >= 70 ? 'أوشكت على الانتهاء' : 'تابع' }} ({{ progress }}%)
               </p>
-              <input type="range" min="0" max="100" [value]="progress" (input)="setProgress($event)" aria-label="Progress" class="mt-3 w-full accent-[rgb(var(--gold-400))]" />
+              <input type="range" min="0" max="100" [value]="progress" (input)="setProgress($event)" aria-label="التقدّم" class="mt-3 w-full accent-[rgb(var(--gold-400))]" />
             </app-code-output>
           </app-lesson-card>
 
@@ -224,7 +277,13 @@ const UI = {
               للعنصر أيضًا <strong class="text-stone-200">خاصية (property)</strong>،
               <code class="text-gold-300" dir="ltr">input.value</code>، تتغيّر أثناء الكتابة. ربط الخاصية يضبط الحيّة منهما.
             </p>
-            <app-attribute-property-demo />
+            <app-attribute-property-demo
+              [fieldLabel]="ui.apField"
+              [readLabel]="ui.apRead"
+              [attributeHeading]="ui.apAttribute"
+              [propertyHeading]="ui.apProperty"
+              [pressLabel]="ui.apPress"
+            />
           </app-lesson-card>
           <app-recap class="mt-5" [items]="recap2" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
@@ -244,9 +303,9 @@ const UI = {
               </p>
               <div class="mt-5 flex items-center gap-4">
                 <button (click)="giveRating()" class="rounded-xl bg-gold-solid px-4 py-2 font-semibold text-white">
-                  Give a star ★
+                  امنح نجمة ★
                 </button>
-                <strong dir="ltr">{{ stars }} stars</strong>
+                <strong>{{ stars }} نجوم</strong>
               </div>
               <p class="mt-4 text-xs text-stone-500">
                 تلميح: <code class="text-gold-300" dir="ltr">(click)</code>
@@ -267,10 +326,10 @@ const UI = {
               [seesLabel]="ui.sees"
               [frameLabel]="ui.frame"
             >
-              <input aria-label="Type, then press Enter" (input)="onType($event)" (keyup.enter)="submit()" placeholder="Type here…"
+              <input aria-label="اكتب ثم اضغط Enter" (input)="onType($event)" (keyup.enter)="submit()" placeholder="اكتب هنا…"
                      class="w-full rounded-xl border border-stone-600 bg-stone-800 px-3 py-2 text-stone-100 focus:border-gold-400 focus:outline-none" dir="ltr" />
-              <p class="mt-3 text-sm text-stone-400">Typing: <strong class="text-stone-100" dir="ltr">{{ typed || '—' }}</strong></p>
-              <p class="mt-1 text-sm text-stone-400">Submitted: <strong class="text-stone-100" dir="ltr">{{ submitted || '—' }}</strong></p>
+              <p class="mt-3 text-sm text-stone-400">تكتب: <strong class="text-stone-100" dir="ltr">{{ typed || '—' }}</strong></p>
+              <p class="mt-1 text-sm text-stone-400">أُرسل: <strong class="text-stone-100" dir="ltr">{{ submitted || '—' }}</strong></p>
             </app-code-output>
           </app-lesson-card>
           <app-recap class="mt-5" [items]="recap3" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
@@ -288,14 +347,13 @@ const UI = {
               <app-flow-diagram class="mt-4 block" from="[(ngModel)]" to="review" direction="both" />
               <p class="mt-2 text-xs text-stone-400">اكتب مراجعة وشاهدها تتحدّث بلا ضغط زر.</p>
               <input
-                aria-label="Your review"
+                aria-label="مراجعتك"
                 [(ngModel)]="review"
                 class="mt-5 w-full rounded-xl border border-stone-600 bg-stone-800 px-3 py-2.5 text-stone-100 focus:border-gold-400 focus:outline-none"
-                placeholder="This title is..."
-                dir="ltr"
+                placeholder="هذا العمل..."
               />
-              <p class="mt-4 rounded-xl bg-stone-800 p-4 text-stone-200" dir="ltr">
-                {{ review || 'Your live review will appear here.' }}
+              <p class="mt-4 rounded-xl bg-stone-800 p-4 text-stone-200">
+                {{ review || 'ستظهر مراجعتك الحيّة هنا.' }}
               </p>
               <p class="mt-4 text-xs text-stone-500">
                 تلميح: <code class="text-gold-300" dir="ltr">[(ngModel)]</code>
@@ -316,9 +374,9 @@ const UI = {
               [seesLabel]="ui.sees"
               [frameLabel]="ui.frame"
             >
-              <input aria-label="Long form" [ngModel]="longForm" (ngModelChange)="longForm = $event"
+              <input aria-label="الصيغة الطويلة" [ngModel]="longForm" (ngModelChange)="longForm = $event"
                      class="w-full rounded-xl border border-stone-600 bg-stone-800 px-3 py-2 text-stone-100 focus:border-gold-400 focus:outline-none" dir="ltr" />
-              <p class="mt-3 text-sm text-stone-400">The class holds: <strong class="text-stone-100" dir="ltr">{{ longForm || '—' }}</strong></p>
+              <p class="mt-3 text-sm text-stone-400">الـ class يحتفظ بـ: <strong class="text-stone-100" dir="ltr">{{ longForm || '—' }}</strong></p>
             </app-code-output>
           </app-lesson-card>
 
@@ -421,6 +479,7 @@ const UI = {
 })
 export class BindingArComponent extends BindingComponent {
   protected readonly ui = UI;
+  protected readonly arBindings = AR_BINDINGS;
 
   override readonly interpolationChallenge: PredictChallenge = {
     question: 'ماذا يعرض هذا الـ template في الصفحة؟',

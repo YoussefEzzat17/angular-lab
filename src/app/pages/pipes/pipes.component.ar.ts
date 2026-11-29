@@ -43,6 +43,30 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   code: 'الكود',
   sees: 'ما يراه المستخدم',
+  chainValue: 'القيمة الخام في الـ component',
+  chainOrder: 'انقر الـ pipes بالترتيب الذي تريدها أن تعمل به',
+  chainPipesAria: 'Pipes لإضافتها إلى السلسلة',
+  chainClear: 'مسح',
+  chainStagesAria: 'القيمة بعد كل pipe',
+  chainStartsAs: 'تبدأ كـ',
+  chainEmpty: '(فارغ)',
+  chainFootnote: 'النص في الـ component لا يتغيّر. ما يظهر في الصفحة فقط هو الذي يتغيّر.',
+  counterMethodHeading: 'دالة في الـ template',
+  counterPipeHeading: 'pipe نقي',
+  counterRerenderedPrefix: 'أُعيد الرسم',
+  counterRerenderedSuffix: ' مرة.',
+  counterRerender: 'أعد رسم الصفحة',
+  counterRename: 'غيّر الاسم',
+  counterShow: 'أظهر العدادات',
+  counterReset: 'إعادة تعيين',
+  counterMethodBefore: 'مرات تشغيل الـ ',
+  counterMethodWord: 'method',
+  counterMethodAfter: ': ',
+  counterPipeBefore: 'مرات تشغيل الـ ',
+  counterPipeWord: 'pipe',
+  counterPipeAfter: ': ',
+  counterFootnote:
+    'في وضع التطوير يفحص Angular كل ربط مرتين، فقد يبدو عداد الـ method مضاعفًا. الفجوة بين الرقمين هي المغزى.',
 } as const;
 
 /**
@@ -215,7 +239,16 @@ const UI = {
                 بكلا الترتيبين. أيهما يفوز؟
               </li>
             </ol>
-            <app-pipe-chain-demo />
+            <app-pipe-chain-demo
+              [valueLabel]="ui.chainValue"
+              [orderHint]="ui.chainOrder"
+              [pipesAria]="ui.chainPipesAria"
+              [clearLabel]="ui.chainClear"
+              [stagesAria]="ui.chainStagesAria"
+              [startsAsLabel]="ui.chainStartsAs"
+              [emptyLabel]="ui.chainEmpty"
+              [footnote]="ui.chainFootnote"
+            />
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" variant="highlight" label="توقّع" heading="ماذا تعرض هذه السلسلة؟">
@@ -302,17 +335,33 @@ const UI = {
             <ol class="mt-3 list-decimal space-y-1 ps-5 text-sm text-stone-400">
               <li>
                 اضغط
-                <strong class="text-stone-200">Re-render the page</strong>
+                <strong class="text-stone-200">أعد رسم الصفحة</strong>
                 خمس مرات، ثم
-                <strong class="text-stone-200">Show the counts</strong>.
+                <strong class="text-stone-200">أظهر العدادات</strong>.
               </li>
               <li>
                 اضغط
-                <strong class="text-stone-200">Change the name</strong>،
+                <strong class="text-stone-200">غيّر الاسم</strong>،
                 واعرض العدادات مرة أخرى.
               </li>
             </ol>
-            <app-call-counter-demo />
+            <app-call-counter-demo
+              [methodHeading]="ui.counterMethodHeading"
+              [pipeHeading]="ui.counterPipeHeading"
+              [rerenderedPrefix]="ui.counterRerenderedPrefix"
+              [rerenderedSuffix]="ui.counterRerenderedSuffix"
+              [rerenderLabel]="ui.counterRerender"
+              [renameLabel]="ui.counterRename"
+              [showCountsLabel]="ui.counterShow"
+              [resetLabel]="ui.counterReset"
+              [methodCountBefore]="ui.counterMethodBefore"
+              [methodWord]="ui.counterMethodWord"
+              [methodCountAfter]="ui.counterMethodAfter"
+              [pipeCountBefore]="ui.counterPipeBefore"
+              [pipeWord]="ui.counterPipeWord"
+              [pipeCountAfter]="ui.counterPipeAfter"
+              [footnote]="ui.counterFootnote"
+            />
           </app-lesson-card>
 
           <app-common-mistake

@@ -1,5 +1,5 @@
 import { LowerCasePipe, SlicePipe, TitleCasePipe, UpperCasePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 export type StepId = 'uppercase' | 'lowercase' | 'titlecase' | 'slice' | 'truncate';
 
@@ -52,7 +52,7 @@ export function chainTemplate(chosen: StepId[]): string {
   selector: 'app-pipe-chain-demo',
   standalone: true,
   template: `
-    <label class="mt-4 block text-sm font-semibold text-stone-200" for="chain-input">The raw value in your component</label>
+    <label class="mt-4 block text-sm font-semibold text-stone-200" for="chain-input">{{ valueLabel() }}</label>
     <input
       id="chain-input"
       data-testid="chain-input"
@@ -60,10 +60,11 @@ export function chainTemplate(chosen: StepId[]): string {
       (input)="onType($event)"
       class="mt-2 w-full rounded-xl border border-stone-700 bg-stone-900 px-3 py-2.5 text-stone-100 focus:border-gold-400 focus:outline-none"
       autocomplete="off"
+      dir="ltr"
     />
 
-    <p class="mt-4 text-xs font-bold tracking-wider text-stone-500">CLICK PIPES IN THE ORDER YOU WANT THEM TO RUN</p>
-    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Pipes to add to the chain">
+    <p class="mt-4 text-xs font-bold tracking-wider text-stone-500">{{ orderHint() }}</p>
+    <div class="mt-2 flex flex-wrap gap-2" role="group" [attr.aria-label]="pipesAria()">
       @for (step of steps; track step.id) {
         <button
           type="button"
@@ -76,26 +77,43 @@ export function chainTemplate(chosen: StepId[]): string {
           @if (position(step.id) > 0) {
             <span class="me-1 text-xs font-bold" data-testid="step-position">{{ position(step.id) }}.</span>
           }
-          {{ step.syntax }}
+          <code>{{ step.syntax }}</code>
         </button>
       }
-      <button type="button" data-testid="chain-clear" (click)="chosen.set([])" class="min-h-11 rounded-xl px-3 text-sm font-semibold text-stone-400 hover:text-stone-200">Clear</button>
+      <button type="button" data-testid="chain-clear" (click)="chosen.set([])" class="min-h-11 rounded-xl px-3 text-sm font-semibold text-stone-400 hover:text-stone-200">{{ clearLabel() }}</button>
     </div>
 
     <pre class="mt-4 overflow-x-auto rounded-xl bg-stone-950 p-4 text-xs text-gold-200" data-testid="chain-template">{{ template() }}</pre>
 
-    <ol class="mt-3 space-y-2" aria-label="The value after each pipe">
+    <ol class="mt-3 space-y-2" [attr.aria-label]="stagesAria()">
       @for (stage of stages(); track $index) {
         <li class="flex flex-wrap items-center gap-3 rounded-xl bg-stone-950 px-3 py-2 text-sm">
-          <span class="w-28 shrink-0 font-mono text-xs text-stone-500">{{ stage.syntax ? '| ' + stage.syntax : 'starts as' }}</span>
-          <span class="font-semibold" [class]="$last ? 'text-emerald-300' : 'text-stone-200'" [attr.data-testid]="'stage-' + $index">{{ stage.value || '(empty)' }}</span>
+          <span class="w-28 shrink-0 font-mono text-xs text-stone-500">
+            @if (stage.syntax) {
+              <code>| {{ stage.syntax }}</code>
+            } @else {
+              {{ startsAsLabel() }}
+            }
+          </span>
+          <span class="font-semibold" [class]="$last ? 'text-emerald-300' : 'text-stone-200'" [attr.data-testid]="'stage-' + $index">
+            <bdi>{{ stage.value || emptyLabel() }}</bdi>
+          </span>
         </li>
       }
     </ol>
-    <p class="mt-3 text-xs text-stone-500">The text in your component never changes. Only what the page shows does.</p>
+    <p class="mt-3 text-xs text-stone-500">{{ footnote() }}</p>
   `,
 })
 export class PipeChainDemoComponent {
+  readonly valueLabel = input('The raw value in your component');
+  readonly orderHint = input('CLICK PIPES IN THE ORDER YOU WANT THEM TO RUN');
+  readonly pipesAria = input('Pipes to add to the chain');
+  readonly clearLabel = input('Clear');
+  readonly stagesAria = input('The value after each pipe');
+  readonly startsAsLabel = input('starts as');
+  readonly emptyLabel = input('(empty)');
+  readonly footnote = input('The text in your component never changes. Only what the page shows does.');
+
   readonly steps = STEPS;
   readonly text = signal('castle in the sky');
   readonly chosen = signal<StepId[]>([]);

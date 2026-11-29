@@ -210,8 +210,8 @@ const UI = {
               [frameLabel]="ui.frame"
             >
               <div class="flex flex-wrap items-center gap-3">
-                <app-scoped-demo />
-                <span class="tag">tag خارجي</span>
+                <app-scoped-demo label="وسم داخل الـ component" />
+                <span class="tag">وسم خارجي</span>
               </div>
             </app-code-output>
           </app-lesson-card>

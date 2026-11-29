@@ -43,7 +43,7 @@ export interface PredictChallenge {
           class="min-h-11 min-w-0 max-w-full overflow-x-auto rounded-xl border px-4 py-2 text-start font-mono text-sm transition"
           [class]="optionClass(option.id)"
         >
-          {{ option.text }}
+          <bdi>{{ option.text }}</bdi>
         </button>
       }
     </div>

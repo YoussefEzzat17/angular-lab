@@ -331,7 +331,7 @@ submit() { this.submitted = this.typed; }`;
 
   protected readonly movie = { title: 'Castle in the Sky', year: 1986, rating: 8 };
   protected readonly expressionCode = `<p>{{ movie.title }}</p>
-<p>{{ movie.title.toUpperCase() }}</p>
+<p>{{ (movie.title).toUpperCase() }}</p>
 <p>{{ movie.rating * 10 }}%</p>
 <p>{{ movie.year >= 1990 ? 'Modern' : 'Classic' }}</p>`;
 

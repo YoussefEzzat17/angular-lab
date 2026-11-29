@@ -9,17 +9,18 @@ import { auditAccessibility } from '../../testing/a11y-audit';
 import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from '../../testing/arabic';
 import { ToastService } from '../services/toast.service';
 
+/** Stub uses an untranslated topic so the player still pins English lesson bodies under lang=en. */
 @Component({
   standalone: true,
   imports: [LessonPlayerComponent, LessonSectionDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <app-lesson-player [topicId]="'binding'" [section]="'interpolation'">
-      <ng-template appLessonSection="overview"><p>Overview body</p></ng-template>
-      <ng-template appLessonSection="interpolation"><p>Interpolation body</p></ng-template>
-      <ng-template appLessonSection="property-binding"><p>Property body</p></ng-template>
-      <ng-template appLessonSection="event-binding"><p>Event body</p></ng-template>
-      <ng-template appLessonSection="two-way"><p>Two-way body</p></ng-template>
+    <app-lesson-player [topicId]="'template-tools'" [section]="'let'">
+      <ng-template appLessonSection="container"><p>Container body</p></ng-template>
+      <ng-template appLessonSection="template"><p>Template body</p></ng-template>
+      <ng-template appLessonSection="let"><p>Template tools body</p></ng-template>
+      <ng-template appLessonSection="outlet"><p>Outlet body</p></ng-template>
+      <ng-template appLessonSection="try-it"><p>Try-it body</p></ng-template>
     </app-lesson-player>
   `,
 })
@@ -70,7 +71,7 @@ describe('Arabic interface: lesson player', () => {
 
     const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
     expect(body).toBeTruthy();
-    expect(body!.textContent).toContain('Interpolation body');
+    expect(body!.textContent).toContain('Template tools body');
   });
 
   it('saving a section shows an Arabic toast', async () => {
@@ -98,7 +99,7 @@ describe('Arabic interface: lesson player', () => {
   it('a locked quiz explains itself in Arabic', async () => {
     await useArabic();
     const info = spyOn(TestBed.inject(ToastService), 'info');
-    const route = { data: { topicId: 'binding' } } as unknown as ActivatedRouteSnapshot;
+    const route = { data: { topicId: 'template-tools' } } as unknown as ActivatedRouteSnapshot;
 
     TestBed.runInInjectionContext(() => quizUnlockedGuard(route, {} as RouterStateSnapshot));
 

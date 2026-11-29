@@ -45,6 +45,10 @@ const UI = {
   code: 'الكود',
   sees: 'ما يراه المستخدم',
   frame: 'النتيجة في المتصفح',
+  childEyebrow: 'مكوّن الابن',
+  childBlurbBefore: 'وصل هذا العنوان من الأب عبر ',
+  childBlurbAfter: '.',
+  childAction: 'أضف إلى قائمة المشاهدة',
 } as const;
 
 /**
@@ -112,7 +116,13 @@ const UI = {
               <label class="text-xs text-stone-400" for="input-demo-ar">الأب: selectedTitle</label>
               <input id="input-demo-ar" [value]="demoTitle()" (input)="demoTitle.set($any($event.target).value)"
                      class="mt-1 mb-3 w-full rounded-xl border border-stone-600 bg-stone-800 px-3 py-2 text-stone-100 focus:border-gold-400 focus:outline-none" />
-              <app-title-preview [title]="demoTitle()" />
+              <app-title-preview
+                [title]="demoTitle()"
+                [eyebrow]="ui.childEyebrow"
+                [blurbBefore]="ui.childBlurbBefore"
+                [blurbAfter]="ui.childBlurbAfter"
+                [actionLabel]="ui.childAction"
+              />
             </app-code-output>
           </app-lesson-card>
 
@@ -141,8 +151,15 @@ const UI = {
               [seesLabel]="ui.sees"
               [frameLabel]="ui.frame"
             >
-              <app-title-preview [title]="'My Neighbor Totoro'" (addToWatchlist)="heard.set($event)" />
-              <p class="mt-3 text-sm text-stone-400">الأب سمع: <strong class="text-stone-100">{{ heard() || '—' }}</strong></p>
+              <app-title-preview
+                [title]="'My Neighbor Totoro'"
+                (addToWatchlist)="heard.set($event)"
+                [eyebrow]="ui.childEyebrow"
+                [blurbBefore]="ui.childBlurbBefore"
+                [blurbAfter]="ui.childBlurbAfter"
+                [actionLabel]="ui.childAction"
+              />
+              <p class="mt-3 text-sm text-stone-400">الأب سمع: <strong class="text-stone-100"><bdi>{{ heard() || '—' }}</bdi></strong></p>
             </app-code-output>
           </app-lesson-card>
 
@@ -330,7 +347,14 @@ const UI = {
             />
 
             <div class="flex min-w-0 flex-col gap-3">
-              <app-title-preview [title]="selectedTitle()" (addToWatchlist)="receiveTitle($event)" />
+              <app-title-preview
+                [title]="selectedTitle()"
+                (addToWatchlist)="receiveTitle($event)"
+                [eyebrow]="ui.childEyebrow"
+                [blurbBefore]="ui.childBlurbBefore"
+                [blurbAfter]="ui.childBlurbAfter"
+                [actionLabel]="ui.childAction"
+              />
               <app-flow-arrow
                 class="justify-center"
                 tone="burgundy"
@@ -343,7 +367,7 @@ const UI = {
 
           <div class="mt-6 rounded-2xl border border-[rgb(var(--panel-danger-heading))]/30 bg-[rgb(var(--panel-danger-bg))] p-5">
             <p class="font-semibold text-[rgb(var(--panel-danger-heading))]">رسالة استلمها الأب</p>
-            <p class="mt-2 text-stone-300" data-testid="received-message">{{ receivedMessage() || 'انقر «Add to watchlist» في مكوّن الابن.' }}</p>
+            <p class="mt-2 text-stone-300" data-testid="received-message">{{ receivedMessage() || 'انقر «أضف إلى قائمة المشاهدة» في مكوّن الابن.' }}</p>
             <code class="mt-3 block text-sm text-[rgb(var(--panel-danger-heading))]" dir="ltr">(addToWatchlist)="receiveTitle($event)"</code>
           </div>
 
