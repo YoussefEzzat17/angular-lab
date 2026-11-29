@@ -11,6 +11,7 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
     import('../pages/getting-started/getting-started.component.ar').then((m) => m.GettingStartedArComponent),
   components: () =>
     import('../pages/components/components.component.ar').then((m) => m.ComponentsArComponent),
+  binding: () => import('../pages/binding/binding.component.ar').then((m) => m.BindingArComponent),
   pipes: () => import('../pages/pipes/pipes.component.ar').then((m) => m.PipesArComponent),
 };
 
