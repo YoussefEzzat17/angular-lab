@@ -110,8 +110,7 @@ export class ColdObservableDemoComponent {
   readonly calls = signal(0);
   protected readonly received = signal<Partial<Record<Listener, string[]>>>({});
   protected readonly waiting = signal<Partial<Record<Listener, boolean>>>({});
-  protected readonly note = signal('');
-  private primed = false;
+  protected readonly note = signal<string | null>(null);
 
   private source = createFilmsSource(() => this.calls.update((n) => n + 1), false);
   private readonly subscriptions = new Set<Subscription>();
@@ -126,7 +125,6 @@ export class ColdObservableDemoComponent {
   }
 
   subscribe(who: Listener): void {
-    this.ensureNote();
     this.waiting.update((w) => ({ ...w, [who]: true }));
     const subscription = this.source.subscribe((films) => {
       this.received.update((r) => ({ ...r, [who]: films }));
@@ -149,19 +147,10 @@ export class ColdObservableDemoComponent {
     this.waiting.set({});
     this.source = createFilmsSource(() => this.calls.update((n) => n + 1), this.shared());
     this.note.set(this.initialNote());
-    this.primed = true;
   }
 
   displayNote(): string {
-    this.ensureNote();
-    return this.note();
-  }
-
-  private ensureNote(): void {
-    if (!this.primed) {
-      this.note.set(this.initialNote());
-      this.primed = true;
-    }
+    return this.note() ?? this.initialNote();
   }
 
   private clear(): void {
