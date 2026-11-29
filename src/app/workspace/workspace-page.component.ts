@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { LanguageService } from '../core/i18n/language.service';
 import { translator } from '../core/i18n/translator';
 import { IconComponent } from '../shared/icon.component';
 import { CodeEditorComponent } from './code-editor.component';
@@ -58,8 +59,9 @@ import { downloadProject } from './zip';
         <button type="button" role="tab" [attr.aria-selected]="panel() === 'preview'" (click)="panel.set('preview')" class="min-h-11 flex-1 rounded-xl text-sm font-semibold" [class.tab-on]="panel() === 'preview'">{{ tr('preview') }}</button>
       </div>
 
-      <main class="grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]" [class.on-code]="panel() === 'code'">
-        <nav class="min-h-0 flex-col gap-1 overflow-auto md:flex" [class.hidden]="panel() !== 'code'" [class.flex]="panel() === 'code'" [attr.aria-label]="tr('filesAria')">
+      <!-- Files, code, preview from left to right in both languages: the editor is left to right. -->
+      <main class="grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]" dir="ltr" [class.on-code]="panel() === 'code'">
+        <nav class="min-h-0 flex-col gap-1 overflow-auto md:flex" [attr.dir]="language.dir()" [class.hidden]="panel() !== 'code'" [class.flex]="panel() === 'code'" [attr.aria-label]="tr('filesAria')">
           <ul class="flex flex-row gap-1 overflow-x-auto md:flex-col md:overflow-x-visible">
             @for (path of workspace.paths(); track path) {
               <li class="flex shrink-0 items-center md:shrink">
@@ -109,7 +111,7 @@ import { downloadProject } from './zip';
           />
         </section>
 
-        <section class="min-h-0" [class.hidden]="panel() !== 'preview'" [class.md:block]="true" [attr.aria-label]="tr('previewAria')">
+        <section class="min-h-0" [attr.dir]="language.dir()" [class.hidden]="panel() !== 'preview'" [class.md:block]="true" [attr.aria-label]="tr('previewAria')">
           <app-preview-pane />
         </section>
       </main>
@@ -137,6 +139,7 @@ import { downloadProject } from './zip';
 export class WorkspacePageComponent {
   protected readonly tr = translator('workspace', workspaceEn);
   protected readonly workspace = inject(WorkspaceService);
+  protected readonly language = inject(LanguageService);
   protected readonly entry = ENTRY_FILE;
 
   protected readonly panel = signal<'code' | 'preview'>('code');

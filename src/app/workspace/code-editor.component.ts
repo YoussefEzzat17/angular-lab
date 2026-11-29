@@ -53,13 +53,14 @@ function token(style: CSSStyleDeclaration, name: string, alpha = 1): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-code-editor',
   standalone: true,
-  host: { class: 'relative block h-full min-h-0 w-full' },
+  // Monaco lays out from the left: in an RTL page it draws the text off screen, so the editor is always left to right.
+  host: { class: 'relative block h-full min-h-0 w-full', dir: 'ltr' },
   template: `
     <div #host class="absolute inset-0" data-testid="monaco-host"></div>
     @if (status() === 'loading') {
-      <p class="absolute inset-0 grid place-items-center text-sm text-stone-400" role="status">{{ tr('editorLoading') }}</p>
+      <p class="absolute inset-0 grid place-items-center text-sm text-stone-400" role="status" dir="auto">{{ tr('editorLoading') }}</p>
     } @else if (status() === 'failed') {
-      <div class="absolute inset-0 grid place-items-center p-6 text-center text-sm text-stone-300" role="alert">
+      <div class="absolute inset-0 grid place-items-center p-6 text-center text-sm text-stone-300" role="alert" dir="auto">
         <div>
           <p>{{ tr('editorFail') }}</p>
           <button type="button" (click)="start()" class="mt-3 min-h-11 rounded-xl border border-stone-700 px-4 font-semibold text-gold-300 hover:bg-stone-800">{{ tr('tryAgain') }}</button>

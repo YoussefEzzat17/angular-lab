@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, afterNextRender, computed, effect, 
 import { RouterLink } from '@angular/router';
 
 import { TOPIC_GROUPS, TOPICS } from '../core/data/topics';
+import { LanguageService } from '../core/i18n/language.service';
 import { translator } from '../core/i18n/translator';
 import type { TopicId } from '../core/models/learning.models';
 import { FIRE_CONFETTI } from '../core/services/gamification.service';
@@ -128,11 +129,12 @@ import { workspaceEn } from './workspace.en';
           </div>
         </div>
 
-        <div class="mt-3 grid gap-3 lg:grid-cols-2">
+        <!-- Code on the left and preview on the right in both languages: the editor is left to right. -->
+        <div class="mt-3 grid gap-3 lg:grid-cols-2" dir="ltr">
           <section class="theme-dark-scope h-80 overflow-hidden rounded-xl border border-stone-800 lg:h-[30rem]" [attr.aria-label]="tr('editorAria')">
             <app-code-editor [path]="workspace.active()" [value]="workspace.activeContent()" [paths]="workspace.paths()" (valueChange)="workspace.edit($event.path, $event.value)" (run)="run()" />
           </section>
-          <section class="theme-dark-scope h-80 lg:h-[30rem]" [attr.aria-label]="tr('previewAria')">
+          <section class="theme-dark-scope h-80 lg:h-[30rem]" [attr.dir]="language.dir()" [attr.aria-label]="tr('previewAria')">
             <app-preview-pane />
           </section>
         </div>
@@ -167,6 +169,7 @@ export class TaskPageComponent {
   readonly topicId = input.required<TopicId>();
 
   protected readonly workspace = inject(WorkspaceService);
+  protected readonly language = inject(LanguageService);
   private readonly build = inject(BuildProgressService);
   private readonly progress = inject(ProgressService);
   private readonly toast = inject(ToastService);

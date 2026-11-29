@@ -89,6 +89,18 @@ describe('Arabic interface: account, feedback, quiz, workspace', () => {
     expect(physicalClasses(root)).toEqual([]);
   });
 
+  it('workspace: the editor and its layout stay left to right in Arabic, the file list and preview follow the page', async () => {
+    await useArabic();
+    const fixture = TestBed.createComponent(WorkspacePageComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('main')!.getAttribute('dir')).toBe('ltr');
+    expect(root.querySelector('app-code-editor')!.getAttribute('dir')).toBe('ltr');
+    expect(root.querySelector('nav[aria-label]')!.getAttribute('dir')).toBe('rtl');
+    expect(root.querySelector('app-preview-pane')!.closest('section')!.getAttribute('dir')).toBe('rtl');
+  });
+
   it('save status flips with language', async () => {
     const fixture = TestBed.createComponent(SaveStatusComponent);
     fixture.detectChanges();
