@@ -375,7 +375,7 @@ user = input.required<User>();`;
 
   // Resolver simulation
   private readonly destroyRef = inject(DestroyRef);
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  protected timer: ReturnType<typeof setTimeout> | undefined;
   protected readonly useResolver = signal(true);
   protected readonly url = signal('/home');
   protected readonly waiting = signal(false);
@@ -472,7 +472,7 @@ user = input.required<User>();`;
     { path: 'profile', label: 'Profile', icon: '👤' },
   ];
 
-  private readonly descriptions: Record<string, string> = {
+  protected readonly descriptions: Record<string, string> = {
     dashboard: 'Overview cards and charts for the signed-in user.',
     products: 'A grid of products fetched from the API.',
     login: 'A form asking for email and password.',
