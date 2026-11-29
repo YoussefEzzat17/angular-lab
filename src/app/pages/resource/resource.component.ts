@@ -214,7 +214,7 @@ export class ResourceComponent {
     { fn: 'httpResource()', gives: 'A function that returns a URL', good: 'A plain GET with HttpClient' },
   ];
 
-  protected readonly manualCode = `user = signal<User | undefined>(undefined);
+  protected readonly manualCode: string = `user = signal<User | undefined>(undefined);
 loading = signal(false);
 error = signal<string | undefined>(undefined);
 
@@ -227,7 +227,7 @@ load(id: number) {
   });
 }`;
 
-  protected readonly resourceCode = `userId = signal(1);
+  protected readonly resourceCode: string = `userId = signal(1);
 
 user = resource({
   params: () => this.userId(),
@@ -240,17 +240,17 @@ user = resource({
 @if (user.error()) { <p>Something went wrong.</p> }
 @if (user.hasValue()) { <p>{{ user.value().name }}</p> }`;
 
-  protected readonly abortCode = `loader: ({ params: id, abortSignal }) =>
+  protected readonly abortCode: string = `loader: ({ params: id, abortSignal }) =>
   fetch(\`/api/users/\${id}\`, { signal: abortSignal })   // cancelled for you
     .then((r) => r.json())`;
 
-  protected readonly httpCode = `userId = signal(1);
+  protected readonly httpCode: string = `userId = signal(1);
 
 user = httpResource<User>(() => \`/api/users/\${this.userId()}\`);
 
 // the same signals: user.value(), user.status(), user.error(), user.isLoading(), user.reload()`;
 
-  protected readonly rxCode = `user = rxResource({
+  protected readonly rxCode: string = `user = rxResource({
   params: () => this.userId(),
   stream: ({ params: id }) => this.http.get<User>(\`/api/users/\${id}\`),
 });`;
