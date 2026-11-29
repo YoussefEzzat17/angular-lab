@@ -15,12 +15,12 @@ import { ToastService } from '../services/toast.service';
   imports: [LessonPlayerComponent, LessonSectionDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <app-lesson-player [topicId]="'template-tools'" [section]="'let'">
-      <ng-template appLessonSection="container"><p>Container body</p></ng-template>
-      <ng-template appLessonSection="template"><p>Template body</p></ng-template>
-      <ng-template appLessonSection="let"><p>Template tools body</p></ng-template>
-      <ng-template appLessonSection="outlet"><p>Outlet body</p></ng-template>
+    <app-lesson-player [topicId]="'guards'" [section]="'can-activate'">
+      <ng-template appLessonSection="why"><p>Guards why body</p></ng-template>
+      <ng-template appLessonSection="can-activate"><p>Guards canActivate body</p></ng-template>
+      <ng-template appLessonSection="simulator"><p>Simulator body</p></ng-template>
       <ng-template appLessonSection="try-it"><p>Try-it body</p></ng-template>
+      <ng-template appLessonSection="five-kinds"><p>Five kinds body</p></ng-template>
     </app-lesson-player>
   `,
 })
@@ -49,7 +49,7 @@ describe('Arabic interface: lesson player', () => {
     const header = root.querySelector('header')!;
 
     expect(header.querySelector('nav')!.getAttribute('aria-label')).toBe('مسار التنقل');
-    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('الأساسيات');
+    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('النماذج والتنقل');
     expect(header.querySelectorAll('ol app-icon.rtl\\:-scale-x-100').length).toBe(2);
     expect(header.querySelector('h1')!.textContent).toBeTruthy();
     expect(header.querySelector('h1 bdi')).toBeNull();
@@ -71,7 +71,7 @@ describe('Arabic interface: lesson player', () => {
 
     const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
     expect(body).toBeTruthy();
-    expect(body!.textContent).toContain('Template tools body');
+    expect(body!.textContent).toContain('Guards canActivate body');
   });
 
   it('saving a section shows an Arabic toast', async () => {
