@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 export type Visitor = 'guest' | 'member' | 'admin';
 export type Destination = 'home' | 'members' | 'admin';
@@ -14,13 +14,38 @@ export interface GateResult {
   message: string;
 }
 
-export const VISITORS: { id: Visitor; label: string; blurb: string }[] = [
+export interface GateVisitor {
+  id: Visitor;
+  label: string;
+  blurb: string;
+}
+
+export interface GateDestination {
+  id: Destination;
+  path: string;
+  guard: string;
+}
+
+/** Copy used while the simulator walks the router decisions. English defaults keep unit tests stable. */
+export interface GateMessages {
+  match: (path: string) => string;
+  noGuardStep: string;
+  noGuardReturned: string;
+  pageOpens: string;
+  runs: (guard: string) => string;
+  askLoggedIn: (yes: boolean) => string;
+  askAdmin: (yes: boolean) => string;
+  redirectMessage: string;
+  cancelMessage: string;
+}
+
+export const VISITORS: GateVisitor[] = [
   { id: 'guest', label: 'Guest', blurb: 'not logged in' },
   { id: 'member', label: 'Member', blurb: 'logged in' },
   { id: 'admin', label: 'Admin', blurb: 'logged in, role admin' },
 ];
 
-export const DESTINATIONS: { id: Destination; path: string; guard: string }[] = [
+export const DESTINATIONS: GateDestination[] = [
   { id: 'home', path: '/home', guard: 'no guard' },
   { id: 'members', path: '/members', guard: 'membersGuard' },
   { id: 'admin', path: '/admin', guard: 'adminGuard' },
@@ -39,20 +64,43 @@ export const GUARD_CODE: Record<Destination, string> = {
 };`,
 };
 
+export const EN_GATE_MESSAGES: GateMessages = {
+  match: (path) => `The router matches ${path}`,
+  noGuardStep: 'The route has no guard',
+  noGuardReturned: 'no guard to run',
+  pageOpens: 'The page opens.',
+  runs: (guard) => `The router runs ${guard}()`,
+  askLoggedIn: (yes) => `The guard asks: is the visitor logged in? ${yes ? 'Yes' : 'No'}`,
+  askAdmin: (yes) => `The guard asks: is the role admin? ${yes ? 'Yes' : 'No'}`,
+  redirectMessage: 'The router sends the visitor to /login instead.',
+  cancelMessage:
+    'The navigation is cancelled. The visitor stays on the page they were on and nothing seems to happen.',
+};
+
 /** What the router does when this visitor tries to open this page. Pure, so it is easy to test. */
-export function openGate(visitor: Visitor, destination: Destination): GateResult {
+export function openGate(
+  visitor: Visitor,
+  destination: Destination,
+  messages: GateMessages = EN_GATE_MESSAGES,
+): GateResult {
   const path = DESTINATIONS.find((d) => d.id === destination)!.path;
-  const steps = [`The router matches ${path}`];
+  const steps = [messages.match(path)];
 
   if (destination === 'home') {
-    steps.push('The route has no guard');
-    return { guard: null, steps, returned: 'no guard to run', outcome: 'allow', message: 'The page opens.' };
+    steps.push(messages.noGuardStep);
+    return {
+      guard: null,
+      steps,
+      returned: messages.noGuardReturned,
+      outcome: 'allow',
+      message: messages.pageOpens,
+    };
   }
 
   const guard = destination === 'members' ? 'membersGuard' : 'adminGuard';
-  steps.push(`The router runs ${guard}()`);
+  steps.push(messages.runs(guard));
   const loggedIn = visitor !== 'guest';
-  steps.push(`The guard asks: is the visitor logged in? ${loggedIn ? 'Yes' : 'No'}`);
+  steps.push(messages.askLoggedIn(loggedIn));
 
   if (!loggedIn) {
     return {
@@ -60,25 +108,25 @@ export function openGate(visitor: Visitor, destination: Destination): GateResult
       steps,
       returned: "router.createUrlTree(['/login'])",
       outcome: 'redirect',
-      message: 'The router sends the visitor to /login instead.',
+      message: messages.redirectMessage,
     };
   }
 
   if (destination === 'admin') {
     const isAdmin = visitor === 'admin';
-    steps.push(`The guard asks: is the role admin? ${isAdmin ? 'Yes' : 'No'}`);
+    steps.push(messages.askAdmin(isAdmin));
     if (!isAdmin) {
       return {
         guard,
         steps,
         returned: 'false',
         outcome: 'cancel',
-        message: 'The navigation is cancelled. The visitor stays on the page they were on and nothing seems to happen.',
+        message: messages.cancelMessage,
       };
     }
   }
 
-  return { guard, steps, returned: 'true', outcome: 'allow', message: 'The page opens.' };
+  return { guard, steps, returned: 'true', outcome: 'allow', message: messages.pageOpens };
 }
 
 /** Pick who is visiting and where they are going, and see exactly what the router and the guard do. */
@@ -87,9 +135,9 @@ export function openGate(visitor: Visitor, destination: Destination): GateResult
   selector: 'app-guard-gate-demo',
   standalone: true,
   template: `
-    <p class="mt-3 text-xs font-bold tracking-wider text-stone-500">WHO IS VISITING?</p>
-    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Visitor">
-      @for (v of visitors; track v.id) {
+    <p class="mt-3 text-xs font-bold tracking-wider text-stone-500">{{ whoHeading() }}</p>
+    <div class="mt-2 flex flex-wrap gap-2" role="group" [attr.aria-label]="visitorAria()">
+      @for (v of visitors(); track v.id) {
         <button
           type="button"
           [attr.data-testid]="'visitor-' + v.id"
@@ -104,9 +152,9 @@ export function openGate(visitor: Visitor, destination: Destination): GateResult
       }
     </div>
 
-    <p class="mt-4 text-xs font-bold tracking-wider text-stone-500">WHERE ARE THEY GOING?</p>
-    <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Destination">
-      @for (d of destinations; track d.id) {
+    <p class="mt-4 text-xs font-bold tracking-wider text-stone-500">{{ whereHeading() }}</p>
+    <div class="mt-2 flex flex-wrap gap-2" role="group" [attr.aria-label]="destinationAria()">
+      @for (d of destinations(); track d.id) {
         <button
           type="button"
           [attr.data-testid]="'dest-' + d.id"
@@ -115,8 +163,8 @@ export function openGate(visitor: Visitor, destination: Destination): GateResult
           class="min-h-11 rounded-xl border px-4 text-start text-sm transition"
           [class]="destination() === d.id ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
         >
-          <span class="block font-mono font-semibold">{{ d.path }}</span>
-          <span class="block text-xs text-stone-400">{{ d.guard }}</span>
+          <span class="block font-mono font-semibold" dir="ltr">{{ d.path }}</span>
+          <span class="block text-xs text-stone-400" dir="ltr">{{ d.guard }}</span>
         </button>
       }
     </div>
@@ -130,12 +178,12 @@ export function openGate(visitor: Visitor, destination: Destination): GateResult
       }
     </ol>
 
-    <p class="mt-4 text-xs font-bold tracking-wider text-stone-500">THE GUARD THAT RAN</p>
-    <pre class="mt-2 overflow-x-auto rounded-xl bg-stone-950 p-4 text-xs text-gold-200">{{ code() }}</pre>
+    <p class="mt-4 text-xs font-bold tracking-wider text-stone-500">{{ ranHeading() }}</p>
+    <pre class="mt-2 overflow-x-auto rounded-xl bg-stone-950 p-4 text-xs text-gold-200" dir="ltr">{{ code() }}</pre>
 
     <div class="mt-4 rounded-xl p-4 text-sm" [class]="outcomeClass()" role="status" aria-live="polite">
       <p class="font-semibold">
-        Returned: <code data-testid="gate-returned">{{ result().returned }}</code>
+        {{ returnedPrefix() }} <code data-testid="gate-returned" dir="ltr">{{ result().returned }}</code>
       </p>
       <p class="mt-1 font-bold" data-testid="gate-outcome">{{ outcomeLabel() }}</p>
       <p class="mt-1" data-testid="gate-message">{{ result().message }}</p>
@@ -143,22 +191,34 @@ export function openGate(visitor: Visitor, destination: Destination): GateResult
   `,
 })
 export class GuardGateDemoComponent {
-  readonly visitors = VISITORS;
-  readonly destinations = DESTINATIONS;
+  readonly visitors = input(VISITORS);
+  readonly destinations = input(DESTINATIONS);
+  readonly messages = input(EN_GATE_MESSAGES);
+
+  readonly whoHeading = input('WHO IS VISITING?');
+  readonly whereHeading = input('WHERE ARE THEY GOING?');
+  readonly ranHeading = input('THE GUARD THAT RAN');
+  readonly visitorAria = input('Visitor');
+  readonly destinationAria = input('Destination');
+  readonly returnedPrefix = input('Returned:');
+  readonly allowLabel = input('✓ Allowed');
+  readonly redirectLabel = input('↪ Redirected');
+  readonly cancelLabel = input('✕ Cancelled');
+
   readonly visitor = signal<Visitor>('guest');
   readonly destination = signal<Destination>('members');
 
-  protected readonly result = computed(() => openGate(this.visitor(), this.destination()));
+  protected readonly result = computed(() => openGate(this.visitor(), this.destination(), this.messages()));
   protected readonly code = computed(() => GUARD_CODE[this.destination()]);
 
   protected outcomeLabel(): string {
     switch (this.result().outcome) {
       case 'allow':
-        return '✓ Allowed';
+        return this.allowLabel();
       case 'redirect':
-        return '↪ Redirected';
+        return this.redirectLabel();
       default:
-        return '✕ Cancelled';
+        return this.cancelLabel();
     }
   }
 
