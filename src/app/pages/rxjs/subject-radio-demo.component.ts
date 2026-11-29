@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { BehaviorSubject, ReplaySubject, Subject, Subscription } from 'rxjs';
 
 export type StationKind = 'subject' | 'behavior' | 'replay';
@@ -50,7 +50,7 @@ const STATIONS: StationOption[] = [
               : 'border-stone-700 text-stone-300 hover:bg-stone-800'
           "
         >
-          {{ option.label }}
+          <code dir="ltr">{{ option.label }}</code>
         </button>
       }
     </div>
@@ -161,10 +161,15 @@ export class SubjectRadioDemoComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.unsubscribeAll());
+    afterNextRender(() => {
+      if (!this.primed) {
+        this.note.set(this.initialNote());
+        this.primed = true;
+      }
+    });
   }
 
   currentBlurb(): string {
-    this.ensureInitialNote();
     return this.blurbs()[this.kind()] ?? STATIONS.find((s) => s.id === this.kind())?.blurb ?? '';
   }
 
@@ -206,13 +211,6 @@ export class SubjectRadioDemoComponent {
         ? this.fill(this.reachedNote(), { song: String(song), names: listening.join(', ') })
         : this.fill(this.nobodyNote(), { song: String(song) }),
     );
-  }
-
-  private ensureInitialNote(): void {
-    if (!this.primed) {
-      this.note.set(this.initialNote());
-      this.primed = true;
-    }
   }
 
   private tuneIn(id: string): void {

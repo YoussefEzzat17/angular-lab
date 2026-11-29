@@ -27,7 +27,7 @@ export const OPERATORS: OperatorOption[] = [
   { id: 'filter', label: 'filter', code: 'filter(v => v % 2 === 0)', blurb: 'Lets only the matching values through and silently drops the rest.' },
   { id: 'debounce', label: 'debounceTime(3)', code: 'debounceTime(3)', blurb: 'Waits until 3 frames pass with no new value, then emits the last one. This is the search box operator.' },
   { id: 'take', label: 'take(2)', code: 'take(2)', blurb: 'Takes the first 2 values and then completes, which also unsubscribes from the source.' },
-  { id: 'scan', label: 'scan (running sum)', code: 'scan((sum, v) => sum + v, 0)', blurb: 'Like reduce, but it emits the running total after every value.' },
+  { id: 'scan', label: 'scan', code: 'scan((sum, v) => sum + v, 0)', blurb: 'Like reduce, but it emits the running total after every value.' },
 ];
 
 export const INPUTS: { id: string; label: string; marble: string }[] = [
@@ -99,7 +99,7 @@ export function runOperator(inputMarble: string, id: OperatorId): Timeline {
           class="min-h-11 rounded-xl border px-4 font-mono text-sm"
           [class]="operator() === op.id ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
         >
-          {{ op.label }}
+          <code dir="ltr">{{ op.label }}</code>
         </button>
       }
     </div>

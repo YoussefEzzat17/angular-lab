@@ -15,13 +15,12 @@ import { ToastService } from '../services/toast.service';
   imports: [LessonPlayerComponent, LessonSectionDirective],
   changeDetection: ChangeDetectionStrategy.Default,
   template: `
-    <app-lesson-player [topicId]="'rxjs'" [section]="'operators'">
-      <ng-template appLessonSection="observables"><p>RxJS observables body</p></ng-template>
-      <ng-template appLessonSection="operators"><p>RxJS operators body</p></ng-template>
-      <ng-template appLessonSection="async-pipe"><p>Async pipe body</p></ng-template>
-      <ng-template appLessonSection="subjects"><p>Subjects body</p></ng-template>
-      <ng-template appLessonSection="memory-leaks"><p>Memory leaks body</p></ng-template>
-      <ng-template appLessonSection="try-it"><p>Try-it body</p></ng-template>
+    <app-lesson-player [topicId]="'di'" [section]="'service'">
+      <ng-template appLessonSection="basics"><p>DI basics body</p></ng-template>
+      <ng-template appLessonSection="service"><p>DI service body</p></ng-template>
+      <ng-template appLessonSection="scope"><p>DI scope body</p></ng-template>
+      <ng-template appLessonSection="providers"><p>DI providers body</p></ng-template>
+      <ng-template appLessonSection="lazy"><p>DI lazy body</p></ng-template>
     </app-lesson-player>
   `,
 })
@@ -50,7 +49,7 @@ describe('Arabic interface: lesson player', () => {
     const header = root.querySelector('header')!;
 
     expect(header.querySelector('nav')!.getAttribute('aria-label')).toBe('مسار التنقل');
-    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('التفاعلية');
+    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('الخدمات والبيانات');
     expect(header.querySelectorAll('ol app-icon.rtl\\:-scale-x-100').length).toBe(2);
     expect(header.querySelector('h1')!.textContent).toBeTruthy();
     expect(header.querySelector('h1 bdi')).toBeNull();
@@ -72,7 +71,7 @@ describe('Arabic interface: lesson player', () => {
 
     const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
     expect(body).toBeTruthy();
-    expect(body!.textContent).toContain('RxJS operators body');
+    expect(body!.textContent).toContain('DI service body');
   });
 
   it('saving a section shows an Arabic toast', async () => {

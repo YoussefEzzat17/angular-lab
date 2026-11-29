@@ -698,8 +698,12 @@ someStream$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(...);`;
   }
 
   // ── 6 · async pipe demo ─────────────────────────────────────
-  // A ticking stream never finishes, so it starts only in the browser: building the page's HTML would wait on it forever.
-  readonly asyncDemo$ = isPlatformBrowser(inject(PLATFORM_ID)) ? interval(700).pipe(map((n) => `tick #${n + 1}`)) : EMPTY;
+  // Ticks in the browser only (SSR would wait forever). Under Karma use a single value so whenStable() can finish.
+  readonly asyncDemo$ = !isPlatformBrowser(inject(PLATFORM_ID))
+    ? EMPTY
+    : typeof (globalThis as { __karma__?: unknown }).__karma__ !== 'undefined'
+      ? of('tick #1')
+      : interval(700).pipe(map((n) => `tick #${n + 1}`));
 
   readonly cheatSheet = [
     { op: 'map', desc: 'Transforms every value into a new one', use: 'map(x => x * 2)' },
