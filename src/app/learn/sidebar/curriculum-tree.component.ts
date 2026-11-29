@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TOPICS } from '../../core/data/topics';
 import { LearningFacade } from '../../core/services/learning.facade';
@@ -10,7 +10,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
 import { TOPIC_STATUS_LABELS, TopicStatusIconComponent } from './topic-status-icon.component';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
-import { LanguageService } from '../../core/i18n/language.service';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import type { TopicId } from '../../core/models/learning.models';
 
@@ -18,7 +18,7 @@ import type { TopicId } from '../../core/models/learning.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-curriculum-tree',
   standalone: true,
-  imports: [RouterLink, IconComponent, TopicStatusIconComponent, TranslatePipe, DataTextPipe],
+  imports: [RouterLink, IconComponent, TopicStatusIconComponent, TranslatePipe, DataTextPipe, TopicTextPipe],
   template: `
     <!-- relative: keeps the absolutely positioned sr-only labels inside the scrolling list. -->
     <nav [attr.aria-label]="'sidebar.curriculum' | t" class="relative flex-1 overflow-y-auto px-2 py-3">
@@ -50,12 +50,12 @@ import type { TopicId } from '../../core/models/learning.models';
                     <a
                       [routerLink]="['/learn', topic.id]"
                       [attr.aria-current]="isCurrentTopic(topic.id) ? (isTopicOverview(topic.id) ? 'page' : 'true') : null"
-                      [attr.title]="topic.title"
+                      [attr.title]="topic.title | topicText: topic.id"
                       class="flex min-h-11 items-center gap-2.5 rounded-xl pe-2.5 ps-2 text-sm transition"
                       [class]="isCurrentTopic(topic.id) ? 'bg-gold-500/10 text-gold-300' : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'"
                     >
                       <app-topic-status-icon [status]="topic.status" [fraction]="sectionFraction(topic.id)" />
-                      <span class="min-w-0 flex-1 truncate font-medium"><bdi [attr.lang]="englishOnly()">{{ topic.title }}</bdi></span>
+                      <span class="min-w-0 flex-1 truncate font-medium">{{ topic.title | topicText: topic.id }}</span>
                       <span class="sr-only">, {{ statusLabels[topic.status] | data: 'status' : topic.status }}</span>
                     </a>
 
@@ -68,7 +68,7 @@ import type { TopicId } from '../../core/models/learning.models';
                             <a
                               [routerLink]="['/learn', topic.id, sec.id]"
                               [attr.aria-current]="isCurrentSection(topic.id, sec.id) ? 'page' : null"
-                              [attr.title]="sec.title"
+                              [attr.title]="sec.title | topicText: topic.id : sec.id"
                               class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-[13px] transition"
                               [class]="isCurrentSection(topic.id, sec.id) ? 'bg-gold-500/15 font-semibold text-gold-300' : 'text-stone-300 hover:bg-stone-800 hover:text-stone-100'"
                             >
@@ -79,7 +79,7 @@ import type { TopicId } from '../../core/models/learning.models';
                                   <span class="h-1.5 w-1.5 rounded-full" [class]="isCurrentSection(topic.id, sec.id) ? 'bg-gold-400' : 'bg-stone-600'"></span>
                                 </span>
                               }
-                              <span class="min-w-0 flex-1 truncate"><bdi [attr.lang]="englishOnly()">{{ sec.title }}</bdi></span>
+                              <span class="min-w-0 flex-1 truncate">{{ sec.title | topicText: topic.id : sec.id }}</span>
                               @if (progress.isSectionDone(topic.id, sec.id)) {
                                 <span class="sr-only">{{ 'common.doneSuffix' | t }}</span>
                               }
@@ -154,8 +154,6 @@ export class CurriculumTreeComponent {
 
   protected readonly groupIcons = GROUP_ICONS;
   protected readonly statusLabels = TOPIC_STATUS_LABELS;
-  private readonly language = inject(LanguageService);
-  protected readonly englishOnly = computed(() => (this.language.lang() === 'ar' ? 'en' : null));
 
   constructor() {
     // Open the group of the topic being studied whenever the learner arrives in it (other groups keep their state).

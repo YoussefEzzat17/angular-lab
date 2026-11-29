@@ -15,6 +15,7 @@ import { SECTION_KIND_ICONS, SECTION_KIND_LABELS } from '../../shared/learning-i
 import { IN_LESSON_PLAYER } from '../../shared/lesson-context';
 import { LanguageService } from '../../core/i18n/language.service';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { translator } from '../../core/i18n/translator';
 import { lessonEn } from './lesson.en';
 import { LessonSectionDirective } from './lesson-section.directive';
@@ -29,7 +30,7 @@ export const SECTION_END_SETTLE_MS = 600;
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-player',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent, FeedbackPromptComponent, DataTextPipe],
+  imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent, FeedbackPromptComponent, DataTextPipe, TopicTextPipe],
   template: `
     <div class="flex min-h-[calc(100dvh-4rem)] flex-col">
       <!-- Lesson header: where you are, what this section is, and every step of the topic -->
@@ -40,18 +41,22 @@ export const SECTION_END_SETTLE_MS = 600;
               <li>{{ groupTitle() | data: 'groups' : t.group }}</li>
               <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600 rtl:-scale-x-100" /></li>
               <li>
-                <a [routerLink]="['/learn', t.id]" class="rounded font-medium text-stone-300 underline-offset-4 hover:text-gold-300 hover:underline"><bdi [attr.lang]="language.englishOnly()">{{ t.title }}</bdi></a>
+                <a [routerLink]="['/learn', t.id]" class="rounded font-medium text-stone-300 underline-offset-4 hover:text-gold-300 hover:underline">{{ t.title | topicText: t.id }}</a>
               </li>
               <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600 rtl:-scale-x-100" /></li>
-              <li aria-current="page" class="text-stone-200"><bdi [attr.lang]="language.englishOnly()">{{ currentSection()?.title }}</bdi></li>
+              @if (currentSection(); as cur) {
+                <li aria-current="page" class="text-stone-200">{{ cur.title | topicText: t.id : cur.id }}</li>
+              }
             </ol>
           </nav>
 
           <div class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
-              <h1 #heading tabindex="-1" class="text-2xl font-bold text-stone-100 [text-wrap:balance] focus:outline-none sm:text-3xl"><bdi [attr.lang]="language.englishOnly()">
-                {{ currentSection()?.title }}
-              </bdi></h1>
+              @if (currentSection(); as cur) {
+                <h1 #heading tabindex="-1" class="text-2xl font-bold text-stone-100 [text-wrap:balance] focus:outline-none sm:text-3xl">
+                  {{ cur.title | topicText: t.id : cur.id }}
+                </h1>
+              }
   
               <p class="mt-2 text-sm text-stone-500" data-testid="section-meta">
                 {{ tr('player.sectionOf', { number: currentIndex() + 1, count: t.sections.length }) }}
@@ -101,9 +106,8 @@ export const SECTION_END_SETTLE_MS = 600;
                     } @else {
                       <app-icon [name]="kindIcons[t.sections[i].kind]" class="h-4 w-4 opacity-70" />
                     }
-                    <bdi [attr.lang]="language.englishOnly()">
-                    {{ s.title }}
-                    </bdi><span class="sr-only">({{ kindLabels[t.sections[i].kind] | data: 'sectionKinds' : t.sections[i].kind }}{{ s.done ? tr('player.doneSuffix') : '' }})</span>
+                    {{ s.title | topicText: t.id : s.id }}
+                    <span class="sr-only">({{ kindLabels[t.sections[i].kind] | data: 'sectionKinds' : t.sections[i].kind }}{{ s.done ? tr('player.doneSuffix') : '' }})</span>
                   </a>
                 </li>
               }
@@ -185,6 +189,7 @@ export const SECTION_END_SETTLE_MS = 600;
 
       <!-- Sticky bottom nav -->
       <app-section-nav-bar
+        [topicId]="topicId()"
         [sections]="navItems()"
         [currentSectionId]="activeSectionId()"
         (go)="navigateTo($event)"

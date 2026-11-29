@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { translator } from '../../core/i18n/translator';
 import { IconComponent } from '../../shared/icon.component';
 import { ProgressRingComponent } from '../../shared/progress-ring.component';
@@ -11,7 +12,7 @@ import { quizEn } from './quiz.en';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-quiz-result',
   standalone: true,
-  imports: [RouterLink, ProgressRingComponent, IconComponent],
+  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicTextPipe],
   template: `
     <div>
       <!-- Score card -->
@@ -57,7 +58,7 @@ import { quizEn } from './quiz.en';
               <a [routerLink]="['/learn', topicId(), sec.id]"
                  class="card interactive-card flex min-h-12 items-center gap-3 px-4 py-3 text-sm">
                 <app-icon name="chevron-right" class="h-4 w-4 shrink-0 text-gold-400 rtl:-scale-x-100" />
-                <span class="font-semibold text-stone-200"><bdi lang="en">{{ sec.title }}</bdi></span>
+                <span class="font-semibold text-stone-200">{{ sec.title | topicText: topicId() : sec.id }}</span>
               </a>
             }
           </div>

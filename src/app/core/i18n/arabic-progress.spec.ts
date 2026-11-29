@@ -39,7 +39,7 @@ describe('Arabic interface: progress pages', () => {
     expect(text).toContain('افتح رحلتك');
     expect(text).toContain('الدروس حسب المجموعة');
     expect(text).toContain('الأساسيات');
-    expect(root.querySelector('bdi[lang="en"]')!.textContent).toContain(TOPICS[0].title);
+    expect(text).toContain('البداية');
     expect(Array.from(root.querySelectorAll('[class]')).some((el) => el.className.includes('border-s'))).toBeTrue();
     root.querySelectorAll('app-icon[name="chevron-right"]').forEach((el) => expect(el.classList).toContain('rtl:-scale-x-100'));
     expect(RAW_KEY.test(text)).withContext(text).toBeFalse();
@@ -86,11 +86,11 @@ describe('Arabic interface: progress pages', () => {
     expect(text).toContain('أكملت قسمًا في');
     expect(text).toContain('اليوم');
     expect(text).toContain('الكل');
-    expect(root.querySelector('bdi[lang="en"]')!.textContent).toContain(TOPICS[0].title);
+    expect(text).toContain('البداية');
     expect(physicalClasses(root)).toEqual([]);
   });
 
-  it('bookmarks: Arabic empty state; listed titles stay English', async () => {
+  it('bookmarks: Arabic empty state and Arabic topic/section titles', async () => {
     await useArabic();
     const empty = render(BookmarksComponent);
     expect(empty.querySelector('h1')!.textContent).toBe('الأقسام المحفوظة');
@@ -98,7 +98,8 @@ describe('Arabic interface: progress pages', () => {
 
     TestBed.inject(BookmarkService).toggle(TOPICS[0].id, TOPICS[0].sections[0].id);
     const root = render(BookmarksComponent);
-    expect(root.querySelector('bdi[lang="en"]')!.textContent).toContain(TOPICS[0].title);
+    expect(visibleText(root)).toContain('البداية');
+    expect(visibleText(root)).toContain('ما هو Angular؟');
     expect(physicalClasses(root)).toEqual([]);
     expect(RAW_KEY.test(visibleText(root))).toBeFalse();
   });

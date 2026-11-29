@@ -1,6 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, isDevMode, signal } from '@angular/core';
 
+import type { TopicId } from '../models/learning.models';
 import { readStored, writeStored } from '../services/safe-storage';
 import { en, type CoreKey } from './en';
 import type { ArabicBundle, ArabicData, Area, Dict, Plural, TranslationParams } from './types';
@@ -28,7 +29,7 @@ export class LanguageService {
 
   readonly lang = signal<Lang>('en');
   readonly dir = computed(() => (this.lang() === 'ar' ? 'rtl' : 'ltr'));
-  /** `lang` for text that stays English (titles until stage 3, lesson bodies): `'en'` in Arabic, nothing in English. */
+  /** `lang` for text that stays English (lesson bodies, badges, quiz prompts): `'en'` in Arabic, nothing in English. */
   readonly englishOnly = computed(() => (this.lang() === 'ar' ? 'en' : null));
 
   /** Applies a saved Arabic choice. Called after the first render, so hydration finds the same English DOM the server wrote. */
@@ -59,9 +60,24 @@ export class LanguageService {
     return this.translate('core', en, key, params);
   }
 
-  /** A text whose English lives in the data, e.g. `data('groups', group.id, group.title)`. */
-  data<K extends keyof ArabicData>(kind: K, id: keyof ArabicData[K], english: string): string {
+  /** A text whose English lives in the data, e.g. `data('groups', group.id, group.title)`. Topic titles use `topicTitle` / `sectionTitle`. */
+  data<K extends Exclude<keyof ArabicData, 'topics'>>(kind: K, id: keyof ArabicData[K], english: string): string {
     return (this.lang() === 'ar' && (this.arabic()?.data[kind][id] as string | undefined)) || english;
+  }
+
+  /** Topic title from `topics.ts`, or its Arabic by id. */
+  topicTitle(id: TopicId, english: string): string {
+    return (this.lang() === 'ar' && this.arabic()?.data.topics[id]?.title) || english;
+  }
+
+  /** Topic description from `topics.ts`, or its Arabic by id. */
+  topicDescription(id: TopicId, english: string): string {
+    return (this.lang() === 'ar' && this.arabic()?.data.topics[id]?.description) || english;
+  }
+
+  /** Section title from `topics.ts`, or its Arabic by topic + section id. */
+  sectionTitle(topicId: TopicId, sectionId: string, english: string): string {
+    return (this.lang() === 'ar' && this.arabic()?.data.topics[topicId]?.sections[sectionId]) || english;
   }
 
   /** Falls back to English when Arabic lacks the key, and never shows the key itself. */

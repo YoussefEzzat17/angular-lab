@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnDestroy, signal } from '@
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { TOPICS } from '../../core/data/topics';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { translator } from '../../core/i18n/translator';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -14,7 +15,7 @@ const COOLDOWN_SECONDS = 10;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [IconComponent, PageHeaderComponent, ReactiveFormsModule],
+  imports: [IconComponent, PageHeaderComponent, ReactiveFormsModule, TopicTextPipe],
   styles: `
     .field {
       width: 100%;
@@ -82,7 +83,7 @@ const COOLDOWN_SECONDS = 10;
               <select id="topic" formControlName="topic" class="field">
                 <option value="General">{{ tr('topicGeneral') }}</option>
                 @for (topic of topics; track topic.path) {
-                  <option [value]="topic.title">{{ topic.title }}</option>
+                  <option [value]="topic.title">{{ topic.title | topicText: topic.id }}</option>
                 }
               </select>
               <app-icon name="chevron-down" class="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />

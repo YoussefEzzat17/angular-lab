@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { GROUPED_TOPICS, LEVEL_LABEL, TOPIC_GROUPS, TOPICS, topicMinutes } from '../../core/data/topics';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { LanguageService } from '../../core/i18n/language.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { translator } from '../../core/i18n/translator';
@@ -16,7 +17,7 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe],
+  imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe],
   template: `
     <!-- ── Hero ───────────────────────────────────────────────────────── -->
     <section class="border-b border-stone-800 bg-stone-950">
@@ -120,7 +121,7 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
                     <span class="text-2xl">{{ topic.icon }}</span>
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center justify-between gap-2">
-                        <p class="font-semibold text-stone-100"><bdi [attr.lang]="language.englishOnly()">{{ topic.title }}</bdi></p>
+                        <p class="font-semibold text-stone-100">{{ topic.title | topicText: topic.id }}</p>
                         @if (progress.isCompleted(topic.path)) {
                           <app-icon name="check" class="h-4 w-4 shrink-0 text-emerald-400" />
                           <span class="sr-only">{{ tr('curriculum.completed') }}</span>
@@ -128,7 +129,7 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
                           <span class="inline-block text-gold-400 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100">→</span>
                         }
                       </div>
-                      <p class="mt-0.5 text-xs text-stone-500 line-clamp-3"><bdi [attr.lang]="language.englishOnly()">{{ topic.description }}</bdi></p>
+                      <p class="mt-0.5 text-xs text-stone-500 line-clamp-3">{{ topic.description | topicText: topic.id : 'description' }}</p>
                       <p class="mt-1 text-[11px] font-semibold text-stone-500">{{ levelLabel[topic.level] | data: 'levels' : topic.level }} · {{ 'common.minutes' | t: { count: minutes(topic) } }}</p>
                     </div>
                     </div>

@@ -1,4 +1,5 @@
 import type { en } from './en';
+import { arTopics } from './ar-topics';
 import type { ArabicData, Translations } from './types';
 
 export const ar: Translations<typeof en> = {
@@ -49,6 +50,7 @@ export const ar: Translations<typeof en> = {
   search: {
     placeholder: 'ابحث في الدروس… (مثل signals أو forms أو interceptor)',
     empty: 'لا شيء يطابق «{{query}}». جرّب اسم درس أو كلمة من الشرح، مثل signals أو routing.',
+    sectionOf: '{{topic}} · قسم',
   },
   toast: {
     dismiss: 'أغلق الإشعار',
@@ -97,6 +99,7 @@ export const ar: Translations<typeof en> = {
 
 /** Arabic for texts whose English stays in the data, keyed by id (see `ArabicData`). */
 export const arData: ArabicData = {
+  topics: arTopics,
   status: {
     completed: 'مكتمل',
     'in-progress': 'قيد التعلم',

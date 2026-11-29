@@ -72,7 +72,7 @@ describe('Arabic interface: the shell', () => {
     expectClean(el);
   });
 
-  it('search palette: Arabic placeholder and empty state, input follows what is typed, English titles isolated', async () => {
+  it('search palette: Arabic placeholder and empty state, input follows what is typed, Arabic titles shown', async () => {
     const fixture = TestBed.createComponent(SearchPaletteComponent);
     TestBed.inject(SearchPaletteService).toggle();
     fixture.detectChanges();
@@ -85,7 +85,8 @@ describe('Arabic interface: the shell', () => {
     const input = el.querySelector('input')!;
     expect(input.placeholder).toContain('ابحث في الدروس');
     expect(input.getAttribute('dir')).toBe('auto');
-    expect(el.querySelector('button bdi')!.getAttribute('lang')).toBe('en');
+    expect(el.querySelector('button bdi')).toBeNull();
+    expect(visibleText(el)).toContain('البداية');
     expect(RAW_KEY.test(visibleText(el))).toBeFalse();
     expect(physicalClasses(el)).toEqual([]);
     expect(auditAccessibility(el).length).toBe(englishFindings);

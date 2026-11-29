@@ -287,6 +287,20 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | Take the quiz / Back to the lesson | ابدأ الاختبار / ارجع إلى الدرس | no |
 | File paths, task titles, check labels, console output | — | yes (`lang="en"`) |
 
+## Topic and section titles (Stage 3)
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Getting Started | البداية | no |
+| Component Essentials | أساسيات الـ Component | component yes |
+| Data Binding | الـ Data Binding | yes in title |
+| Signals / RxJS / HttpClient / … | الـ Signals / RxJS / … | API names yes |
+| Try It | جرّب بنفسك | no |
+| Practice | تمرين | no |
+| Topic descriptions | Short MSA; Angular terms kept | per glossary |
+| Section titles | Translated; code tokens stay English | ng-content, @defer, etc. yes |
+| Search | Matches English and Arabic | display follows active language |
+
 ## Shared toasts
 
 | Term | Arabic | Keep in English |

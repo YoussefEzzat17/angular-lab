@@ -4,6 +4,7 @@ import { LEVEL_LABEL, TOPICS, TOPIC_GROUPS } from '../../core/data/topics';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { lessonEn } from './lesson.en';
 import { ProgressService } from '../../core/services/progress.service';
@@ -17,7 +18,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe],
+  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe],
   template: `
     @if (topic(); as t) {
       <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -26,14 +27,14 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
           <ol class="flex flex-wrap items-center gap-x-1.5 text-sm text-stone-400">
             <li class="flex items-center gap-1.5"><app-icon [name]="groupIcon()" class="h-4 w-4 text-gold-400" />{{ groupTitle() | data: 'groups' : t.group }}</li>
             <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600 rtl:-scale-x-100" /></li>
-            <li aria-current="page" class="text-stone-200"><bdi [attr.lang]="englishOnly()">{{ t.title }}</bdi></li>
+            <li aria-current="page" class="text-stone-200">{{ t.title | topicText: t.id }}</li>
           </ol>
         </nav>
         <div class="theme-dark-scope mt-4 grid h-44 place-items-center overflow-hidden rounded-2xl border border-gold-400/30 bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 shadow-featured sm:h-48" aria-hidden="true">
           <app-topic-illustration [name]="illustration()" class="block w-full max-w-[15rem] py-2" />
         </div>
-        <h1 class="mt-5 text-3xl font-bold text-stone-100 [text-wrap:balance] sm:text-4xl"><bdi [attr.lang]="englishOnly()">{{ t.title }}</bdi></h1>
-        <p class="mt-2 max-w-[60ch] text-stone-400"><bdi [attr.lang]="englishOnly()">{{ t.description }}</bdi></p>
+        <h1 class="mt-5 text-3xl font-bold text-stone-100 [text-wrap:balance] sm:text-4xl">{{ t.title | topicText: t.id }}</h1>
+        <p class="mt-2 max-w-[60ch] text-stone-400">{{ t.description | topicText: t.id : 'description' }}</p>
         <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-stone-400">
           <span class="rounded-full border border-stone-700 px-3 py-1 text-xs font-semibold text-stone-300" data-testid="topic-level">{{ levelLabel[t.level] | data: 'levels' : t.level }}</span>
           <span>{{ tr('overview.meta', { minutes: totalMinutes(), count: t.sections.length }) }}</span>
@@ -52,7 +53,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
                      class="inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm transition hover:bg-stone-800"
                      [class]="pre.done ? 'border-emerald-500/40 text-emerald-300' : 'border-stone-700 text-stone-300'">
                     <app-topic-status-icon [status]="pre.status" [fraction]="pre.fraction" />
-                    <bdi [attr.lang]="englishOnly()"> {{ pre.topic.title }}</bdi><span class="sr-only">{{ tr(pre.done ? 'overview.finished' : 'overview.notFinished') }}</span>
+                    {{ pre.topic.title | topicText: pre.topic.id }}<span class="sr-only">{{ tr(pre.done ? 'overview.finished' : 'overview.notFinished') }}</span>
                   </a>
                 </li>
               }
@@ -68,7 +69,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
             <p class="mt-0.5 text-sm text-stone-400">{{ tr(doneSections() === 0 ? 'overview.firstHint' : 'overview.nextHint') }}</p>
           </div>
           <a [routerLink]="startPath()" class="btn-primary w-full sm:w-auto">
-            {{ tr(doneSections() === 0 ? 'overview.start' : 'overview.continue') }}<span class="sr-only">{{ tr('overview.startSr', { title: t.title }) }}</span>
+            {{ tr(doneSections() === 0 ? 'overview.start' : 'overview.continue') }}<span class="sr-only">{{ tr('overview.startSr', { title: (t.title | topicText: t.id) }) }}</span>
             <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" />
           </a>
         </div>
@@ -103,7 +104,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
                   }
                 </span>
                 <span class="min-w-0 flex-1">
-                  <span class="block font-semibold text-stone-100"><bdi [attr.lang]="englishOnly()">{{ sec.title }}</bdi></span>
+                  <span class="block font-semibold text-stone-100">{{ sec.title | topicText: t.id : sec.id }}</span>
                   <span class="mt-0.5 flex items-center gap-1.5 text-xs text-stone-500">
                     <app-icon [name]="kindIcons[sec.kind]" class="h-3.5 w-3.5" />{{ kindLabels[sec.kind] | data: 'sectionKinds' : sec.kind }} · {{ 'common.minutes' | t: { count: sec.minutes } }}
                   </span>

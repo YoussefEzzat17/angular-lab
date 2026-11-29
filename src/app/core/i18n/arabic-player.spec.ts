@@ -50,11 +50,12 @@ describe('Arabic interface: lesson player', () => {
     expect(header.querySelector('nav')!.getAttribute('aria-label')).toBe('مسار التنقل');
     expect(header.querySelector('ol li')!.textContent!.trim()).toBe('الأساسيات');
     expect(header.querySelectorAll('ol app-icon.rtl\\:-scale-x-100').length).toBe(2);
-    expect(header.querySelector('h1 bdi')!.getAttribute('lang')).toBe('en');
+    expect(header.querySelector('h1')!.textContent).toBeTruthy();
+    expect(header.querySelector('h1 bdi')).toBeNull();
     expect(header.querySelector('[data-testid="section-meta"]')!.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/^القسم .+ من .+ · شرح|^القسم .+ من .+ · جرّب بنفسك|^القسم .+ من .+ · مرجع/);
     expect(header.querySelector('button[aria-pressed]')!.getAttribute('aria-label')).toBe('احفظ هذا القسم لوقت لاحق');
     expect(header.querySelectorAll('nav')[1].getAttribute('aria-label')).toBe('أقسام الدرس');
-    expect(header.querySelector('[data-section-tab] bdi')!.getAttribute('lang')).toBe('en');
+    expect(header.querySelector('[data-section-tab] bdi')).toBeNull();
     expect(header.querySelector('[data-testid="quiz-tab-locked"]')!.getAttribute('title')).toContain('لتفتح الاختبار');
 
     expect(RAW_KEY.test(visibleText(root))).withContext(visibleText(root)).toBeFalse();

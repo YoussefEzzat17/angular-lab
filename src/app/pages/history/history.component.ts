@@ -70,7 +70,7 @@ import { progressEn } from '../progress.en';
             >
               <option value="all">{{ tr('history.allTopics') }}</option>
               @for (t of topics; track t.id) {
-                <option [value]="t.id">{{ t.title }}</option>
+                <option [value]="t.id">{{ topicOf(t.id) }}</option>
               }
             </select>
           </label>
@@ -92,9 +92,9 @@ import { progressEn } from '../progress.en';
                 >
                   <span class="text-lg" aria-hidden="true">{{ iconOf(entry.kind) }}</span>
                   <span class="min-w-0 flex-1 text-stone-300">
-                    {{ labelOf(entry.kind) }}<span class="font-semibold text-stone-100"><bdi [attr.lang]="language.englishOnly()">{{ topicOf(entry.topicId) }}</bdi></span>
+                    {{ labelOf(entry.kind) }}<span class="font-semibold text-stone-100">{{ topicOf(entry.topicId) }}</span>
                     @if (sectionOf(entry.topicId, entry.sectionId); as section) {
-                      <span class="text-stone-500"> · <bdi [attr.lang]="language.englishOnly()">{{ section }}</bdi></span>
+                      <span class="text-stone-500"> · {{ section }}</span>
                     }
                     @if (scoreOf(entry); as score) {
                       <span class="text-stone-500"> · <bdi dir="ltr">{{ score }}</bdi></span>
@@ -162,10 +162,17 @@ export class HistoryComponent {
   readonly nextBatch = computed(() => Math.min(HISTORY_PAGE_SIZE, this.remaining()));
 
   readonly iconOf = activityIcon;
-  readonly topicOf = topicTitleOf;
-  readonly sectionOf = sectionTitleOf;
   readonly scoreOf = scoreText;
   readonly linkOf = activityLink;
+
+  topicOf(topicId: TopicId): string {
+    return this.language.topicTitle(topicId, topicTitleOf(topicId));
+  }
+
+  sectionOf(topicId: TopicId, sectionId: string | undefined): string | undefined {
+    const english = sectionTitleOf(topicId, sectionId);
+    return english ? this.language.sectionTitle(topicId, sectionId!, english) : undefined;
+  }
 
   labelOf(kind: ActivityKind): string {
     if (kind === 'quiz-passed') return this.tr('history.quizPassed');

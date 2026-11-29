@@ -1,5 +1,12 @@
 import type { TopicGroup, TopicLevel } from '../data/topics';
-import type { SectionKind, TopicStatus } from '../models/learning.models';
+import type { SectionKind, TopicId, TopicStatus } from '../models/learning.models';
+
+/** Arabic for one topic: title, description, and section titles keyed by section id. */
+export interface ArabicTopic {
+  title: string;
+  description: string;
+  sections: Record<string, string>;
+}
 
 /** A count-dependent message, chosen with `Intl.PluralRules`. Arabic uses all six forms; English needs `one` and `other`. */
 export interface Plural {
@@ -37,6 +44,8 @@ export interface ArabicData {
   levels: Record<TopicLevel, string>;
   status: Record<TopicStatus, string>;
   sectionKinds: Record<SectionKind, string>;
+  /** Topic and section titles/descriptions, keyed by id. English stays in `topics.ts`. */
+  topics: Record<TopicId, ArabicTopic>;
 }
 
 /** The lazy areas that keep their own pair of translation files. */

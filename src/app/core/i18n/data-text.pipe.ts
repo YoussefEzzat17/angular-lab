@@ -8,7 +8,7 @@ import type { ArabicData } from './types';
 export class DataTextPipe implements PipeTransform {
   private readonly language = inject(LanguageService);
 
-  transform<K extends keyof ArabicData>(english: string, kind: K, id: keyof ArabicData[K]): string {
+  transform<K extends Exclude<keyof ArabicData, 'topics'>>(english: string, kind: K, id: keyof ArabicData[K]): string {
     return this.language.data(kind, id, english);
   }
 }

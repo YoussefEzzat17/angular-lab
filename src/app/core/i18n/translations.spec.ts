@@ -1,4 +1,4 @@
-import { LEVEL_LABEL, TOPIC_GROUPS } from '../data/topics';
+import { LEVEL_LABEL, TOPIC_GROUPS, TOPICS } from '../data/topics';
 import { LEVELS } from '../services/gamification-rules';
 import { TOPIC_STATUS_LABELS } from '../../learn/sidebar/topic-status-icon.component';
 import { SECTION_KIND_LABELS } from '../../shared/learning-icons';
@@ -98,5 +98,19 @@ describe('translation files', () => {
     expect(missing(SECTION_KIND_LABELS, arData.sectionKinds)).toEqual([]);
     expect(missing(Object.fromEntries(TOPIC_GROUPS.map((g) => [g.id, g.blurb])), arData.groupBlurbs)).toEqual([]);
     expect(missing(Object.fromEntries(LEVELS.map((l) => [String(l.number), l.title])), arData.ranks)).toEqual([]);
+  });
+
+  it('has Arabic title, description and every section title for every topic', () => {
+    const gaps: string[] = [];
+    for (const topic of TOPICS) {
+      const ar = arData.topics[topic.id];
+      if (!ar?.title?.trim()) gaps.push(`${topic.id}.title`);
+      if (!ar?.description?.trim()) gaps.push(`${topic.id}.description`);
+      for (const section of topic.sections) {
+        if (!ar?.sections[section.id]?.trim()) gaps.push(`${topic.id}.sections.${section.id}`);
+      }
+    }
+    expect(gaps).toEqual([]);
+    expect(Object.keys(arData.topics).sort()).toEqual(TOPICS.map((t) => t.id).sort());
   });
 });

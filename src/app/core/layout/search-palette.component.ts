@@ -51,12 +51,12 @@ import { buildSearchIndex, searchIndex } from '../services/search-index';
                 <span class="text-lg">{{ item.icon }}</span>
                 <span class="min-w-0 flex-1">
                   <span class="flex items-center gap-2">
-                    <span class="block truncate font-semibold text-stone-100"><bdi [attr.lang]="language.englishOnly()">{{ item.title }}</bdi></span>
+                    <span class="block truncate font-semibold text-stone-100">{{ item.title }}</span>
                     @if (item.kind === 'topic' && progress.isCompleted(item.path)) {
                       <span class="shrink-0 text-xs text-emerald-400">✓</span>
                     }
                   </span>
-                  <span class="block truncate text-xs text-stone-500"><bdi [attr.lang]="language.englishOnly()">{{ item.description }}</bdi></span>
+                  <span class="block truncate text-xs text-stone-500">{{ item.description }}</span>
                 </span>
               </button>
             }
@@ -75,9 +75,18 @@ export class SearchPaletteComponent {
   readonly query = signal('');
   readonly activeIndex = signal(0);
 
-  private readonly index = buildSearchIndex();
+  private readonly index = computed(() => {
+    const language = this.language;
+    language.lang();
+    return buildSearchIndex({
+      topicTitle: (id, english) => language.topicTitle(id, english),
+      topicDescription: (id, english) => language.topicDescription(id, english),
+      sectionTitle: (topicId, sectionId, english) => language.sectionTitle(topicId, sectionId, english),
+      sectionOf: (topic) => language.t('search.sectionOf', { topic }),
+    });
+  });
 
-  readonly results = computed(() => searchIndex(this.index, this.query()));
+  readonly results = computed(() => searchIndex(this.index(), this.query()));
 
   @HostListener('window:keydown', ['$event'])
   onWindowKeydown(event: KeyboardEvent): void {

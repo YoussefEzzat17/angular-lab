@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { LEVEL_LABEL } from '../../core/data/topics';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import { GamificationService } from '../../core/services/gamification.service';
@@ -14,7 +15,7 @@ import { progressEn } from '../progress.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, IconComponent, DataTextPipe],
+  imports: [RouterLink, IconComponent, DataTextPipe, TopicTextPipe],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <h1 class="text-3xl font-bold text-stone-100 [text-wrap:balance]">{{ tr('journey.title') }}</h1>
@@ -76,7 +77,7 @@ import { progressEn } from '../progress.en';
                 >
                   <span class="text-2xl" aria-hidden="true">{{ topic.icon }}</span>
                   <span class="min-w-0 flex-1">
-                    <span class="block font-semibold text-stone-100"><bdi [attr.lang]="language.englishOnly()">{{ topic.title }}</bdi></span>
+                    <span class="block font-semibold text-stone-100">{{ topic.title | topicText: topic.id }}</span>
                     <span class="block truncate text-xs text-stone-500">{{ levelLabel[topic.level] | data: 'levels' : topic.level }} · {{ statusText(topic.status) }}</span>
                   </span>
                   @if (topic.id === nextTopicId()) {

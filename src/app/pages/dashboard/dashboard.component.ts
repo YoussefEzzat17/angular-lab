@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { TOPICS } from '../../core/data/topics';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import { dayKey } from '../../core/services/clock';
@@ -27,7 +28,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, IconComponent, TopicStatusIconComponent, DataTextPipe],
+  imports: [RouterLink, IconComponent, TopicStatusIconComponent, DataTextPipe, TopicTextPipe],
   template: `
     <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
 
@@ -166,10 +167,10 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
             <ul class="-mx-2 mt-3 space-y-0.5">
               @for (topic of group.topics; track topic.id) {
                 <li>
-                  <a [routerLink]="['/learn', topic.id]" [attr.title]="topic.title"
+                  <a [routerLink]="['/learn', topic.id]" [attr.title]="topic.title | topicText: topic.id"
                      class="flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm text-stone-300 transition hover:bg-stone-800 hover:text-stone-100">
                     <app-topic-status-icon [status]="topic.status" [fraction]="topicFraction(topic.id)" />
-                    <span class="min-w-0 flex-1 truncate"><bdi [attr.lang]="language.englishOnly()">{{ topic.title }}</bdi></span>
+                    <span class="min-w-0 flex-1 truncate">{{ topic.title | topicText: topic.id }}</span>
                     <span class="sr-only">, {{ statusLabels[topic.status] | data: 'status' : topic.status }}</span>
                     <span class="shrink-0 text-xs tabular-nums text-stone-500" aria-hidden="true"><bdi dir="ltr">{{ topicDone(topic.id) }}/{{ topic.sections.length }}</bdi></span>
                   </a>
@@ -195,7 +196,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
                 <app-icon [name]="activityIcons[entry.kind].icon" class="h-4 w-4 shrink-0" [class]="activityIcons[entry.kind].tone" />
                 <span class="min-w-0 flex-1 text-stone-300">
                   {{ activityLabel(entry.kind) }}
-                  <span class="font-semibold text-stone-100"><bdi [attr.lang]="language.englishOnly()">{{ topicTitleOf(entry.topicId) }}</bdi></span>
+                  <span class="font-semibold text-stone-100">{{ topicLabel(entry.topicId) }}</span>
                 </span>
                 <span class="shrink-0 text-stone-500">{{ dayOf(entry.at) }}</span>
               </li>
@@ -243,7 +244,10 @@ export class DashboardComponent {
     return total ? (done / total) * 100 : 0;
   }
 
-  readonly topicTitleOf = topicTitleOf;
+  topicLabel(topicId: TopicId | string): string {
+    const english = topicTitleOf(topicId as TopicId);
+    return this.language.topicTitle(topicId as TopicId, english);
+  }
 
   rankId(n: number): string {
     return String(n);

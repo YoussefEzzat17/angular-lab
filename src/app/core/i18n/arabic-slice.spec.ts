@@ -113,12 +113,12 @@ describe('Arabic interface (stage 1 slice)', () => {
       expect(counters.every((c) => c.getAttribute('dir') === 'ltr' && /^\d+\/\d+$/.test(c.textContent!.trim()))).toBeTrue();
     });
 
-    it('isolates the English topic and section titles and marks them as English', async () => {
+    it('shows Arabic topic and section titles', async () => {
       const nav = await render('/learn/signals/basics');
 
-      const titles = Array.from(nav.querySelectorAll('a bdi'));
-      expect(titles.map((t) => t.textContent)).toContain('computed()');
-      expect(titles.every((t) => t.getAttribute('lang') === 'en')).toBeTrue();
+      expect(visibleText(nav)).toContain('الـ Signals');
+      expect(visibleText(nav)).toContain('computed()');
+      expect(nav.querySelectorAll('a bdi[lang="en"]').length).toBe(0);
     });
   });
 
@@ -151,15 +151,12 @@ describe('Arabic interface (stage 1 slice)', () => {
       expect(chevrons.every((c) => c.classList.contains('rtl:-scale-x-100'))).toBeTrue();
     });
 
-    it('keeps the diagram left-to-right and isolates the English title, description and objectives', async () => {
+    it('keeps the diagram left-to-right and translates the topic title and description', async () => {
       const el = await render();
 
       expect(el.querySelector('app-topic-illustration')!.getAttribute('dir')).toBe('ltr');
-      for (const selector of ['h1 bdi', 'h1 + p bdi', 'ul li bdi']) {
-        const node = el.querySelector(selector);
-        expect(node).withContext(selector).not.toBeNull();
-        expect(node!.getAttribute('lang')).withContext(selector).toBe('en');
-      }
+      expect(el.querySelector('h1')!.textContent).toContain('الـ Signals');
+      expect(el.querySelector('h1 + p')!.textContent).toContain('signal()');
     });
   });
 

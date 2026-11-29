@@ -26,7 +26,7 @@ import { progressEn } from '../progress.en';
             <div>
               <div class="flex items-center gap-2">
                 <app-icon [name]="group.groupIcon" class="h-5 w-5 text-gold-400" />
-                <h2 class="font-bold text-stone-100"><bdi [attr.lang]="language.englishOnly()">{{ group.topicTitle }}</bdi></h2>
+                <h2 class="font-bold text-stone-100">{{ group.topicTitle }}</h2>
               </div>
               <div class="mt-3 space-y-2">
                 @for (item of group.sections; track item.sectionId) {
@@ -34,7 +34,7 @@ import { progressEn } from '../progress.en';
                     <a [routerLink]="['/learn', group.topicId, item.sectionId]"
                        class="flex min-h-11 flex-1 items-center gap-2.5 text-sm font-semibold text-stone-200 transition hover:text-gold-300">
                       <app-icon name="bookmark" class="h-4 w-4 shrink-0 text-gold-400" />
-                      <bdi [attr.lang]="language.englishOnly()">{{ item.sectionTitle }}</bdi>
+                      {{ item.sectionTitle }}
                     </a>
                     <button
                       type="button"
@@ -67,6 +67,7 @@ export class BookmarksComponent {
   protected readonly tr = translator('progress', progressEn);
 
   readonly groupedBookmarks = computed(() => {
+    this.language.lang();
     const items = this.bookmarks.all();
     const byTopic = new Map<TopicId, typeof items>();
     for (const item of items) {
@@ -76,14 +77,18 @@ export class BookmarksComponent {
     }
     return [...byTopic.entries()].map(([topicId, bms]) => {
       const topic = TOPICS.find((t) => t.id === topicId);
+      const englishTitle = topic?.title ?? topicId;
       return {
         topicId,
-        topicTitle: topic?.title ?? topicId,
+        topicTitle: this.language.topicTitle(topicId, englishTitle),
         groupIcon: GROUP_ICONS[topic?.group ?? 'fundamentals'],
-        sections: bms.map((b) => ({
-          sectionId: b.sectionId,
-          sectionTitle: topic?.sections.find((s) => s.id === b.sectionId)?.title ?? b.sectionId,
-        })),
+        sections: bms.map((b) => {
+          const englishSection = topic?.sections.find((s) => s.id === b.sectionId)?.title ?? b.sectionId;
+          return {
+            sectionId: b.sectionId,
+            sectionTitle: this.language.sectionTitle(topicId, b.sectionId, englishSection),
+          };
+        }),
       };
     });
   });

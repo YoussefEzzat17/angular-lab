@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TOPICS } from '../../core/data/topics';
-import { LanguageService } from '../../core/i18n/language.service';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { translator } from '../../core/i18n/translator';
 import { ProgressService } from '../../core/services/progress.service';
 import { FeedbackPromptComponent } from '../../shared/feedback-prompt.component';
@@ -12,7 +12,7 @@ import { quizEn } from './quiz.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, IconComponent, FeedbackPromptComponent],
+  imports: [RouterLink, IconComponent, FeedbackPromptComponent, TopicTextPipe],
   template: `
     @if (topic(); as t) {
       <section class="mx-auto max-w-2xl px-4 py-16 sm:px-6 text-center">
@@ -21,7 +21,7 @@ import { quizEn } from './quiz.en';
           <app-icon name="check" class="h-10 w-10" />
         </span>
         <h1 class="mt-6 text-3xl font-bold sm:text-4xl">{{ tr('topicComplete') }}</h1>
-        <p class="mt-3 text-xl font-semibold text-gold-400"><bdi [attr.lang]="language.englishOnly()">{{ t.title }}</bdi></p>
+        <p class="mt-3 text-xl font-semibold text-gold-400">{{ t.title | topicText: t.id }}</p>
         <p class="mt-4 text-stone-400">{{ tr('completeBody') }}</p>
 
         @if (bestScore() !== undefined) {
@@ -35,11 +35,11 @@ import { quizEn } from './quiz.en';
         @if (nextTopic(); as next) {
           <div class="card mt-10">
             <p class="text-sm font-semibold text-gold-400">{{ tr('upNext') }}</p>
-            <p class="mt-2 text-xl font-bold"><bdi [attr.lang]="language.englishOnly()">{{ next.title }}</bdi></p>
-            <p class="mt-1 text-sm text-stone-400"><bdi [attr.lang]="language.englishOnly()">{{ next.description }}</bdi></p>
+            <p class="mt-2 text-xl font-bold">{{ next.title | topicText: next.id }}</p>
+            <p class="mt-1 text-sm text-stone-400">{{ next.description | topicText: next.id : 'description' }}</p>
             <a [routerLink]="['/learn', next.id]"
                class="btn-primary mt-5">
-              {{ tr('startNext', { title: next.title }) }} <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" />
+              {{ tr('startNext', { title: (next.title | topicText: next.id) }) }} <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" />
             </a>
           </div>
         } @else {
@@ -70,7 +70,6 @@ import { quizEn } from './quiz.en';
 export class TopicCompleteComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly progress = inject(ProgressService);
-  protected readonly language = inject(LanguageService);
   protected readonly tr = translator('quiz', quizEn);
 
   /** Set on the parent topic route in learn.routes.ts. */

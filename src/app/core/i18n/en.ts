@@ -53,6 +53,7 @@ export const en = {
   search: {
     placeholder: 'Search topics… (e.g. signals, forms, interceptor)',
     empty: 'Nothing matches "{{query}}". Try a topic or a word from a lesson, like signals or routing.',
+    sectionOf: '{{topic}} · section',
   },
   toast: {
     dismiss: 'Dismiss notification',

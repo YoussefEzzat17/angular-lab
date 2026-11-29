@@ -23,7 +23,7 @@ describe('Arabic interface: home and not-found pages', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('home: Arabic hero, cards and curriculum; topic titles stay English; arrows point the reading direction', async () => {
+  it('home: Arabic hero, cards and curriculum; Arabic topic titles; arrows point the reading direction', async () => {
     TestBed.inject(ProgressService).toggleManualComplete(TOPICS[0].id);
     const englishFindings = auditAccessibility(render(HomeComponent)).length;
     await useArabic();
@@ -37,7 +37,7 @@ describe('Arabic interface: home and not-found pages', () => {
     expect(text).toContain('الأساسيات');
     expect(text).toContain('كيف تعمل الـ templates والـ components');
     expect(text).toContain('مبتدئ ·');
-    expect(root.querySelector('a[href] p bdi')!.getAttribute('lang')).toBe('en');
+    expect(text).toContain('البداية');
     expect(root.querySelector('svg[role="img"]')!.getAttribute('aria-label')).toContain('RxJS');
     expect(root.querySelector('svg[role="img"]')!.classList).withContext('code labels such as .subscribe() must not reorder').toContain('[direction:ltr]');
     root.querySelectorAll('a[href^="/learn"] span.text-gold-400').forEach((arrow) => expect(arrow.classList).toContain('rtl:-scale-x-100'));

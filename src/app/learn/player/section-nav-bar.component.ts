@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 
-import { LanguageService } from '../../core/i18n/language.service';
+import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { translator } from '../../core/i18n/translator';
+import type { TopicId } from '../../core/models/learning.models';
 import { lessonEn } from './lesson.en';
 
 export interface SectionNavItem {
@@ -20,6 +21,7 @@ export interface SectionNavItem {
   // fixed mobile nav (4.375rem plus the safe area, see learn-layout), so the bar rests right on top of it.
   // From lg there is no padding and the bar sits on the viewport edge, so only then does it pad for the safe area.
   host: { class: 'sticky bottom-0 z-20 block' },
+  imports: [TopicTextPipe],
   template: `
     <nav class="border-t border-stone-800 bg-stone-950/95 pb-2 backdrop-blur lg:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
          [attr.aria-label]="tr('sectionNav.aria')">
@@ -30,7 +32,7 @@ export interface SectionNavItem {
           <button type="button" (click)="go.emit(prev.id)"
             class="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-700 px-3 py-2 text-sm font-semibold text-stone-300 transition hover:bg-stone-800 sm:px-4">
             <span class="inline-block rtl:-scale-x-100">←</span>
-            <span class="hidden sm:inline max-w-[100px] truncate"><bdi [attr.lang]="language.englishOnly()">{{ prev.title }}</bdi></span>
+            <span class="hidden sm:inline max-w-[100px] truncate">{{ prev.title | topicText: topicId() : prev.id }}</span>
           </button>
         } @else {
           <div class="w-10 sm:w-24"></div>
@@ -43,7 +45,7 @@ export interface SectionNavItem {
             <button
               type="button"
               (click)="go.emit(s.id)"
-              [attr.aria-label]="tr('sectionNav.dot', { number: i + 1, title: s.title })"
+              [attr.aria-label]="tr('sectionNav.dot', { number: i + 1, title: (s.title | topicText: topicId() : s.id) })"
               [attr.aria-current]="s.id === currentSectionId() ? 'step' : null"
               class="group grid h-11 w-6 place-items-center rounded-full"
             >
@@ -70,7 +72,7 @@ export interface SectionNavItem {
         } @else if (nextSection(); as next) {
           <button type="button" (click)="completeAndGo.emit(next.id)"
             class="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gold-solid px-3 py-2 text-sm font-semibold text-white transition hover:bg-gold-solid-hover sm:px-4">
-            <span class="hidden sm:inline max-w-[100px] truncate"><bdi [attr.lang]="language.englishOnly()">{{ next.title }}</bdi></span>
+            <span class="hidden sm:inline max-w-[100px] truncate">{{ next.title | topicText: topicId() : next.id }}</span>
             <span class="inline-block rtl:-scale-x-100">→</span>
           </button>
         } @else {
@@ -81,13 +83,13 @@ export interface SectionNavItem {
   `,
 })
 export class SectionNavBarComponent {
+  readonly topicId = input.required<TopicId>();
   readonly sections = input.required<SectionNavItem[]>();
   readonly currentSectionId = input.required<string>();
   readonly go = output<string>();
   readonly completeAndGo = output<string>();
   readonly goQuiz = output<void>();
 
-  protected readonly language = inject(LanguageService);
   protected readonly tr = translator('lesson', lessonEn);
 
   protected readonly currentIndex = () => this.sections().findIndex((s) => s.id === this.currentSectionId());
