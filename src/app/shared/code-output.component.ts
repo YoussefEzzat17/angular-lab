@@ -18,12 +18,12 @@ import { OutputFrameComponent } from './output-frame.component';
   template: `
     <div class="grid min-w-0 items-start gap-4 md:grid-cols-2">
       <div class="min-w-0">
-        <p class="mb-2 text-xs font-bold tracking-wider text-gold-300">CODE</p>
+        <p class="mb-2 text-xs font-bold tracking-wider text-gold-300" [class.uppercase]="codeLabel() === 'CODE'">{{ codeLabel() }}</p>
         <pre [appCode]="code()"></pre>
       </div>
       <div class="min-w-0">
-        <p class="mb-2 text-xs font-bold tracking-wider text-emerald-300">WHAT THE USER SEES</p>
-        <app-output-frame [address]="address()"><ng-content /></app-output-frame>
+        <p class="mb-2 text-xs font-bold tracking-wider text-emerald-300" [class.uppercase]="seesLabel() === 'WHAT THE USER SEES'">{{ seesLabel() }}</p>
+        <app-output-frame [address]="address()" [label]="frameLabel()"><ng-content /></app-output-frame>
       </div>
     </div>
     @if (caption()) {
@@ -35,4 +35,7 @@ export class CodeOutputComponent {
   readonly code = input.required<string>();
   readonly address = input('localhost:4200');
   readonly caption = input<string>();
+  readonly codeLabel = input('CODE');
+  readonly seesLabel = input('WHAT THE USER SEES');
+  readonly frameLabel = input('Result in the browser');
 }

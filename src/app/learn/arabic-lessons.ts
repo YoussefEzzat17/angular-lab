@@ -1,0 +1,20 @@
+import type { Type } from '@angular/core';
+
+import type { TopicId } from '../core/models/learning.models';
+
+/**
+ * Arabic lesson bodies, loaded only when the UI language is Arabic. Missing topics fall back to the English
+ * `TOPIC_LOADERS` entry and stay pinned `lang="en"` inside the player.
+ */
+export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<unknown>>>> = {
+  'getting-started': () =>
+    import('../pages/getting-started/getting-started.component.ar').then((m) => m.GettingStartedArComponent),
+};
+
+export function hasArabicLesson(topicId: TopicId): boolean {
+  return topicId in ARABIC_LESSON_LOADERS;
+}
+
+export function arabicLessonLoader(topicId: TopicId): (() => Promise<Type<unknown>>) | undefined {
+  return ARABIC_LESSON_LOADERS[topicId];
+}

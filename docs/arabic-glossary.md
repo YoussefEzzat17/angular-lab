@@ -310,10 +310,30 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | Two devices changed the same file | جهازان غيّرا الملف نفسه | no |
 | Badge unlocked / Level up! | شارة جديدة / ارتقيت مستوى! | badge titles stay English for now |
 
-## RTL pass and English-only notice (Stage 4)
+## RTL pass (Stage 4)
 
 | Term | Arabic | Keep in English |
 |---|---|---|
-| The content below is in English only. | المحتوى أدناه بالإنجليزية فقط. | no (banner is Arabic UI) |
-| Lesson bodies / quiz questions / Build it task text | — | yes (`lang="en"` `dir="ltr"` on the content that follows the banner) |
 | Logical utilities | `ms`/`me`/`ps`/`pe`/`start`/`end`/`text-start`/`border-s` | code panels and diagrams stay physical LTR |
+| Untranslated lesson body (until its Arabic file exists) | — | yes (`lang="en"` `dir="ltr"` on the body only) |
+
+## Lesson bodies (Stage A+)
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Remember (recap eyebrow) | تذكّر | no |
+| Recap (aria) | ملخص | no |
+| Knowledge check | تحقّق من فهمك | no |
+| Quick recap questions | أسئلة سريعة | no |
+| Q: / A: | س: / ج: | no |
+| Common mistake | خطأ شائع | no |
+| Avoid / Do this | تجنّب / افعل هذا | no |
+| Check my answer / Try again | تحقّق من إجابتي / حاول مرة أخرى | no |
+| Correct. / Not quite. | صحيح. / ليس تمامًا. | no |
+| Check order / Start over | تحقّق من الترتيب / ابدأ من جديد | no |
+| CODE / WHAT THE USER SEES | الكود / ما يراه المستخدم | no |
+| THE PROBLEM / THE MENTAL MODEL / … | المشكلة / النموذج الذهني / … | no (no uppercase in Arabic) |
+| Node.js / npm / ng | — | yes |
+| validation (forms sense) | — | yes (kept next to Arabic as in UI) |
+| Terminal output lines from the CLI | — | yes |
+| Diagram tree (App root name) | App stays; labels: الترويسة، قائمة الدروس، التذييل، بطاقة | App yes |

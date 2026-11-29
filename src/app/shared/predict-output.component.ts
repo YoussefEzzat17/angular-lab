@@ -56,7 +56,7 @@ export interface PredictChallenge {
           (click)="check()"
           class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover"
         >
-          Check my answer
+          {{ checkLabel() }}
         </button>
       } @else {
         <button
@@ -65,7 +65,7 @@ export interface PredictChallenge {
           (click)="reset()"
           class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-200 hover:bg-stone-800"
         >
-          Try again
+          {{ retryLabel() }}
         </button>
       }
       @if (error()) {
@@ -81,7 +81,7 @@ export interface PredictChallenge {
         aria-live="polite"
         data-testid="predict-result"
       >
-        <p class="font-semibold">{{ isRight() ? 'Correct.' : 'Not quite.' }}</p>
+        <p class="font-semibold">{{ isRight() ? correctLabel() : notQuiteLabel() }}</p>
         <p class="mt-1 text-stone-300">{{ challenge().explanation }}</p>
       </div>
     }
@@ -89,6 +89,11 @@ export interface PredictChallenge {
 })
 export class PredictOutputComponent {
   readonly challenge = input.required<PredictChallenge>();
+  readonly checkLabel = input('Check my answer');
+  readonly retryLabel = input('Try again');
+  readonly correctLabel = input('Correct.');
+  readonly notQuiteLabel = input('Not quite.');
+  readonly pickFirst = input('Pick an answer first.');
 
   protected readonly selected = signal<string | null>(null);
   protected readonly checked = signal(false);
@@ -106,7 +111,7 @@ export class PredictOutputComponent {
 
   check(): void {
     if (this.selected() === null) {
-      this.error.set('Pick an answer first.');
+      this.error.set(this.pickFirst());
       return;
     }
     this.checked.set(true);

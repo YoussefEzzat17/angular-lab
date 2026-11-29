@@ -17,6 +17,7 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
 import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { translator } from '../../core/i18n/translator';
+import { hasArabicLesson } from '../arabic-lessons';
 import { lessonEn } from './lesson.en';
 import { LessonSectionDirective } from './lesson-section.directive';
 import { SectionNavBarComponent, SectionNavItem } from './section-nav-bar.component';
@@ -158,8 +159,11 @@ export const SECTION_END_SETTLE_MS = 600;
       <!-- Content. Sections were written as standalone pages, so their top padding and first margin tighten under the
            header. The scroll margin keeps a control focused by keyboard clear of the sticky bar (and the mobile nav). -->
       <div class="flex-1 [&>section>:first-child]:mt-0 [&>section]:pt-6 sm:[&>section]:pt-8 [&_*]:scroll-mb-[calc(10rem+env(safe-area-inset-bottom))] lg:[&_*]:scroll-mb-24">
-        <!-- Lesson bodies stay English: lang/dir pin them so mixed punctuation stays correct inside an RTL page. -->
-        <div [attr.lang]="language.englishOnly()" [attr.dir]="language.lang() === 'ar' ? 'ltr' : null">
+        <!-- Untranslated bodies stay English-pinned; Arabic lesson bodies follow the page direction. -->
+        <div
+          [attr.lang]="arabicBody() ? null : language.englishOnly()"
+          [attr.dir]="arabicBody() ? null : (language.lang() === 'ar' ? 'ltr' : null)"
+        >
           @for (sec of sectionDirectives(); track sec.appLessonSection()) {
             @if (sec.appLessonSection() === activeSectionId()) {
               <ng-container [ngTemplateOutlet]="sec.tpl" [ngTemplateOutletInjector]="sectionInjector" />
@@ -218,6 +222,8 @@ export class LessonPlayerComponent {
   private readonly document = inject(DOCUMENT);
   protected readonly language = inject(LanguageService);
   protected readonly tr = translator('lesson', lessonEn);
+  /** True when this topic has an Arabic body and Arabic is the active UI language. */
+  protected readonly arabicBody = computed(() => this.language.lang() === 'ar' && hasArabicLesson(this.topicId()));
 
   protected readonly kindIcons = SECTION_KIND_ICONS;
   protected readonly kindLabels = SECTION_KIND_LABELS;

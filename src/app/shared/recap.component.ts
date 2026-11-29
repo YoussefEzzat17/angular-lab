@@ -10,8 +10,8 @@ import { IconComponent } from './icon.component';
   imports: [IconComponent],
   host: { class: 'block min-w-0' },
   template: `
-    <section class="rounded-2xl border border-gold-400/50 bg-stone-900 p-6 shadow-featured" aria-label="Recap">
-      <p class="text-xs font-bold tracking-wider text-gold-300">REMEMBER</p>
+    <section class="rounded-2xl border border-gold-400/50 bg-stone-900 p-6 shadow-featured" [attr.aria-label]="ariaLabel()">
+      <p class="text-xs font-bold tracking-wider text-gold-300" [class.uppercase]="eyebrow() === 'REMEMBER'">{{ eyebrow() }}</p>
       <ul class="mt-3 space-y-2">
         @for (item of items(); track item) {
           <li class="flex items-start gap-2.5 text-sm text-stone-200">
@@ -25,4 +25,7 @@ import { IconComponent } from './icon.component';
 })
 export class RecapComponent {
   readonly items = input.required<string[]>();
+  /** Small label above the list. Arabic lessons pass a translated word (no uppercase). */
+  readonly eyebrow = input('REMEMBER');
+  readonly ariaLabel = input('Recap');
 }
