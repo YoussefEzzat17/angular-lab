@@ -15,11 +15,11 @@ import { ToastService } from '../services/toast.service';
   imports: [LessonPlayerComponent, LessonSectionDirective],
   changeDetection: ChangeDetectionStrategy.Default,
   template: `
-    <app-lesson-player [topicId]="'resource'" [section]="'states'">
-      <ng-template appLessonSection="basics"><p>Resource basics body</p></ng-template>
-      <ng-template appLessonSection="states"><p>Resource states body</p></ng-template>
-      <ng-template appLessonSection="http-rx"><p>Resource http-rx body</p></ng-template>
-      <ng-template appLessonSection="try-it"><p>Resource try-it body</p></ng-template>
+    <app-lesson-player [topicId]="'change-detection'" [section]="'onpush'">
+      <ng-template appLessonSection="default"><p>Change detection default body</p></ng-template>
+      <ng-template appLessonSection="onpush"><p>Change detection onpush body</p></ng-template>
+      <ng-template appLessonSection="signals-cd"><p>Change detection signals-cd body</p></ng-template>
+      <ng-template appLessonSection="zoneless"><p>Change detection zoneless body</p></ng-template>
     </app-lesson-player>
   `,
 })
@@ -48,7 +48,7 @@ describe('Arabic interface: lesson player', () => {
     const header = root.querySelector('header')!;
 
     expect(header.querySelector('nav')!.getAttribute('aria-label')).toBe('مسار التنقل');
-    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('الخدمات والبيانات');
+    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('الأداء');
     expect(header.querySelectorAll('ol app-icon.rtl\\:-scale-x-100').length).toBe(2);
     expect(header.querySelector('h1')!.textContent).toBeTruthy();
     expect(header.querySelector('h1 bdi')).toBeNull();
@@ -70,7 +70,7 @@ describe('Arabic interface: lesson player', () => {
 
     const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
     expect(body).toBeTruthy();
-    expect(body!.textContent).toContain('Resource states body');
+    expect(body!.textContent).toContain('Change detection onpush body');
   });
 
   it('saving a section shows an Arabic toast', async () => {

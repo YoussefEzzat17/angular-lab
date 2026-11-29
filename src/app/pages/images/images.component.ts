@@ -168,14 +168,14 @@ import { RecapComponent } from '../../shared/recap.component';
 export class ImagesComponent {
   readonly section = input<string>();
 
-  private readonly basic = viewChild<ElementRef<HTMLImageElement>>('basic');
-  private readonly normal = viewChild<ElementRef<HTMLImageElement>>('normal');
-  private readonly main = viewChild<ElementRef<HTMLImageElement>>('main');
+  protected readonly basic = viewChild<ElementRef<HTMLImageElement>>('basic');
+  protected readonly normal = viewChild<ElementRef<HTMLImageElement>>('normal');
+  protected readonly main = viewChild<ElementRef<HTMLImageElement>>('main');
   protected readonly basicAttrs = signal('');
   protected readonly normalAttrs = signal('');
   protected readonly mainAttrs = signal('');
 
-  private describe(img: HTMLImageElement | undefined): string {
+  protected describe(img: HTMLImageElement | undefined): string {
     if (!img) return '';
     return ['loading', 'fetchpriority', 'width', 'height', 'decoding']
       .map((name) => `${name}="${img.getAttribute(name) ?? '(not set)'}"`)
@@ -191,19 +191,19 @@ export class ImagesComponent {
     this.mainAttrs.set('With priority\n' + this.describe(this.main()?.nativeElement));
   }
 
-  protected readonly basicCode = `import { NgOptimizedImage } from '@angular/common';
+  protected readonly basicCode: string = `import { NgOptimizedImage } from '@angular/common';
 
 @Component({ imports: [NgOptimizedImage] })
 
 <img ngSrc="/logo.png" width="192" height="192" alt="The logo">`;
 
-  protected readonly priorityCode = `<!-- the big picture at the top -->
+  protected readonly priorityCode: string = `<!-- the big picture at the top -->
 <img ngSrc="/hero.jpg" width="1200" height="600" priority alt="…">
 
 <!-- everything else: no priority, loaded lazily -->
 <img ngSrc="/card.jpg" width="400" height="300" alt="…">`;
 
-  protected readonly fillCode = `<div class="relative h-64">
+  protected readonly fillCode: string = `<div class="relative h-64">
   <img ngSrc="/cover.jpg" fill alt="…" class="object-cover">
 </div>`;
 
