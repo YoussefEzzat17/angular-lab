@@ -15,12 +15,14 @@ import { ToastService } from '../services/toast.service';
   imports: [LessonPlayerComponent, LessonSectionDirective],
   changeDetection: ChangeDetectionStrategy.Default,
   template: `
-    <app-lesson-player [topicId]="'interceptor'" [section]="'error-handling'">
-      <ng-template appLessonSection="basics"><p>Interceptor basics body</p></ng-template>
-      <ng-template appLessonSection="auth-header"><p>Interceptor auth-header body</p></ng-template>
-      <ng-template appLessonSection="error-handling"><p>Interceptor error-handling body</p></ng-template>
-      <ng-template appLessonSection="chaining"><p>Interceptor chaining body</p></ng-template>
-      <ng-template appLessonSection="try-it"><p>Interceptor try-it body</p></ng-template>
+    <app-lesson-player [topicId]="'facade'" [section]="'building'">
+      <ng-template appLessonSection="problem"><p>Facade problem body</p></ng-template>
+      <ng-template appLessonSection="services-overview"><p>Facade services-overview body</p></ng-template>
+      <ng-template appLessonSection="building"><p>Facade building body</p></ng-template>
+      <ng-template appLessonSection="wiring"><p>Facade wiring body</p></ng-template>
+      <ng-template appLessonSection="try-it"><p>Facade try-it body</p></ng-template>
+      <ng-template appLessonSection="patterns"><p>Facade patterns body</p></ng-template>
+      <ng-template appLessonSection="knowledge-check"><p>Facade knowledge-check body</p></ng-template>
     </app-lesson-player>
   `,
 })
@@ -71,7 +73,7 @@ describe('Arabic interface: lesson player', () => {
 
     const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
     expect(body).toBeTruthy();
-    expect(body!.textContent).toContain('Interceptor error-handling body');
+    expect(body!.textContent).toContain('Facade building body');
   });
 
   it('saving a section shows an Arabic toast', async () => {
