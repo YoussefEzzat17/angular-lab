@@ -15,6 +15,10 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
   pipes: () => import('../pages/pipes/pipes.component.ar').then((m) => m.PipesArComponent),
   directives: () =>
     import('../pages/directives/directives.component.ar').then((m) => m.DirectivesArComponent),
+  communication: () =>
+    import('../pages/component-communication/component-communication.component.ar').then(
+      (m) => m.ComponentCommunicationArComponent,
+    ),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {
