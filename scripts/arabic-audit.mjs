@@ -44,7 +44,7 @@ function parseTopics() {
 
 function parseArabicLessons() {
   const src = readFileSync(join(root, 'src/app/learn/arabic-lessons.ts'), 'utf8');
-  return [...src.matchAll(/'([a-z0-9-]+)':\s*\(\)\s*=>/g)].map((m) => m[1]);
+  return [...src.matchAll(/(?:'([a-z0-9-]+)'|([a-z0-9-]+)):\s*\(\)\s*=>/g)].map((m) => m[1] || m[2]);
 }
 
 function parseTaskTopics() {
