@@ -285,7 +285,8 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | Build it / Your task / Show a hint / Show the solution | ابنِها بنفسك / مهمتك / أظهر تلميحًا / أظهر الحل | no |
 | Task complete | اكتملت المهمة | no |
 | Take the quiz / Back to the lesson | ابدأ الاختبار / ارجع إلى الدرس | no |
-| File paths, task titles, check labels, console output | — | yes (`lang="en"`) |
+| File paths, starter/solution code, console output | — | yes (`lang="en"`) |
+| Build it title, intro, check labels, hint (when Arabic exists) | MSA in `arabic-tasks.ts` | no (pin English as a whole group only until Arabic lands) |
 
 ## Topic and section titles (Stage 3)
 

@@ -2,13 +2,16 @@ import { ChangeDetectionStrategy, Component, afterNextRender, computed, effect, 
 import { RouterLink } from '@angular/router';
 
 import { TOPIC_GROUPS, TOPICS } from '../core/data/topics';
+import { DataTextPipe } from '../core/i18n/data-text.pipe';
 import { LanguageService } from '../core/i18n/language.service';
+import { TopicTextPipe } from '../core/i18n/topic-text.pipe';
 import { translator } from '../core/i18n/translator';
 import type { TopicId } from '../core/models/learning.models';
 import { FIRE_CONFETTI } from '../core/services/gamification.service';
 import { ProgressService } from '../core/services/progress.service';
 import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/icon.component';
+import { ARABIC_TASKS, hasArabicTask } from './arabic-tasks';
 import { BuildProgressService } from './build-progress.service';
 import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
@@ -27,22 +30,33 @@ import { workspaceEn } from './workspace.en';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-task-page',
   standalone: true,
-  imports: [RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent],
+  imports: [
+    RouterLink,
+    IconComponent,
+    CodeEditorComponent,
+    ConfirmDialogComponent,
+    PreviewPaneComponent,
+    SaveStatusComponent,
+    TopicTextPipe,
+    DataTextPipe,
+  ],
   template: `
     @if (task(); as t) {
       <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <nav [attr.aria-label]="tr('breadcrumbAria')">
           <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-stone-400">
-            <li lang="en" dir="ltr">{{ groupTitle() }}</li>
+            <li>{{ groupTitle() | data: 'groups' : topic()!.group }}</li>
             <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600 rtl:-scale-x-100" /></li>
-            <li><a [routerLink]="['/learn', topicId()]" class="rounded font-medium text-stone-300 underline-offset-4 hover:text-gold-300 hover:underline" lang="en" dir="ltr">{{ topicTitle() }}</a></li>
+            <li><a [routerLink]="['/learn', topicId()]" class="rounded font-medium text-stone-300 underline-offset-4 hover:text-gold-300 hover:underline">{{ topicTitle() | topicText: topicId() }}</a></li>
             <li aria-hidden="true"><app-icon name="chevron-right" class="h-3.5 w-3.5 text-stone-600 rtl:-scale-x-100" /></li>
             <li aria-current="page" class="text-stone-200">{{ tr('buildIt') }}</li>
           </ol>
         </nav>
 
-        <h1 class="mt-3 text-2xl font-bold text-stone-100 [text-wrap:balance] sm:text-3xl" data-testid="task-title" lang="en" dir="ltr">{{ t.title }}</h1>
-        <p class="mt-2 max-w-[60ch] text-sm text-stone-400" lang="en" dir="ltr">{{ t.intro }}</p>
+        <div [attr.lang]="pinEnglish() ? 'en' : null" [attr.dir]="pinEnglish() ? 'ltr' : null">
+          <h1 class="mt-3 text-2xl font-bold text-stone-100 [text-wrap:balance] sm:text-3xl" data-testid="task-title">{{ displayTitle() }}</h1>
+          <p class="mt-2 max-w-[60ch] text-sm text-stone-400">{{ displayIntro() }}</p>
+        </div>
 
         @if (kept().length) {
           <p class="mt-4 max-w-[70ch] rounded-xl border border-stone-800 bg-stone-900 px-4 py-3 text-sm text-stone-300" role="note" data-testid="kept-note">
@@ -55,14 +69,14 @@ import { workspaceEn } from './workspace.en';
             <h2 id="task-steps" class="text-lg font-bold text-stone-100">{{ tr('yourTask') }}</h2>
             <p class="text-sm text-stone-400" aria-live="polite" data-testid="task-progress">{{ tr('checksDone', { done: doneCount(), total: t.checks.length }) }}</p>
           </div>
-          <ul class="mt-3 space-y-2">
-            @for (check of results(); track check.label) {
+          <ul class="mt-3 space-y-2" [attr.lang]="pinEnglish() ? 'en' : null" [attr.dir]="pinEnglish() ? 'ltr' : null">
+            @for (check of results(); track $index) {
               <li class="flex items-start gap-3 text-sm" [attr.data-done]="check.ok">
                 <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border" [class]="check.ok ? 'border-emerald-400 bg-emerald-400/15 text-emerald-400' : 'border-stone-600'" aria-hidden="true">
                   @if (check.ok) { <app-icon name="check" class="h-3 w-3" /> }
                 </span>
                 <span [class.text-stone-100]="!check.ok" [class.text-stone-400]="check.ok">
-                  <span lang="en" dir="ltr">{{ check.label }}</span><span class="sr-only">{{ check.ok ? tr('doneSr') : tr('notYetSr') }}</span>
+                  {{ check.label }}<span class="sr-only">{{ check.ok ? tr('doneSr') : tr('notYetSr') }}</span>
                 </span>
               </li>
             }
@@ -90,7 +104,7 @@ import { workspaceEn } from './workspace.en';
             <a routerLink="/workspace" class="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-gold-300 hover:underline">{{ tr('openProject') }}</a>
           </div>
           @if (showHint()) {
-            <p class="mt-3 rounded-xl border border-stone-800 bg-stone-950 p-3 text-sm text-stone-300" data-testid="hint" lang="en" dir="ltr">{{ t.hint }}</p>
+            <p class="mt-3 rounded-xl border border-stone-800 bg-stone-950 p-3 text-sm text-stone-300" data-testid="hint" [attr.lang]="pinEnglish() ? 'en' : null" [attr.dir]="pinEnglish() ? 'ltr' : null">{{ displayHint() }}</p>
           }
           @if (showSolution()) {
             <div class="mt-3 space-y-3" data-testid="solution">
@@ -175,9 +189,19 @@ export class TaskPageComponent {
   private readonly toast = inject(ToastService);
   private readonly fireConfetti = inject(FIRE_CONFETTI);
   protected readonly task = computed(() => taskFor(this.topicId()));
-  private readonly topic = computed(() => TOPICS.find((t) => t.id === this.topicId()));
+  protected readonly topic = computed(() => TOPICS.find((t) => t.id === this.topicId()));
   protected readonly topicTitle = computed(() => this.topic()?.title ?? '');
   protected readonly groupTitle = computed(() => TOPIC_GROUPS.find((g) => g.id === this.topic()?.group)?.title ?? '');
+  /** Pin the English task prose as a whole group until Arabic copy exists. */
+  protected readonly pinEnglish = computed(
+    () => this.language.lang() === 'ar' && !hasArabicTask(this.topicId()),
+  );
+  private readonly arabicCopy = computed(() =>
+    this.language.lang() === 'ar' ? ARABIC_TASKS[this.topicId()] : undefined,
+  );
+  protected readonly displayTitle = computed(() => this.arabicCopy()?.title ?? this.task()?.title ?? '');
+  protected readonly displayIntro = computed(() => this.arabicCopy()?.intro ?? this.task()?.intro ?? '');
+  protected readonly displayHint = computed(() => this.arabicCopy()?.hint ?? this.task()?.hint ?? '');
 
   /** Files of this lesson's starter that were not applied because the learner had changed them. */
   protected readonly kept = signal<readonly string[]>([]);
@@ -187,7 +211,11 @@ export class TaskPageComponent {
 
   protected readonly results = computed(() => {
     const files = this.workspace.files();
-    return (this.task()?.checks ?? []).map((c) => ({ label: c.label, ok: c.passes(files) }));
+    const ar = this.arabicCopy();
+    return (this.task()?.checks ?? []).map((c, i) => ({
+      label: ar?.checks[i] ?? c.label,
+      ok: c.passes(files),
+    }));
   });
   protected readonly doneCount = computed(() => this.results().filter((r) => r.ok).length);
   protected readonly allDone = computed(() => this.results().length > 0 && this.doneCount() === this.results().length);
