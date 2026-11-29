@@ -38,8 +38,6 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
   rxjs: () => import('../pages/rxjs/rxjs.component.ar').then((m) => m.RxjsArComponent),
   di: () => import('../pages/di/di.component.ar').then((m) => m.DiArComponent),
   http: () => import('../pages/movies/movies.component.ar').then((m) => m.MoviesArComponent),
-  resource: () =>
-    import('../pages/resource/resource.component.ar').then((m) => m.ResourceArComponent),
   images: () => import('../pages/images/images.component.ar').then((m) => m.ImagesArComponent),
   testing: () => import('../pages/testing/testing.component.ar').then((m) => m.TestingArComponent),
 };
