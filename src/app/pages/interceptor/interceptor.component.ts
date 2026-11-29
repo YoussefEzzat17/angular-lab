@@ -415,11 +415,11 @@ export class InterceptorComponent implements OnDestroy {
     });
   }
 
-  private pushLog(line: string): void {
+  protected pushLog(line: string): void {
     this.log.update((lines) => [...lines, line]);
   }
 
-  private after(delayMs: number, fn: () => void): void {
+  protected after(delayMs: number, fn: () => void): void {
     this.timers.push(setTimeout(fn, delayMs));
   }
 
