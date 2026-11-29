@@ -1,7 +1,12 @@
+import { accountAr } from '../../account/account.ar';
 import { learnAr } from '../../learn/learn.ar';
 import { lessonAr } from '../../learn/player/lesson.ar';
+import { quizAr } from '../../learn/quiz/quiz.ar';
+import { onboardingAr } from '../onboarding/onboarding.ar';
+import { feedbackAr } from '../../pages/feedback/feedback.ar';
 import { homeAr } from '../../pages/home/home.ar';
 import { progressAr } from '../../pages/progress.ar';
+import { workspaceAr } from '../../workspace/workspace.ar';
 import { ar, arData } from './ar';
 import type { ArabicBundle, Dict } from './types';
 
@@ -16,7 +21,17 @@ const ARABIC_RANGE = 'U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897
 export const arabicBundle: ArabicBundle = {
   core: ar as Dict,
   data: arData,
-  areas: { lesson: lessonAr as Dict, learn: learnAr as Dict, home: homeAr as Dict, progress: progressAr as Dict },
+  areas: {
+    lesson: lessonAr as Dict,
+    learn: learnAr as Dict,
+    home: homeAr as Dict,
+    progress: progressAr as Dict,
+    account: accountAr as Dict,
+    feedback: feedbackAr as Dict,
+    onboarding: onboardingAr as Dict,
+    quiz: quizAr as Dict,
+    workspace: workspaceAr as Dict,
+  },
 };
 
 export function addArabicFont(doc: Document): void {

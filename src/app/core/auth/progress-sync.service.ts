@@ -5,6 +5,7 @@ import { firstValueFrom, timeout } from 'rxjs';
 import { BookmarkService } from '../services/bookmark.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
+import { LanguageService } from '../i18n/language.service';
 import { ToastService } from '../services/toast.service';
 import { AccountService } from './account.service';
 import { Snapshot, fingerprint, fromSnapshot, toMergeRequest } from './progress-mapping';
@@ -29,6 +30,7 @@ export class ProgressSyncService {
   private readonly bookmarks = inject(BookmarkService);
   private readonly profile = inject(ProfileService);
   private readonly toast = inject(ToastService);
+  private readonly language = inject(LanguageService);
 
   readonly status = signal<SyncStatus>('idle');
   /** True once the first merge after sign-in has succeeded. Until then nothing is pushed, so nothing is overwritten. */
@@ -157,13 +159,13 @@ export class ProgressSyncService {
       // The session ended (it lasts two weeks). Keep what is in the browser; signing in again will merge it.
       this.wasSignedIn = false;
       this.account.user.set(null);
-      this.toast.info('You were signed out', 'Sign in again to keep saving your progress.');
+      this.toast.info(this.language.t('toast.signedOutTitle'), this.language.t('toast.signedOutProgress'));
       return;
     }
     this.status.set('error');
     if (!this.reportedFailure) {
       this.reportedFailure = true;
-      this.toast.error('Could not save your progress', 'It is kept on this device and we will try again shortly.');
+      this.toast.error(this.language.t('toast.saveProgressFail'), this.language.t('toast.saveRetry'));
     }
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.syncNow(), RETRY_DELAY_MS);

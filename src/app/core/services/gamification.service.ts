@@ -6,6 +6,7 @@ import { ProfileService } from './profile.service';
 import { ProgressService } from './progress.service';
 import { readStored, writeStored } from './safe-storage';
 import { ToastService } from './toast.service';
+import { LanguageService } from '../i18n/language.service';
 import type { TopicId } from '../models/learning.models';
 
 const KEY = 'angular-lab:gamification';
@@ -42,6 +43,7 @@ export class GamificationService {
   private readonly progress = inject(ProgressService);
   private readonly profile = inject(ProfileService);
   private readonly toast = inject(ToastService);
+  private readonly language = inject(LanguageService);
   private readonly fireConfetti = inject(FIRE_CONFETTI);
 
   readonly xp = computed(() => computeXp(this.progress.topics()));
@@ -95,10 +97,10 @@ export class GamificationService {
     writeStored(KEY, next);
 
     for (const badge of fresh) {
-      this.toast.success(`${badge.icon} Badge unlocked: ${badge.title}`, badge.description);
+      this.toast.success(`${badge.icon} ${this.language.t('toast.badgeUnlocked', { title: badge.title })}`, badge.description);
     }
     if (leveledUp) {
-      this.toast.success(`⬆️ Level up!`, `You are now level ${levelNumber}: ${this.level().level.title}.`);
+      this.toast.success(`⬆️ ${this.language.t('toast.levelUpTitle')}`, this.language.t('toast.levelUpBody', { number: levelNumber, title: this.level().level.title }));
     }
     if (fresh.length || leveledUp) {
       this.fireConfetti();

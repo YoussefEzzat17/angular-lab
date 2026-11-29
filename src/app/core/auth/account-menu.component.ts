@@ -4,7 +4,9 @@ import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/icon.component';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { LearningFacade } from '../services/learning.facade';
+import { translator } from '../i18n/translator';
 import { ToastService } from '../services/toast.service';
+import { accountEn } from '../../account/account.en';
 import { AccountService } from './account.service';
 import { WorkspaceSyncService } from '../../workspace/workspace-sync.service';
 import { ProgressSyncService } from './progress-sync.service';
@@ -60,6 +62,7 @@ export class AccountMenuComponent {
   private readonly sync = inject(ProgressSyncService);
   private readonly workspaceSync = inject(WorkspaceSyncService);
   private readonly toast = inject(ToastService);
+  private readonly accountTr = translator('account', accountEn);
   private readonly facade = inject(LearningFacade);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -85,6 +88,6 @@ export class AccountMenuComponent {
     // The code project goes first: signing out clears this browser's copy once the account holds everything.
     await this.workspaceSync.flush().catch(() => undefined);
     await this.sync.signOut();
-    this.toast.info('Signed out', 'Your progress stays in your account.');
+    this.toast.info(this.accountTr('signedOutTitle'), this.accountTr('signedOutBody'));
   }
 }

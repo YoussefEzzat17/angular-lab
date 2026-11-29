@@ -1,11 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 
+import { accountEn } from '../account/account.en';
 import { en } from '../core/i18n/en';
 import { LanguageService } from '../core/i18n/language.service';
+import { onboardingEn } from '../core/onboarding/onboarding.en';
 import { learnEn } from '../learn/learn.en';
 import { lessonEn } from '../learn/player/lesson.en';
+import { quizEn } from '../learn/quiz/quiz.en';
+import { feedbackEn } from '../pages/feedback/feedback.en';
 import { homeEn } from '../pages/home/home.en';
 import { progressEn } from '../pages/progress.en';
+import { workspaceEn } from '../workspace/workspace.en';
 
 const NAMESPACES = [
   ...new Set([
@@ -14,6 +19,11 @@ const NAMESPACES = [
     ...Object.keys(learnEn),
     ...Object.keys(homeEn),
     ...Object.keys(progressEn),
+    ...Object.keys(accountEn),
+    ...Object.keys(feedbackEn),
+    ...Object.keys(onboardingEn),
+    ...Object.keys(quizEn),
+    ...Object.keys(workspaceEn),
     'status',
     'levels',
     'sectionKinds',

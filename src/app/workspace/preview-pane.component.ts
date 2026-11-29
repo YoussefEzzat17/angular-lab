@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 
+import { translator } from '../core/i18n/translator';
 import { ENTRY_FILE, ProjectFiles } from './starters';
+import { workspaceEn } from './workspace.en';
 
 /** The sandbox page (public/editor/runner/runner.html). It is shipped with the site as a static file. */
 const RUNNER_URL = '/editor/runner/runner.html';
@@ -42,21 +44,21 @@ type RunnerMessage =
     <div class="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-stone-800 bg-white" data-testid="preview-frame">
       <div #frames class="absolute inset-0"></div>
       @if (status() === 'idle') {
-        <p class="absolute inset-0 grid place-items-center text-sm text-stone-500">{{ mode() === 'tests' ? 'Press Run to run your tests.' : 'Press Run to see your app here.' }}</p>
+        <p class="absolute inset-0 grid place-items-center text-sm text-stone-500">{{ mode() === 'tests' ? tr('pressRunTests') : tr('pressRunApp') }}</p>
       }
       @if (tests(); as results) {
-        <div class="absolute inset-0 overflow-auto bg-stone-950 p-4 text-sm text-stone-200" role="region" aria-label="Test results" data-testid="test-results">
+        <div class="absolute inset-0 overflow-auto bg-stone-950 p-4 text-sm text-stone-200" role="region" [attr.aria-label]="tr('testResultsAria')" data-testid="test-results">
           @if (!results.length) {
-            <p class="text-stone-300" data-testid="test-summary">No tests found yet. Write a test with describe() and it() in a file that ends in .spec.ts.</p>
+            <p class="text-stone-300" data-testid="test-summary">{{ tr('noTests') }}</p>
           } @else {
             <p class="font-semibold" [class.text-emerald-400]="failedCount() === 0" [class.text-rose-300]="failedCount() > 0" data-testid="test-summary">{{ summary() }}</p>
             <ul class="mt-3 space-y-2">
               @for (spec of results; track spec.name) {
                 <li [attr.data-status]="spec.status">
-                  <span class="mr-1.5" [class.text-emerald-400]="spec.status === 'passed'" [class.text-rose-300]="spec.status === 'failed'" aria-hidden="true">{{ spec.status === 'passed' ? '✓' : spec.status === 'failed' ? '✕' : '–' }}</span>
-                  {{ spec.name }}<span class="sr-only"> ({{ spec.status }})</span>
+                  <span class="me-1.5" [class.text-emerald-400]="spec.status === 'passed'" [class.text-rose-300]="spec.status === 'failed'" aria-hidden="true">{{ spec.status === 'passed' ? '✓' : spec.status === 'failed' ? '✕' : '–' }}</span>
+                  <span lang="en" dir="ltr">{{ spec.name }}</span><span class="sr-only"> ({{ statusLabel(spec.status) }})</span>
                   @for (message of spec.messages; track $index) {
-                    <pre class="mt-1 whitespace-pre-wrap break-words rounded-lg bg-stone-900 p-2 font-mono text-xs text-rose-300">{{ message }}</pre>
+                    <pre class="mt-1 whitespace-pre-wrap break-words rounded-lg bg-stone-900 p-2 font-mono text-xs text-rose-300" lang="en" dir="ltr">{{ message }}</pre>
                   }
                 </li>
               }
@@ -65,20 +67,20 @@ type RunnerMessage =
         </div>
       }
       @if (status() === 'running') {
-        <p class="absolute right-3 top-3 rounded-lg bg-stone-900/90 px-3 py-1.5 text-xs text-stone-300" role="status">Running…</p>
+        <p class="absolute end-3 top-3 rounded-lg bg-stone-900/90 px-3 py-1.5 text-xs text-stone-300" role="status">{{ tr('running') }}</p>
       }
     </div>
 
     @if (error(); as message) {
-      <p role="alert" class="error-panel rounded-xl px-3 py-2.5 font-mono text-xs" data-testid="preview-error">{{ message }}</p>
+      <p role="alert" class="error-panel rounded-xl px-3 py-2.5 font-mono text-xs" data-testid="preview-error" lang="en" dir="ltr">{{ message }}</p>
     }
 
-    <div class="max-h-40 min-h-14 overflow-auto rounded-xl border border-stone-800 bg-stone-950 p-2 font-mono text-xs" aria-label="Console" data-testid="preview-console" role="log">
+    <div class="max-h-40 min-h-14 overflow-auto rounded-xl border border-stone-800 bg-stone-950 p-2 font-mono text-xs" [attr.aria-label]="tr('consoleAria')" data-testid="preview-console" role="log">
       @if (!lines().length) {
-        <p class="px-1 text-stone-500">console.log output appears here.</p>
+        <p class="px-1 text-stone-500">{{ tr('consoleEmpty') }}</p>
       }
       @for (line of lines(); track $index) {
-        <p class="whitespace-pre-wrap break-words px-1 py-0.5" [class.text-stone-300]="line.level === 'log'" [class.log-warn]="line.level === 'warn'" [class.log-error]="line.level === 'error'">{{ line.text }}</p>
+        <p class="whitespace-pre-wrap break-words px-1 py-0.5" [class.text-stone-300]="line.level === 'log'" [class.log-warn]="line.level === 'warn'" [class.log-error]="line.level === 'error'" lang="en" dir="ltr">{{ line.text }}</p>
       }
     </div>
   `,
@@ -93,6 +95,8 @@ type RunnerMessage =
   `,
 })
 export class PreviewPaneComponent {
+  protected readonly tr = translator('workspace', workspaceEn);
+
   readonly status = signal<RunStatus>('idle');
   readonly error = signal<string | null>(null);
   readonly lines = signal<readonly ConsoleLine[]>([]);
@@ -105,8 +109,16 @@ export class PreviewPaneComponent {
     const specs = this.tests() ?? [];
     const failed = this.failedCount();
     const passed = specs.filter((spec) => spec.status === 'passed').length;
-    return failed ? `${failed} of ${specs.length} tests failed, ${passed} passed` : `All ${passed} tests passed`;
+    return failed
+      ? this.tr('testsFailed', { failed, total: specs.length, passed })
+      : this.tr('testsPassed', { count: passed });
   });
+
+  protected statusLabel(status: TestSpec['status']): string {
+    if (status === 'passed') return this.tr('passed');
+    if (status === 'failed') return this.tr('failed');
+    return status;
+  }
 
   private readonly frames = viewChild.required<ElementRef<HTMLElement>>('frames');
   private iframe?: HTMLIFrameElement;
@@ -131,7 +143,7 @@ export class PreviewPaneComponent {
     // allow-forms lets a <form> fire its submit event (without it the browser blocks the submit and (ngSubmit) never runs).
     // The runner cancels the native submit afterwards, so a form can never navigate the preview away.
     iframe.setAttribute('sandbox', 'allow-scripts allow-forms');
-    iframe.title = 'Preview of your app';
+    iframe.title = this.tr('iframeTitle');
     iframe.className = 'h-full w-full border-0 bg-white';
     this.iframe = iframe;
 
@@ -168,7 +180,7 @@ export class PreviewPaneComponent {
     this.watchdog = setTimeout(() => {
       if (this.status() !== 'running') return;
       this.status.set('error');
-      this.error.set('The preview did not start. Check your connection, or look for code that never finishes, then run again.');
+      this.error.set(this.tr('previewWatchdog'));
       this.dropFrame();
     }, WATCHDOG_MS);
 

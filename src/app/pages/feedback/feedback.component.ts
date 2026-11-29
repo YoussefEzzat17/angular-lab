@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, OnDestroy, signal } from '@
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { TOPICS } from '../../core/data/topics';
+import { translator } from '../../core/i18n/translator';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { ToastService } from '../../core/services/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { PageHeaderComponent } from '../../shared/page-header.component';
+import { feedbackEn } from './feedback.en';
 
 const COOLDOWN_SECONDS = 10;
 
@@ -28,7 +30,7 @@ const COOLDOWN_SECONDS = 10;
     }
     select.field {
       appearance: none;
-      padding-right: 2.75rem;
+      padding-inline-end: 2.75rem;
     }
     .field.invalid {
       border-color: rgb(var(--status-rose-strong));
@@ -42,9 +44,8 @@ const COOLDOWN_SECONDS = 10;
   `,
   template: `
     <section class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-      <app-page-header eyebrow="GOT SOMETHING TO SAY?" title="Feedback">
-        Found something confusing, spotted a bug, or think a topic is missing? Tell me directly — every message
-        lands straight in my inbox.
+      <app-page-header [eyebrow]="tr('eyebrow')" [title]="tr('title')">
+        {{ tr('intro') }}
       </app-page-header>
 
       <form
@@ -54,68 +55,69 @@ const COOLDOWN_SECONDS = 10;
       >
         <div class="grid gap-6 sm:grid-cols-2">
           <div>
-            <label for="name" class="mb-2 block text-sm font-medium text-stone-200">Name (optional)</label>
-            <input id="name" formControlName="name" placeholder="Your name" class="field" />
+            <label for="name" class="mb-2 block text-sm font-medium text-stone-200">{{ tr('name') }}</label>
+            <input id="name" formControlName="name" [placeholder]="tr('namePlaceholder')" class="field" />
           </div>
           <div>
-            <label for="email" class="mb-2 block text-sm font-medium text-stone-200">Email (optional)</label>
+            <label for="email" class="mb-2 block text-sm font-medium text-stone-200">{{ tr('email') }}</label>
             <input
               id="email"
               type="email"
               formControlName="email"
-              placeholder="you@example.com"
+              [placeholder]="tr('emailPlaceholder')"
               class="field"
+              dir="ltr"
               [class.invalid]="isFieldInvalid('email')"
             />
             @if (isFieldInvalid('email')) {
-              <small class="error">Please enter a valid email address.</small>
+              <small class="error">{{ tr('emailInvalid') }}</small>
             }
           </div>
         </div>
 
         <div class="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
-            <label for="topic" class="mb-2 block text-sm font-medium text-stone-200">Which topic?</label>
+            <label for="topic" class="mb-2 block text-sm font-medium text-stone-200">{{ tr('topic') }}</label>
             <div class="relative">
               <select id="topic" formControlName="topic" class="field">
-                <option value="General">General / the whole site</option>
+                <option value="General">{{ tr('topicGeneral') }}</option>
                 @for (topic of topics; track topic.path) {
                   <option [value]="topic.title">{{ topic.title }}</option>
                 }
               </select>
-              <app-icon name="chevron-down" class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+              <app-icon name="chevron-down" class="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             </div>
           </div>
           <div>
-            <label for="type" class="mb-2 block text-sm font-medium text-stone-200">What kind of feedback?</label>
+            <label for="type" class="mb-2 block text-sm font-medium text-stone-200">{{ tr('type') }}</label>
             <div class="relative">
               <select id="type" formControlName="feedbackType" class="field">
-                <option value="Suggestion">Suggestion / idea</option>
-                <option value="Bug or missing content">Something's wrong or missing</option>
-                <option value="General comment">Just a comment</option>
+                <option value="Suggestion">{{ tr('typeSuggestion') }}</option>
+                <option value="Bug or missing content">{{ tr('typeBug') }}</option>
+                <option value="General comment">{{ tr('typeComment') }}</option>
               </select>
-              <app-icon name="chevron-down" class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+              <app-icon name="chevron-down" class="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             </div>
           </div>
         </div>
 
         <div class="mt-6">
-          <label for="message" class="mb-2 block text-sm font-medium text-stone-200">Message</label>
+          <label for="message" class="mb-2 block text-sm font-medium text-stone-200">{{ tr('message') }}</label>
           <textarea
             id="message"
             rows="5"
             formControlName="message"
-            placeholder="Tell me what's on your mind..."
+            [placeholder]="tr('messagePlaceholder')"
             class="field"
             [class.invalid]="isFieldInvalid('message')"
           ></textarea>
           @if (isFieldInvalid('message')) {
             <small class="error">
               @if (feedbackForm.get('message')?.errors?.['required']) {
-                Message is required.
+                {{ tr('messageRequired') }}
               }
               @if (feedbackForm.get('message')?.errors?.['minlength']) {
-                At least 10 characters.
+                {{ tr('messageMin') }}
               }
             </small>
           }
@@ -127,19 +129,18 @@ const COOLDOWN_SECONDS = 10;
           class="mt-8 w-full rounded-xl bg-gold-solid px-4 py-3.5 font-semibold text-white transition hover:bg-gold-solid-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           @if (isSubmitting()) {
-            Sending...
+            {{ tr('sending') }}
           } @else if (isCooldown()) {
-            Wait {{ cooldownRemaining() }}s
+            {{ tr('wait', { count: cooldownRemaining() }) }}
           } @else {
-            Send Feedback
+            {{ tr('send') }}
           }
         </button>
       </form>
 
       <p class="mt-6 text-center text-sm text-stone-500">
-        Your message goes straight to
-        <a href="https://youssef-ezzat.vercel.app/" target="_blank" rel="noopener noreferrer" class="font-semibold text-gold-300 underline-offset-4 hover:underline">Youssef</a>,
-        who reads every one.
+        {{ tr('footerBefore') }}
+        <a href="https://youssef-ezzat.vercel.app/" target="_blank" rel="noopener noreferrer" class="font-semibold text-gold-300 underline-offset-4 hover:underline">Youssef</a>{{ tr('footerAfter') }}
       </p>
     </section>
   `,
@@ -148,6 +149,7 @@ export class FeedbackComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly feedback = inject(FeedbackService);
   private readonly toast = inject(ToastService);
+  protected readonly tr = translator('feedback', feedbackEn);
 
   readonly topics = TOPICS;
 
@@ -184,17 +186,17 @@ export class FeedbackComponent implements OnDestroy {
 
     try {
       await this.feedback.sendFeedback({
-        from_name: value.name?.trim() || 'Anonymous student',
-        from_email: value.email?.trim() || 'not provided',
+        from_name: value.name?.trim() || this.tr('anonymous'),
+        from_email: value.email?.trim() || this.tr('noEmail'),
         topic: value.topic ?? 'General',
         feedback_type: value.feedbackType ?? 'General comment',
         message: value.message ?? '',
       });
-      this.toast.success('Feedback sent', 'Thank you! It landed straight in my inbox.');
+      this.toast.success(this.tr('toastOkTitle'), this.tr('toastOkBody'));
       this.feedbackForm.reset({ topic: 'General', feedbackType: 'Suggestion' });
       this.startCooldown();
     } catch {
-      this.toast.error("Couldn't send your feedback", 'Please check your connection and try again in a moment.');
+      this.toast.error(this.tr('toastErrTitle'), this.tr('toastErrBody'));
     } finally {
       this.isSubmitting.set(false);
     }

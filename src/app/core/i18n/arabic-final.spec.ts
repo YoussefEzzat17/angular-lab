@@ -1,0 +1,101 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { AccountPageComponent } from '../../account/account-page.component';
+import { FeedbackComponent } from '../../pages/feedback/feedback.component';
+import { QuizResultComponent } from '../../learn/quiz/quiz-result.component';
+import { SaveStatusComponent } from '../../workspace/save-status.component';
+import { WorkspacePageComponent } from '../../workspace/workspace-page.component';
+import { auditAccessibility } from '../../testing/a11y-audit';
+import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from '../../testing/arabic';
+
+describe('Arabic interface: account, feedback, quiz, workspace', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  });
+
+  afterEach(resetLanguage);
+
+  it('account page: Arabic chrome, logical positioning, no raw keys', async () => {
+    const english = TestBed.createComponent(AccountPageComponent);
+    english.detectChanges();
+    const englishFindings = auditAccessibility(english.nativeElement).length;
+
+    await useArabic();
+    const fixture = TestBed.createComponent(AccountPageComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const text = visibleText(root);
+
+    expect(text).toMatch(/أهلًا بعودتك|أنشئ حسابك/);
+    expect(text).toContain('الدخول');
+    expect(RAW_KEY.test(text)).withContext(text).toBeFalse();
+    expect(physicalClasses(root)).toEqual([]);
+    expect(auditAccessibility(root).length).toBe(englishFindings);
+  });
+
+  it('feedback page: Arabic form labels', async () => {
+    await useArabic();
+    const fixture = TestBed.createComponent(FeedbackComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const text = visibleText(root);
+
+    expect(root.querySelector('h1')!.textContent).toContain('رأيك');
+    expect(text).toContain('أرسل رأيك');
+    expect(RAW_KEY.test(text)).withContext(text).toBeFalse();
+    expect(physicalClasses(root)).toEqual([]);
+  });
+
+  it('quiz result: Arabic chrome with English kept for scores path', async () => {
+    await useArabic();
+    const fixture = TestBed.createComponent(QuizResultComponent);
+    fixture.componentRef.setInput('attempt', {
+      id: 'a1',
+      topicId: 'components',
+      bankVersion: 1,
+      submittedAt: new Date().toISOString(),
+      questionIds: [],
+      choiceOrder: {},
+      answers: {},
+      correctIds: [],
+      score: 5,
+      total: 6,
+      passed: true,
+    });
+    fixture.componentRef.setInput('questions', []);
+    fixture.componentRef.setInput('topicId', 'components');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const text = visibleText(root);
+
+    expect(text).toContain('نجحت');
+    expect(RAW_KEY.test(text)).withContext(text).toBeFalse();
+    expect(physicalClasses(root)).toEqual([]);
+  });
+
+  it('workspace chrome: Arabic title and save status, logical utilities', async () => {
+    await useArabic();
+    const fixture = TestBed.createComponent(WorkspacePageComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const text = visibleText(root);
+
+    expect(root.querySelector('h1')!.textContent).toContain('مساحة العمل');
+    expect(text).toContain('أعد الملف');
+    expect(text).toContain('محفوظ في هذا المتصفح');
+    expect(RAW_KEY.test(text)).withContext(text).toBeFalse();
+    expect(physicalClasses(root)).toEqual([]);
+  });
+
+  it('save status flips with language', async () => {
+    const fixture = TestBed.createComponent(SaveStatusComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Saved in this browser');
+
+    await useArabic();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('محفوظ في هذا المتصفح');
+  });
+});

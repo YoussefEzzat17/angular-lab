@@ -1,6 +1,9 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
+import { translator } from '../core/i18n/translator';
+import { workspaceEn } from './workspace.en';
+
 /**
  * Asks before something that cannot be undone. Cancel is the button that has focus when it opens, so pressing Enter or
  * Space by accident keeps the learner's work. Escape and a click outside also cancel.
@@ -30,7 +33,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
         <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button type="button" cdkFocusInitial (click)="cancelled.emit()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-100 transition hover:bg-stone-800" data-testid="confirm-cancel">
-            {{ cancelLabel() }}
+            {{ cancelLabel() ?? tr('keepWork') }}
           </button>
           <button type="button" (click)="confirmed.emit()" class="danger min-h-11 rounded-xl px-4 text-sm font-semibold transition" data-testid="confirm-ok">
             {{ confirmLabel() }}
@@ -41,10 +44,12 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   `,
 })
 export class ConfirmDialogComponent {
+  protected readonly tr = translator('workspace', workspaceEn);
+
   readonly title = input.required<string>();
   readonly message = input.required<string>();
   readonly confirmLabel = input.required<string>();
-  readonly cancelLabel = input('Keep my work');
+  readonly cancelLabel = input<string | undefined>(undefined);
 
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();

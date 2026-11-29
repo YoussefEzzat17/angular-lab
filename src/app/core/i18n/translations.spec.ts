@@ -2,14 +2,24 @@ import { LEVEL_LABEL, TOPIC_GROUPS } from '../data/topics';
 import { LEVELS } from '../services/gamification-rules';
 import { TOPIC_STATUS_LABELS } from '../../learn/sidebar/topic-status-icon.component';
 import { SECTION_KIND_LABELS } from '../../shared/learning-icons';
+import { accountAr } from '../../account/account.ar';
+import { accountEn } from '../../account/account.en';
 import { learnAr } from '../../learn/learn.ar';
+import { quizAr } from '../../learn/quiz/quiz.ar';
+import { quizEn } from '../../learn/quiz/quiz.en';
 import { homeAr } from '../../pages/home/home.ar';
 import { homeEn } from '../../pages/home/home.en';
+import { feedbackAr } from '../../pages/feedback/feedback.ar';
+import { feedbackEn } from '../../pages/feedback/feedback.en';
 import { progressAr } from '../../pages/progress.ar';
 import { progressEn } from '../../pages/progress.en';
 import { learnEn } from '../../learn/learn.en';
 import { lessonAr } from '../../learn/player/lesson.ar';
 import { lessonEn } from '../../learn/player/lesson.en';
+import { onboardingAr } from '../onboarding/onboarding.ar';
+import { onboardingEn } from '../onboarding/onboarding.en';
+import { workspaceAr } from '../../workspace/workspace.ar';
+import { workspaceEn } from '../../workspace/workspace.en';
 import { ar, arData } from './ar';
 import { arabicBundle } from './arabic';
 import { en } from './en';
@@ -21,6 +31,11 @@ const PAIRS: [string, Dict, Dict][] = [
   ['learn', learnEn, learnAr],
   ['home', homeEn, homeAr],
   ['progress', progressEn, progressAr],
+  ['account', accountEn, accountAr],
+  ['feedback', feedbackEn, feedbackAr],
+  ['onboarding', onboardingEn, onboardingAr],
+  ['quiz', quizEn, quizAr],
+  ['workspace', workspaceEn, workspaceAr],
 ];
 
 const isPlural = (v: unknown): v is Plural => typeof v === 'object' && v !== null && typeof (v as Plural).other === 'string';

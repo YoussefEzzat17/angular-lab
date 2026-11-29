@@ -229,3 +229,69 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | Remove … from saved | أزل … من المحفوظات | no |
 | No bookmarks yet | لا محفوظات بعد | no |
 | Badge titles and descriptions | — | yes for now (content; marked `lang="en"`) |
+
+## Account
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Welcome back / Create your account | أهلًا بعودتك / أنشئ حسابك | no |
+| Sign in / Create account | الدخول / أنشئ حسابًا | "Sign in" chrome uses الدخول |
+| Show / Hide password | أظهر / اخفِ كلمة المرور | no |
+| Keep exploring as a guest | تابع كضيف | no |
+| Signed out / Your progress stays… | تم تسجيل الخروج / تقدمك يبقى في حسابك | no |
+| Waking up the server… | جارٍ إيقاظ الخادم… | no |
+
+## Feedback
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Feedback / Send Feedback | رأيك / أرسل رأيك | no |
+| Suggestion / idea | اقتراح / فكرة | no |
+| Something's wrong or missing | شيء خاطئ أو ناقص | no |
+| Just a comment | مجرد تعليق | no |
+| Feedback sent | وصل رأيك | no |
+
+## Onboarding
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Welcome to Angular Lab | أهلًا بك في Angular Lab | "Angular Lab" yes |
+| Start Learning → / Skip for now | ابدأ التعلّم ← / تخطَّ الآن | no |
+| Quick tour · N of M | جولة سريعة · N من M | no |
+| Skip tour / Back / Next / Got it | تخطَّ الجولة / رجوع / التالي / حسنًا | no |
+| Pick a topic / Move one section… / Play with the demos / Pass the quiz / Find your way | اختر درسًا / … | no |
+
+## Quiz chrome
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Question N of M | السؤال N من M | no |
+| Select all that apply / Select one | اختر كل ما ينطبق / اختر واحدًا | no |
+| Submit quiz / Retry quiz | سلّم الاختبار / أعد الاختبار | no |
+| Passed! / Keep going | نجحت! / تابع | no |
+| Topic Complete! | اكتمل الدرس! | no |
+| UP NEXT / Start {{title}} | التالي / ابدأ {{title}} | title stays English |
+
+## Workspace chrome
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| Workspace | مساحة العمل | no |
+| Run / Run tests | Run / شغّل الاختبارات | "Run" yes (button verb) |
+| Reset file / Reset project / Download .zip | أعد الملف / أعد المشروع / نزّل .zip | ".zip" yes |
+| Keep my work | أبقِ عملي | no |
+| Saved in this browser / Saved to your account | محفوظ في هذا المتصفح / محفوظ في حسابك | no |
+| Code / Preview / Editor | الكود / المعاينة / المحرر | no |
+| Build it / Your task / Show a hint / Show the solution | ابنِها بنفسك / مهمتك / أظهر تلميحًا / أظهر الحل | no |
+| Task complete | اكتملت المهمة | no |
+| Take the quiz / Back to the lesson | ابدأ الاختبار / ارجع إلى الدرس | no |
+| File paths, task titles, check labels, console output | — | yes (`lang="en"`) |
+
+## Shared toasts
+
+| Term | Arabic | Keep in English |
+|---|---|---|
+| You were signed out | تم تسجيل خروجك | no |
+| Could not save your progress / code | تعذّر حفظ تقدمك / الكود | no |
+| Two devices changed the same file | جهازان غيّرا الملف نفسه | no |
+| Badge unlocked / Level up! | شارة جديدة / ارتقيت مستوى! | badge titles stay English for now |
