@@ -3,7 +3,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TOPICS } from '../../core/data/topics';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
-import { EnglishOnlyNoticeComponent } from '../../shared/english-only-notice.component';
 import { IconComponent } from '../../shared/icon.component';
 import { QuizService } from '../../core/services/quiz.service';
 import { ProgressService } from '../../core/services/progress.service';
@@ -17,7 +16,7 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [QuizQuestionComponent, QuizResultComponent, RouterLink, IconComponent, EnglishOnlyNoticeComponent],
+  imports: [QuizQuestionComponent, QuizResultComponent, RouterLink, IconComponent],
   template: `
     <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       @switch (phase()) {
@@ -45,9 +44,6 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
             <div class="mb-6 h-1.5 w-full overflow-hidden rounded-full bg-stone-800">
               <div class="h-full rounded-full bg-gold-500 transition-all duration-300"
                    [style.width.%]="((currentQuestionIndex() + 1) / drawnQuestions().length) * 100"></div>
-            </div>
-            <div class="mb-4">
-              <app-english-only-notice />
             </div>
             <!-- Question (English bank); chrome above and below stays translated -->
             @if (currentQuestion()) {

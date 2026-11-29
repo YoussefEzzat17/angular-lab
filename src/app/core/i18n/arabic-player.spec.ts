@@ -63,14 +63,10 @@ describe('Arabic interface: lesson player', () => {
     expect(auditAccessibility(root).length).toBe(englishFindings);
   });
 
-  it('shows an English-only notice and pins lesson bodies to lang=en dir=ltr', async () => {
-    expect(render().querySelector('[data-testid="english-only-notice"]')).toBeNull();
-
+  it('shows no English-only notice and pins untranslated lesson bodies to lang=en dir=ltr', async () => {
     await useArabic();
     const root = render();
-    const notice = root.querySelector('[data-testid="english-only-notice"]')!;
-    expect(notice.textContent!.trim()).toBe('المحتوى أدناه بالإنجليزية فقط.');
-    expect(notice.closest('[lang="en"]')).toBeNull();
+    expect(root.querySelector('[data-testid="english-only-notice"]')).toBeNull();
 
     const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
     expect(body).toBeTruthy();

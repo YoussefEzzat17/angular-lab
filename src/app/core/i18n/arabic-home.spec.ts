@@ -51,8 +51,8 @@ describe('Arabic interface: home and not-found pages', () => {
     await useArabic();
     const root = render(NotFoundComponent);
 
-    expect(root.querySelector('h1')!.textContent).toBe('هذه الصفحة تاهت.');
-    expect(root.querySelector('button')!.textContent).toBe('خذني إلى الرئيسية');
+    expect(root.querySelector('h1')!.textContent).toBe('هذه الصفحة غير موجودة');
+    expect(root.querySelector('button')!.textContent).toBe('الذهاب إلى الرئيسية');
     expect(RAW_KEY.test(visibleText(root))).toBeFalse();
     expect(auditAccessibility(root)).toEqual([]);
   });

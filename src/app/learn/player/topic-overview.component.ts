@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LEVEL_LABEL, TOPICS, TOPIC_GROUPS } from '../../core/data/topics';
 import { LanguageService } from '../../core/i18n/language.service';
@@ -78,10 +78,10 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
           <div class="mt-8">
             <h2 class="text-lg font-bold">{{ tr('overview.whatYoullLearn') }}</h2>
             <ul class="mt-3 space-y-2">
-              @for (obj of objectives(); track obj.text) {
+              @for (obj of objectiveRows(); track obj.key) {
                 <li class="flex items-start gap-2.5 text-sm text-stone-300">
                   <app-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-gold-400" />
-                  <bdi [attr.lang]="englishOnly()"> {{ obj.text }} </bdi>
+                  <span>@for (part of obj.parts; track $index) { @if (part.code) { <code dir="ltr" class="[unicode-bidi:isolate]">{{ part.text }}</code> } @else { {{ part.text }} } }</span>
                 </li>
               }
             </ul>
@@ -159,11 +159,19 @@ export class TopicOverviewComponent {
   protected readonly tr = translator('lesson', lessonEn);
   private readonly language = inject(LanguageService);
   protected readonly levelLabel = LEVEL_LABEL;
-  /** The objectives are lesson content and stay English for now: mark them so an Arabic page reads them as English. */
-  protected readonly englishOnly = computed(() => (this.language.lang() === 'ar' ? 'en' : null));
-
   /** Loaded with this page, so the objectives of all lessons stay out of the first download. */
   protected readonly objectives = signal<TopicObjective[]>([]);
+  /** The Arabic objectives, same order as the English ones. Loaded only when the page is Arabic. */
+  private readonly arObjectives = signal<string[]>([]);
+  /** Each objective as text and code runs: in the Arabic list, a backtick pair marks code that stays left to right. */
+  protected readonly objectiveRows = computed(() => {
+    const ar = this.language.lang() === 'ar' ? this.arObjectives() : [];
+    return this.objectives().map((obj, i) => {
+      const text = ar[i] ?? obj.text;
+      const parts = ar[i] ? text.split('`').map((part, n) => ({ text: part, code: n % 2 === 1 })) : [{ text, code: false }];
+      return { key: obj.text, parts };
+    });
+  });
 
   protected readonly topic = computed(() => TOPICS.find((t) => t.id === this.topicId) ?? null);
 
@@ -215,6 +223,10 @@ export class TopicOverviewComponent {
 
   constructor() {
     void import('../../core/data/topic-objectives').then((m) => this.objectives.set(m.TOPIC_OBJECTIVES[this.topicId] ?? []));
+    effect(() => {
+      if (this.language.lang() !== 'ar' || this.arObjectives().length) return;
+      void import('../../core/data/topic-objectives.ar').then((m) => this.arObjectives.set(m.TOPIC_OBJECTIVES_AR[this.topicId] ?? []));
+    });
     const t = this.topic();
     if (!t) {
       this.router.navigate(['/learn']);

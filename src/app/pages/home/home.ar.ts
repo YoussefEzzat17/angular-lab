@@ -43,8 +43,8 @@ export const homeAr: Translations<typeof homeEn> = {
     completed: '، مكتمل',
   },
   notFound: {
-    title: 'هذه الصفحة تاهت.',
-    body: 'ربما الرابط قديم، أو الصفحة غير موجودة.',
-    home: 'خذني إلى الرئيسية',
+    title: 'هذه الصفحة غير موجودة',
+    body: 'ربما الرابط قديم أو كُتب بشكل خاطئ.',
+    home: 'الذهاب إلى الرئيسية',
   },
 };
