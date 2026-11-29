@@ -26,7 +26,6 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
       (m) => m.ContentProjectionArComponent,
     ),
   lifecycle: () => import('../pages/lifecycle/lifecycle.component.ar').then((m) => m.LifecycleArComponent),
-  forms: () => import('../pages/forms/forms.component.ar').then((m) => m.FormsArComponent),
   routing: () => import('../pages/routing/routing.component.ar').then((m) => m.RoutingArComponent),
 };
 
