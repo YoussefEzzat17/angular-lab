@@ -46,6 +46,7 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
   testing: () => import('../pages/testing/testing.component.ar').then((m) => m.TestingArComponent),
   accessibility: () =>
     import('../pages/accessibility/accessibility.component.ar').then((m) => m.AccessibilityArComponent),
+  security: () => import('../pages/security/security.component.ar').then((m) => m.SecurityArComponent),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {
