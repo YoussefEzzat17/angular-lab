@@ -15,12 +15,11 @@ import { ToastService } from '../services/toast.service';
   imports: [LessonPlayerComponent, LessonSectionDirective],
   changeDetection: ChangeDetectionStrategy.Default,
   template: `
-    <app-lesson-player [topicId]="'di'" [section]="'service'">
-      <ng-template appLessonSection="basics"><p>DI basics body</p></ng-template>
-      <ng-template appLessonSection="service"><p>DI service body</p></ng-template>
-      <ng-template appLessonSection="scope"><p>DI scope body</p></ng-template>
-      <ng-template appLessonSection="providers"><p>DI providers body</p></ng-template>
-      <ng-template appLessonSection="lazy"><p>DI lazy body</p></ng-template>
+    <app-lesson-player [topicId]="'resource'" [section]="'states'">
+      <ng-template appLessonSection="basics"><p>Resource basics body</p></ng-template>
+      <ng-template appLessonSection="states"><p>Resource states body</p></ng-template>
+      <ng-template appLessonSection="http-rx"><p>Resource http-rx body</p></ng-template>
+      <ng-template appLessonSection="try-it"><p>Resource try-it body</p></ng-template>
     </app-lesson-player>
   `,
 })
@@ -71,7 +70,7 @@ describe('Arabic interface: lesson player', () => {
 
     const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
     expect(body).toBeTruthy();
-    expect(body!.textContent).toContain('DI service body');
+    expect(body!.textContent).toContain('Resource states body');
   });
 
   it('saving a section shows an Arabic toast', async () => {
