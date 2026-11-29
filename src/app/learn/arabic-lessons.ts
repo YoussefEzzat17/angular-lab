@@ -9,6 +9,8 @@ import type { TopicId } from '../core/models/learning.models';
 export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<unknown>>>> = {
   'getting-started': () =>
     import('../pages/getting-started/getting-started.component.ar').then((m) => m.GettingStartedArComponent),
+  components: () =>
+    import('../pages/components/components.component.ar').then((m) => m.ComponentsArComponent),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {
