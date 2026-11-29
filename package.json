@@ -10,7 +10,8 @@
     "postbuild": "node scripts/generate-sitemap.mjs && node scripts/check-seo.mjs",
     "prebuild": "npm run prepare:editor",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "audit:arabic": "node scripts/arabic-audit.mjs"
   },
   "prettier": {
     "overrides": [

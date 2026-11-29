@@ -32,7 +32,7 @@ export interface PredictChallenge {
       <pre class="mt-3" [appCode]="challenge().code"></pre>
     }
 
-    <div class="mt-4 grid gap-2" role="radiogroup" [attr.aria-label]="challenge().question">
+    <div class="mt-4 grid min-w-0 gap-2" role="radiogroup" [attr.aria-label]="challenge().question">
       @for (option of challenge().options; track option.id) {
         <button
           type="button"
@@ -40,7 +40,7 @@ export interface PredictChallenge {
           [attr.data-testid]="'predict-option-' + option.id"
           [attr.aria-checked]="selected() === option.id"
           (click)="choose(option.id)"
-          class="min-h-11 rounded-xl border px-4 py-2 text-start font-mono text-sm transition"
+          class="min-h-11 min-w-0 max-w-full overflow-x-auto rounded-xl border px-4 py-2 text-start font-mono text-sm transition"
           [class]="optionClass(option.id)"
         >
           {{ option.text }}

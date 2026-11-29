@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import type { QuizQuestion } from '../../core/models/learning.models';
+import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import { CodeBlockDirective } from '../../shared/code-block.directive';
 import { quizEn } from './quiz.en';
@@ -11,10 +12,12 @@ import { quizEn } from './quiz.en';
   imports: [CodeBlockDirective],
   template: `
     <div class="card sm:p-8">
-      <p class="text-lg font-semibold text-stone-100 leading-snug" lang="en" dir="ltr">{{ question().prompt }}</p>
-      @if (question().code) {
-        <pre class="mt-4" [appCode]="question().code"></pre>
-      }
+      <div [attr.lang]="language.englishOnly()" [attr.dir]="language.lang() === 'ar' ? 'ltr' : null">
+        <p class="text-lg font-semibold text-stone-100 leading-snug">{{ question().prompt }}</p>
+        @if (question().code) {
+          <pre class="mt-4" [appCode]="question().code"></pre>
+        }
+      </div>
       <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-stone-500">
         {{ question().type === 'multi' ? tr('selectAll') : tr('selectOne') }}
       </p>
@@ -44,7 +47,7 @@ import { quizEn } from './quiz.en';
                 class="h-4 w-4 accent-gold-500"
               />
             }
-            <span class="text-sm text-stone-200" lang="en" dir="ltr">{{ choice.text }}</span>
+            <span class="min-w-0 break-words text-sm text-stone-200" lang="en" dir="ltr">{{ choice.text }}</span>
           </label>
         }
       </fieldset>
@@ -52,6 +55,7 @@ import { quizEn } from './quiz.en';
   `,
 })
 export class QuizQuestionComponent {
+  private readonly language = inject(LanguageService);
   protected readonly tr = translator('quiz', quizEn);
   readonly question = input.required<QuizQuestion>();
   readonly answer = input<string[]>([]);

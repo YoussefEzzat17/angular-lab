@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TOPICS } from '../../core/data/topics';
-import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import { IconComponent } from '../../shared/icon.component';
 import { QuizService } from '../../core/services/quiz.service';
@@ -45,15 +44,13 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
               <div class="h-full rounded-full bg-gold-500 transition-all duration-300"
                    [style.width.%]="((currentQuestionIndex() + 1) / drawnQuestions().length) * 100"></div>
             </div>
-            <!-- Question (English bank); chrome above and below stays translated -->
+            <!-- Question body may stay English; chrome (select hint, nav) stays translated outside any lang pin. -->
             @if (currentQuestion()) {
-              <div [attr.lang]="language.englishOnly()" [attr.dir]="language.lang() === 'ar' ? 'ltr' : null">
-                <app-quiz-question
-                  [question]="currentQuestion()!"
-                  [answer]="answers()[currentQuestion()!.id]"
-                  (answerChange)="setAnswer(currentQuestion()!.id, $event)"
-                />
-              </div>
+              <app-quiz-question
+                [question]="currentQuestion()!"
+                [answer]="answers()[currentQuestion()!.id]"
+                (answerChange)="setAnswer(currentQuestion()!.id, $event)"
+              />
             }
             <!-- Navigation -->
             <div class="mt-8 flex items-center justify-between gap-4">
@@ -100,7 +97,6 @@ export class QuizComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly quizService = inject(QuizService);
   private readonly progress = inject(ProgressService);
-  protected readonly language = inject(LanguageService);
   protected readonly tr = translator('quiz', quizEn);
 
   /** Set on the parent topic route in learn.routes.ts (routes use literal topic segments, not a :topic param). */

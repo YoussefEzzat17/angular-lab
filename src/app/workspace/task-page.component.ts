@@ -61,8 +61,8 @@ import { workspaceEn } from './workspace.en';
                 <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border" [class]="check.ok ? 'border-emerald-400 bg-emerald-400/15 text-emerald-400' : 'border-stone-600'" aria-hidden="true">
                   @if (check.ok) { <app-icon name="check" class="h-3 w-3" /> }
                 </span>
-                <span [class.text-stone-100]="!check.ok" [class.text-stone-400]="check.ok" lang="en" dir="ltr">
-                  {{ check.label }}<span class="sr-only">{{ check.ok ? tr('doneSr') : tr('notYetSr') }}</span>
+                <span [class.text-stone-100]="!check.ok" [class.text-stone-400]="check.ok">
+                  <span lang="en" dir="ltr">{{ check.label }}</span><span class="sr-only">{{ check.ok ? tr('doneSr') : tr('notYetSr') }}</span>
                 </span>
               </li>
             }
