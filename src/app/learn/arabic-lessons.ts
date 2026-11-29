@@ -29,6 +29,10 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
   forms: () => import('../pages/forms/forms.component.ar').then((m) => m.FormsArComponent),
   routing: () => import('../pages/routing/routing.component.ar').then((m) => m.RoutingArComponent),
   guards: () => import('../pages/guards/guards.component.ar').then((m) => m.GuardsArComponent),
+  signals: () =>
+    import('../pages/signals-playground/signals-playground.component.ar').then(
+      (m) => m.SignalsPlaygroundArComponent,
+    ),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {

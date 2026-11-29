@@ -336,11 +336,11 @@ selectedItem = linkedSignal(() => this.items()[0]);   // follows items()
 
 selectedItem.set('Emma');   // allowed, until category changes`;
 
-  protected readonly mistakeCallWrong = '<p>{{ count }}</p>     <!-- prints the signal itself -->';
-  protected readonly mistakeCallRight = '<p>{{ count() }}</p>';
-  protected readonly mistakeMutateWrong = `user = signal({ name: 'Ada' });
-rename() { this.user().name = 'Grace'; }      // nobody is told`;
-  protected readonly mistakeMutateRight = `rename() { this.user.update(u => ({ ...u, name: 'Grace' })); }`;
+  protected readonly mistakeCallWrong: string = '<p>{{ count }}</p>     <!-- prints the signal itself -->';
+  protected readonly mistakeCallRight: string = '<p>{{ count() }}</p>';
+  protected readonly mistakeMutateWrong: string = `profile = signal({ name: 'Ada' });
+rename() { this.profile().name = 'Grace'; }      // nobody is told`;
+  protected readonly mistakeMutateRight: string = `rename() { this.profile.update(p => ({ ...p, name: 'Grace' })); }`;
 
   protected readonly recapBasics = [
     'A signal holds a value; read it by calling it, set() replaces it, update() changes it from the old value.',
@@ -401,10 +401,15 @@ rename() { this.user().name = 'Grace'; }      // nobody is told`;
 
   constructor() {
     effect(() => {
-      const message = `Effect ran → final price is $${this.finalPrice()}`;
+      const message = this.effectLogLine(this.finalPrice());
       console.log('Cart changed:', this.finalPrice());
       untracked(() => this.effectLog.update((log) => [...log, message].slice(-6)));
     });
+  }
+
+  /** Visible effect-log line; Arabic lessons override the wording. */
+  protected effectLogLine(finalPrice: number): string {
+    return `Effect ran → final price is $${finalPrice}`;
   }
 
   clearEffectLog(): void {

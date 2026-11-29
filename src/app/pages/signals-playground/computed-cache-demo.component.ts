@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 /**
  * A computed() only works when it is read, remembers its answer, and only works again when a signal it
@@ -14,37 +14,47 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
       <div class="rounded-xl bg-stone-950 p-3 text-sm text-stone-300">
         <p class="font-mono text-xs text-stone-500">price</p>
         <p class="mt-1 text-xl font-bold text-gold-300" data-testid="cache-price">{{ price() }}</p>
-        <button type="button" data-testid="cache-price-up" (click)="price.update(inc)" class="mt-2 min-h-11 w-full rounded-lg border border-stone-600 text-xs font-semibold text-stone-100 hover:bg-stone-800">price + 1</button>
+        <button type="button" data-testid="cache-price-up" (click)="price.update(inc)" class="mt-2 min-h-11 w-full rounded-lg border border-stone-600 text-xs font-semibold text-stone-100 hover:bg-stone-800">{{ priceUpLabel() }}</button>
       </div>
       <div class="rounded-xl bg-stone-950 p-3 text-sm text-stone-300">
         <p class="font-mono text-xs text-stone-500">quantity</p>
         <p class="mt-1 text-xl font-bold text-gold-300" data-testid="cache-qty">{{ quantity() }}</p>
-        <button type="button" data-testid="cache-qty-up" (click)="quantity.update(inc)" class="mt-2 min-h-11 w-full rounded-lg border border-stone-600 text-xs font-semibold text-stone-100 hover:bg-stone-800">quantity + 1</button>
+        <button type="button" data-testid="cache-qty-up" (click)="quantity.update(inc)" class="mt-2 min-h-11 w-full rounded-lg border border-stone-600 text-xs font-semibold text-stone-100 hover:bg-stone-800">{{ qtyUpLabel() }}</button>
       </div>
       <div class="rounded-xl bg-stone-950 p-3 text-sm text-stone-300">
-        <p class="font-mono text-xs text-stone-500">note (not used by total)</p>
-        <p class="mt-1 truncate text-xl font-bold text-stone-100" data-testid="cache-note">{{ note() }}</p>
-        <button type="button" data-testid="cache-note-change" (click)="changeNote()" class="mt-2 min-h-11 w-full rounded-lg border border-stone-600 text-xs font-semibold text-stone-100 hover:bg-stone-800">change note</button>
+        <p class="font-mono text-xs text-stone-500">{{ noteHint() }}</p>
+        <p class="mt-1 truncate text-xl font-bold text-stone-100" data-testid="cache-note" dir="ltr">{{ note() }}</p>
+        <button type="button" data-testid="cache-note-change" (click)="changeNote()" class="mt-2 min-h-11 w-full rounded-lg border border-stone-600 text-xs font-semibold text-stone-100 hover:bg-stone-800">{{ changeNoteLabel() }}</button>
       </div>
     </div>
 
     <label class="mt-3 flex min-h-11 items-center gap-2 text-sm text-stone-300">
       <input type="checkbox" data-testid="cache-show" [checked]="shown()" (change)="shown.set(!shown())" class="h-4 w-4 accent-gold-500" />
-      Show total in the template (reads the computed)
+      {{ showTotalLabel() }}
     </label>
 
     <div class="mt-3 rounded-xl bg-stone-950 p-4 text-sm text-stone-300" aria-live="polite">
       @if (shown()) {
-        <p>total = price × quantity = <strong class="text-gold-300" data-testid="cache-total">{{ total() }}</strong></p>
-        <p class="mt-1">The computed ran <strong class="text-gold-300" data-testid="cache-runs">{{ runs }}</strong> time(s).</p>
+        <p>{{ totalFormula() }} <strong class="text-gold-300" data-testid="cache-total">{{ total() }}</strong></p>
+        <p class="mt-1">{{ ranBefore() }} <strong class="text-gold-300" data-testid="cache-runs">{{ runs }}</strong>{{ ranAfter() }}</p>
       } @else {
-        <p class="text-stone-500">Nothing reads total right now.</p>
-        <p class="mt-1">The computed ran <strong class="text-gold-300" data-testid="cache-runs">{{ runs }}</strong> time(s).</p>
+        <p class="text-stone-500">{{ unreadLabel() }}</p>
+        <p class="mt-1">{{ ranBefore() }} <strong class="text-gold-300" data-testid="cache-runs">{{ runs }}</strong>{{ ranAfter() }}</p>
       }
     </div>
   `,
 })
 export class ComputedCacheDemoComponent {
+  readonly priceUpLabel = input('price + 1');
+  readonly qtyUpLabel = input('quantity + 1');
+  readonly noteHint = input('note (not used by total)');
+  readonly changeNoteLabel = input('change note');
+  readonly showTotalLabel = input('Show total in the template (reads the computed)');
+  readonly totalFormula = input('total = price × quantity =');
+  readonly ranBefore = input('The computed ran');
+  readonly ranAfter = input(' time(s).');
+  readonly unreadLabel = input('Nothing reads total right now.');
+
   readonly price = signal(10);
   readonly quantity = signal(1);
   readonly note = signal('first note');
