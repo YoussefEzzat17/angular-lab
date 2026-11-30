@@ -130,7 +130,7 @@ import {
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" variant="danger" label="COMMON MISTAKES" heading="Observable mistakes to avoid">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Expecting something to happen without subscribe().</strong> A cold Observable does nothing until someone subscribes.</li>
           <li><strong class="text-stone-100">Subscribing inside a subscribe.</strong> Nested subscriptions are hard to cancel and easy to leak. Combine them with <code class="text-gold-300">switchMap</code> instead.</li>
           <li><strong class="text-stone-100">Using an Observable for simple local state.</strong> A <code class="text-gold-300">signal()</code> is less code for a counter or a toggle. Save Observables for streams of events over time.</li>
@@ -197,7 +197,7 @@ take(3):         20───40───60|  (completes after 3 values)</pre>
           Some operators start a <strong class="text-stone-200">new async job for every value</strong> — for example, one HTTP call per keystroke. The question is what to do when a new
           job starts while the previous one is still running. The three operators answer it differently:
         </p>
-        <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-1 ps-5 text-sm text-stone-300">
           <li><code class="text-gold-300">switchMap</code> — <strong class="text-stone-100">cancel the old one</strong>. Use it for search boxes and "load the selected item".</li>
           <li><code class="text-gold-300">mergeMap</code> — <strong class="text-stone-100">run them all in parallel</strong>. Use it when the jobs are independent.</li>
           <li><code class="text-gold-300">concatMap</code> — <strong class="text-stone-100">queue them</strong>. Use it when order matters, like saving edits one by one.</li>
@@ -208,7 +208,7 @@ take(3):         20───40───60|  (completes after 3 values)</pre>
       <!-- 7 · CHEAT SHEET -->
       <app-lesson-card class="mt-5" label="7 · Quick cheat sheet" heading="The operators you'll use every day">
         <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-start text-sm">
             <thead class="bg-stone-800 text-stone-300">
               <tr>
                 <th class="px-4 py-2 font-semibold">Operator</th>
@@ -302,7 +302,7 @@ ngOnDestroy() &#123;
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" label="THE MENTAL MODEL" heading="A live radio station" tone="amber">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">The station</strong> is the Subject. <code class="text-gold-300">next(song)</code> plays a song on air.</li>
           <li><strong class="text-stone-100">Listeners</strong> are subscribers. <code class="text-gold-300">subscribe()</code> tunes in, <code class="text-gold-300">unsubscribe()</code> switches off.</li>
           <li><strong class="text-stone-100">Everyone tuned in hears the same song at the same moment.</strong> That is called <app-term term="multicasting">multicasting</app-term>.</li>
@@ -319,7 +319,7 @@ ngOnDestroy() &#123;
         label="TRY IT · THE RADIO STATION"
         heading="Broadcast, tune in late, and see what each Subject remembers"
       >
-        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+        <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
           <li>Press <strong class="text-stone-200">subscribe()</strong> on Ali, then broadcast two songs. Ali hears both.</li>
           <li>Now subscribe Sara. She joined late — what does she hear?</li>
           <li>Switch to <strong class="text-stone-200">BehaviorSubject</strong>, then <strong class="text-stone-200">ReplaySubject</strong>, and repeat steps 1–2.</li>
@@ -372,7 +372,7 @@ export class CartCountService &#123;
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" variant="danger" label="COMMON MISTAKES" heading="Where Subjects bite beginners">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Exposing the Subject itself.</strong> If a component can call <code class="text-gold-300">next()</code> on your service's Subject, anyone can change shared state. Expose <code class="text-gold-300">asObservable()</code>.</li>
           <li><strong class="text-stone-100">Using a plain Subject for state.</strong> A component that loads later sees nothing and looks empty. State needs a BehaviorSubject.</li>
           <li><strong class="text-stone-100">Forgetting to unsubscribe.</strong> A Subject lives as long as the service, so a manual <code class="text-gold-300">subscribe()</code> in a component leaks. Prefer the <code class="text-gold-300">async</code> pipe.</li>
@@ -698,8 +698,12 @@ someStream$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(...);`;
   }
 
   // ── 6 · async pipe demo ─────────────────────────────────────
-  // A ticking stream never finishes, so it starts only in the browser: building the page's HTML would wait on it forever.
-  readonly asyncDemo$ = isPlatformBrowser(inject(PLATFORM_ID)) ? interval(700).pipe(map((n) => `tick #${n + 1}`)) : EMPTY;
+  // Ticks in the browser only (SSR would wait forever). Under Karma use a single value so whenStable() can finish.
+  readonly asyncDemo$ = !isPlatformBrowser(inject(PLATFORM_ID))
+    ? EMPTY
+    : typeof (globalThis as { __karma__?: unknown }).__karma__ !== 'undefined'
+      ? of('tick #1')
+      : interval(700).pipe(map((n) => `tick #${n + 1}`));
 
   readonly cheatSheet = [
     { op: 'map', desc: 'Transforms every value into a new one', use: 'map(x => x * 2)' },

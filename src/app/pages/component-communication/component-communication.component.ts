@@ -55,7 +55,7 @@ import { StarRatingComponent } from './star-rating-demo.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="2 · THE MENTAL MODEL" heading="A manager and a team member" tone="amber">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">input()</strong> is the brief the manager hands over. The team member reads it, but does not rewrite it.</li>
               <li><strong class="text-stone-100">output()</strong> is the report the team member sends back: "I finished this." The manager decides what to do about it.</li>
               <li>Data goes <strong class="text-stone-100">down</strong> through inputs. Events go <strong class="text-stone-100">up</strong> through outputs. That one-way flow is what keeps bugs easy to trace.</li>
@@ -99,7 +99,7 @@ import { StarRatingComponent } from './star-rating-demo.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="6 · NAMING" heading="Name outputs after what happened">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Use a past or plain event name: <code class="text-gold-300">added</code>, <code class="text-gold-300">saved</code>, <code class="text-gold-300">selected</code>.</li>
               <li>Do not start it with <code class="text-gold-300">on</code>. The handler in the parent is the one called <code class="text-gold-300">onAdded</code>.</li>
               <li>Do not reuse the name of a browser event like <code class="text-gold-300">click</code> or <code class="text-gold-300">change</code>. Your output and the native event would both fire.</li>
@@ -129,7 +129,7 @@ import { StarRatingComponent } from './star-rating-demo.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" variant="highlight" label="8 · TRY IT" heading="Click a star, then reset from the parent">
-            <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+            <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
               <li>Click a star in the child. The parent's number changes.</li>
               <li>Press Reset in the parent. The child's stars follow.</li>
             </ol>
@@ -160,7 +160,7 @@ import { StarRatingComponent } from './star-rating-demo.component';
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <app-lesson-card class="mt-10" label="9 · WHICH TOOL?" heading="Match the job to the tool">
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr>
                     <th class="px-4 py-2 font-semibold">Tool</th>
@@ -207,7 +207,7 @@ import { StarRatingComponent } from './star-rating-demo.component';
           </app-common-mistake>
 
           <app-lesson-card class="mt-5" variant="danger" label="TWO MORE" heading="Where parent and child communication goes wrong">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Passing data through four or five levels.</strong> If middle components only forward a value, that is the signal to use a shared service instead.</li>
               <li><strong class="text-stone-100">Injecting the parent to call its methods.</strong> It works, but the child can now only live inside that one parent. An output keeps it reusable.</li>
             </ul>

@@ -46,7 +46,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="Reserve a seat, serve the guest of honour first">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Reserve the seat:</strong> give every image a width and a height, so the browser keeps room before it arrives.</li>
               <li><strong class="text-stone-100">Guest of honour first:</strong> the biggest picture people see first is marked <code class="text-gold-300">priority</code> and loads at once.</li>
               <li><strong class="text-stone-100">Others wait:</strong> pictures below the fold load only when the user scrolls near them.</li>
@@ -66,7 +66,7 @@ import { RecapComponent } from '../../shared/recap.component';
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <app-lesson-card class="mt-10" label="THE CHANGE" heading="Use ngSrc instead of src, and give a width and a height">
             <pre class="mt-3" [appCode]="basicCode"></pre>
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Import <code class="text-gold-300">NgOptimizedImage</code> in the component.</li>
               <li><code class="text-gold-300">width</code> and <code class="text-gold-300">height</code> are the image's <em>real</em> pixel size. They are used to keep its shape, not to resize it. Size it with CSS.</li>
               <li>Angular sets <code class="text-gold-300">loading="lazy"</code> for you, so off-screen images do not slow the start.</li>
@@ -105,7 +105,7 @@ import { RecapComponent } from '../../shared/recap.component';
 
           <app-lesson-card class="mt-5" label="OPTIONS" heading="The ones you will meet">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Option</th><th class="px-4 py-2 font-semibold">Use it when</th></tr>
                 </thead>
@@ -168,14 +168,14 @@ import { RecapComponent } from '../../shared/recap.component';
 export class ImagesComponent {
   readonly section = input<string>();
 
-  private readonly basic = viewChild<ElementRef<HTMLImageElement>>('basic');
-  private readonly normal = viewChild<ElementRef<HTMLImageElement>>('normal');
-  private readonly main = viewChild<ElementRef<HTMLImageElement>>('main');
+  protected readonly basic = viewChild<ElementRef<HTMLImageElement>>('basic');
+  protected readonly normal = viewChild<ElementRef<HTMLImageElement>>('normal');
+  protected readonly main = viewChild<ElementRef<HTMLImageElement>>('main');
   protected readonly basicAttrs = signal('');
   protected readonly normalAttrs = signal('');
   protected readonly mainAttrs = signal('');
 
-  private describe(img: HTMLImageElement | undefined): string {
+  protected describe(img: HTMLImageElement | undefined): string {
     if (!img) return '';
     return ['loading', 'fetchpriority', 'width', 'height', 'decoding']
       .map((name) => `${name}="${img.getAttribute(name) ?? '(not set)'}"`)
@@ -191,19 +191,19 @@ export class ImagesComponent {
     this.mainAttrs.set('With priority\n' + this.describe(this.main()?.nativeElement));
   }
 
-  protected readonly basicCode = `import { NgOptimizedImage } from '@angular/common';
+  protected readonly basicCode: string = `import { NgOptimizedImage } from '@angular/common';
 
 @Component({ imports: [NgOptimizedImage] })
 
 <img ngSrc="/logo.png" width="192" height="192" alt="The logo">`;
 
-  protected readonly priorityCode = `<!-- the big picture at the top -->
+  protected readonly priorityCode: string = `<!-- the big picture at the top -->
 <img ngSrc="/hero.jpg" width="1200" height="600" priority alt="…">
 
 <!-- everything else: no priority, loaded lazily -->
 <img ngSrc="/card.jpg" width="400" height="300" alt="…">`;
 
-  protected readonly fillCode = `<div class="relative h-64">
+  protected readonly fillCode: string = `<div class="relative h-64">
   <img ngSrc="/cover.jpg" fill alt="…" class="object-cover">
 </div>`;
 

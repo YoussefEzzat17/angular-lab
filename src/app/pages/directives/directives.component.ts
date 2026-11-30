@@ -144,7 +144,7 @@ import { LessonSectionDirective } from '../../learn/player/lesson-section.direct
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="RULE OF THUMB" heading="Which one should I use?">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Items have a stable id (from a server, a database)? <code class="text-gold-300">track item.id</code>. This is the default choice.</li>
               <li>A static list of plain values that never reorders? <code class="text-gold-300">track $index</code> or <code class="text-gold-300">track item</code> is fine.</li>
               <li>Never track by something that changes while the user works, like a name they can edit.</li>

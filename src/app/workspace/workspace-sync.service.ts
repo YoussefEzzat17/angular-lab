@@ -3,6 +3,7 @@ import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 
 import { AccountService } from '../core/auth/account.service';
+import { LanguageService } from '../core/i18n/language.service';
 import { readStored, writeStored } from '../core/services/safe-storage';
 import { ToastService } from '../core/services/toast.service';
 import { BuildProgressService } from './build-progress.service';
@@ -76,6 +77,7 @@ export class WorkspaceSyncService {
   private readonly workspace = inject(WorkspaceService);
   private readonly builds = inject(BuildProgressService);
   private readonly toast = inject(ToastService);
+  private readonly language = inject(LanguageService);
 
   readonly status = signal<WorkspaceSyncStatus>('idle');
   /** True once this session has fetched the account's copy. Until then nothing is uploaded, so nothing is overwritten. */
@@ -248,7 +250,7 @@ export class WorkspaceSyncService {
     this.remember(remote);
     if (copies.length) {
       const list = copies.map((c) => `${c.copy} (from ${c.path})`).join(', ');
-      this.toast.info('Two devices changed the same file', `Both versions are kept. This device's version is saved as ${list}.`);
+      this.toast.info(this.language.t('toast.conflictTitle'), this.language.t('toast.conflictBody', { list }));
     }
   }
 
@@ -273,7 +275,7 @@ export class WorkspaceSyncService {
       this.wasSignedIn = false;
       if (this.account.user()) {
         this.account.user.set(null);
-        this.toast.info('You were signed out', 'Sign in again to keep saving your code.');
+        this.toast.info(this.language.t('toast.signedOutTitle'), this.language.t('toast.signedOutCode'));
       }
       return;
     }
@@ -281,12 +283,13 @@ export class WorkspaceSyncService {
     if (error instanceof HttpErrorResponse && error.status === 400) {
       // The server refused this project (too big, or a name it does not accept). Retrying the same thing cannot help,
       // so wait for the next edit.
-      this.toast.error('Your code could not be saved to your account', `${error.error?.message ?? 'The project is not valid.'} It is kept on this device.`);
+      const detail = error.error?.message ?? this.language.t('toast.projectInvalid');
+      this.toast.error(this.language.t('toast.saveAccountFail'), this.language.t('toast.saveAccountKept', { detail }));
       return;
     }
     if (!this.reported) {
       this.reported = true;
-      this.toast.error('Could not save your code', 'It is kept on this device and we will try again shortly.');
+      this.toast.error(this.language.t('toast.saveCodeFail'), this.language.t('toast.saveRetry'));
     }
     this.failures++;
     clearTimeout(this.timer);

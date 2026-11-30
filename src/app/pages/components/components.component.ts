@@ -62,7 +62,7 @@ import { GreetingDemoComponent, HostDemoComponent, ProfileCardComponent, ScopedD
                 <app-greeting-demo name="Grace" />
               </div>
             </app-code-output>
-            <ul class="mt-4 list-disc space-y-1 pl-5 text-sm text-stone-300">
+            <ul class="mt-4 list-disc space-y-1 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">The class</strong> holds the data, here an input called name.</li>
               <li><strong class="text-stone-100">The template</strong> is the HTML that uses that data.</li>
               <li><strong class="text-stone-100">The decorator</strong>, <code class="text-gold-300">&#64;Component</code>, ties them together and gives the component its tag.</li>
@@ -90,7 +90,7 @@ import { GreetingDemoComponent, HostDemoComponent, ProfileCardComponent, ScopedD
 
           <app-lesson-card class="mt-5" label="GOOD TO KNOW" heading="Selectors follow CSS rules">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Selector</th><th class="px-4 py-2 font-semibold">You write</th><th class="px-4 py-2 font-semibold">Use</th></tr>
                 </thead>
@@ -146,7 +146,7 @@ import { GreetingDemoComponent, HostDemoComponent, ProfileCardComponent, ScopedD
 
           <app-lesson-card class="mt-5" label="THE SWITCH" heading="Encapsulation modes">
             <pre class="mt-3" [appCode]="encapsulationCode"></pre>
-            <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-1 ps-5 text-sm text-stone-300">
               <li><code class="text-gold-300">Emulated</code> (default): Angular adds attributes so styles stay inside.</li>
               <li><code class="text-gold-300">None</code>: the styles become global. Use rarely.</li>
               <li><code class="text-gold-300">ShadowDom</code>: the browser's own isolation.</li>

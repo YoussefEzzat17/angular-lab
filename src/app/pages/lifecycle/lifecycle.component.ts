@@ -53,7 +53,7 @@ import { ChangeDemoComponent, LifecycleLog, LifecycleProbeComponent, MeasureDemo
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="A shop assistant's day">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Hired</strong> (constructor): the person exists but has no instructions yet.</li>
               <li><strong class="text-stone-100">Briefed</strong> (ngOnInit): now they know their job, so real work can start.</li>
               <li><strong class="text-stone-100">Shop opens</strong> (afterNextRender): the shop floor exists, so they can arrange it.</li>
@@ -144,7 +144,7 @@ import { ChangeDemoComponent, LifecycleLog, LifecycleProbeComponent, MeasureDemo
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="GOOD TO KNOW" heading="It only runs in the browser">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>When an app is rendered on a server, there is no screen, so <code class="text-gold-300">afterNextRender</code> is skipped there. That makes it the right place for browser-only code.</li>
               <li><code class="text-gold-300">afterEveryRender</code> runs after every render, for code that must follow the DOM as it changes.</li>
               <li>Call these in the constructor or another injection context.</li>

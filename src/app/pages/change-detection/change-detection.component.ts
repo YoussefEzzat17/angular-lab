@@ -24,13 +24,15 @@ export interface DemoUser {
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
-      <p class="text-xs text-stone-400">Eager strategy (the old Default)</p>
+      <p class="text-xs text-stone-400">{{ strategyLabel() }}</p>
       <p class="mt-1 text-lg font-semibold">{{ user().name }}</p>
     </div>
   `,
 })
 export class CdDefaultCardComponent {
   readonly user = input.required<DemoUser>();
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly strategyLabel = input('Eager strategy (the old Default)');
 }
 
 @Component({
@@ -39,13 +41,15 @@ export class CdDefaultCardComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
-      <p class="text-xs text-stone-400">OnPush strategy</p>
+      <p class="text-xs text-stone-400">{{ strategyLabel() }}</p>
       <p class="mt-1 text-lg font-semibold">{{ user().name }}</p>
     </div>
   `,
 })
 export class CdOnPushCardComponent {
   readonly user = input.required<DemoUser>();
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly strategyLabel = input('OnPush strategy');
 }
 
 @Injectable({ providedIn: 'root' })
@@ -62,12 +66,14 @@ export class TickService {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
-      <p class="text-xs text-stone-400">OnPush component reading a signal</p>
+      <p class="text-xs text-stone-400">{{ caption() }}</p>
       <p class="mt-1 text-2xl font-bold">{{ ticks.count() }}</p>
     </div>
   `,
 })
 export class CdSignalReaderComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly caption = input('OnPush component reading a signal');
   readonly ticks = inject(TickService);
 }
 
@@ -80,24 +86,42 @@ const NAMES = ['Ada', 'Grace', 'Linus', 'Margaret', 'Alan'];
   template: `
     <div class="space-y-3 rounded-xl bg-stone-800 p-4 text-sm text-stone-200">
       <div class="flex flex-wrap items-center gap-3">
-        <p class="min-w-44">Plain field: <strong class="text-gold-300" data-testid="timer-plain">{{ plainValue }}</strong></p>
-        <button type="button" (click)="startPlain()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-700">Change it in 1 second</button>
+        <p class="min-w-44">{{ plainLabel() }} <strong class="text-gold-300" data-testid="timer-plain">{{ displayPlain() }}</strong></p>
+        <button type="button" (click)="startPlain()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-700">{{ changeButton() }}</button>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <p class="min-w-44">Signal: <strong class="text-gold-300" data-testid="timer-signal">{{ signalValue() }}</strong></p>
-        <button type="button" (click)="startSignal()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-700">Change it in 1 second</button>
+        <p class="min-w-44">{{ signalLabel() }} <strong class="text-gold-300" data-testid="timer-signal">{{ displaySignal() }}</strong></p>
+        <button type="button" (click)="startSignal()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-700">{{ changeButton() }}</button>
       </div>
-      <button type="button" (click)="nudge()" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">Click inside the box</button>
+      <button type="button" (click)="nudge()" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">{{ nudgeButton() }}</button>
     </div>
   `,
 })
 export class CdTimerDemoComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly plainLabel = input('Plain field:');
+  readonly signalLabel = input('Signal:');
+  readonly changeButton = input('Change it in 1 second');
+  readonly nudgeButton = input('Click inside the box');
+  readonly idleValue = input('not changed');
+  readonly doneValue = input('changed!');
+
   plainValue = 'not changed';
   protected readonly signalValue = signal('not changed');
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+  }
+
+  /** Map the English seed value through translated idle/done labels. */
+  protected displayPlain(): string {
+    return this.plainValue === 'not changed' ? this.idleValue() : this.plainValue === 'changed!' ? this.doneValue() : this.plainValue;
+  }
+
+  protected displaySignal(): string {
+    const v = this.signalValue();
+    return v === 'not changed' ? this.idleValue() : v === 'changed!' ? this.doneValue() : v;
   }
 
   startPlain(): void {
@@ -144,7 +168,7 @@ export class CdTimerDemoComponent {
       </div>
 
       <app-lesson-card class="mt-5" label="THE MENTAL MODEL" heading="A building inspector" tone="amber">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Change detection</strong> is an inspector who walks the building and updates the sign on every door that has changed.</li>
           <li><strong class="text-stone-100">Eager:</strong> after <em>any</em> noise, the inspector re-checks every single room — safe, but slow in a big building.</li>
           <li><strong class="text-stone-100">OnPush:</strong> the inspector only visits rooms that have a reason: someone knocked from inside, a new package arrived, or a signal rang.</li>
@@ -155,7 +179,7 @@ export class CdTimerDemoComponent {
         <p class="mt-2 text-sm text-stone-400">
           A library called <strong class="text-stone-200">zone.js</strong> watches for work that finishes and tells Angular "something may have changed":
         </p>
-        <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-1 ps-5 text-sm text-stone-300">
           <li>a DOM event such as <code class="text-gold-300">(click)</code> or <code class="text-gold-300">(input)</code></li>
           <li>a timer: <code class="text-gold-300">setTimeout</code> or <code class="text-gold-300">setInterval</code></li>
           <li>an HTTP response or a resolved Promise</li>
@@ -169,7 +193,7 @@ export class CdTimerDemoComponent {
       <ng-template appLessonSection="onpush">
       <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <app-lesson-card class="mt-10" variant="highlight" label="2 · SEE IT" heading="Which components get re-checked?">
-        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+        <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
           <li>Fire <strong class="text-stone-200">Click inside Card #2</strong> while everything is Eager (the old Default) — all 5 are checked.</li>
           <li>Switch the cards and the header to <strong class="text-stone-200">OnPush</strong> and fire it again. Fewer components are checked, but Card #2 still updates.</li>
           <li>Now switch <strong class="text-stone-200">AppComponent</strong> to OnPush and fire <strong class="text-stone-200">A timer fires</strong>. What happens to the whole tree?</li>
@@ -198,7 +222,7 @@ export class CdTimerDemoComponent {
       </div>
 
       <app-lesson-card class="mt-5" variant="danger" label="COMMON MISTAKES" heading="Why OnPush sometimes looks broken">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Mutating an object.</strong> <code class="text-gold-300">user.name = 'x'</code> keeps the same reference, so an OnPush child sees no change. Replace the object: <code class="text-gold-300">user = &#123; ...user, name: 'x' &#125;</code>.</li>
           <li><strong class="text-stone-100">Changing a plain field from a timer or a callback.</strong> Nothing marks the component dirty, so the screen stays stale. Store the value in a <code class="text-gold-300">signal()</code> instead.</li>
           <li><strong class="text-stone-100">Reaching for <code class="text-gold-300">markForCheck()</code> everywhere.</strong> It is a sign the state should be a signal or come through an <code class="text-gold-300">async</code> pipe.</li>
@@ -248,7 +272,7 @@ export class CdTimerDemoComponent {
         </app-lesson-card>
 
         <app-lesson-card class="mt-5" label="THE LIST" heading="What wakes an OnPush or zoneless component">
-          <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+          <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
             <li>An <strong class="text-stone-100">event</strong> handled in its template, such as a click.</li>
             <li>A <strong class="text-stone-100">signal</strong> read in its template changes.</li>
             <li>An <code class="text-gold-300">input()</code> receives a new value.</li>

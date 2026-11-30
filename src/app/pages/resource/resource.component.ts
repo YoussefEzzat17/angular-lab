@@ -52,7 +52,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" variant="highlight" label="3 · TRY IT" heading="A real resource against a pretend server">
-            <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+            <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
               <li>Pick a user and watch <strong class="text-stone-200">status()</strong> go from loading to resolved.</li>
               <li>Click two users quickly. The first request is cancelled.</li>
               <li>Turn on "fail", press Reload, and see the error state.</li>
@@ -75,7 +75,7 @@ import { RecapComponent } from '../../shared/recap.component';
           <app-lesson-card class="mt-10" label="STATUSES" heading="Six states, one signal">
             <p class="mt-2 text-sm text-stone-400">Instead of juggling flags, read <code class="text-gold-300">status()</code>. It is always exactly one of these:</p>
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Status</th><th class="px-4 py-2 font-semibold">When</th></tr>
                 </thead>
@@ -100,7 +100,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" variant="danger" label="COMMON MISTAKES" heading="Where resources bite beginners">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Reading value() when there was an error.</strong> It throws. Check <code class="text-gold-300">hasValue()</code> or <code class="text-gold-300">error()</code> first.</li>
               <li><strong class="text-stone-100">Reading a signal inside the loader and expecting a reload.</strong> Only the signals read in <code class="text-gold-300">params</code> are watched.</li>
               <li><strong class="text-stone-100">Wondering why nothing loads.</strong> If <code class="text-gold-300">params</code> returns <code class="text-gold-300">undefined</code>, the resource stays <code class="text-gold-300">idle</code> on purpose. Use that for "wait until an id is chosen".</li>
@@ -115,7 +115,7 @@ import { RecapComponent } from '../../shared/recap.component';
           <app-lesson-card class="mt-10" label="THREE WAYS IN" heading="Same result, different loader">
             <p class="mt-2 text-sm text-stone-400">All three give you the same signals. They only differ in how the data is fetched.</p>
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr>
                     <th class="px-4 py-2 font-semibold">Function</th>
@@ -214,7 +214,7 @@ export class ResourceComponent {
     { fn: 'httpResource()', gives: 'A function that returns a URL', good: 'A plain GET with HttpClient' },
   ];
 
-  protected readonly manualCode = `user = signal<User | undefined>(undefined);
+  protected readonly manualCode: string = `user = signal<User | undefined>(undefined);
 loading = signal(false);
 error = signal<string | undefined>(undefined);
 
@@ -227,7 +227,7 @@ load(id: number) {
   });
 }`;
 
-  protected readonly resourceCode = `userId = signal(1);
+  protected readonly resourceCode: string = `userId = signal(1);
 
 user = resource({
   params: () => this.userId(),
@@ -240,17 +240,17 @@ user = resource({
 @if (user.error()) { <p>Something went wrong.</p> }
 @if (user.hasValue()) { <p>{{ user.value().name }}</p> }`;
 
-  protected readonly abortCode = `loader: ({ params: id, abortSignal }) =>
+  protected readonly abortCode: string = `loader: ({ params: id, abortSignal }) =>
   fetch(\`/api/users/\${id}\`, { signal: abortSignal })   // cancelled for you
     .then((r) => r.json())`;
 
-  protected readonly httpCode = `userId = signal(1);
+  protected readonly httpCode: string = `userId = signal(1);
 
 user = httpResource<User>(() => \`/api/users/\${this.userId()}\`);
 
 // the same signals: user.value(), user.status(), user.error(), user.isLoading(), user.reload()`;
 
-  protected readonly rxCode = `user = rxResource({
+  protected readonly rxCode: string = `user = rxResource({
   params: () => this.userId(),
   stream: ({ params: id }) => this.http.get<User>(\`/api/users/\${id}\`),
 });`;

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ProfileService } from '../services/profile.service';
 import { TOUR_STEPS, TourComponent } from './tour.component';
+import { onboardingEn } from './onboarding.en';
 
 describe('TourComponent', () => {
   let fixture: ComponentFixture<TourComponent>;
@@ -47,10 +48,10 @@ describe('TourComponent', () => {
     expect(root.querySelector('[data-testid="tour-back"]')).toBeNull();
 
     click('tour-next');
-    expect(text('tour-title')).toContain(TOUR_STEPS[1].title);
+    expect(text('tour-title')).toContain(onboardingEn.step2Title);
 
     click('tour-back');
-    expect(text('tour-title')).toContain(TOUR_STEPS[0].title);
+    expect(text('tour-title')).toContain(onboardingEn.step1Title);
   });
 
   it('marks the tour done and closes after the last step', () => {

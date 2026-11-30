@@ -10,16 +10,16 @@ import { CodeBlockDirective } from './code-block.directive';
   imports: [CodeBlockDirective],
   host: { class: 'block min-w-0' },
   template: `
-    <section class="rounded-2xl border border-stone-800 bg-stone-900 p-6 shadow-card" [attr.aria-label]="'Common mistake: ' + title()">
-      <p class="text-xs font-bold tracking-wider text-rose-300">COMMON MISTAKE</p>
+    <section class="rounded-2xl border border-stone-800 bg-stone-900 p-6 shadow-card" [attr.aria-label]="ariaPrefix() + title()">
+      <p class="text-xs font-bold tracking-wider text-rose-300" [class.uppercase]="eyebrow() === 'COMMON MISTAKE'">{{ eyebrow() }}</p>
       <h3 class="mt-2 text-lg font-bold text-stone-100">{{ title() }}</h3>
       <div class="mt-4 grid min-w-0 gap-4 md:grid-cols-2">
         <div class="min-w-0">
-          <p class="mb-2 text-xs font-bold text-rose-300">✕ Avoid</p>
+          <p class="mb-2 text-xs font-bold text-rose-300">✕ {{ avoidLabel() }}</p>
           <pre [appCode]="wrong()"></pre>
         </div>
         <div class="min-w-0">
-          <p class="mb-2 text-xs font-bold text-emerald-300">✓ Do this</p>
+          <p class="mb-2 text-xs font-bold text-emerald-300">✓ {{ doThisLabel() }}</p>
           <pre [appCode]="right()"></pre>
         </div>
       </div>
@@ -31,4 +31,8 @@ export class CommonMistakeComponent {
   readonly title = input.required<string>();
   readonly wrong = input.required<string>();
   readonly right = input.required<string>();
+  readonly eyebrow = input('COMMON MISTAKE');
+  readonly avoidLabel = input('Avoid');
+  readonly doThisLabel = input('Do this');
+  readonly ariaPrefix = input('Common mistake: ');
 }

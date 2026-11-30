@@ -16,7 +16,7 @@ export class GreetingDemoComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-scoped-demo',
   standalone: true,
-  template: `<span class="tag">tag inside the component</span>`,
+  template: `<span class="tag">{{ label() }}</span>`,
   styles: `
     .tag {
       color: rgb(var(--gold-300));
@@ -27,7 +27,10 @@ export class GreetingDemoComponent {
     }
   `,
 })
-export class ScopedDemoComponent {}
+export class ScopedDemoComponent {
+  /** Visible tag text. Arabic lessons pass a translated label; English keeps the default. */
+  readonly label = input('tag inside the component');
+}
 
 /** :host styles the component's own tag from the inside. */
 @Component({

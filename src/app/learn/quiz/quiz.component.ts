@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { hasArabicQuiz } from '../../core/data/quizzes/arabic-quizzes';
 import { TOPICS } from '../../core/data/topics';
+import { LanguageService } from '../../core/i18n/language.service';
+import { translator } from '../../core/i18n/translator';
 import { IconComponent } from '../../shared/icon.component';
 import { QuizService } from '../../core/services/quiz.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { QuizQuestionComponent } from './quiz-question.component';
 import { QuizResultComponent } from './quiz-result.component';
 import type { TopicId, QuizQuestion, QuizAttempt } from '../../core/models/learning.models';
+import { quizEn } from './quiz.en';
 
 type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
 
@@ -18,23 +22,23 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
     <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       @switch (phase()) {
         @case ('loading') {
-          <div class="flex items-center justify-center py-20 text-stone-400">Loading quiz…</div>
+          <div class="flex items-center justify-center py-20 text-stone-400">{{ tr('loading') }}</div>
         }
         @case ('error') {
           <div class="flex flex-col items-center justify-center gap-4 py-20 text-stone-400">
-            <p>Could not load the quiz. Check your connection and try again.</p>
-            <button type="button" (click)="startQuiz()" class="btn-primary">Retry</button>
+            <p>{{ tr('loadError') }}</p>
+            <button type="button" (click)="startQuiz()" class="btn-primary">{{ tr('retry') }}</button>
           </div>
         }
         @case ('answering') {
           <div>
             <!-- Header -->
             <div class="mb-6 flex items-center justify-between">
-              <a [routerLink]="['/learn', topicId]" class="-ml-2 flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-stone-400 hover:text-gold-300">
-                <app-icon name="chevron-left" class="h-4 w-4" /> Back to overview
+              <a [routerLink]="['/learn', topicId]" class="-ms-2 flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm text-stone-400 hover:text-gold-300">
+                <app-icon name="chevron-left" class="h-4 w-4 rtl:-scale-x-100" /> {{ tr('backOverview') }}
               </a>
               <p class="text-sm font-semibold text-stone-400">
-                Question {{ currentQuestionIndex() + 1 }} of {{ drawnQuestions().length }}
+                {{ tr('questionOf', { current: currentQuestionIndex() + 1, total: drawnQuestions().length }) }}
               </p>
             </div>
             <!-- Progress bar -->
@@ -42,10 +46,11 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
               <div class="h-full rounded-full bg-gold-500 transition-all duration-300"
                    [style.width.%]="((currentQuestionIndex() + 1) / drawnQuestions().length) * 100"></div>
             </div>
-            <!-- Question -->
+            <!-- Question body may stay English; chrome (select hint, nav) stays translated outside any lang pin. -->
             @if (currentQuestion()) {
               <app-quiz-question
                 [question]="currentQuestion()!"
+                [arabicContent]="arabicContent()"
                 [answer]="answers()[currentQuestion()!.id]"
                 (answerChange)="setAnswer(currentQuestion()!.id, $event)"
               />
@@ -57,20 +62,20 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
                 [disabled]="currentQuestionIndex() === 0"
                 (click)="prev()"
                 class="btn-secondary"
-              ><app-icon name="chevron-left" class="h-4 w-4" /> Previous</button>
+              ><app-icon name="chevron-left" class="h-4 w-4 rtl:-scale-x-100" /> {{ tr('previous') }}</button>
               @if (currentQuestionIndex() < drawnQuestions().length - 1) {
                 <button
                   type="button"
                   (click)="next()"
                   class="btn-primary"
-                >Next <app-icon name="chevron-right" class="h-4 w-4" /></button>
+                >{{ tr('next') }} <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" /></button>
               } @else {
                 <button
                   type="button"
                   [disabled]="!canSubmit()"
                   (click)="submit()"
                   class="btn-primary"
-                >Submit quiz</button>
+                >{{ tr('submit') }}</button>
               }
             </div>
           </div>
@@ -81,6 +86,7 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
               [attempt]="attempt()!"
               [questions]="drawnQuestions()"
               [topicId]="topicId"
+              [arabicContent]="arabicContent()"
               (retry)="startQuiz()"
               (goComplete)="goToComplete()"
             />
@@ -95,6 +101,8 @@ export class QuizComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly quizService = inject(QuizService);
   private readonly progress = inject(ProgressService);
+  private readonly language = inject(LanguageService);
+  protected readonly tr = translator('quiz', quizEn);
 
   /** Set on the parent topic route in learn.routes.ts (routes use literal topic segments, not a :topic param). */
   readonly topicId = this.route.snapshot.data['topicId'] as TopicId;
@@ -105,6 +113,9 @@ export class QuizComponent implements OnInit {
   readonly attempt = signal<QuizAttempt | null>(null);
   private bankVersion = 1;
 
+  readonly arabicContent = computed(
+    () => this.language.lang() === 'ar' && hasArabicQuiz(this.topicId),
+  );
   readonly currentQuestion = computed(() => this.drawnQuestions()[this.currentQuestionIndex()] ?? null);
   readonly canSubmit = computed(() => {
     const qs = this.drawnQuestions();

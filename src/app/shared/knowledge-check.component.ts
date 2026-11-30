@@ -11,9 +11,9 @@ export interface KnowledgeCheckItem {
   standalone: true,
   template: `
     <article class="mt-5 rounded-2xl border border-[rgb(var(--panel-danger-heading))]/30 bg-[rgb(var(--panel-danger-bg))] p-6">
-      <p class="text-xs font-bold tracking-wider text-[rgb(var(--panel-danger-heading))]">KNOWLEDGE CHECK</p>
-      <h2 class="mt-2 text-xl font-bold">Quick recap questions</h2>
-      <p class="mt-2 text-sm text-stone-400">Think through each answer before revealing it.</p>
+      <p class="text-xs font-bold tracking-wider text-[rgb(var(--panel-danger-heading))]" [class.uppercase]="eyebrow() === 'KNOWLEDGE CHECK'">{{ eyebrow() }}</p>
+      <h2 class="mt-2 text-xl font-bold">{{ heading() }}</h2>
+      <p class="mt-2 text-sm text-stone-400">{{ lead() }}</p>
       <div class="mt-5 space-y-3">
         @for (item of items(); track item.question; let i = $index) {
           <div class="rounded-xl border border-stone-800 bg-stone-900 p-4">
@@ -23,15 +23,15 @@ export interface KnowledgeCheckItem {
               [attr.aria-expanded]="isOpen(i)"
               [attr.aria-controls]="'kc-panel-' + i"
               (click)="toggle(i)"
-              class="flex w-full items-center justify-between gap-3 text-left"
+              class="flex w-full items-center justify-between gap-3 text-start"
             >
-              <span class="font-semibold text-stone-100">Q: {{ item.question }}</span>
+              <span class="font-semibold text-stone-100">{{ questionPrefix() }}{{ item.question }}</span>
               <span class="shrink-0 text-[rgb(var(--panel-danger-heading))] transition" [class.rotate-180]="isOpen(i)">▾</span>
             </button>
             @if (isOpen(i)) {
               <div [id]="'kc-panel-' + i" [attr.aria-labelledby]="'kc-btn-' + i" role="region">
                 <p class="mt-3 border-t border-stone-800 pt-3 text-sm text-stone-300">
-                  <span class="font-semibold text-[rgb(var(--panel-danger-heading))]">A:</span> {{ item.answer }}
+                  <span class="font-semibold text-[rgb(var(--panel-danger-heading))]">{{ answerPrefix() }}</span> {{ item.answer }}
                 </p>
               </div>
             }
@@ -43,6 +43,11 @@ export interface KnowledgeCheckItem {
 })
 export class KnowledgeCheckComponent {
   readonly items = input.required<KnowledgeCheckItem[]>();
+  readonly eyebrow = input('KNOWLEDGE CHECK');
+  readonly heading = input('Quick recap questions');
+  readonly lead = input('Think through each answer before revealing it.');
+  readonly questionPrefix = input('Q: ');
+  readonly answerPrefix = input('A:');
   private readonly openIndexes = signal<Set<number>>(new Set());
 
   isOpen(i: number): boolean {

@@ -143,6 +143,20 @@
   :focus-visible { outline: 2px solid rgb(var(--gold-400)); outline-offset: 2px; }
   ::selection { background-color: rgb(var(--gold-500) / 0.35); }
   html { scrollbar-color: rgb(var(--stone-700)) transparent; }
+
+  /* Bidi: English terms, code and counters keep their own direction inside Arabic text, so "(component)" never
+     turns into ")component(". Code is always read left to right, whatever the page direction. */
+  code, kbd, samp, var, .term { unicode-bidi: isolate; direction: ltr; }
+  bdi, .isolate { unicode-bidi: isolate; }
+  pre, .code-panel { direction: ltr; unicode-bidi: isolate; text-align: left; }
+
+  /* Arabic: its own font (registered only when Arabic is chosen, see core/i18n/arabic.ts), more line height,
+     and no letter spacing or capitals, which break the joining of letters. English inside keeps the system font. */
+  :root[lang='ar'] body { font-family: 'Alexandria', theme('fontFamily.sans'); line-height: 1.75; }
+  :root[lang='ar'] body :is(p, li, dd, dt, label, blockquote, td, th, figcaption) { line-height: 1.75; }
+  :root[lang='ar'] body :is(h1, h2, h3, h4, h5, h6) { line-height: 1.4; }
+  :root[lang='ar'] .uppercase:not(:lang(en)) { text-transform: none; }
+  :root[lang='ar'] [class*='tracking-']:not(:lang(en)) { letter-spacing: 0; }
 }
 
 @layer components {

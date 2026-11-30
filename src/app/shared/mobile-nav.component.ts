@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { IconComponent } from './icon.component';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
 
 import { LearningFacade } from '../core/services/learning.facade';
 import { SidebarStateService } from '../core/services/sidebar-state.service';
@@ -15,39 +16,39 @@ const IDLE = 'flex flex-1 flex-col items-center justify-center gap-1 rounded-xl 
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-mobile-nav',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, TranslatePipe],
   template: `
     <nav
       class="fixed inset-x-0 bottom-0 z-30 border-t border-stone-800 bg-stone-950/95 backdrop-blur lg:hidden"
       style="padding-bottom: env(safe-area-inset-bottom)"
-      aria-label="Main navigation"
+      [attr.aria-label]="'mobileNav.aria' | t"
     >
       <!-- Fixed height: the lesson layout reserves exactly 4.375rem (plus the safe area) for this bar, so the sticky section bar rests on top of it. -->
       <div class="flex h-[calc(4.375rem-1px)] items-stretch px-1">
-        <a routerLink="/" [class]="cls(isActive('/'))" [attr.aria-current]="isActive('/') ? 'page' : null" aria-label="Home">
+        <a routerLink="/" [class]="cls(isActive('/'))" [attr.aria-current]="isActive('/') ? 'page' : null" [attr.aria-label]="'mobileNav.home' | t">
           <app-icon name="home" class="h-6 w-6" />
-          <span class="text-xs font-semibold">Home</span>
+          <span class="text-xs font-semibold">{{ 'mobileNav.home' | t }}</span>
         </a>
 
-        <button type="button" (click)="sidebarState.openDrawer()" [class]="cls(sidebarState.drawerOpen())" aria-label="Topics"
+        <button type="button" (click)="sidebarState.openDrawer()" [class]="cls(sidebarState.drawerOpen())" [attr.aria-label]="'mobileNav.topics' | t"
                 [attr.aria-expanded]="sidebarState.drawerOpen()">
           <app-icon name="book" class="h-6 w-6" />
-          <span class="text-xs font-semibold">Topics</span>
+          <span class="text-xs font-semibold">{{ 'mobileNav.topics' | t }}</span>
         </button>
 
-        <a routerLink="/journey" [class]="cls(isActive('/journey'))" [attr.aria-current]="isActive('/journey') ? 'page' : null" aria-label="Journey">
+        <a routerLink="/journey" [class]="cls(isActive('/journey'))" [attr.aria-current]="isActive('/journey') ? 'page' : null" [attr.aria-label]="'nav.journey' | t">
           <app-icon name="map" class="h-6 w-6" />
-          <span class="text-xs font-semibold">Journey</span>
+          <span class="text-xs font-semibold">{{ 'nav.journey' | t }}</span>
         </a>
 
-        <a routerLink="/dashboard" [class]="cls(isActive('/dashboard'))" [attr.aria-current]="isActive('/dashboard') ? 'page' : null" aria-label="Dashboard">
+        <a routerLink="/dashboard" [class]="cls(isActive('/dashboard'))" [attr.aria-current]="isActive('/dashboard') ? 'page' : null" [attr.aria-label]="'nav.dashboard' | t">
           <app-icon name="grid" class="h-6 w-6" />
-          <span class="text-xs font-semibold">Dashboard</span>
+          <span class="text-xs font-semibold">{{ 'nav.dashboard' | t }}</span>
         </a>
 
-        <a routerLink="/bookmarks" [class]="cls(isActive('/bookmarks'))" [attr.aria-current]="isActive('/bookmarks') ? 'page' : null" aria-label="Saved">
+        <a routerLink="/bookmarks" [class]="cls(isActive('/bookmarks'))" [attr.aria-current]="isActive('/bookmarks') ? 'page' : null" [attr.aria-label]="'mobileNav.saved' | t">
           <app-icon name="bookmark" class="h-6 w-6" />
-          <span class="text-xs font-semibold">Saved</span>
+          <span class="text-xs font-semibold">{{ 'mobileNav.saved' | t }}</span>
         </a>
       </div>
     </nav>

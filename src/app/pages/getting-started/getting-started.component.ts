@@ -64,7 +64,7 @@ interface ProjectFile {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="A set of building blocks with instructions">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">A component</strong> is one block: a piece of screen with its own data and behaviour.</li>
               <li><strong class="text-stone-100">Your app</strong> is blocks inside blocks. The page is one big block that holds smaller ones.</li>
               <li><strong class="text-stone-100">Angular</strong> is the box of tools that joins them: routing, forms, HTTP and more.</li>
@@ -99,7 +99,7 @@ interface ProjectFile {
 
           <app-lesson-card class="mt-5" label="3 · WHAT IS INCLUDED" heading="Tools you do not have to go and find">
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Need</th><th class="px-4 py-2 font-semibold">Angular gives you</th></tr>
                 </thead>
@@ -177,7 +177,7 @@ interface ProjectFile {
                       type="button"
                       [attr.aria-pressed]="selectedFile().id === file.id"
                       (click)="selectedFile.set(file)"
-                      class="min-h-11 w-full rounded-lg border px-3 text-left font-mono text-xs font-semibold transition"
+                      class="min-h-11 w-full rounded-lg border px-3 text-start font-mono text-xs font-semibold transition"
                       [class]="selectedFile().id === file.id ? 'border-gold-400 bg-gold-500/15 text-gold-200' : 'border-stone-800 text-stone-300 hover:bg-stone-800'"
                     >
                       {{ file.path }}

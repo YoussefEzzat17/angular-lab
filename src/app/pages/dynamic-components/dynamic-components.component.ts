@@ -53,7 +53,7 @@ interface WidgetChoice {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="An empty picture frame and a stack of pictures">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">The frame</strong> is the spot in your template (an outlet or a container).</li>
               <li><strong class="text-stone-100">The pictures</strong> are component classes you already wrote.</li>
               <li><strong class="text-stone-100">You choose</strong> which picture goes in the frame at run time, and you can hand it its inputs.</li>
@@ -134,7 +134,7 @@ interface WidgetChoice {
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <app-lesson-card class="mt-10" label="CHOOSE" heading="Often you do not need a dynamic component">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Situation</th><th class="px-4 py-2 font-semibold">Use</th></tr>
                 </thead>

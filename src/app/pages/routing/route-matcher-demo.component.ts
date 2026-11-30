@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 export interface RouteRule {
   path: string;
@@ -92,7 +92,7 @@ export function matchRoute(url: string, routes: RouteRule[]): MatchResult {
   selector: 'app-route-matcher-demo',
   standalone: true,
   template: `
-    <label class="mt-4 block text-sm font-semibold text-stone-200" for="matcher-url">URL in the address bar</label>
+    <label class="mt-4 block text-sm font-semibold text-stone-200" for="matcher-url">{{ urlLabel() }}</label>
     <input
       id="matcher-url"
       data-testid="matcher-url"
@@ -102,7 +102,7 @@ export function matchRoute(url: string, routes: RouteRule[]): MatchResult {
       autocomplete="off"
       spellcheck="false"
     />
-    <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Example URLs">
+    <div class="mt-3 flex flex-wrap gap-2" role="group" [attr.aria-label]="examplesAria()">
       @for (example of examples; track example) {
         <button
           type="button"
@@ -117,7 +117,7 @@ export function matchRoute(url: string, routes: RouteRule[]): MatchResult {
 
     <label class="mt-4 flex min-h-11 items-center gap-2 text-sm text-stone-300">
       <input type="checkbox" data-testid="wildcard-first" [checked]="wildcardFirst()" (change)="wildcardFirst.set(!wildcardFirst())" class="h-4 w-4" />
-      Put the <code class="text-gold-300">**</code> route first (the classic mistake)
+      <span>{{ wildcardBefore() }} <code class="text-gold-300">**</code> {{ wildcardAfter() }}</span>
     </label>
 
     <ol class="mt-3 space-y-2" data-testid="route-table">
@@ -129,8 +129,8 @@ export function matchRoute(url: string, routes: RouteRule[]): MatchResult {
         >
           <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-stone-800 text-xs font-bold text-stone-300" aria-hidden="true">{{ i + 1 }}</span>
           <code class="font-mono text-gold-300">path: '{{ route.path }}'</code>
-          <span class="text-stone-400">{{ route.redirectTo ? '→ redirects to ' + route.redirectTo : route.component }}</span>
-          <span class="ml-auto text-xs font-bold" [attr.data-testid]="'route-state-' + i">{{ stateLabel(i) }}</span>
+          <span class="text-stone-400">{{ route.redirectTo ? redirectsPrefix() + route.redirectTo : route.component }}</span>
+          <span class="ms-auto text-xs font-bold" [attr.data-testid]="'route-state-' + i">{{ stateLabel(i) }}</span>
         </li>
       }
     </ol>
@@ -138,19 +138,34 @@ export function matchRoute(url: string, routes: RouteRule[]): MatchResult {
     <div class="mt-4 rounded-xl bg-stone-950 p-4 text-sm" role="status" aria-live="polite">
       @if (result().route; as route) {
         @if (result().redirectedTo; as target) {
-          <p class="text-gold-200" data-testid="matcher-result">The router redirects to <code>{{ target }}</code> and matches again.</p>
+          <p class="text-gold-200" data-testid="matcher-result">{{ redirectBefore() }} <code>{{ target }}</code> {{ redirectAfter() }}</p>
         } @else {
-          <p class="text-emerald-300" data-testid="matcher-result">Shows <strong>{{ route.component }}</strong></p>
+          <p class="text-emerald-300" data-testid="matcher-result">{{ showsPrefix() }} <strong>{{ route.component }}</strong></p>
         }
       } @else {
-        <p class="text-rose-300" data-testid="matcher-result">No route matched, and there is no ** route, so the navigation fails.</p>
+        <p class="text-rose-300" data-testid="matcher-result">{{ noMatch() }}</p>
       }
-      <p class="mt-2 text-stone-400">Route params: <code class="text-gold-300" data-testid="matcher-params">{{ paramsText() }}</code></p>
-      <p class="mt-1 text-stone-400">Query params: <code class="text-gold-300" data-testid="matcher-query">{{ queryText() }}</code></p>
+      <p class="mt-2 text-stone-400">{{ routeParamsLabel() }} <code class="text-gold-300" data-testid="matcher-params">{{ paramsText() }}</code></p>
+      <p class="mt-1 text-stone-400">{{ queryParamsLabel() }} <code class="text-gold-300" data-testid="matcher-query">{{ queryText() }}</code></p>
     </div>
   `,
 })
 export class RouteMatcherDemoComponent {
+  readonly urlLabel = input('URL in the address bar');
+  readonly examplesAria = input('Example URLs');
+  readonly wildcardBefore = input('Put the');
+  readonly wildcardAfter = input('route first (the classic mistake)');
+  readonly redirectsPrefix = input('→ redirects to ');
+  readonly matchedState = input('✓ matches, the search stops');
+  readonly skippedState = input('no match');
+  readonly neverCheckedState = input('never checked');
+  readonly redirectBefore = input('The router redirects to');
+  readonly redirectAfter = input('and matches again.');
+  readonly showsPrefix = input('Shows');
+  readonly noMatch = input('No route matched, and there is no ** route, so the navigation fails.');
+  readonly routeParamsLabel = input('Route params:');
+  readonly queryParamsLabel = input('Query params:');
+
   readonly examples = EXAMPLE_URLS;
   readonly url = signal('/products/42?tab=reviews');
   readonly wildcardFirst = signal(false);
@@ -173,11 +188,11 @@ export class RouteMatcherDemoComponent {
   protected stateLabel(index: number): string {
     switch (this.result().checks[index]) {
       case 'matched':
-        return '✓ matches, the search stops';
+        return this.matchedState();
       case 'skipped':
-        return 'no match';
+        return this.skippedState();
       default:
-        return 'never checked';
+        return this.neverCheckedState();
     }
   }
 

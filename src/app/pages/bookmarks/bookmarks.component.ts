@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BookmarkService } from '../../core/services/bookmark.service';
+import { LanguageService } from '../../core/i18n/language.service';
+import { translator } from '../../core/i18n/translator';
 import { EmptyStateComponent } from '../../shared/empty-state.component';
 import { IconComponent } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
 import { TOPICS } from '../../core/data/topics';
 import type { TopicId } from '../../core/models/learning.models';
+import { progressEn } from '../progress.en';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,9 +16,9 @@ import type { TopicId } from '../../core/models/learning.models';
   imports: [RouterLink, EmptyStateComponent, IconComponent],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <p class="text-sm font-semibold text-gold-400">MY BOOKMARKS</p>
-      <h1 class="mt-1 text-3xl font-bold">Saved Sections</h1>
-      <p class="mt-2 text-stone-400">{{ bookmarks.count() }} saved</p>
+      <p class="text-sm font-semibold text-gold-400">{{ tr('bookmarks.eyebrow') }}</p>
+      <h1 class="mt-1 text-3xl font-bold">{{ tr('bookmarks.title') }}</h1>
+      <p class="mt-2 text-stone-400">{{ tr('bookmarks.count', { count: bookmarks.count() }) }}</p>
 
       @if (groupedBookmarks().length) {
         <div class="mt-8 space-y-8">
@@ -27,7 +30,7 @@ import type { TopicId } from '../../core/models/learning.models';
               </div>
               <div class="mt-3 space-y-2">
                 @for (item of group.sections; track item.sectionId) {
-                  <div class="card flex items-center gap-2 py-1 pl-4 pr-1">
+                  <div class="card flex items-center gap-2 py-1 ps-4 pe-1">
                     <a [routerLink]="['/learn', group.topicId, item.sectionId]"
                        class="flex min-h-11 flex-1 items-center gap-2.5 text-sm font-semibold text-stone-200 transition hover:text-gold-300">
                       <app-icon name="bookmark" class="h-4 w-4 shrink-0 text-gold-400" />
@@ -36,7 +39,7 @@ import type { TopicId } from '../../core/models/learning.models';
                     <button
                       type="button"
                       (click)="remove(group.topicId, item.sectionId)"
-                      [attr.aria-label]="'Remove ' + item.sectionTitle + ' from saved'"
+                      [attr.aria-label]="tr('bookmarks.removeAria', { title: item.sectionTitle })"
                       class="btn-icon text-stone-500 hover:text-rose-400"
                     ><app-icon name="close" class="h-4 w-4" /></button>
                   </div>
@@ -49,9 +52,9 @@ import type { TopicId } from '../../core/models/learning.models';
         <app-empty-state
           class="mt-10"
           icon="bookmark"
-          heading="No bookmarks yet"
-          message="Tap the bookmark icon on any section to save it here."
-          ctaLabel="Start learning →"
+          [heading]="tr('bookmarks.emptyHeading')"
+          [message]="tr('bookmarks.emptyMessage')"
+          [ctaLabel]="tr('bookmarks.start')"
           ctaLink="/learn"
         />
       }
@@ -60,8 +63,11 @@ import type { TopicId } from '../../core/models/learning.models';
 })
 export class BookmarksComponent {
   readonly bookmarks = inject(BookmarkService);
+  protected readonly language = inject(LanguageService);
+  protected readonly tr = translator('progress', progressEn);
 
   readonly groupedBookmarks = computed(() => {
+    this.language.lang();
     const items = this.bookmarks.all();
     const byTopic = new Map<TopicId, typeof items>();
     for (const item of items) {
@@ -71,14 +77,18 @@ export class BookmarksComponent {
     }
     return [...byTopic.entries()].map(([topicId, bms]) => {
       const topic = TOPICS.find((t) => t.id === topicId);
+      const englishTitle = topic?.title ?? topicId;
       return {
         topicId,
-        topicTitle: topic?.title ?? topicId,
+        topicTitle: this.language.topicTitle(topicId, englishTitle),
         groupIcon: GROUP_ICONS[topic?.group ?? 'fundamentals'],
-        sections: bms.map((b) => ({
-          sectionId: b.sectionId,
-          sectionTitle: topic?.sections.find((s) => s.id === b.sectionId)?.title ?? b.sectionId,
-        })),
+        sections: bms.map((b) => {
+          const englishSection = topic?.sections.find((s) => s.id === b.sectionId)?.title ?? b.sectionId;
+          return {
+            sectionId: b.sectionId,
+            sectionTitle: this.language.sectionTitle(topicId, b.sectionId, englishSection),
+          };
+        }),
       };
     });
   });

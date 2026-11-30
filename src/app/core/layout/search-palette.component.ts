@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { LanguageService } from '../i18n/language.service';
+import { TranslatePipe } from '../i18n/translate.pipe';
 import { ProgressService } from '../services/progress.service';
 import { SearchPaletteService } from '../services/search-palette.service';
 import { buildSearchIndex, searchIndex } from '../services/search-index';
@@ -9,6 +11,7 @@ import { buildSearchIndex, searchIndex } from '../services/search-index';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-search-palette',
   standalone: true,
+  imports: [TranslatePipe],
   template: `
     @if (palette.open()) {
       <div class="fixed inset-0 z-50 flex items-start justify-center bg-stone-950/80 px-4 pt-[12vh] backdrop-blur-sm" (click)="close()">
@@ -23,7 +26,8 @@ import { buildSearchIndex, searchIndex } from '../services/search-index';
               autofocus
               [value]="query()"
               (input)="onQueryInput($event)"
-              placeholder="Search topics… (e.g. signals, forms, interceptor)"
+              [placeholder]="'search.placeholder' | t"
+              dir="auto"
               class="flex-1 bg-transparent text-sm text-stone-100 placeholder:text-stone-500 focus:outline-none"
               autocomplete="off"
             />
@@ -32,14 +36,14 @@ import { buildSearchIndex, searchIndex } from '../services/search-index';
 
           <div class="max-h-[50vh] overflow-y-auto p-2">
             @if (results().length === 0) {
-              <p class="px-3 py-6 text-center text-sm text-stone-500">Nothing matches "{{ query() }}". Try a topic or a word from a lesson, like signals or routing.</p>
+              <p class="px-3 py-6 text-center text-sm text-stone-500">{{ 'search.empty' | t: { query: query() } }}</p>
             }
             @for (item of results(); track item.path; let i = $index) {
               <button
                 type="button"
                 (mouseenter)="activeIndex.set(i)"
                 (click)="go(item.path)"
-                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition"
+                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition"
                 [class.bg-gold-500/15]="i === activeIndex()"
                 [class.text-gold-300]="i === activeIndex()"
                 [class.hover:bg-stone-800]="i !== activeIndex()"
@@ -66,13 +70,23 @@ export class SearchPaletteComponent {
   private readonly router = inject(Router);
   readonly progress = inject(ProgressService);
   readonly palette = inject(SearchPaletteService);
+  protected readonly language = inject(LanguageService);
 
   readonly query = signal('');
   readonly activeIndex = signal(0);
 
-  private readonly index = buildSearchIndex();
+  private readonly index = computed(() => {
+    const language = this.language;
+    language.lang();
+    return buildSearchIndex({
+      topicTitle: (id, english) => language.topicTitle(id, english),
+      topicDescription: (id, english) => language.topicDescription(id, english),
+      sectionTitle: (topicId, sectionId, english) => language.sectionTitle(topicId, sectionId, english),
+      sectionOf: (topic) => language.t('search.sectionOf', { topic }),
+    });
+  });
 
-  readonly results = computed(() => searchIndex(this.index, this.query()));
+  readonly results = computed(() => searchIndex(this.index(), this.query()));
 
   @HostListener('window:keydown', ['$event'])
   onWindowKeydown(event: KeyboardEvent): void {

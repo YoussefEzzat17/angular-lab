@@ -51,7 +51,7 @@ interface Payload {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="Treat outside text like a parcel from a stranger">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Escape it</strong>: show it as plain text, never as markup. Angular does this for <code ngNonBindable class="text-gold-300">{{ }}</code> automatically.</li>
               <li><strong class="text-stone-100">Sanitize it</strong>: if you must show some HTML, remove the dangerous parts first. Angular does this for <code class="text-gold-300">[innerHTML]</code>.</li>
               <li><strong class="text-stone-100">Never open the parcel by force</strong>: do not turn the checks off for text you did not write.</li>
@@ -122,7 +122,7 @@ interface Payload {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="WHEN IS IT OK?" heading="Only for text you wrote or have cleaned yourself">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>A string you wrote in your own code, with nothing from a user mixed in.</li>
               <li>HTML cleaned by a trusted library on your <em>server</em> with a strict allow-list.</li>
               <li>Never: a comment, a name, a URL parameter, or anything fetched from a place you do not control.</li>
@@ -142,7 +142,7 @@ interface Payload {
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <app-lesson-card class="mt-10" label="THE LIMITS" heading="What Angular protects, and what it cannot">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Angular protects</th><th class="px-4 py-2 font-semibold">You must protect</th></tr>
                 </thead>
@@ -156,7 +156,7 @@ interface Payload {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="HABITS" heading="A short safety checklist">
-            <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm text-stone-300">
+            <ol class="mt-3 list-decimal space-y-1 ps-5 text-sm text-stone-300">
               <li>Show user text with <code ngNonBindable class="text-gold-300">{{ }}</code>. Use <code class="text-gold-300">[innerHTML]</code> only when you need markup.</li>
               <li>Do not use <code class="text-gold-300">bypassSecurityTrust*</code> on anything a user can influence.</li>
               <li>Validate and check permissions on the server. A guard only hides pages; it does not protect your API.</li>

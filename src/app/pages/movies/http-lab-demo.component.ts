@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { Subscription, delay, of } from 'rxjs';
 
 export interface FakeRequest {
@@ -62,7 +62,7 @@ type Phase = 'idle' | 'waiting' | 'done';
   selector: 'app-http-lab-demo',
   standalone: true,
   template: `
-    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Request to send">
+    <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="sendAria()">
       @for (s of scenarios; track s.id) {
         <button
           type="button"
@@ -72,32 +72,32 @@ type Phase = 'idle' | 'waiting' | 'done';
           class="min-h-11 rounded-xl border px-4 text-sm font-semibold transition"
           [class]="chosen().id === s.id ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
         >
-          {{ s.label }}
+          {{ scenarioLabel(s) }}
         </button>
       }
     </div>
 
     <div class="mt-4 grid gap-3 md:grid-cols-2">
       <div class="rounded-xl bg-stone-950 p-4">
-        <p class="text-xs font-bold tracking-wider text-stone-500">THE REQUEST</p>
-        <p class="mt-2 font-mono text-sm text-gold-300" data-testid="http-request-line">{{ chosen().request.method }} {{ chosen().request.url }}</p>
-        <p class="mt-1 font-mono text-xs text-stone-400">Accept: application/json</p>
+        <p class="text-xs font-bold tracking-wider text-stone-500">{{ requestTitle() }}</p>
+        <p class="mt-2 font-mono text-sm text-gold-300" data-testid="http-request-line" dir="ltr">{{ chosen().request.method }} {{ chosen().request.url }}</p>
+        <p class="mt-1 font-mono text-xs text-stone-400" dir="ltr">Accept: application/json</p>
         @if (chosen().request.body) {
           <pre class="mt-2 overflow-x-auto text-xs text-stone-300" data-testid="http-request-body">{{ requestBody() }}</pre>
         }
       </div>
 
       <div class="rounded-xl bg-stone-950 p-4" aria-live="polite">
-        <p class="text-xs font-bold tracking-wider text-stone-500">THE RESPONSE</p>
+        <p class="text-xs font-bold tracking-wider text-stone-500">{{ responseTitle() }}</p>
         @switch (phase()) {
           @case ('idle') {
-            <p class="mt-2 text-sm text-stone-500" data-testid="http-idle">Press a button to send a request.</p>
+            <p class="mt-2 text-sm text-stone-500" data-testid="http-idle">{{ idleLabel() }}</p>
           }
           @case ('waiting') {
-            <p class="mt-2 text-sm text-gold-300" data-testid="http-waiting">Waiting for the server…</p>
+            <p class="mt-2 text-sm text-gold-300" data-testid="http-waiting">{{ waitingLabel() }}</p>
           }
           @default {
-            <p class="mt-2 font-mono text-sm font-bold" [class]="isSuccess() ? 'text-emerald-300' : 'text-rose-300'" data-testid="http-status">
+            <p class="mt-2 font-mono text-sm font-bold" dir="ltr" [class]="isSuccess() ? 'text-emerald-300' : 'text-rose-300'" data-testid="http-status">
               {{ response()!.status }} {{ response()!.statusText }}
             </p>
             <pre class="mt-2 overflow-x-auto text-xs text-stone-300" data-testid="http-body">{{ responseBody() }}</pre>
@@ -109,14 +109,24 @@ type Phase = 'idle' | 'waiting' | 'done';
     @if (phase() === 'done') {
       <div class="mt-4 rounded-xl p-4 text-sm" [class]="isSuccess() ? 'bg-emerald-500/10 text-emerald-200' : 'bg-rose-500/10 text-rose-200'" role="status">
         <p class="font-semibold">
-          Your code gets: <code data-testid="http-callback">{{ isSuccess() ? 'next(body)' : 'error(HttpErrorResponse)' }}</code>
+          {{ getsLabel() }} <code data-testid="http-callback" dir="ltr">{{ isSuccess() ? 'next(body)' : 'error(HttpErrorResponse)' }}</code>
         </p>
-        <p class="mt-1 text-stone-300" data-testid="http-explanation">{{ explanation() }}</p>
+        <p class="mt-1 text-stone-300" data-testid="http-explanation">{{ explanationText() }}</p>
       </div>
     }
   `,
 })
 export class HttpLabDemoComponent {
+  readonly sendAria = input('Request to send');
+  readonly requestTitle = input('THE REQUEST');
+  readonly responseTitle = input('THE RESPONSE');
+  readonly idleLabel = input('Press a button to send a request.');
+  readonly waitingLabel = input('Waiting for the server…');
+  readonly getsLabel = input('Your code gets:');
+  readonly successExplain = input('A 2xx status means success: HttpClient hands the parsed JSON body to next(), and nothing is thrown.');
+  readonly errorExplain = input('A status outside 2xx is an error to HttpClient.');
+  readonly scenarioLabels = input<Partial<Record<string, string>>>({});
+
   readonly scenarios = SCENARIOS;
   readonly chosen = signal<Scenario>(SCENARIOS[0]);
   protected readonly phase = signal<Phase>('idle');
@@ -127,12 +137,15 @@ export class HttpLabDemoComponent {
   protected readonly isSuccess = computed(() => (this.response()?.status ?? 0) < 300 && this.failure() === null);
   protected readonly requestBody = computed(() => JSON.stringify(this.chosen().request.body, null, 2));
   protected readonly responseBody = computed(() => JSON.stringify(this.response()?.body, null, 2));
-  protected readonly explanation = computed(() => {
+
+  scenarioLabel(s: Scenario): string {
+    return this.scenarioLabels()[s.id] ?? s.label;
+  }
+
+  explanationText(): string {
     const failure = this.failure();
-    return failure
-      ? `A status outside 2xx is an error to HttpClient. ${failure.message}`
-      : 'A 2xx status means success: HttpClient hands the parsed JSON body to next(), and nothing is thrown.';
-  });
+    return failure ? `${this.errorExplain()} ${failure.message}` : this.successExplain();
+  }
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.subscription?.unsubscribe());

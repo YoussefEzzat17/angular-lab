@@ -103,7 +103,7 @@ import { RecapComponent } from '../../shared/recap.component';
           <app-lesson-card class="mt-10" label="TRIGGERS" heading="When should the download start?">
             <p class="mt-2 text-sm text-stone-400">Put the trigger in brackets after <code class="text-gold-300">&#64;defer</code>. Without one, Angular waits for the browser to be idle.</p>
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Trigger</th><th class="px-4 py-2 font-semibold">Loads when</th></tr>
                 </thead>
@@ -172,7 +172,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" variant="danger" label="PITFALLS" heading="When @defer hurts instead of helps">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Deferring what people see first.</strong> Content at the top of the page should be in the first download. Deferring it makes the main content arrive later, not sooner.</li>
               <li><strong class="text-stone-100">A placeholder of the wrong size.</strong> If the real content is taller, the page jumps when it arrives. Give the placeholder the same height.</li>
               <li><strong class="text-stone-100">Using the component somewhere else in the same file.</strong> A component used inside and outside <code class="text-gold-300">&#64;defer</code>, or read with <code class="text-gold-300">viewChild</code>, is bundled eagerly again.</li>

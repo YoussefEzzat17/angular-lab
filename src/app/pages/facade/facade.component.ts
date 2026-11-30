@@ -245,19 +245,19 @@ placeOrder() {
       <div class="mt-10 grid gap-5 md:grid-cols-2">
         <app-lesson-card class="md:col-span-2" label="8 · TWO COMMON FLAVOURS" heading="Which kind of facade do you need?">
           <div class="mt-3 overflow-x-auto">
-            <table class="w-full min-w-[34rem] text-left text-sm">
+            <table class="w-full min-w-[34rem] text-start text-sm">
               <thead>
                 <tr class="text-xs uppercase tracking-wider text-gold-300">
-                  <th class="py-2 pr-4">Flavour</th>
-                  <th class="py-2 pr-4">What it hides</th>
+                  <th class="py-2 pe-4">Flavour</th>
+                  <th class="py-2 pe-4">What it hides</th>
                   <th class="py-2">Example</th>
                 </tr>
               </thead>
               <tbody class="text-stone-300">
                 @for (row of flavours; track row.name) {
                   <tr class="border-t border-stone-800 align-top">
-                    <td class="py-2 pr-4 font-semibold text-stone-100">{{ row.name }}</td>
-                    <td class="py-2 pr-4 text-stone-400">{{ row.hides }}</td>
+                    <td class="py-2 pe-4 font-semibold text-stone-100">{{ row.name }}</td>
+                    <td class="py-2 pe-4 text-stone-400">{{ row.hides }}</td>
                     <td class="py-2 text-stone-400">{{ row.example }}</td>
                   </tr>
                 }
@@ -287,19 +287,19 @@ placeOrder() {
 
         <app-lesson-card class="md:col-span-2" label="11 · NOT TO BE CONFUSED WITH" heading="Facade vs. its look-alikes">
           <div class="mt-3 overflow-x-auto">
-            <table class="w-full min-w-[34rem] text-left text-sm">
+            <table class="w-full min-w-[34rem] text-start text-sm">
               <thead>
                 <tr class="text-xs uppercase tracking-wider text-gold-300">
-                  <th class="py-2 pr-4">Pattern</th>
-                  <th class="py-2 pr-4">Purpose</th>
+                  <th class="py-2 pe-4">Pattern</th>
+                  <th class="py-2 pe-4">Purpose</th>
                   <th class="py-2">In one line</th>
                 </tr>
               </thead>
               <tbody class="text-stone-300">
                 @for (row of lookalikes; track row.name) {
                   <tr class="border-t border-stone-800 align-top">
-                    <td class="py-2 pr-4 font-semibold text-stone-100">{{ row.name }}</td>
-                    <td class="py-2 pr-4 text-stone-400">{{ row.purpose }}</td>
+                    <td class="py-2 pe-4 font-semibold text-stone-100">{{ row.name }}</td>
+                    <td class="py-2 pe-4 text-stone-400">{{ row.purpose }}</td>
                     <td class="py-2 text-stone-400">{{ row.line }}</td>
                   </tr>
                 }
@@ -396,19 +396,19 @@ export class FacadeComponent {
   readonly section = input<string>();
 
   readonly settings = inject(DemoSettings);
-  private readonly facade = inject(CheckoutFacade);
-  private readonly cart = inject(CartApi);
-  private readonly stock = inject(StockApi);
-  private readonly payment = inject(PaymentApi);
-  private readonly receipt = inject(ReceiptApi);
+  protected readonly facade = inject(CheckoutFacade);
+  protected readonly cart = inject(CartApi);
+  protected readonly stock = inject(StockApi);
+  protected readonly payment = inject(PaymentApi);
+  protected readonly receipt = inject(ReceiptApi);
 
   readonly services = SERVICES;
   readonly mode = signal<Mode>('without');
 
   // The "without a facade" run keeps its own state, exactly as a component doing all the work would.
-  private readonly manualLog = signal<LogLine[]>([]);
-  private readonly manualStatus = signal<CheckoutStatus>('idle');
-  private readonly manualMessage = signal('');
+  protected readonly manualLog = signal<LogLine[]>([]);
+  protected readonly manualStatus = signal<CheckoutStatus>('idle');
+  protected readonly manualMessage = signal('');
 
   readonly log = computed(() => (this.mode() === 'with' ? this.facade.log() : this.manualLog()));
   readonly status = computed(() => (this.mode() === 'with' ? this.facade.status() : this.manualStatus()));
@@ -449,7 +449,7 @@ export class FacadeComponent {
   }
 
   /** What a component has to do on its own when there is no facade (mirrors WITHOUT_CODE). */
-  private async placeManually(): Promise<void> {
+  protected async placeManually(): Promise<void> {
     if (this.manualStatus() === 'working') return;
     this.manualLog.set([]);
     this.manualMessage.set('');

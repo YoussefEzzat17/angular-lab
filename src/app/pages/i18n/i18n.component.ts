@@ -69,7 +69,7 @@ interface LocaleChoice {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="A locale is a style guide for one place">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">A locale</strong> is a short code such as <code class="text-gold-300">en-US</code>, <code class="text-gold-300">de</code> or <code class="text-gold-300">ar</code>: a language, and sometimes a country.</li>
               <li><strong class="text-stone-100">It decides</strong> number and date style, plural rules, currency symbols and writing direction.</li>
               <li><strong class="text-stone-100">Your values stay the same.</strong> Only how they are shown changes.</li>
@@ -150,7 +150,7 @@ interface LocaleChoice {
 
           <app-lesson-card class="mt-5" label="OTHER LANGUAGES" heading="The categories change with the language">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Language</th><th class="px-4 py-2 font-semibold">Plural categories</th></tr>
                 </thead>
@@ -226,7 +226,7 @@ interface LocaleChoice {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="RULES" heading="Think start and end, not left and right">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Set <code class="text-gold-300">dir="rtl"</code> and <code class="text-gold-300">lang</code> on the page (or the part) that needs it.</li>
               <li>Use logical CSS: <code class="text-gold-300">margin-inline-start</code>, <code class="text-gold-300">padding-inline-end</code>, <code class="text-gold-300">text-align: start</code>. In Tailwind: <code class="text-gold-300">ms-*</code>, <code class="text-gold-300">pe-*</code>, <code class="text-gold-300">text-start</code>.</li>
               <li>Flip icons that show a direction (arrows), but not ones that do not (a clock, a logo).</li>

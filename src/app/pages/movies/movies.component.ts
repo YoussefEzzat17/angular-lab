@@ -53,7 +53,7 @@ import { RecapComponent } from '../../shared/recap.component';
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" label="2 · THE MENTAL MODEL" heading="Ordering at a restaurant" tone="amber">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">You</strong> are the component. You decide what you want, but you do not go into the kitchen.</li>
           <li><strong class="text-stone-100">The waiter</strong> is the service. You give the order, and the waiter knows how to talk to the kitchen.</li>
           <li><strong class="text-stone-100">The kitchen</strong> is the server. It takes a while, and it can say "we are out of that" (an error).</li>
@@ -82,7 +82,7 @@ import { RecapComponent } from '../../shared/recap.component';
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" variant="highlight" label="5 · TRY IT" heading="Send requests to a pretend server">
-        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+        <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
           <li>Load all films and see the 200 and the JSON body.</li>
           <li>Load film 99. The server answers 404, and your code gets <strong class="text-stone-200">error()</strong> instead of <strong class="text-stone-200">next()</strong>.</li>
           <li>Try the server crash, then Add a film (a POST with a body).</li>
@@ -92,7 +92,7 @@ import { RecapComponent } from '../../shared/recap.component';
 
       <app-lesson-card class="mt-5" label="6 · STATUS CODES" heading="What HttpClient does with each one">
         <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-start text-sm">
             <thead class="bg-stone-800 text-stone-300">
               <tr>
                 <th class="px-4 py-2 font-semibold">Status</th>
@@ -149,7 +149,7 @@ import { RecapComponent } from '../../shared/recap.component';
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" variant="highlight" label="TRY IT" heading="Count the network calls">
-        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+        <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
           <li>With the plain request, press subscribe() in Component A and then in B. Two calls.</li>
           <li>Switch to <strong class="text-stone-200">shareReplay(1)</strong> and do it again. One call, and B still gets the data.</li>
         </ol>
@@ -220,7 +220,7 @@ import { RecapComponent } from '../../shared/recap.component';
       }
 
       <app-lesson-card class="mt-5" variant="danger" label="COMMON MISTAKES" heading="HTTP mistakes to avoid">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Calling http.get() and never subscribing.</strong> An Observable is lazy — no subscription, no request.</li>
           <li><strong class="text-stone-100">Only handling the success case.</strong> Real users see loading, empty and error states too. Without them the page just looks broken.</li>
           <li><strong class="text-stone-100">Subscribing twice by accident.</strong> Using the same Observable in an <code class="text-gold-300">async</code> pipe and in a manual <code class="text-gold-300">subscribe()</code> sends the request two times.</li>

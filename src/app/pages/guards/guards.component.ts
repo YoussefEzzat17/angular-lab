@@ -57,7 +57,7 @@ import { GuardGateDemoComponent } from './guard-gate-demo.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="2 · THE MENTAL MODEL" heading="A bouncer at the door" tone="amber">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">The route</strong> is a room. <strong class="text-stone-100">The guard</strong> is the bouncer who checks you before you go in.</li>
               <li><strong class="text-stone-100">"Come in"</strong> is <code class="text-gold-300">true</code>. The page opens.</li>
               <li><strong class="text-stone-100">"Go to the other door"</strong> is a <code class="text-gold-300">UrlTree</code>. The router sends you somewhere else, such as the login page.</li>
@@ -81,7 +81,7 @@ import { GuardGateDemoComponent } from './guard-gate-demo.component';
 
           <app-lesson-card class="mt-5" label="4 · WHAT A GUARD CAN RETURN" heading="Three answers, in four wrappers">
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Return value</th><th class="px-4 py-2 font-semibold">What the router does</th></tr>
                 </thead>
@@ -115,7 +115,7 @@ import { GuardGateDemoComponent } from './guard-gate-demo.component';
       <ng-template appLessonSection="simulator">
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <app-lesson-card class="mt-10" variant="highlight" label="6 · SEE IT" heading="Send visitors to three pages and watch the guard decide">
-            <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+            <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
               <li>A <strong class="text-stone-200">guest</strong> opens <strong class="text-stone-200">/members</strong>: the guard redirects.</li>
               <li>A <strong class="text-stone-200">member</strong> opens <strong class="text-stone-200">/admin</strong>: the guard returns false, so nothing happens.</li>
               <li>An <strong class="text-stone-200">admin</strong> opens <strong class="text-stone-200">/admin</strong>: the guard returns true.</li>
@@ -225,7 +225,7 @@ import { GuardGateDemoComponent } from './guard-gate-demo.component';
           </app-common-mistake>
 
           <app-lesson-card class="mt-5" variant="danger" label="TWO MORE" heading="Other guard mistakes to avoid">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Returning false and leaving the user stuck.</strong> <code class="text-gold-300">false</code> only cancels the navigation. Return a <code class="text-gold-300">UrlTree</code> to send the visitor somewhere useful, such as the login page.</li>
               <li><strong class="text-stone-100">Checking inside the component instead.</strong> By then the component has already been created, so protected content can flash on screen first.</li>
             </ul>

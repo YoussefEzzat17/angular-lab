@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Injectable, Pipe, PipeTransform, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injectable, Pipe, PipeTransform, inject, input, signal } from '@angular/core';
 
 /** Counts calls outside the template, so showing the numbers cannot change what is being counted. */
 @Injectable()
@@ -32,34 +32,52 @@ const NAMES = ['castle in the sky', 'my neighbor totoro'];
   template: `
     <div class="mt-4 grid gap-3 sm:grid-cols-2">
       <div class="rounded-xl bg-stone-950 p-4">
-        <p class="text-xs font-bold tracking-wider text-stone-500">A METHOD IN THE TEMPLATE</p>
+        <p class="text-xs font-bold tracking-wider text-stone-500">{{ methodHeading() }}</p>
         <code class="mt-1 block text-xs text-stone-400">shout(name())</code>
-        <p class="mt-2 text-sm font-semibold text-gold-300" data-testid="by-method">{{ shout(name()) }}</p>
+        <p class="mt-2 text-sm font-semibold text-gold-300" data-testid="by-method"><bdi>{{ shout(name()) }}</bdi></p>
       </div>
       <div class="rounded-xl bg-stone-950 p-4">
-        <p class="text-xs font-bold tracking-wider text-stone-500">A PURE PIPE</p>
+        <p class="text-xs font-bold tracking-wider text-stone-500">{{ pipeHeading() }}</p>
         <code class="mt-1 block text-xs text-stone-400">name() | shout</code>
-        <p class="mt-2 text-sm font-semibold text-emerald-300" data-testid="by-pipe">{{ name() | shout }}</p>
+        <p class="mt-2 text-sm font-semibold text-emerald-300" data-testid="by-pipe"><bdi>{{ name() | shout }}</bdi></p>
       </div>
     </div>
 
-    <p class="mt-2 text-xs text-stone-500" aria-hidden="true">Re-rendered {{ renders() }} times.</p>
+    <p class="mt-2 text-xs text-stone-500" aria-hidden="true">{{ rerenderedPrefix() }} {{ renders() }}{{ rerenderedSuffix() }}</p>
 
     <div class="mt-3 flex flex-wrap gap-2">
-      <button type="button" data-testid="rerender" (click)="rerender()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-800">Re-render the page</button>
-      <button type="button" data-testid="rename" (click)="nextName()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-800">Change the name</button>
-      <button type="button" data-testid="show-counts" (click)="showCounts()" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">Show the counts</button>
-      <button type="button" data-testid="reset-counts" (click)="resetCounts()" class="min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200">Reset</button>
+      <button type="button" data-testid="rerender" (click)="rerender()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-800">{{ rerenderLabel() }}</button>
+      <button type="button" data-testid="rename" (click)="nextName()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-800">{{ renameLabel() }}</button>
+      <button type="button" data-testid="show-counts" (click)="showCounts()" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">{{ showCountsLabel() }}</button>
+      <button type="button" data-testid="reset-counts" (click)="resetCounts()" class="min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200">{{ resetLabel() }}</button>
     </div>
 
     <div class="mt-3 rounded-xl bg-stone-950 p-4 text-sm" aria-live="polite">
-      <p class="text-stone-300">Times the <strong class="text-gold-300">method</strong> ran: <strong class="text-stone-100" data-testid="count-method">{{ shown().method }}</strong></p>
-      <p class="mt-1 text-stone-300">Times the <strong class="text-emerald-300">pipe</strong> ran: <strong class="text-stone-100" data-testid="count-pipe">{{ shown().pipe }}</strong></p>
+      <p class="text-stone-300">{{ methodCountBefore() }}<strong class="text-gold-300">{{ methodWord() }}</strong>{{ methodCountAfter() }}<strong class="text-stone-100" data-testid="count-method">{{ shown().method }}</strong></p>
+      <p class="mt-1 text-stone-300">{{ pipeCountBefore() }}<strong class="text-emerald-300">{{ pipeWord() }}</strong>{{ pipeCountAfter() }}<strong class="text-stone-100" data-testid="count-pipe">{{ shown().pipe }}</strong></p>
     </div>
-    <p class="mt-2 text-xs text-stone-500">In development mode Angular checks every binding twice, so the method count can look doubled. The gap between the two numbers is the point.</p>
+    <p class="mt-2 text-xs text-stone-500">{{ footnote() }}</p>
   `,
 })
 export class CallCounterDemoComponent {
+  readonly methodHeading = input('A METHOD IN THE TEMPLATE');
+  readonly pipeHeading = input('A PURE PIPE');
+  readonly rerenderedPrefix = input('Re-rendered');
+  readonly rerenderedSuffix = input(' times.');
+  readonly rerenderLabel = input('Re-render the page');
+  readonly renameLabel = input('Change the name');
+  readonly showCountsLabel = input('Show the counts');
+  readonly resetLabel = input('Reset');
+  readonly methodCountBefore = input('Times the ');
+  readonly methodWord = input('method');
+  readonly methodCountAfter = input(' ran: ');
+  readonly pipeCountBefore = input('Times the ');
+  readonly pipeWord = input('pipe');
+  readonly pipeCountAfter = input(' ran: ');
+  readonly footnote = input(
+    'In development mode Angular checks every binding twice, so the method count can look doubled. The gap between the two numbers is the point.',
+  );
+
   private readonly counts = inject(CallCounts);
   protected readonly name = signal(NAMES[0]);
   protected readonly renders = signal(0);

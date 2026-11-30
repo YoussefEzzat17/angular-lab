@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { Observable, Subscription, defer, delay, of, shareReplay } from 'rxjs';
 
 export const REQUEST_MS = 500;
@@ -25,7 +25,7 @@ type Listener = 'A' | 'B';
   selector: 'app-cold-observable-demo',
   standalone: true,
   template: `
-    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="How the service returns the data">
+    <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="modeAria()">
       <button
         type="button"
         data-testid="mode-plain"
@@ -34,7 +34,7 @@ type Listener = 'A' | 'B';
         class="min-h-11 rounded-xl border px-4 text-sm font-semibold transition"
         [class]="!shared() ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
       >
-        Plain http.get()
+        {{ plainLabel() }}
       </button>
       <button
         type="button"
@@ -44,14 +44,14 @@ type Listener = 'A' | 'B';
         class="min-h-11 rounded-xl border px-4 text-sm font-semibold transition"
         [class]="shared() ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
       >
-        With shareReplay(1)
+        {{ sharedLabel() }}
       </button>
     </div>
 
     <div class="mt-4 grid gap-3 sm:grid-cols-2">
       @for (who of listeners; track who) {
         <div class="rounded-xl bg-stone-950 p-4">
-          <p class="text-sm font-semibold text-stone-100">Component {{ who }}</p>
+          <p class="text-sm font-semibold text-stone-100">{{ componentPrefix() }} {{ who }}</p>
           <button
             type="button"
             [attr.data-testid]="'subscribe-' + who"
@@ -62,11 +62,11 @@ type Listener = 'A' | 'B';
           </button>
           <p class="mt-3 text-sm" [attr.data-testid]="'got-' + who" aria-live="polite">
             @if (received()[who]; as films) {
-              <span class="text-emerald-300">Got {{ films.length }} films</span>
+              <span class="text-emerald-300">{{ gotBefore() }} {{ films.length }} {{ gotAfter() }}</span>
             } @else if (waiting()[who]) {
-              <span class="text-gold-300">Waiting…</span>
+              <span class="text-gold-300">{{ waitingLabel() }}</span>
             } @else {
-              <span class="text-stone-500">Nothing yet</span>
+              <span class="text-stone-500">{{ nothingLabel() }}</span>
             }
           </p>
         </div>
@@ -75,28 +75,42 @@ type Listener = 'A' | 'B';
 
     <div class="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-stone-950 p-4">
       <p class="text-sm text-stone-300">
-        Network calls made:
+        {{ callsLabel() }}
         <strong class="text-2xl text-gold-300" data-testid="network-calls">{{ calls() }}</strong>
       </p>
       <button
         type="button"
         data-testid="cold-reset"
         (click)="reset()"
-        class="ml-auto min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200"
+        class="ms-auto min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200"
       >
-        Reset
+        {{ resetLabel() }}
       </button>
     </div>
-    <p class="mt-3 text-sm text-stone-300" data-testid="cold-note">{{ note() }}</p>
+    <p class="mt-3 text-sm text-stone-300" data-testid="cold-note">{{ displayNote() }}</p>
   `,
 })
 export class ColdObservableDemoComponent {
+  readonly modeAria = input('How the service returns the data');
+  readonly plainLabel = input('Plain http.get()');
+  readonly sharedLabel = input('With shareReplay(1)');
+  readonly componentPrefix = input('Component');
+  readonly gotBefore = input('Got');
+  readonly gotAfter = input('films');
+  readonly waitingLabel = input('Waiting…');
+  readonly nothingLabel = input('Nothing yet');
+  readonly callsLabel = input('Network calls made:');
+  readonly resetLabel = input('Reset');
+  readonly initialNote = input('Press subscribe() in Component A, then in Component B.');
+  readonly reusedNote = input('The second subscriber reused the first request: still one network call.');
+  readonly subscribedNote = input('Component {{who}} subscribed. Each subscription starts its own request unless the result is shared.');
+
   readonly listeners: Listener[] = ['A', 'B'];
   readonly shared = signal(false);
   readonly calls = signal(0);
   protected readonly received = signal<Partial<Record<Listener, string[]>>>({});
   protected readonly waiting = signal<Partial<Record<Listener, boolean>>>({});
-  protected readonly note = signal('Press subscribe() in Component A, then in Component B.');
+  protected readonly note = signal<string | null>(null);
 
   private source = createFilmsSource(() => this.calls.update((n) => n + 1), false);
   private readonly subscriptions = new Set<Subscription>();
@@ -121,8 +135,8 @@ export class ColdObservableDemoComponent {
     const made = this.calls();
     this.note.set(
       this.shared() && made === 1 && Object.keys(this.received()).length + Object.values(this.waiting()).filter(Boolean).length > 1
-        ? 'The second subscriber reused the first request: still one network call.'
-        : `Component ${who} subscribed. Each subscription starts its own request unless the result is shared.`,
+        ? this.reusedNote()
+        : this.subscribedNote().replace('{{who}}', who),
     );
   }
 
@@ -132,7 +146,11 @@ export class ColdObservableDemoComponent {
     this.received.set({});
     this.waiting.set({});
     this.source = createFilmsSource(() => this.calls.update((n) => n + 1), this.shared());
-    this.note.set('Press subscribe() in Component A, then in Component B.');
+    this.note.set(this.initialNote());
+  }
+
+  displayNote(): string {
+    return this.note() ?? this.initialNote();
   }
 
   private clear(): void {

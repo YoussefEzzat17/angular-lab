@@ -33,14 +33,14 @@ export function startingOrder(count: number): number[] {
             <button
               type="button"
               [attr.data-testid]="'order-up-' + i"
-              [attr.aria-label]="'Move ' + steps()[stepIndex] + ' up'"
+              [attr.aria-label]="moveUpAria() + steps()[stepIndex]"
               (click)="move(i, -1)"
               class="grid h-11 w-11 place-items-center rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
             >↑</button>
             <button
               type="button"
               [attr.data-testid]="'order-down-' + i"
-              [attr.aria-label]="'Move ' + steps()[stepIndex] + ' down'"
+              [attr.aria-label]="moveDownAria() + steps()[stepIndex]"
               (click)="move(i, 1)"
               class="grid h-11 w-11 place-items-center rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
             >↓</button>
@@ -56,7 +56,7 @@ export function startingOrder(count: number): number[] {
         (click)="check()"
         class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover"
       >
-        Check order
+        {{ checkLabel() }}
       </button>
       <button
         type="button"
@@ -64,7 +64,7 @@ export function startingOrder(count: number): number[] {
         (click)="reset()"
         class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-200 hover:bg-stone-800"
       >
-        Start over
+        {{ resetLabel() }}
       </button>
     </div>
 
@@ -77,11 +77,11 @@ export function startingOrder(count: number): number[] {
         data-testid="order-result"
       >
         @if (solved()) {
-          <p class="font-semibold">That is the right order.</p>
+          <p class="font-semibold">{{ rightOrderLabel() }}</p>
           <p class="mt-1 text-stone-300">{{ explanation() }}</p>
         } @else {
-          <p class="font-semibold">{{ rightCount() }} of {{ steps().length }} steps are in the right place.</p>
-          <p class="mt-1 text-stone-300">The green ones are right. Move the others and check again.</p>
+          <p class="font-semibold">{{ partialLabel().replace('{{right}}', '' + rightCount()).replace('{{total}}', '' + steps().length) }}</p>
+          <p class="mt-1 text-stone-300">{{ partialHint() }}</p>
         }
       </div>
     }
@@ -92,6 +92,14 @@ export class OrderStepsComponent {
   readonly steps = input.required<string[]>();
   /** Shown once the order is right. */
   readonly explanation = input.required<string>();
+  readonly checkLabel = input('Check order');
+  readonly resetLabel = input('Start over');
+  readonly rightOrderLabel = input('That is the right order.');
+  /** Use `{{right}}` and `{{total}}` placeholders. */
+  readonly partialLabel = input('{{right}} of {{total}} steps are in the right place.');
+  readonly partialHint = input('The green ones are right. Move the others and check again.');
+  readonly moveUpAria = input('Move up: ');
+  readonly moveDownAria = input('Move down: ');
 
   /** `order()[position]` is the index into `steps()` currently shown at that position. */
   protected readonly order = linkedSignal(() => startingOrder(this.steps().length));

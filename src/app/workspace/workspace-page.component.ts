@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { LanguageService } from '../core/i18n/language.service';
+import { translator } from '../core/i18n/translator';
 import { IconComponent } from '../shared/icon.component';
 import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
@@ -9,6 +11,7 @@ import { PreviewPaneComponent } from './preview-pane.component';
 import { SaveStatusComponent } from './save-status.component';
 import { ENTRY_FILE, ProjectFiles } from './starters';
 import { WorkspaceService } from './workspace.service';
+import { workspaceEn } from './workspace.en';
 import { downloadProject } from './zip';
 
 /**
@@ -27,54 +30,55 @@ import { downloadProject } from './zip';
         <a routerLink="/" class="flex min-h-11 items-center gap-1 rounded-lg px-1 text-base font-bold">
           <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
         </a>
-        <h1 class="text-sm font-semibold text-stone-200">Workspace</h1>
+        <h1 class="text-sm font-semibold text-stone-200">{{ tr('title') }}</h1>
         <app-save-status />
 
-        <div class="ml-auto flex flex-wrap items-center gap-2">
+        <div class="ms-auto flex flex-wrap items-center gap-2">
           @if (stale()) {
-            <span class="hidden text-xs font-semibold text-gold-300 sm:inline" data-testid="stale-hint">The preview is out of date. Press Run</span>
+            <span class="hidden text-xs font-semibold text-gold-300 sm:inline" data-testid="stale-hint">{{ tr('previewStale') }}</span>
           }
           <button type="button" (click)="download()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="download-zip">
-            Download .zip
+            {{ tr('downloadZip') }}
           </button>
           <button type="button" (click)="askResetFile()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-file">
-            Reset file
+            {{ tr('resetFile') }}
           </button>
           <button type="button" (click)="askResetProject()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-project">
-            Reset project
+            {{ tr('resetProject') }}
           </button>
           <button type="button" (click)="run()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover" data-testid="run">
             <app-icon name="play" class="h-4 w-4" />
-            Run
+            {{ tr('run') }}
           </button>
         </div>
       </header>
 
       <!-- On a phone one panel shows at a time; from md up everything is side by side. -->
-      <div class="flex gap-2 border-b border-stone-800 px-3 py-2 md:hidden" role="tablist" aria-label="Workspace panels">
-        <button type="button" role="tab" [attr.aria-selected]="panel() === 'code'" (click)="panel.set('code')" class="min-h-11 flex-1 rounded-xl text-sm font-semibold" [class.tab-on]="panel() === 'code'">Code</button>
-        <button type="button" role="tab" [attr.aria-selected]="panel() === 'preview'" (click)="panel.set('preview')" class="min-h-11 flex-1 rounded-xl text-sm font-semibold" [class.tab-on]="panel() === 'preview'">Preview</button>
+      <div class="flex gap-2 border-b border-stone-800 px-3 py-2 md:hidden" role="tablist" [attr.aria-label]="tr('panelsAria')">
+        <button type="button" role="tab" [attr.aria-selected]="panel() === 'code'" (click)="panel.set('code')" class="min-h-11 flex-1 rounded-xl text-sm font-semibold" [class.tab-on]="panel() === 'code'">{{ tr('code') }}</button>
+        <button type="button" role="tab" [attr.aria-selected]="panel() === 'preview'" (click)="panel.set('preview')" class="min-h-11 flex-1 rounded-xl text-sm font-semibold" [class.tab-on]="panel() === 'preview'">{{ tr('preview') }}</button>
       </div>
 
-      <main class="grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]" [class.on-code]="panel() === 'code'">
-        <nav class="min-h-0 flex-col gap-1 overflow-auto md:flex" [class.hidden]="panel() !== 'code'" [class.flex]="panel() === 'code'" aria-label="Project files">
+      <!-- Files, code, preview from left to right in both languages: the editor is left to right. -->
+      <main class="grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]" dir="ltr" [class.on-code]="panel() === 'code'">
+        <nav class="min-h-0 flex-col gap-1 overflow-auto md:flex" [attr.dir]="language.dir()" [class.hidden]="panel() !== 'code'" [class.flex]="panel() === 'code'" [attr.aria-label]="tr('filesAria')">
           <ul class="flex flex-row gap-1 overflow-x-auto md:flex-col md:overflow-x-visible">
             @for (path of workspace.paths(); track path) {
               <li class="flex shrink-0 items-center md:shrink">
                 <button
                   type="button" (click)="workspace.select(path)" [attr.aria-current]="path === workspace.active() ? 'true' : null"
-                  class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 text-left font-mono text-xs transition"
+                  class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 text-start font-mono text-xs transition"
                   [class.file-on]="path === workspace.active()" [attr.data-testid]="'file-' + path"
                 >
                   <app-icon name="file" class="h-4 w-4 shrink-0" />
-                  <span class="truncate">{{ path }}</span>
+                  <span class="truncate" lang="en" dir="ltr">{{ path }}</span>
                   @if (workspace.changed().has(path)) {
-                    <span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400" title="Changed" aria-label="changed"></span>
+                    <span class="ms-auto h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400" [attr.title]="tr('changed')" [attr.aria-label]="tr('changedSr')"></span>
                   }
                 </button>
                 @if (path !== entry) {
                   <button
-                    type="button" (click)="askDelete(path)" [attr.aria-label]="'Delete ' + path"
+                    type="button" (click)="askDelete(path)" [attr.aria-label]="tr('deleteFileAria', { path })"
                     class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-stone-400 transition hover:bg-stone-800 hover:text-stone-100"
                   >
                     <app-icon name="trash" class="h-4 w-4" />
@@ -85,29 +89,29 @@ import { downloadProject } from './zip';
           </ul>
 
           <form (ngSubmit)="addFile()" class="mt-1 flex items-center gap-1 md:mt-2">
-            <label class="sr-only" for="new-file">New file name</label>
+            <label class="sr-only" for="new-file">{{ tr('newFileLabel') }}</label>
             <input
-              id="new-file" name="newFile" [(ngModel)]="newName" placeholder="new-file.ts" autocomplete="off" spellcheck="false"
+              id="new-file" name="newFile" [(ngModel)]="newName" [placeholder]="tr('newFilePlaceholder')" autocomplete="off" spellcheck="false"
               class="min-h-11 w-full min-w-0 rounded-xl border border-stone-700 bg-stone-900 px-2.5 font-mono text-xs text-stone-100 outline-none focus:border-gold-400"
-              data-testid="new-file"
+              data-testid="new-file" lang="en" dir="ltr"
             />
-            <button type="submit" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-stone-700 text-stone-200 hover:bg-stone-800" aria-label="Add file">
+            <button type="submit" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-stone-700 text-stone-200 hover:bg-stone-800" [attr.aria-label]="tr('addFile')">
               <app-icon name="plus" class="h-4 w-4" />
             </button>
           </form>
           @if (fileError(); as message) {
-            <p class="text-xs" style="color: rgb(var(--status-rose))" role="alert">{{ message }}</p>
+            <p class="text-xs" style="color: rgb(var(--status-rose))" role="alert" lang="en" dir="ltr">{{ message }}</p>
           }
         </nav>
 
-        <section class="min-h-0 overflow-hidden rounded-xl border border-stone-800" [class.hidden]="panel() !== 'code'" [class.md:block]="true" aria-label="Editor">
+        <section class="min-h-0 overflow-hidden rounded-xl border border-stone-800" [class.hidden]="panel() !== 'code'" [class.md:block]="true" [attr.aria-label]="tr('editorAria')">
           <app-code-editor
             [path]="workspace.active()" [value]="workspace.activeContent()" [paths]="workspace.paths()"
             (valueChange)="workspace.edit($event.path, $event.value)" (run)="run()"
           />
         </section>
 
-        <section class="min-h-0" [class.hidden]="panel() !== 'preview'" [class.md:block]="true" aria-label="Preview">
+        <section class="min-h-0" [attr.dir]="language.dir()" [class.hidden]="panel() !== 'preview'" [class.md:block]="true" [attr.aria-label]="tr('previewAria')">
           <app-preview-pane />
         </section>
       </main>
@@ -133,7 +137,9 @@ import { downloadProject } from './zip';
   `,
 })
 export class WorkspacePageComponent {
+  protected readonly tr = translator('workspace', workspaceEn);
   protected readonly workspace = inject(WorkspaceService);
+  protected readonly language = inject(LanguageService);
   protected readonly entry = ENTRY_FILE;
 
   protected readonly panel = signal<'code' | 'preview'>('code');
@@ -172,9 +178,9 @@ export class WorkspacePageComponent {
     const path = this.workspace.active();
     if (!this.workspace.changed().has(path)) return; // nothing of the learner's to lose
     this.confirm.set({
-      title: `Reset ${path}?`,
-      message: `Your changes in ${path} will be replaced with the starter version. This cannot be undone.`,
-      confirmLabel: 'Reset this file',
+      title: this.tr('resetFileTitle', { path }),
+      message: this.tr('resetFileBody', { path }),
+      confirmLabel: this.tr('resetFileConfirm'),
       action: () => this.workspace.resetFile(path),
     });
   }
@@ -183,13 +189,14 @@ export class WorkspacePageComponent {
   protected askResetProject(): void {
     const total = this.workspace.paths().length;
     const changed = this.workspace.changed().size;
-    const what = changed === 0
-      ? `Your project has ${total} ${total === 1 ? 'file' : 'files'} and you have not changed any of them yet.`
-      : `Your project has ${total} ${total === 1 ? 'file' : 'files'} and you have changed or added ${changed}.`;
+    const what =
+      changed === 0
+        ? this.tr('resetProjectUnchanged', { count: total })
+        : this.tr('resetProjectChanged', { count: total, changed });
     this.confirm.set({
-      title: 'Delete your work and start over?',
-      message: `${what} If you continue, every file goes back to the starter project and all your code and progress in the workspace is deleted. This cannot be undone.`,
-      confirmLabel: 'Delete my work and reset',
+      title: this.tr('resetProjectTitle'),
+      message: `${what} ${this.tr('resetProjectBody2')}`,
+      confirmLabel: this.tr('resetProjectConfirm'),
       action: () => {
         this.workspace.reset();
         this.run();
@@ -199,9 +206,9 @@ export class WorkspacePageComponent {
 
   protected askDelete(path: string): void {
     this.confirm.set({
-      title: `Delete ${path}?`,
-      message: `The file and everything in it will be deleted. This cannot be undone.`,
-      confirmLabel: 'Delete file',
+      title: this.tr('deleteTitle', { path }),
+      message: this.tr('deleteBody'),
+      confirmLabel: this.tr('deleteConfirm'),
       action: () => this.workspace.deleteFile(path),
     });
   }

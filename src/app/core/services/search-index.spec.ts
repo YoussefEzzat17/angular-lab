@@ -17,6 +17,18 @@ describe('search index', () => {
 
     expect(subjects?.path).toBe('/learn/rxjs/subjects');
     expect(subjects?.description).toBe('RxJS · section');
+    expect(subjects?.terms).toContain('subjects');
+  });
+
+  it('matches English terms even when the displayed title is Arabic', () => {
+    const arabic = buildSearchIndex({
+      topicTitle: (id, english) => (id === 'devtools' ? 'أدوات المطوّر' : english),
+      topicDescription: (_id, english) => english,
+      sectionTitle: (_t, _s, english) => english,
+      sectionOf: (topic) => `${topic} · قسم`,
+    });
+    const hit = searchIndex(arabic, 'devtools').find((i) => i.path === '/learn/devtools');
+    expect(hit?.title).toBe('أدوات المطوّر');
   });
 
   it('shows topics and demo pages, without sections, for an empty query', () => {

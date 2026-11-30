@@ -63,7 +63,7 @@ interface PipeOption {
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" label="2 · THE MENTAL MODEL" heading="A conveyor belt with stations" tone="amber">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Your data</strong> sits in the warehouse (the class) and never changes.</li>
           <li><strong class="text-stone-100">A copy</strong> rides the belt to the page. Each <code class="text-gold-300">|</code> is a station that changes how the copy looks: <code class="text-gold-300">uppercase</code>, <code class="text-gold-300">currency</code>, <code class="text-gold-300">date</code>.</li>
           <li><strong class="text-stone-100">The page</strong> shows what comes off the end. The original is untouched, so the same value can look different in different places.</li>
@@ -89,7 +89,7 @@ interface PipeOption {
       <!-- 4 · CHEAT SHEET -->
       <app-lesson-card class="mt-5" label="4 · Quick cheat sheet" heading="Built-in pipes you'll use every day">
         <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-start text-sm">
             <thead class="bg-stone-800 text-stone-300">
               <tr>
                 <th class="px-4 py-2 font-semibold">Pipe</th>
@@ -131,7 +131,7 @@ interface PipeOption {
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" variant="highlight" label="TRY IT" heading="Build a chain and read it station by station">
-        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+        <ol class="mt-2 list-decimal space-y-1 ps-5 text-sm text-stone-400">
           <li>Click <strong class="text-stone-200">uppercase</strong>, then <strong class="text-stone-200">slice:0:8</strong>. See the value at every step.</li>
           <li>Click <strong class="text-stone-200">uppercase</strong> and <strong class="text-stone-200">lowercase</strong> in both orders. Which one wins?</li>
         </ol>
@@ -183,7 +183,7 @@ interface PipeOption {
           You could format a value with a method in the template, like <code class="text-gold-300">shout(name())</code>. But Angular runs every binding in a component's template each time it
           checks that component. A pure pipe is only called again when its input changes.
         </p>
-        <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm text-stone-400">
+        <ol class="mt-3 list-decimal space-y-1 ps-5 text-sm text-stone-400">
           <li>Press <strong class="text-stone-200">Re-render the page</strong> five times, then <strong class="text-stone-200">Show the counts</strong>.</li>
           <li>Press <strong class="text-stone-200">Change the name</strong>, and show the counts again.</li>
         </ol>

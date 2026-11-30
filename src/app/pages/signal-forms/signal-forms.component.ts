@@ -67,7 +67,7 @@ const INPUT =
 
           <app-lesson-card class="mt-5" label="4 · COMPARE" heading="Three ways to build a form">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Kind</th><th class="px-4 py-2 font-semibold">Data lives in</th><th class="px-4 py-2 font-semibold">Good for</th></tr>
                 </thead>
@@ -99,7 +99,7 @@ const INPUT =
       <ng-template appLessonSection="model">
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <app-lesson-card class="mt-10" label="THE STEPS" heading="Model, form, binding">
-            <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-stone-300">
+            <ol class="mt-3 list-decimal space-y-2 ps-5 text-sm text-stone-300">
               <li>Make a <strong class="text-stone-100">signal</strong> that holds the shape of your data.</li>
               <li>Call <code class="text-gold-300">form(model)</code>. You get a field for every property.</li>
               <li>Import <code class="text-gold-300">FormField</code> and bind each input with <code class="text-gold-300">[formField]</code>.</li>
@@ -148,7 +148,7 @@ const INPUT =
               Every rule takes an optional message.
             </p>
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">Rule</th><th class="px-4 py-2 font-semibold">Means</th></tr>
                 </thead>
@@ -323,30 +323,45 @@ export class SignalFormsComponent {
 
   // ── validation ──
   protected readonly ruleModel = signal({ email: '', password: '' });
-  protected readonly ruleForm = form(this.ruleModel, (path) => {
-    required(path.email, { message: 'Enter your email' });
-    email(path.email, { message: 'That does not look like an email address' });
-    required(path.password, { message: 'Enter a password' });
-    minLength(path.password, 8, { message: 'Use at least 8 characters' });
-  });
+  protected readonly ruleForm = this.buildRuleForm();
 
   // ── state ──
   protected readonly stateModel = signal({ email: '' });
-  protected readonly stateForm = form(this.stateModel, (path) => {
-    required(path.email, { message: 'Enter your email' });
-    email(path.email, { message: 'That does not look like an email address' });
-  });
+  protected readonly stateForm = this.buildStateForm();
 
   // ── try it ──
   protected readonly signUpModel = signal({ email: '', password: '', terms: false });
-  protected readonly signUp = form(this.signUpModel, (path) => {
-    required(path.email, { message: 'Enter your email' });
-    email(path.email, { message: 'That does not look like an email address' });
-    required(path.password, { message: 'Enter a password' });
-    minLength(path.password, 8, { message: 'Use at least 8 characters' });
-    validate(path.terms, ({ value }) => (value() ? undefined : { kind: 'terms', message: 'You must accept the terms' }));
-  });
+  protected readonly signUp = this.buildSignUpForm();
   protected readonly done = signal(false);
+
+  /** Overridden by the Arabic lesson to swap validation messages. */
+  protected buildRuleForm() {
+    return form(this.ruleModel, (path) => {
+      required(path.email, { message: 'Enter your email' });
+      email(path.email, { message: 'That does not look like an email address' });
+      required(path.password, { message: 'Enter a password' });
+      minLength(path.password, 8, { message: 'Use at least 8 characters' });
+    });
+  }
+
+  protected buildStateForm() {
+    return form(this.stateModel, (path) => {
+      required(path.email, { message: 'Enter your email' });
+      email(path.email, { message: 'That does not look like an email address' });
+    });
+  }
+
+  protected buildSignUpForm() {
+    return form(this.signUpModel, (path) => {
+      required(path.email, { message: 'Enter your email' });
+      email(path.email, { message: 'That does not look like an email address' });
+      required(path.password, { message: 'Enter a password' });
+      minLength(path.password, 8, { message: 'Use at least 8 characters' });
+      validate(path.terms, ({ value }) =>
+        value() ? undefined : { kind: 'terms', message: 'You must accept the terms' },
+      );
+    });
+  }
 
   protected onSignUp(event: Event): void {
     event.preventDefault();
@@ -358,13 +373,13 @@ export class SignalFormsComponent {
     });
   }
 
-  protected readonly compareRows = [
+  protected readonly compareRows: { kind: string; data: string; good: string }[] = [
     { kind: 'Template-driven', data: 'Fields in the template, bound with ngModel', good: 'Very small forms' },
     { kind: 'Reactive', data: 'FormGroup and FormControl objects', good: 'Existing apps and complex forms' },
     { kind: 'Signal Forms', data: 'Your own signal, wrapped by form()', good: 'New apps built on signals' },
   ];
 
-  protected readonly ruleRows = [
+  protected readonly ruleRows: { rule: string; means: string }[] = [
     { rule: 'required(path)', means: 'The value must not be empty.' },
     { rule: 'email(path)', means: 'The value must look like an email address.' },
     { rule: 'minLength(path, n)', means: 'At least n characters.' },
@@ -419,7 +434,7 @@ profileForm = form(this.profile);
   template: '<input [formField]="f.name" />',
 })`;
 
-  protected readonly validationCode = `ruleForm = form(this.ruleModel, (path) => {
+  protected readonly validationCode: string = `ruleForm = form(this.ruleModel, (path) => {
   required(path.email, { message: 'Enter your email' });
   email(path.email, { message: 'That does not look like an email address' });
   required(path.password, { message: 'Enter a password' });
@@ -430,7 +445,7 @@ profileForm = form(this.profile);
   <li>{{ error.message }}</li>
 }`;
 
-  protected readonly customRuleCode = `validate(path.terms, ({ value }) =>
+  protected readonly customRuleCode: string = `validate(path.terms, ({ value }) =>
   value() ? undefined : { kind: 'terms', message: 'You must accept the terms' });`;
 
   protected readonly stateCode = `@if (form.email().touched() && form.email().invalid()) {
@@ -457,27 +472,27 @@ profileForm = form(this.profile);
   });
 }`;
 
-  protected readonly recapWhy = [
+  protected readonly recapWhy: string[] = [
     'Signal Forms keep your data in a signal and wrap it with form().',
     'The model is the single source of truth for values.',
     'Reactive and template-driven forms still work; Signal Forms suit new apps.',
   ];
-  protected readonly recapModel = [
+  protected readonly recapModel: string[] = [
     'Make a signal, call form(model), bind each input with [formField].',
     'Nested objects become nested fields.',
     'Import FormField, or the binding will not work.',
   ];
-  protected readonly recapValidation = [
+  protected readonly recapValidation: string[] = [
     'Rules go in a function passed to form(): required, email, minLength and more.',
     'Each rule can carry a message for the user.',
     'validate() writes any rule of your own.',
   ];
-  protected readonly recapSubmit = [
+  protected readonly recapSubmit: string[] = [
     'Field state is signals: touched, dirty, valid, errors, submitting.',
     'Show errors after touched() so a fresh form is not noisy.',
     'submit(form, action) runs your action only when the form is valid.',
   ];
-  protected readonly recapTry = [
+  protected readonly recapTry: string[] = [
     'One model, one list of rules, one submit.',
     'The page follows the state automatically, so there is no manual update code.',
     'Next stop: RxJS.',

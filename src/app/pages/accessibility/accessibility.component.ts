@@ -50,7 +50,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" tone="amber" label="2 · THE MENTAL MODEL" heading="Two audiences read your page">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">Eyes</strong> read the pixels: colours, size, layout.</li>
               <li><strong class="text-stone-100">Software</strong> reads the structure: which element is a button, a heading, a list, what each is called. Screen readers and the keyboard rely on it.</li>
               <li>Good HTML serves both at once. Most accessibility is simply using the right element.</li>
@@ -58,7 +58,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="3 · THE BASICS" heading="Five habits that cover most of it">
-            <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm text-stone-300">
+            <ol class="mt-3 list-decimal space-y-1 ps-5 text-sm text-stone-300">
               <li>Use the right HTML element for the job.</li>
               <li>Everything clickable must work with the keyboard.</li>
               <li>Every image, button and field needs a name.</li>
@@ -89,7 +89,7 @@ import { RecapComponent } from '../../shared/recap.component';
 
           <app-lesson-card class="mt-5" label="CHOOSE" heading="The right element for the job">
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
                   <tr><th class="px-4 py-2 font-semibold">You want</th><th class="px-4 py-2 font-semibold">Use</th><th class="px-4 py-2 font-semibold">Not</th></tr>
                 </thead>
@@ -139,7 +139,7 @@ import { RecapComponent } from '../../shared/recap.component';
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="RULES" heading="What a keyboard user needs">
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li><strong class="text-stone-100">A visible focus ring.</strong> Never remove it with <code class="text-gold-300">outline: none</code> unless you draw a better one.</li>
               <li><strong class="text-stone-100">A sensible order.</strong> Tab follows the HTML order. Do not fight it with <code class="text-gold-300">tabindex="5"</code>; use only <code class="text-gold-300">0</code> or <code class="text-gold-300">-1</code>.</li>
               <li><strong class="text-stone-100">No traps.</strong> A dialog may hold focus inside, but Escape must close it and return focus to where the user was.</li>
@@ -182,7 +182,7 @@ import { RecapComponent } from '../../shared/recap.component';
                   <div>
                     <h3>
                       <button ngAccordionTrigger [panel]="panel" type="button"
-                              class="flex min-h-11 w-full items-center justify-between px-3 py-2 text-left text-sm font-semibold text-stone-100 hover:bg-stone-800">
+                              class="flex min-h-11 w-full items-center justify-between px-3 py-2 text-start text-sm font-semibold text-stone-100 hover:bg-stone-800">
                         {{ item.question }}
                       </button>
                     </h3>

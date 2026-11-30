@@ -1,12 +1,13 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { ApplicationConfig, PLATFORM_ID, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, PLATFORM_ID, afterNextRender, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
 import { AccountService } from './core/auth/account.service';
 import { ProgressSyncService } from './core/auth/progress-sync.service';
+import { LanguageService } from './core/i18n/language.service';
 import { AppTitleStrategy } from './core/services/app-title-strategy';
 import { WorkspaceSyncService } from './workspace/workspace-sync.service';
 
@@ -23,6 +24,8 @@ export const appConfig: ApplicationConfig = {
       inject(ProgressSyncService);
       inject(WorkspaceSyncService);
       void inject(AccountService).restore();
+      const language = inject(LanguageService);
+      afterNextRender(() => void language.restore());
     }),
     provideRouter(routes, withComponentInputBinding()),
     // Picks up the HTML the build wrote for the public pages instead of drawing them again.

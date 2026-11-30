@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, contentChildren, effect, input, signal } from '@angular/core';
 
+
 /** One slot: whatever the parent writes between the tags shows up where <ng-content /> is. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,11 +95,13 @@ export class TabsComponent {
   template: `
     <div class="flex items-center gap-3 rounded-xl bg-stone-950 p-3">
       <button type="button" data-testid="counter-add" (click)="increment()" class="min-h-11 rounded-lg border border-stone-600 px-3 text-sm font-semibold text-stone-100 hover:bg-stone-800">+1</button>
-      <span class="text-sm text-stone-300">Child counter: <strong class="text-gold-300" data-testid="counter-value">{{ value() }}</strong></span>
+      <span class="text-sm text-stone-300">{{ label() }} <strong class="text-gold-300" data-testid="counter-value">{{ value() }}</strong></span>
     </div>
   `,
 })
 export class CounterDemoComponent {
+  /** Visible chrome before the count. Arabic lessons pass a translated label; English keeps the default. */
+  readonly label = input('Child counter:');
   readonly value = signal(0);
 
   increment(): void {

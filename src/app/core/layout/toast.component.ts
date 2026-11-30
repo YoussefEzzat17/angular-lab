@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { TranslatePipe } from '../i18n/translate.pipe';
 import { IconComponent, IconName } from '../../shared/icon.component';
 import { ToastKind, ToastService } from '../services/toast.service';
 
@@ -33,7 +34,7 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-toast',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, TranslatePipe],
   styles: `
     .toast {
       --from: translate(1.5rem, 0);
@@ -48,8 +49,16 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
       animation-fill-mode: forwards;
       transform-origin: left;
     }
+    /* Toasts enter from the end edge and the countdown drains toward the start, so both mirror in Arabic. */
+    :host-context([dir='rtl']) .toast {
+      --from: translate(-1.5rem, 0);
+    }
+    :host-context([dir='rtl']) .toast-bar {
+      transform-origin: right;
+    }
     @media (max-width: 639px) {
-      .toast {
+      .toast,
+      :host-context([dir='rtl']) .toast {
         --from: translate(0, 1rem);
       }
     }
@@ -93,7 +102,7 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
     }
   `,
   template: `
-    <div class="pointer-events-none fixed inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 flex flex-col gap-3 sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-24 sm:w-96">
+    <div class="pointer-events-none fixed inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 flex flex-col gap-3 sm:inset-x-auto sm:bottom-auto sm:end-5 sm:top-24 sm:w-96">
       @for (t of toast.toasts(); track t.id) {
         <div
           class="toast pointer-events-auto overflow-hidden rounded-2xl border shadow-float"
@@ -118,8 +127,8 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
             <button
               type="button"
               (click)="toast.dismiss(t.id)"
-              class="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-100/10 hover:text-stone-100"
-              aria-label="Dismiss notification"
+              class="-me-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-100/10 hover:text-stone-100"
+              [attr.aria-label]="'toast.dismiss' | t"
             >
               <app-icon name="close" class="h-4 w-4" />
             </button>

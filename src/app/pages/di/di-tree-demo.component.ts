@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 export interface DiNode {
   id: string;
@@ -58,22 +58,22 @@ const INSTANCE_STYLES = [
   standalone: true,
   template: `
     <p class="mt-3 rounded-lg bg-stone-950 px-3 py-2 text-xs text-stone-400">
-      Every component asks for a <code class="text-gold-300">CartService</code>. Switch on "Provide here" to give a component (and everything below it) its own copy.
+      {{ introBefore() }} <code class="text-gold-300">CartService</code>. {{ introAfter() }}
     </p>
 
-    <div class="mt-4 space-y-2" role="list" aria-label="Component tree">
+    <div class="mt-4 space-y-2" role="list" [attr.aria-label]="treeAria()">
       @for (row of rows(); track row.node.id) {
         <div
           role="listitem"
           class="flex flex-wrap items-center gap-2 rounded-xl border bg-stone-900 px-3 py-2"
           [class]="row.style"
-          [style.margin-left.rem]="row.node.depth * 1.5"
+          [style.margin-inline-start.rem]="row.node.depth * 1.5"
           [attr.data-testid]="'di-node-' + row.node.id"
         >
           <span class="min-w-0 flex-1">
-            <span class="block text-sm font-semibold text-stone-100">{{ row.node.name }}</span>
+            <span class="block text-sm font-semibold text-stone-100" dir="ltr">{{ row.node.name }}</span>
             <span class="block text-xs text-stone-400" [attr.data-testid]="'di-source-' + row.node.id">
-              Instance #{{ row.number }} · {{ row.source }}
+              {{ instancePrefix() }}{{ row.number }} · {{ row.source }}
             </span>
           </span>
           <button
@@ -84,7 +84,7 @@ const INSTANCE_STYLES = [
             class="min-h-11 rounded-lg border px-3 text-xs font-bold transition"
             [class]="row.provides ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
           >
-            Provide here
+            {{ provideLabel() }}
           </button>
           <button
             type="button"
@@ -92,9 +92,9 @@ const INSTANCE_STYLES = [
             (click)="add(row.node.id)"
             class="min-h-11 rounded-lg border border-stone-600 px-3 text-xs font-bold text-stone-200 hover:bg-stone-800"
           >
-            +1 item
+            {{ addLabel() }}
           </button>
-          <span class="w-14 text-right text-sm font-bold text-stone-100" [attr.data-testid]="'di-count-' + row.node.id" [attr.aria-label]="row.count + ' items in this cart'">
+          <span class="w-14 text-end text-sm font-bold text-stone-100" [attr.data-testid]="'di-count-' + row.node.id" [attr.aria-label]="row.count + ' ' + itemsAria()">
             {{ row.count }}
           </span>
         </div>
@@ -108,13 +108,28 @@ const INSTANCE_STYLES = [
         (click)="reset()"
         class="min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200"
       >
-        Reset
+        {{ resetLabel() }}
       </button>
       <p class="text-sm text-stone-300" role="status" aria-live="polite" data-testid="di-summary">{{ summary() }}</p>
     </div>
   `,
 })
 export class DiTreeDemoComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly introBefore = input('Every component asks for a');
+  readonly introAfter = input('Switch on "Provide here" to give a component (and everything below it) its own copy.');
+  readonly treeAria = input('Component tree');
+  readonly instancePrefix = input('Instance #');
+  readonly provideLabel = input('Provide here');
+  readonly addLabel = input('+1 item');
+  readonly itemsAria = input('items in this cart');
+  readonly resetLabel = input('Reset');
+  readonly rootSource = input('from the root injector');
+  readonly ownSource = input('its own copy');
+  readonly sharedPrefix = input('shared from ');
+  readonly summaryOne = input('One instance is shared by all 5 components.');
+  readonly summaryMany = input('{{n}} instances exist. Components with the same number share one cart.');
+
   private readonly providers = signal<ReadonlySet<string>>(new Set());
   private readonly counts = signal<Record<string, number>>({});
 
@@ -127,7 +142,11 @@ export class DiTreeDemoComponent {
       return {
         node,
         number,
-        source: source === ROOT ? 'from the root injector' : source === node.id ? 'its own copy' : `shared from ${DI_TREE.find((n) => n.id === source)?.name}`,
+        source: source === ROOT
+          ? this.rootSource()
+          : source === node.id
+            ? this.ownSource()
+            : `${this.sharedPrefix()}${DI_TREE.find((n) => n.id === source)?.name}`,
         provides: providers.has(node.id),
         count: this.counts()[source] ?? 0,
         style: INSTANCE_STYLES[(number - 1) % INSTANCE_STYLES.length],
@@ -137,7 +156,9 @@ export class DiTreeDemoComponent {
 
   readonly summary = computed(() => {
     const instances = new Set(this.rows().map((r) => r.number)).size;
-    return instances === 1 ? 'One instance is shared by all 5 components.' : `${instances} instances exist. Components with the same number share one cart.`;
+    return instances === 1
+      ? this.summaryOne()
+      : this.summaryMany().replace('{{n}}', String(instances));
   });
 
   toggleProvider(nodeId: string): void {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, InjectionToken, Injector, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, InjectionToken, Injector, computed, inject, input, signal } from '@angular/core';
 
 export type RecipeId = 'class' | 'fake' | 'value' | 'factory';
 export type Lang = 'en' | 'ar';
@@ -117,7 +117,7 @@ export function runRecipe(id: RecipeId, lang: Lang): RecipeResult {
   selector: 'app-provider-recipe-demo',
   standalone: true,
   template: `
-    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Provider recipe">
+    <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="recipeAria()" dir="ltr">
       @for (r of recipes; track r.id) {
         <button
           type="button"
@@ -127,13 +127,13 @@ export function runRecipe(id: RecipeId, lang: Lang): RecipeResult {
           class="min-h-11 rounded-xl border px-4 font-mono text-sm transition"
           [class]="recipe() === r.id ? 'border-gold-400 bg-gold-500/15 text-gold-300' : 'border-stone-700 text-stone-300 hover:bg-stone-800'"
         >
-          {{ r.label }}
+          <code>{{ r.label }}</code>
         </button>
       }
     </div>
 
-    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm text-stone-400" role="group" aria-label="Language token">
-      <span>LANG token:</span>
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm text-stone-400" role="group" [attr.aria-label]="langAria()">
+      <span>{{ langLabel() }}</span>
       @for (l of langs; track l) {
         <button
           type="button"
@@ -148,17 +148,26 @@ export function runRecipe(id: RecipeId, lang: Lang): RecipeResult {
       }
     </div>
 
-    <p class="mt-3 text-sm text-stone-400" data-testid="recipe-blurb">{{ current().blurb }}</p>
+    <p class="mt-3 text-sm text-stone-400" data-testid="recipe-blurb">{{ currentBlurb() }}</p>
     <pre class="mt-3 overflow-x-auto rounded-xl bg-stone-950 p-3 text-xs text-gold-200" data-testid="recipe-code">providers: [ {{ current().code }} ]</pre>
 
     <div class="mt-3 rounded-xl bg-stone-950 p-4 text-sm text-stone-300" aria-live="polite">
-      <p>inject(GREETER).greet('Mona') → <strong class="text-gold-300" data-testid="recipe-message">{{ result().message }}</strong></p>
-      <p class="mt-1">Objects built: <strong class="text-gold-300" data-testid="recipe-builds">{{ result().builds }}</strong></p>
-      <p class="mt-1">Asked twice, same object: <strong [class]="result().sameInstance ? 'text-emerald-300' : 'text-rose-300'" data-testid="recipe-same">{{ result().sameInstance ? 'yes' : 'no' }}</strong></p>
+      <p dir="ltr">inject(GREETER).greet('Mona') → <strong class="text-gold-300" data-testid="recipe-message">{{ result().message }}</strong></p>
+      <p class="mt-1">{{ builtLabel() }} <strong class="text-gold-300" data-testid="recipe-builds">{{ result().builds }}</strong></p>
+      <p class="mt-1">{{ sameLabel() }} <strong [class]="result().sameInstance ? 'text-emerald-300' : 'text-rose-300'" data-testid="recipe-same">{{ result().sameInstance ? yesLabel() : noLabel() }}</strong></p>
     </div>
   `,
 })
 export class ProviderRecipeDemoComponent {
+  readonly recipeAria = input('Provider recipe');
+  readonly langAria = input('Language token');
+  readonly langLabel = input('LANG token:');
+  readonly builtLabel = input('Objects built:');
+  readonly sameLabel = input('Asked twice, same object:');
+  readonly yesLabel = input('yes');
+  readonly noLabel = input('no');
+  readonly blurbs = input<Partial<Record<RecipeId, string>>>({});
+
   readonly recipes = RECIPES;
   readonly langs: Lang[] = ['en', 'ar'];
   readonly recipe = signal<RecipeId>('class');
@@ -166,4 +175,8 @@ export class ProviderRecipeDemoComponent {
 
   readonly current = computed<Recipe>(() => RECIPES.find((r) => r.id === this.recipe()) ?? RECIPES[0]);
   readonly result = computed<RecipeResult>(() => runRecipe(this.recipe(), this.lang()));
+
+  currentBlurb(): string {
+    return this.blurbs()[this.recipe()] ?? this.current().blurb;
+  }
 }

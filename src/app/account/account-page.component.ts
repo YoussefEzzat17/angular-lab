@@ -3,9 +3,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { AccountService, AuthFailure, SLOW_AFTER_MS } from '../core/auth/account.service';
+import { LanguageService } from '../core/i18n/language.service';
+import { translator } from '../core/i18n/translator';
 import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/icon.component';
 import { LampComponent } from './lamp.component';
+import { accountEn } from './account.en';
 
 export type AccountMode = 'login' | 'register';
 
@@ -55,13 +58,15 @@ export function safeReturnUrl(url: string | undefined | null): string {
       border-radius: 0.75rem;
       border: 1px solid rgb(var(--card-ring-strong));
       background: rgb(var(--card-surface));
-      padding: 0 0.75rem 0 2.5rem;
+      padding-block: 0;
+      padding-inline-start: 2.5rem;
+      padding-inline-end: 0.75rem;
       font-size: 0.875rem;
       color: rgb(var(--stone-100));
       outline: none;
       transition: border-color 0.15s ease;
     }
-    .field.has-action { padding-right: 3.25rem; }
+    .field.has-action { padding-inline-end: 3.25rem; }
     .field::placeholder { color: rgb(var(--stone-500)); }
     .field:focus { border-color: rgb(var(--gold-400)); }
     .field.invalid { border-color: rgb(var(--status-rose-strong)); }
@@ -91,22 +96,22 @@ export function safeReturnUrl(url: string | undefined | null): string {
     <div class="scene relative min-h-dvh overflow-hidden text-stone-100" [class.lit]="lit()">
       <div class="ambient pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-      <a routerLink="/" class="absolute left-4 top-3 z-10 flex min-h-11 items-center gap-1 rounded-lg px-2 text-base font-bold sm:left-6">
+      <a routerLink="/" class="absolute start-4 top-3 z-10 flex min-h-11 items-center gap-1 rounded-lg px-2 text-base font-bold sm:start-6">
         <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
       </a>
 
       <main class="relative mx-auto grid min-h-dvh max-w-5xl items-center gap-4 px-4 pb-10 pt-16 md:grid-cols-[minmax(0,1fr)_28rem] md:gap-12 md:px-6">
-        <section class="mx-auto w-32 sm:w-40 md:w-64" aria-label="Lamp">
+        <section class="mx-auto w-32 sm:w-40 md:w-64" [attr.aria-label]="tr('lampAria')">
           <app-lamp [(lit)]="lit" />
           <p class="mt-2 hidden text-center text-sm text-stone-400 md:block" aria-live="polite">
-            {{ lit() ? 'Pull again to switch it off.' : 'Pull the cord to light the lamp.' }}
+            {{ lit() ? tr('lampOn') : tr('lampOff') }}
           </p>
         </section>
 
         <section class="panel rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-card sm:p-10" (focusin)="lit.set(true)" data-testid="account-panel">
-          <h1 class="text-3xl font-bold text-stone-100" data-testid="account-title">{{ isRegister() ? 'Create your account' : 'Welcome back' }}</h1>
+          <h1 class="text-3xl font-bold text-stone-100" data-testid="account-title">{{ isRegister() ? tr('registerTitle') : tr('loginTitle') }}</h1>
           <p class="mt-1 text-sm text-stone-400">
-            {{ isRegister() ? 'Save your progress and keep learning on any device.' : 'Sign in to pick up where you left off.' }}
+            {{ isRegister() ? tr('registerSub') : tr('loginSub') }}
           </p>
           <div class="mt-4 h-0.5 w-10 rounded-full bg-gold-400" aria-hidden="true"></div>
 
@@ -119,20 +124,20 @@ export function safeReturnUrl(url: string | undefined | null): string {
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-5 space-y-4">
             @if (isRegister()) {
               <div>
-                <label for="account-name" class="mb-1.5 block text-sm font-medium text-stone-200">Name <span class="font-normal text-stone-500">(optional)</span></label>
+                <label for="account-name" class="mb-1.5 block text-sm font-medium text-stone-200">{{ tr('name') }} <span class="font-normal text-stone-500">{{ tr('optional') }}</span></label>
                 <div class="relative">
-                  <app-icon name="user" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
-                  <input id="account-name" formControlName="name" type="text" autocomplete="name" maxlength="80" placeholder="What should we call you?" class="field" />
+                  <app-icon name="user" class="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+                  <input id="account-name" formControlName="name" type="text" autocomplete="name" maxlength="80" [placeholder]="tr('namePlaceholder')" dir="auto" class="field" />
                 </div>
               </div>
             }
 
             <div>
-              <label for="account-email" class="mb-1.5 block text-sm font-medium text-stone-200">Email</label>
+              <label for="account-email" class="mb-1.5 block text-sm font-medium text-stone-200">{{ tr('email') }}</label>
               <div class="relative">
-                <app-icon name="mail" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+                <app-icon name="mail" class="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
                 <input
-                  id="account-email" formControlName="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"
+                  id="account-email" formControlName="email" type="email" inputmode="email" autocomplete="email" [placeholder]="tr('emailPlaceholder')" dir="ltr"
                   class="field" [class.invalid]="errors().email" [attr.aria-invalid]="errors().email ? 'true' : null"
                   [attr.aria-describedby]="errors().email ? 'account-email-error' : null" data-testid="account-email" #emailField
                 />
@@ -143,20 +148,20 @@ export function safeReturnUrl(url: string | undefined | null): string {
             </div>
 
             <div>
-              <label for="account-password" class="mb-1.5 block text-sm font-medium text-stone-200">Password</label>
+              <label for="account-password" class="mb-1.5 block text-sm font-medium text-stone-200">{{ tr('password') }}</label>
               <div class="relative">
-                <app-icon name="lock" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+                <app-icon name="lock" class="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
                 <input
                   id="account-password" formControlName="password" [type]="showPassword() ? 'text' : 'password'"
                   [attr.autocomplete]="isRegister() ? 'new-password' : 'current-password'" maxlength="72"
-                  [placeholder]="isRegister() ? 'At least 8 characters' : 'Your password'"
+                  [placeholder]="isRegister() ? tr('passwordPlaceholderNew') : tr('passwordPlaceholder')" dir="ltr"
                   class="field has-action" [class.invalid]="errors().password" [attr.aria-invalid]="errors().password ? 'true' : null"
                   [attr.aria-describedby]="errors().password ? 'account-password-error' : null" data-testid="account-password" #passwordField
                 />
                 <button
                   type="button" (click)="showPassword.set(!showPassword())" [attr.aria-pressed]="showPassword()"
-                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-                  class="absolute right-0 top-0 grid h-12 w-12 place-items-center rounded-xl text-stone-400 transition hover:text-gold-300"
+                  [attr.aria-label]="showPassword() ? tr('hidePassword') : tr('showPassword')"
+                  class="absolute end-0 top-0 grid h-12 w-12 place-items-center rounded-xl text-stone-400 transition hover:text-gold-300"
                 >
                   <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" class="h-4 w-4" />
                 </button>
@@ -173,28 +178,28 @@ export function safeReturnUrl(url: string | undefined | null): string {
               @if (busy()) {
                 <span class="inline-flex items-center justify-center gap-2">
                   <span class="spinner" aria-hidden="true"></span>
-                  {{ isRegister() ? 'Creating account…' : 'Signing in…' }}
+                  {{ isRegister() ? tr('creating') : tr('signingIn') }}
                 </span>
               } @else {
-                {{ isRegister() ? 'Create account' : 'Sign in' }}
+                {{ isRegister() ? tr('createAccount') : tr('signIn') }}
               }
             </button>
 
             <!-- Always in the page so screen readers announce it the moment it fills in. -->
             <p class="text-center text-sm text-stone-400" aria-live="polite" data-testid="account-waking">
               @if (slow()) {
-                Waking up the server. It sleeps when nobody is using it, so this first request can take up to a minute.
+                {{ tr('waking') }}
               }
             </p>
           </form>
 
           <div class="mt-5 flex flex-col items-center gap-1 text-sm text-stone-400">
             @if (isRegister()) {
-              <p>Already have an account? <a routerLink="/login" queryParamsHandling="preserve" class="inline-flex min-h-11 items-center font-semibold text-gold-300 hover:underline">Sign in</a></p>
+              <p>{{ tr('haveAccount') }} <a routerLink="/login" queryParamsHandling="preserve" class="inline-flex min-h-11 items-center font-semibold text-gold-300 hover:underline">{{ tr('signIn') }}</a></p>
             } @else {
-              <p>New here? <a routerLink="/register" queryParamsHandling="preserve" class="inline-flex min-h-11 items-center font-semibold text-gold-300 hover:underline">Create an account</a></p>
+              <p>{{ tr('newHere') }} <a routerLink="/register" queryParamsHandling="preserve" class="inline-flex min-h-11 items-center font-semibold text-gold-300 hover:underline">{{ tr('createLink') }}</a></p>
             }
-            <a routerLink="/" class="inline-flex min-h-11 items-center rounded-lg px-2 text-stone-400 hover:text-stone-200" data-testid="account-guest">Keep exploring as a guest</a>
+            <a routerLink="/" class="inline-flex min-h-11 items-center rounded-lg px-2 text-stone-400 hover:text-stone-200" data-testid="account-guest">{{ tr('guest') }}</a>
           </div>
         </section>
       </main>
@@ -210,6 +215,8 @@ export class AccountPageComponent {
   protected readonly account = inject(AccountService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  protected readonly language = inject(LanguageService);
+  protected readonly tr = translator('account', accountEn);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: [''],
@@ -282,19 +289,19 @@ export class AccountPageComponent {
       if (failed.kind === 'credentials') this.form.controls.password.reset('');
       return;
     }
-    this.toast.success(this.isRegister() ? 'Account created' : `Welcome back, ${this.account.name()}`);
+    this.toast.success(this.isRegister() ? this.tr('toastCreated') : this.tr('toastWelcome', { name: this.account.name() }));
     this.busy.set(false);
   }
 
   private emailError(value: string): string | null {
-    if (!value.trim()) return 'Enter your email.';
-    return this.form.controls.email.hasError('email') ? 'That does not look like an email address.' : null;
+    if (!value.trim()) return this.tr('emailRequired');
+    return this.form.controls.email.hasError('email') ? this.tr('emailInvalid') : null;
   }
 
   private passwordError(value: string): string | null {
-    if (!value) return 'Enter your password.';
-    if (this.isRegister() && value.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
-    if (value.length > PASSWORD_MAX) return `Use ${PASSWORD_MAX} characters or fewer.`;
+    if (!value) return this.tr('passwordRequired');
+    if (this.isRegister() && value.length < PASSWORD_MIN) return this.tr('passwordMin', { count: PASSWORD_MIN });
+    if (value.length > PASSWORD_MAX) return this.tr('passwordMax', { count: PASSWORD_MAX });
     return null;
   }
 }

@@ -182,7 +182,7 @@ type Stage = 'idle' | 'built' | 'cloned' | 'sent' | 'response' | 'handled';
         heading="The same &quot;one checkpoint&quot; idea, reused for other things"
       >
         <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-start text-sm">
             <thead class="bg-stone-800 text-stone-300">
               <tr>
                 <th class="px-4 py-2 font-semibold">Use case</th>
@@ -202,7 +202,7 @@ type Stage = 'idle' | 'built' | 'cloned' | 'sent' | 'response' | 'handled';
       </app-lesson-card>
 
       <app-lesson-card class="mt-5" variant="danger" label="COMMON MISTAKES" heading="Interceptor mistakes to avoid">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">Changing the request directly.</strong> An <code class="text-gold-300">HttpRequest</code> is immutable. Use <code class="text-gold-300">req.clone(...)</code> and pass the clone on.</li>
           <li><strong class="text-stone-100">Forgetting to call next().</strong> If you never call <code class="text-gold-300">next(req)</code>, the request is never sent and the call just hangs.</li>
           <li><strong class="text-stone-100">Sending your token to every URL.</strong> Check the URL first, or a third-party API will receive your users' access token.</li>
@@ -415,11 +415,11 @@ export class InterceptorComponent implements OnDestroy {
     });
   }
 
-  private pushLog(line: string): void {
+  protected pushLog(line: string): void {
     this.log.update((lines) => [...lines, line]);
   }
 
-  private after(delayMs: number, fn: () => void): void {
+  protected after(delayMs: number, fn: () => void): void {
     this.timers.push(setTimeout(fn, delayMs));
   }
 

@@ -6,12 +6,14 @@ import { SearchPaletteService } from '../../core/services/search-palette.service
 import { ThemeService } from '../../core/services/theme.service';
 import { AccountMenuComponent } from '../../core/auth/account-menu.component';
 import { IconComponent } from '../../shared/icon.component';
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-top-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent],
+  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, TranslatePipe],
   // The host must not be a box of its own: a sticky header can only stick inside its parent, and the host is exactly as tall as the header.
   host: { class: 'contents' },
   template: `
@@ -19,7 +21,7 @@ import { IconComponent } from '../../shared/icon.component';
 
       <!-- Left: logo -->
       <div class="flex shrink-0 items-center gap-2">
-        <a routerLink="/" aria-label="Angular Lab home" class="flex min-h-11 items-center font-bold">
+        <a routerLink="/" [attr.aria-label]="'nav.homeAria' | t" dir="ltr" class="flex min-h-11 items-center font-bold">
           <svg width="10" height="18" viewBox="0 0 12 20" fill="none" aria-hidden="true" class="text-gold-400">
             <path d="M10 2L2 10L10 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
               stroke-dasharray="24" stroke-dashoffset="24"
@@ -35,96 +37,88 @@ import { IconComponent } from '../../shared/icon.component';
         </a>
       </div>
 
-      <!-- Right section: progress + continue + search + journey + dashboard + saved + feedback + theme + avatar -->
-      <div class="flex min-w-0 flex-1 items-center justify-end gap-2 xl:gap-3">
-
-        <!-- Progress pill (desktop only) -->
-        <div
-          class="hidden shrink-0 items-center gap-2.5 rounded-xl border border-stone-800 bg-stone-900 px-3 py-1.5 xl:flex"
-          [title]="'Progress: ' + facade.percent() + '% — ' + facade.completedCount() + ' of ' + facade.totalCount + ' topics complete'"
-        >
-          <!-- Mini inline bar -->
-          <div class="h-1.5 w-20 overflow-hidden rounded-full bg-stone-700">
-            <div class="h-full rounded-full bg-gold-500 transition-all duration-500"
-                 [style.width.%]="facade.percent()"></div>
-          </div>
-          <span class="text-xs font-semibold text-gold-300">
-            {{ facade.completedCount() }}<span class="text-stone-500">/{{ facade.totalCount }}</span>
-            <span class="ml-1 font-normal text-stone-400">topics</span>
-          </span>
-        </div>
-
-        <!-- Continue button (desktop only) -->
-        <a
-          [routerLink]="facade.continueTarget()"
-          class="hidden shrink-0 whitespace-nowrap rounded-lg bg-gold-500/15 px-3 py-1.5 text-xs font-semibold text-gold-300 transition hover:bg-gold-500/25 lg:block"
-        >
-          {{ facade.completedCount() === 0 ? 'Start →' : 'Continue →' }}
+      <!-- The three places people go every day. Saved topics and feedback sit in the More menu. -->
+      <nav class="hidden items-center gap-1 lg:flex" [attr.aria-label]="'nav.primaryAria' | t">
+        <a routerLink="/journey" routerLinkActive="bg-gold-500/10 text-gold-300"
+           class="flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
+           [attr.aria-label]="'nav.journey' | t">
+          <app-icon name="map" class="h-4 w-4 shrink-0" />
+          {{ 'nav.journey' | t }}
         </a>
+        <a routerLink="/workspace" routerLinkActive="bg-gold-500/10 text-gold-300"
+           class="flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
+           [attr.aria-label]="'nav.workspace' | t">
+          <app-icon name="code" class="h-4 w-4 shrink-0" />
+          {{ 'nav.workspace' | t }}
+        </a>
+        <a routerLink="/dashboard" routerLinkActive="bg-gold-500/10 text-gold-300"
+           class="flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
+           [attr.aria-label]="'nav.dashboard' | t">
+          <app-icon name="gauge" class="h-4 w-4 shrink-0" />
+          {{ 'nav.dashboard' | t }}
+        </a>
+      </nav>
 
-        <!-- Divider (desktop only) -->
-        <div class="hidden h-5 w-px shrink-0 bg-stone-800 lg:block"></div>
+      <!-- Right section: search, one Continue button that also shows progress, then the small controls -->
+      <div class="flex min-w-0 flex-1 items-center justify-end gap-2">
 
         <!-- Search button -->
         <button
           type="button"
           (click)="searchPalette.toggle()"
-          class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-stone-800 bg-stone-900 px-3 text-sm text-stone-500 transition hover:border-stone-700 hover:bg-stone-800 hover:text-stone-300 lg:max-w-md"
-          aria-label="Search topics (⌘K)"
+          class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-stone-800 bg-stone-900 px-3 text-sm text-stone-500 transition hover:border-stone-700 hover:bg-stone-800 hover:text-stone-300 lg:max-w-[16rem]"
+          [attr.aria-label]="'nav.searchAria' | t"
         >
           <app-icon name="search" class="h-4 w-4 shrink-0" />
-          <span class="truncate sm:hidden">Search</span>
-          <span class="hidden truncate sm:inline">Search topics…</span>
-          <kbd class="ml-auto hidden shrink-0 rounded border border-stone-700 px-1.5 py-0.5 text-[10px] sm:inline lg:hidden 2xl:inline">⌘K</kbd>
+          <span class="truncate sm:hidden">{{ 'nav.search' | t }}</span>
+          <span class="hidden truncate sm:inline">{{ 'nav.searchTopics' | t }}</span>
+          <kbd class="ms-auto hidden shrink-0 rounded border border-stone-700 px-1.5 py-0.5 text-[10px] xl:inline">⌘K</kbd>
         </button>
 
-        <!-- Journey (lg+ only) -->
-        <a routerLink="/journey" routerLinkActive="text-gold-300 bg-gold-500/10"
-           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
-           aria-label="Journey">
-          <app-icon name="map" class="h-4 w-4 shrink-0" />
-          Journey
+        <!-- Continue, with the count and a thin bar along its foot (desktop only) -->
+        <a
+          [routerLink]="facade.continueTarget()"
+          [title]="'nav.progressTitle' | t: { percent: facade.percent(), done: facade.completedCount(), total: facade.totalCount }"
+          class="relative hidden shrink-0 items-center gap-2 overflow-hidden whitespace-nowrap rounded-lg bg-gold-500/15 px-3 py-2 text-xs font-semibold text-gold-300 transition hover:bg-gold-500/25 lg:flex"
+        >
+          {{ (facade.completedCount() === 0 ? 'nav.start' : 'nav.continue') | t }}
+          <bdi dir="ltr" class="border-s border-gold-500/30 ps-2 tabular-nums">{{ facade.completedCount() }}/{{ facade.totalCount }}</bdi>
+          <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-0.5 bg-gold-500/20">
+            <span class="block h-full bg-gold-400 transition-all duration-500" [style.width.%]="facade.percent()"></span>
+          </span>
         </a>
 
-        <!-- Dashboard (lg+ only) -->
-        <a routerLink="/dashboard" routerLinkActive="text-gold-300 bg-gold-500/10"
-           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
-           aria-label="Dashboard">
-          <app-icon name="gauge" class="h-4 w-4 shrink-0" />
-          Dashboard
+        <!-- Saved topics (desktop; the phone has it in the bottom bar). Feedback lives in the footer. -->
+        <a routerLink="/bookmarks" routerLinkActive="bg-gold-500/10 text-gold-300"
+           [attr.aria-label]="'nav.savedTopics' | t" [attr.title]="'nav.savedTopics' | t"
+           class="hidden h-11 w-11 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-800 hover:text-gold-300 lg:grid">
+          <app-icon name="bookmark" class="h-[18px] w-[18px]" />
         </a>
 
-        <!-- Workspace (lg+ only) -->
-        <a routerLink="/workspace" routerLinkActive="text-gold-300 bg-gold-500/10"
-           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
-           aria-label="Workspace">
-          <app-icon name="code" class="h-4 w-4 shrink-0" />
-          Workspace
-        </a>
+        <!-- Settings, grouped: language (names the other language in its own script, so it is a plain button and not a
+             toggle with aria-pressed; on a phone only the globe shows, the name stays for screen readers) and theme. -->
+        <div class="flex shrink-0 items-center rounded-xl border border-stone-800 bg-stone-900 p-0.5">
+          <button
+            type="button"
+            data-testid="language-switch"
+            (click)="language.toggle()"
+            class="flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-xs sm:min-w-[5.75rem] font-semibold text-stone-300 transition hover:bg-stone-800 hover:text-gold-300"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" class="shrink-0">
+              <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+            </svg>
+            <span class="hidden sm:inline" [attr.lang]="language.lang() === 'ar' ? 'en' : 'ar'">{{ 'lang.switchTo' | t }}</span>
+            <span class="sr-only">{{ 'lang.switchHint' | t }}</span>
+          </button>
+          <button type="button" (click)="theme.toggle()"
+            [attr.aria-label]="(theme.theme() === 'dark' ? 'nav.toLight' : 'nav.toDark') | t"
+            class="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-stone-400 transition hover:bg-stone-800 hover:text-gold-300">
+            <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-4 w-4" />
+          </button>
+        </div>
 
-        <!-- Saved Topics (lg+ only) -->
-        <a routerLink="/bookmarks" routerLinkActive="text-gold-300 bg-gold-500/10"
-           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 lg:flex"
-           aria-label="Saved Topics">
-          <app-icon name="bookmark" class="h-4 w-4 shrink-0" />
-          Saved Topics
-        </a>
-
-        <!-- Feedback -->
-        <a routerLink="/feedback" routerLinkActive="text-gold-300"
-           class="hidden min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200 sm:flex">
-          <app-icon name="message" class="h-4 w-4 shrink-0" />
-          Feedback
-        </a>
-
-        <!-- Theme toggle -->
-        <button type="button" (click)="theme.toggle()"
-          [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-          class="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-800 hover:text-gold-300">
-          <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" class="h-4 w-4" />
-        </button>
-
-        <!-- Account: "Sign in" for guests, avatar menu when signed in -->
+        <!-- Account, always the last thing in the row. Its slot has a fixed width so nothing before it shifts when the
+             account loads ("Sign in" or the avatar). -->
         <app-account-menu />
       </div>
     </header>
@@ -133,5 +127,6 @@ import { IconComponent } from '../../shared/icon.component';
 export class TopNavbarComponent {
   readonly facade = inject(LearningFacade);
   readonly theme = inject(ThemeService);
+  readonly language = inject(LanguageService);
   readonly searchPalette = inject(SearchPaletteService);
 }

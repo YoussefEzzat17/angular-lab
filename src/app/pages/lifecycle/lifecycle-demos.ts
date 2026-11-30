@@ -38,10 +38,12 @@ export class LifecycleLog {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lifecycle-probe',
   standalone: true,
-  template: `<p class="rounded-xl border border-gold-400/40 bg-stone-900 px-3 py-2 text-sm text-gold-200">I am alive: <strong>{{ label() }}</strong></p>`,
+  template: `<p class="rounded-xl border border-gold-400/40 bg-stone-900 px-3 py-2 text-sm text-gold-200">{{ alivePrefix() }}<strong>{{ label() }}</strong></p>`,
 })
 export class LifecycleProbeComponent implements OnInit, OnDestroy {
   readonly label = input('probe');
+  /** Visible chrome; Arabic lessons pass a translated prefix. */
+  readonly alivePrefix = input('I am alive: ');
   private readonly log = inject(LifecycleLog);
 
   constructor() {
@@ -63,9 +65,10 @@ export class LifecycleProbeComponent implements OnInit, OnDestroy {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ticker-demo',
   standalone: true,
-  template: `<p class="rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100">Seconds since I appeared: <strong class="text-gold-300">{{ seconds() }}</strong></p>`,
+  template: `<p class="rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100">{{ secondsPrefix() }}<strong class="text-gold-300">{{ seconds() }}</strong></p>`,
 })
 export class TickerDemoComponent implements OnInit {
+  readonly secondsPrefix = input('Seconds since I appeared: ');
   protected readonly seconds = signal(0);
   private readonly log = inject(LifecycleLog);
   private readonly destroyRef = inject(DestroyRef);
@@ -85,9 +88,11 @@ export class TickerDemoComponent implements OnInit {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-measure-demo',
   standalone: true,
-  template: `<p class="rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100">I measured myself after render: <strong class="text-gold-300">{{ width() }} px</strong> wide</p>`,
+  template: `<p class="rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100">{{ measurePrefix() }}<strong class="text-gold-300">{{ width() }}</strong>{{ measureSuffix() }}</p>`,
 })
 export class MeasureDemoComponent {
+  readonly measurePrefix = input('I measured myself after render: ');
+  readonly measureSuffix = input(' px wide');
   protected readonly width = signal(0);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -103,14 +108,18 @@ export class MeasureDemoComponent {
   standalone: true,
   template: `
     <div class="rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100">
-      <p>count = <strong class="text-gold-300">{{ count() }}</strong></p>
-      <p>doubled (computed) = <strong class="text-gold-300">{{ doubled() }}</strong></p>
-      <p>effect has run <strong class="text-gold-300">{{ runs() }}</strong> time(s)</p>
+      <p>{{ countLabel() }}<strong class="text-gold-300">{{ count() }}</strong></p>
+      <p>{{ doubledLabel() }}<strong class="text-gold-300">{{ doubled() }}</strong></p>
+      <p>{{ effectBefore() }}<strong class="text-gold-300">{{ runs() }}</strong>{{ effectAfter() }}</p>
     </div>
   `,
 })
 export class ChangeDemoComponent {
   readonly count = input.required<number>();
+  readonly countLabel = input('count = ');
+  readonly doubledLabel = input('doubled (computed) = ');
+  readonly effectBefore = input('effect has run ');
+  readonly effectAfter = input(' time(s)');
   protected readonly doubled = computed(() => this.count() * 2);
   protected readonly runs = signal(0);
 

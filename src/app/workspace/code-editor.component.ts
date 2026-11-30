@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, output, signal, viewChild } from '@angular/core';
 
+import { translator } from '../core/i18n/translator';
+import { workspaceEn } from './workspace.en';
+
 /** Monaco is served as static files from /editor/monaco (copied from node_modules by scripts/prepare-editor.mjs). */
 const MONACO_BASE = '/editor/monaco/vs';
 
@@ -50,22 +53,25 @@ function token(style: CSSStyleDeclaration, name: string, alpha = 1): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-code-editor',
   standalone: true,
-  host: { class: 'relative block h-full min-h-0 w-full' },
+  // Monaco lays out from the left: in an RTL page it draws the text off screen, so the editor is always left to right.
+  host: { class: 'relative block h-full min-h-0 w-full', dir: 'ltr' },
   template: `
     <div #host class="absolute inset-0" data-testid="monaco-host"></div>
     @if (status() === 'loading') {
-      <p class="absolute inset-0 grid place-items-center text-sm text-stone-400" role="status">Loading the editor…</p>
+      <p class="absolute inset-0 grid place-items-center text-sm text-stone-400" role="status" dir="auto">{{ tr('editorLoading') }}</p>
     } @else if (status() === 'failed') {
-      <div class="absolute inset-0 grid place-items-center p-6 text-center text-sm text-stone-300" role="alert">
+      <div class="absolute inset-0 grid place-items-center p-6 text-center text-sm text-stone-300" role="alert" dir="auto">
         <div>
-          <p>The editor could not be loaded. Check your connection.</p>
-          <button type="button" (click)="start()" class="mt-3 min-h-11 rounded-xl border border-stone-700 px-4 font-semibold text-gold-300 hover:bg-stone-800">Try again</button>
+          <p>{{ tr('editorFail') }}</p>
+          <button type="button" (click)="start()" class="mt-3 min-h-11 rounded-xl border border-stone-700 px-4 font-semibold text-gold-300 hover:bg-stone-800">{{ tr('tryAgain') }}</button>
         </div>
       </div>
     }
   `,
 })
 export class CodeEditorComponent {
+  protected readonly tr = translator('workspace', workspaceEn);
+
   /** The open file. */
   readonly path = input.required<string>();
   /** Its content. A change that did not come from typing replaces what the editor shows. */
@@ -164,7 +170,7 @@ export class CodeEditorComponent {
       padding: { top: 12, bottom: 12 },
       fontFamily: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
       renderLineHighlight: 'line',
-      ariaLabel: 'Code editor. Press Control or Command and Enter to run.',
+      ariaLabel: this.tr('editorAriaLabel'),
     });
     this.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => this.run.emit());
     this.editor.onDidChangeModelContent(() => {

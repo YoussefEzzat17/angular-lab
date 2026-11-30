@@ -33,7 +33,7 @@ import { LessonSectionDirective } from '../../learn/player/lesson-section.direct
       </app-page-header>
 
       <app-lesson-card class="mt-10" label="THE MENTAL MODEL" heading="Signals work like spreadsheet cells" tone="amber">
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+        <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
           <li><strong class="text-stone-100">signal()</strong> is a cell that holds a value, like <code class="text-gold-300">A1 = 50</code>.</li>
           <li><strong class="text-stone-100">computed()</strong> is a formula cell, like <code class="text-gold-300">C1 = A1 * B1</code>. Change A1 and C1 fixes itself — you never update it by hand.</li>
           <li><strong class="text-stone-100">effect()</strong> is an alert that fires whenever a cell it watches changes. It is how you run a <app-term term="side-effect">side effect</app-term>: save a file, send a log, ping a server.</li>
@@ -216,7 +216,7 @@ readonly finalPrice = computed(() =&gt; this.price() * this.quantity());</pre>
         </app-lesson-card>
 
         <app-lesson-card class="mt-5" label="CHOOSING" heading="computed, linkedSignal or effect?">
-          <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-stone-300">
+          <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
             <li><code class="text-gold-300">computed()</code>: the value is <em>always</em> worked out from others. Nobody sets it.</li>
             <li><code class="text-gold-300">linkedSignal()</code>: worked out from others, <em>and</em> the user can override it until the source changes.</li>
             <li><code class="text-gold-300">effect()</code>: do something outside the signals, such as log or save. Never a way to compute a value.</li>
@@ -336,11 +336,11 @@ selectedItem = linkedSignal(() => this.items()[0]);   // follows items()
 
 selectedItem.set('Emma');   // allowed, until category changes`;
 
-  protected readonly mistakeCallWrong = '<p>{{ count }}</p>     <!-- prints the signal itself -->';
-  protected readonly mistakeCallRight = '<p>{{ count() }}</p>';
-  protected readonly mistakeMutateWrong = `user = signal({ name: 'Ada' });
-rename() { this.user().name = 'Grace'; }      // nobody is told`;
-  protected readonly mistakeMutateRight = `rename() { this.user.update(u => ({ ...u, name: 'Grace' })); }`;
+  protected readonly mistakeCallWrong: string = '<p>{{ count }}</p>     <!-- prints the signal itself -->';
+  protected readonly mistakeCallRight: string = '<p>{{ count() }}</p>';
+  protected readonly mistakeMutateWrong: string = `profile = signal({ name: 'Ada' });
+rename() { this.profile().name = 'Grace'; }      // nobody is told`;
+  protected readonly mistakeMutateRight: string = `rename() { this.profile.update(p => ({ ...p, name: 'Grace' })); }`;
 
   protected readonly recapBasics = [
     'A signal holds a value; read it by calling it, set() replaces it, update() changes it from the old value.',
@@ -401,10 +401,15 @@ rename() { this.user().name = 'Grace'; }      // nobody is told`;
 
   constructor() {
     effect(() => {
-      const message = `Effect ran → final price is $${this.finalPrice()}`;
+      const message = this.effectLogLine(this.finalPrice());
       console.log('Cart changed:', this.finalPrice());
       untracked(() => this.effectLog.update((log) => [...log, message].slice(-6)));
     });
+  }
+
+  /** Visible effect-log line; Arabic lessons override the wording. */
+  protected effectLogLine(finalPrice: number): string {
+    return `Effect ran → final price is $${finalPrice}`;
   }
 
   clearEffectLog(): void {
