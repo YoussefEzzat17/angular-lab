@@ -50,6 +50,23 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
   security: () => import('../pages/security/security.component.ar').then((m) => m.SecurityArComponent),
   'error-handling': () =>
     import('../pages/error-handling/error-handling.component.ar').then((m) => m.ErrorHandlingArComponent),
+  'change-detection': () =>
+    import('../pages/change-detection/change-detection.component.ar').then(
+      (m) => m.ChangeDetectionArComponent,
+    ),
+  'lazy-loading': () =>
+    import('../pages/lazy-loading/lazy-loading.component.ar').then((m) => m.LazyLoadingArComponent),
+  defer: () => import('../pages/defer/defer.component.ar').then((m) => m.DeferArComponent),
+  animations: () =>
+    import('../pages/animations/animations.component.ar').then((m) => m.AnimationsArComponent),
+  'dynamic-components': () =>
+    import('../pages/dynamic-components/dynamic-components.component.ar').then(
+      (m) => m.DynamicComponentsArComponent,
+    ),
+  'drag-drop': () => import('../pages/drag-drop/drag-drop.component.ar').then((m) => m.DragDropArComponent),
+  i18n: () => import('../pages/i18n/i18n.component.ar').then((m) => m.I18nArComponent),
+  ssr: () => import('../pages/ssr/ssr.component.ar').then((m) => m.SsrArComponent),
+  devtools: () => import('../pages/devtools/devtools.component.ar').then((m) => m.DevtoolsArComponent),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {

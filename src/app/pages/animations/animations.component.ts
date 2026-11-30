@@ -189,7 +189,7 @@ export class AnimationsComponent {
   readonly section = input<string>();
 
   protected readonly rows = signal<Row[]>([{ id: 1, title: 'Learn Angular' }]);
-  private nextId = 2;
+  protected nextId = 2;
   protected readonly dimmed = signal(false);
   protected readonly reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 export type CdStrategy = 'default' | 'onpush';
 export type CdEvent = 'click-card' | 'new-input' | 'timer';
@@ -74,10 +74,10 @@ const ALL_DEFAULT: Record<string, CdStrategy> = Object.fromEntries(CD_TREE.map((
   standalone: true,
   template: `
     <p class="mt-3 rounded-lg bg-stone-950 px-3 py-2 text-xs text-stone-400">
-      A simplified model of Angular's rules — it shows <em>which</em> components get re-checked, not real timings.
+      {{ intro() }}
     </p>
 
-    <div class="mt-4 space-y-2" role="list" aria-label="Component tree">
+    <div class="mt-4 space-y-2" role="list" [attr.aria-label]="treeAria()">
       @for (node of tree; track node.id) {
         <div
           role="listitem"
@@ -90,7 +90,7 @@ const ALL_DEFAULT: Record<string, CdStrategy> = Object.fromEntries(CD_TREE.map((
           <button
             type="button"
             [attr.data-testid]="'strategy-' + node.id"
-            [attr.aria-label]="node.name + ' change detection strategy: ' + strategies()[node.id]"
+            [attr.aria-label]="node.name + ' ' + strategyAria() + ': ' + strategies()[node.id]"
             (click)="toggle(node.id)"
             class="min-h-11 rounded-lg border px-3 text-xs font-bold transition"
             [class]="
@@ -108,9 +108,9 @@ const ALL_DEFAULT: Record<string, CdStrategy> = Object.fromEntries(CD_TREE.map((
       }
     </div>
 
-    <p class="mt-4 text-xs font-bold tracking-wider text-stone-500">NOW FIRE AN EVENT</p>
+    <p class="mt-4 text-xs font-bold tracking-wider text-stone-500">{{ fireHeading() }}</p>
     <div class="mt-2 flex flex-wrap gap-2">
-      @for (event of events; track event.id) {
+      @for (event of events(); track event.id) {
         <button
           type="button"
           [attr.data-testid]="'event-' + event.id"
@@ -127,7 +127,7 @@ const ALL_DEFAULT: Record<string, CdStrategy> = Object.fromEntries(CD_TREE.map((
         (click)="reset()"
         class="min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200"
       >
-        Reset
+        {{ resetLabel() }}
       </button>
     </div>
 
@@ -135,8 +135,24 @@ const ALL_DEFAULT: Record<string, CdStrategy> = Object.fromEntries(CD_TREE.map((
   `,
 })
 export class CdTreeDemoComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly intro = input(
+    "A simplified model of Angular's rules — it shows which components get re-checked, not real timings.",
+  );
+  readonly treeAria = input('Component tree');
+  readonly strategyAria = input('change detection strategy');
+  readonly fireHeading = input('NOW FIRE AN EVENT');
+  readonly resetLabel = input('Reset');
+  readonly idleSummary = input(
+    'Everything starts as Default. Fire an event, then switch some components to OnPush and fire it again.',
+  );
+  /** Use {{story}}, {{checked}}, {{total}}. */
+  readonly resultTemplate = input('{{story}} Result: {{checked}} of {{total}} components were checked.');
+  readonly checkedLabel = input('✓ checked');
+  readonly skippedLabel = input('⊘ skipped');
+  readonly events = input(CD_EVENTS);
+
   readonly tree = CD_TREE;
-  readonly events = CD_EVENTS;
 
   readonly strategies = signal<Record<string, CdStrategy>>({ ...ALL_DEFAULT });
   readonly lastEvent = signal<CdEvent | null>(null);
@@ -149,10 +165,13 @@ export class CdTreeDemoComponent {
   readonly summary = computed(() => {
     const event = this.lastEvent();
     if (!event) {
-      return 'Everything starts as Default. Fire an event, then switch some components to OnPush and fire it again.';
+      return this.idleSummary();
     }
-    const story = CD_EVENTS.find((e) => e.id === event)?.story ?? '';
-    return `${story} Result: ${this.checked().size} of ${CD_TREE.length} components were checked.`;
+    const story = this.events().find((e) => e.id === event)?.story ?? '';
+    return this.resultTemplate()
+      .replace('{{story}}', story)
+      .replace('{{checked}}', String(this.checked().size))
+      .replace('{{total}}', String(CD_TREE.length));
   });
 
   isChecked(id: string): boolean {
@@ -163,7 +182,7 @@ export class CdTreeDemoComponent {
     if (!this.lastEvent()) {
       return '—';
     }
-    return this.isChecked(id) ? '✓ checked' : '⊘ skipped';
+    return this.isChecked(id) ? this.checkedLabel() : this.skippedLabel();
   }
 
   statusClass(id: string): string {

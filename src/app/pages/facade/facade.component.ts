@@ -396,19 +396,19 @@ export class FacadeComponent {
   readonly section = input<string>();
 
   readonly settings = inject(DemoSettings);
-  private readonly facade = inject(CheckoutFacade);
-  private readonly cart = inject(CartApi);
-  private readonly stock = inject(StockApi);
-  private readonly payment = inject(PaymentApi);
-  private readonly receipt = inject(ReceiptApi);
+  protected readonly facade = inject(CheckoutFacade);
+  protected readonly cart = inject(CartApi);
+  protected readonly stock = inject(StockApi);
+  protected readonly payment = inject(PaymentApi);
+  protected readonly receipt = inject(ReceiptApi);
 
   readonly services = SERVICES;
   readonly mode = signal<Mode>('without');
 
   // The "without a facade" run keeps its own state, exactly as a component doing all the work would.
-  private readonly manualLog = signal<LogLine[]>([]);
-  private readonly manualStatus = signal<CheckoutStatus>('idle');
-  private readonly manualMessage = signal('');
+  protected readonly manualLog = signal<LogLine[]>([]);
+  protected readonly manualStatus = signal<CheckoutStatus>('idle');
+  protected readonly manualMessage = signal('');
 
   readonly log = computed(() => (this.mode() === 'with' ? this.facade.log() : this.manualLog()));
   readonly status = computed(() => (this.mode() === 'with' ? this.facade.status() : this.manualStatus()));
@@ -449,7 +449,7 @@ export class FacadeComponent {
   }
 
   /** What a component has to do on its own when there is no facade (mirrors WITHOUT_CODE). */
-  private async placeManually(): Promise<void> {
+  protected async placeManually(): Promise<void> {
     if (this.manualStatus() === 'working') return;
     this.manualLog.set([]);
     this.manualMessage.set('');

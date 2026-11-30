@@ -109,7 +109,13 @@ describe('Arabic content gates', () => {
 
           expect(root.textContent!.trim().length).withContext(`${topicId}/${section.id} has content`).toBeGreaterThan(40);
           expect(/[؀-ۿ]/.test(root.textContent ?? '')).withContext(`${topicId}/${section.id} has Arabic`).toBeTrue();
-          expect(RAW_KEY.test(visibleText(root))).withContext(`${topicId}/${section.id} raw key`).toBeFalse();
+          // Code samples may contain `status.set` / similar; those are not leaked i18n keys.
+          const uiText = (() => {
+            const clone = root.cloneNode(true) as HTMLElement;
+            clone.querySelectorAll('pre, code, kbd, samp, .monaco-editor').forEach((el) => el.remove());
+            return visibleText(clone);
+          })();
+          expect(RAW_KEY.test(uiText)).withContext(`${topicId}/${section.id} raw key`).toBeFalse();
           expect(physicalClasses(root)).withContext(`${topicId}/${section.id} physical`).toEqual([]);
           expectCleanArabicScreen(root, `${topicId}/${section.id}`);
         }

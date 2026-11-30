@@ -24,13 +24,15 @@ export interface DemoUser {
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
-      <p class="text-xs text-stone-400">Eager strategy (the old Default)</p>
+      <p class="text-xs text-stone-400">{{ strategyLabel() }}</p>
       <p class="mt-1 text-lg font-semibold">{{ user().name }}</p>
     </div>
   `,
 })
 export class CdDefaultCardComponent {
   readonly user = input.required<DemoUser>();
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly strategyLabel = input('Eager strategy (the old Default)');
 }
 
 @Component({
@@ -39,13 +41,15 @@ export class CdDefaultCardComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
-      <p class="text-xs text-stone-400">OnPush strategy</p>
+      <p class="text-xs text-stone-400">{{ strategyLabel() }}</p>
       <p class="mt-1 text-lg font-semibold">{{ user().name }}</p>
     </div>
   `,
 })
 export class CdOnPushCardComponent {
   readonly user = input.required<DemoUser>();
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly strategyLabel = input('OnPush strategy');
 }
 
 @Injectable({ providedIn: 'root' })
@@ -62,12 +66,14 @@ export class TickService {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
-      <p class="text-xs text-stone-400">OnPush component reading a signal</p>
+      <p class="text-xs text-stone-400">{{ caption() }}</p>
       <p class="mt-1 text-2xl font-bold">{{ ticks.count() }}</p>
     </div>
   `,
 })
 export class CdSignalReaderComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly caption = input('OnPush component reading a signal');
   readonly ticks = inject(TickService);
 }
 
@@ -80,24 +86,42 @@ const NAMES = ['Ada', 'Grace', 'Linus', 'Margaret', 'Alan'];
   template: `
     <div class="space-y-3 rounded-xl bg-stone-800 p-4 text-sm text-stone-200">
       <div class="flex flex-wrap items-center gap-3">
-        <p class="min-w-44">Plain field: <strong class="text-gold-300" data-testid="timer-plain">{{ plainValue }}</strong></p>
-        <button type="button" (click)="startPlain()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-700">Change it in 1 second</button>
+        <p class="min-w-44">{{ plainLabel() }} <strong class="text-gold-300" data-testid="timer-plain">{{ displayPlain() }}</strong></p>
+        <button type="button" (click)="startPlain()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-700">{{ changeButton() }}</button>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <p class="min-w-44">Signal: <strong class="text-gold-300" data-testid="timer-signal">{{ signalValue() }}</strong></p>
-        <button type="button" (click)="startSignal()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-700">Change it in 1 second</button>
+        <p class="min-w-44">{{ signalLabel() }} <strong class="text-gold-300" data-testid="timer-signal">{{ displaySignal() }}</strong></p>
+        <button type="button" (click)="startSignal()" class="min-h-11 rounded-xl border border-stone-600 px-4 text-sm font-semibold text-stone-100 hover:bg-stone-700">{{ changeButton() }}</button>
       </div>
-      <button type="button" (click)="nudge()" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">Click inside the box</button>
+      <button type="button" (click)="nudge()" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">{{ nudgeButton() }}</button>
     </div>
   `,
 })
 export class CdTimerDemoComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly plainLabel = input('Plain field:');
+  readonly signalLabel = input('Signal:');
+  readonly changeButton = input('Change it in 1 second');
+  readonly nudgeButton = input('Click inside the box');
+  readonly idleValue = input('not changed');
+  readonly doneValue = input('changed!');
+
   plainValue = 'not changed';
   protected readonly signalValue = signal('not changed');
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+  }
+
+  /** Map the English seed value through translated idle/done labels. */
+  protected displayPlain(): string {
+    return this.plainValue === 'not changed' ? this.idleValue() : this.plainValue === 'changed!' ? this.doneValue() : this.plainValue;
+  }
+
+  protected displaySignal(): string {
+    const v = this.signalValue();
+    return v === 'not changed' ? this.idleValue() : v === 'changed!' ? this.doneValue() : v;
   }
 
   startPlain(): void {

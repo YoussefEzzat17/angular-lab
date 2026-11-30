@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
 import { DeferStatsService } from './defer-stats.service';
 
@@ -13,12 +13,17 @@ import { DeferStatsService } from './defer-stats.service';
   standalone: true,
   template: `
     <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4" data-testid="defer-widget">
-      <p class="text-sm font-semibold text-emerald-200">📊 Heavy widget loaded</p>
-      <p class="mt-1 text-xs text-stone-300">It was created at {{ createdAt }}. Its code was not in the first download.</p>
+      <p class="text-sm font-semibold text-emerald-200">{{ title() }}</p>
+      <p class="mt-1 text-xs text-stone-300">{{ detail().replace('{{createdAt}}', createdAt) }}</p>
     </div>
   `,
 })
 export class DeferHeavyWidgetComponent {
+  /** Visible chrome; Arabic lessons pass translated copy. */
+  readonly title = input('📊 Heavy widget loaded');
+  /** Use {{createdAt}}. */
+  readonly detail = input('It was created at {{createdAt}}. Its code was not in the first download.');
+
   readonly createdAt = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
 
   constructor() {

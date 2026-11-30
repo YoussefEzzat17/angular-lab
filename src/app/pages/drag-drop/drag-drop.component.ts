@@ -159,7 +159,7 @@ import { RecapComponent } from '../../shared/recap.component';
 })
 export class DragDropComponent {
   readonly section = input<string>();
-  private readonly announcer = inject(LiveAnnouncer);
+  protected readonly announcer = inject(LiveAnnouncer);
 
   protected readonly order = signal(['Components', 'Binding', 'Signals', 'Routing']);
   protected readonly announced = signal('');
@@ -188,17 +188,17 @@ export class DragDropComponent {
     void this.announcer.announce(message, 'polite');
   }
 
-  protected readonly columns = [
+  protected readonly columns: readonly { id: string; label: string }[] = [
     { id: 'todo', label: 'To do' },
     { id: 'doing', label: 'Doing' },
     { id: 'done', label: 'Done' },
-  ] as const;
-  private readonly board: Record<string, string[]> = {
+  ];
+  protected readonly board: Record<string, string[]> = {
     todo: ['Write tests', 'Add dark mode'],
     doing: ['Fix the header'],
     done: ['Set up the project'],
   };
-  private readonly boardState = signal(this.board);
+  protected readonly boardState = signal(this.board);
 
   protected boardOf(id: string): string[] {
     return this.boardState()[id];

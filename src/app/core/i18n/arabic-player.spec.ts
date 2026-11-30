@@ -9,20 +9,17 @@ import { auditAccessibility } from '../../testing/a11y-audit';
 import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from '../../testing/arabic';
 import { ToastService } from '../services/toast.service';
 
-/** Stub uses an untranslated topic so the player still pins English lesson bodies under lang=en. */
+/** Host for chrome tests: uses getting-started, which has a registered Arabic lesson body. */
 @Component({
   standalone: true,
   imports: [LessonPlayerComponent, LessonSectionDirective],
   changeDetection: ChangeDetectionStrategy.Default,
   template: `
-    <app-lesson-player [topicId]="'facade'" [section]="'building'">
-      <ng-template appLessonSection="problem"><p>Facade problem body</p></ng-template>
-      <ng-template appLessonSection="services-overview"><p>Facade services-overview body</p></ng-template>
-      <ng-template appLessonSection="building"><p>Facade building body</p></ng-template>
-      <ng-template appLessonSection="wiring"><p>Facade wiring body</p></ng-template>
-      <ng-template appLessonSection="try-it"><p>Facade try-it body</p></ng-template>
-      <ng-template appLessonSection="patterns"><p>Facade patterns body</p></ng-template>
-      <ng-template appLessonSection="knowledge-check"><p>Facade knowledge-check body</p></ng-template>
+    <app-lesson-player [topicId]="'getting-started'" [section]="'cli'">
+      <ng-template appLessonSection="what-is"><p>قسم what-is</p></ng-template>
+      <ng-template appLessonSection="cli"><p>نص عربي للجسم</p></ng-template>
+      <ng-template appLessonSection="project-tour"><p>قسم project-tour</p></ng-template>
+      <ng-template appLessonSection="first-change"><p>قسم first-change</p></ng-template>
     </app-lesson-player>
   `,
 })
@@ -51,7 +48,7 @@ describe('Arabic interface: lesson player', () => {
     const header = root.querySelector('header')!;
 
     expect(header.querySelector('nav')!.getAttribute('aria-label')).toBe('مسار التنقل');
-    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('الخدمات والبيانات');
+    expect(header.querySelector('ol li')!.textContent!.trim()).toBe('الأساسيات');
     expect(header.querySelectorAll('ol app-icon.rtl\\:-scale-x-100').length).toBe(2);
     expect(header.querySelector('h1')!.textContent).toBeTruthy();
     expect(header.querySelector('h1 bdi')).toBeNull();
@@ -66,14 +63,16 @@ describe('Arabic interface: lesson player', () => {
     expect(auditAccessibility(root).length).toBe(englishFindings);
   });
 
-  it('shows no English-only notice and pins untranslated lesson bodies to lang=en dir=ltr', async () => {
+  it('shows no English-only notice and does not pin Arabic lesson bodies to lang=en', async () => {
     await useArabic();
     const root = render();
     expect(root.querySelector('[data-testid="english-only-notice"]')).toBeNull();
 
-    const body = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
-    expect(body).toBeTruthy();
-    expect(body!.textContent).toContain('Facade building body');
+    // hasArabicLesson path: the body wrapper must not be pinned lang=en / dir=ltr.
+    const pinned = Array.from(root.querySelectorAll('[lang="en"]')).find((el) => el.getAttribute('dir') === 'ltr');
+    expect(pinned?.textContent ?? '').not.toContain('نص عربي للجسم');
+    expect(/[؀-ۿ]/.test(root.textContent ?? '')).toBeTrue();
+    expect(root.textContent).toContain('نص عربي للجسم');
   });
 
   it('saving a section shows an Arabic toast', async () => {
