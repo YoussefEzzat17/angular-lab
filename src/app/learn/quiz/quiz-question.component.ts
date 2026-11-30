@@ -12,7 +12,10 @@ import { quizEn } from './quiz.en';
   imports: [CodeBlockDirective],
   template: `
     <div class="card sm:p-8">
-      <div [attr.lang]="language.englishOnly()" [attr.dir]="language.lang() === 'ar' ? 'ltr' : null">
+      <div
+        [attr.lang]="arabicContent() ? null : language.englishOnly()"
+        [attr.dir]="arabicContent() ? null : (language.lang() === 'ar' ? 'ltr' : null)"
+      >
         <p class="text-lg font-semibold text-stone-100 leading-snug">{{ question().prompt }}</p>
         @if (question().code) {
           <pre class="mt-4" [appCode]="question().code"></pre>
@@ -47,7 +50,11 @@ import { quizEn } from './quiz.en';
                 class="h-4 w-4 accent-gold-500"
               />
             }
-            <span class="min-w-0 break-words text-sm text-stone-200" lang="en" dir="ltr">{{ choice.text }}</span>
+            <span
+              class="min-w-0 break-words text-sm text-stone-200"
+              [attr.lang]="arabicContent() ? null : 'en'"
+              [attr.dir]="arabicContent() ? null : 'ltr'"
+            >{{ choice.text }}</span>
           </label>
         }
       </fieldset>
@@ -58,6 +65,8 @@ export class QuizQuestionComponent {
   private readonly language = inject(LanguageService);
   protected readonly tr = translator('quiz', quizEn);
   readonly question = input.required<QuizQuestion>();
+  /** True when the bank was merged with Arabic (do not pin lang=en on copy). */
+  readonly arabicContent = input(false);
   readonly answer = input<string[]>([]);
   readonly answerChange = output<string[]>();
 

@@ -1,4 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import {
+  ARABIC_QUIZ_LOADERS,
+  hasArabicQuiz,
+  type ArabicQuizBank,
+} from '../data/quizzes/arabic-quizzes';
+import { LanguageService } from '../i18n/language.service';
 import type { QuizBank, QuizAttempt, QuizQuestion, TopicId } from '../models/learning.models';
 import { QUIZ_RULES } from '../models/learning.models';
 
@@ -39,10 +45,38 @@ export const QUIZ_BANK_LOADERS: Record<TopicId, () => Promise<QuizBank>> = {
   'devtools':         () => import('../data/quizzes/devtools.quiz').then((m) => m.DEVTOOLS_QUIZ),
 };
 
+/** Overlay Arabic prompt/choices/explanation onto the English bank (ids, type, correct, code stay). */
+export function mergeArabicQuizBank(english: QuizBank, arabic: ArabicQuizBank): QuizBank {
+  return {
+    ...english,
+    questions: english.questions.map((q, i) => {
+      const ar = arabic.questions[i];
+      if (!ar) return q;
+      const arById = new Map(ar.choices.map((c) => [c.id, c.text]));
+      return {
+        ...q,
+        prompt: ar.prompt,
+        explanation: ar.explanation,
+        choices: q.choices.map((c) => ({
+          ...c,
+          text: arById.get(c.id) ?? c.text,
+        })),
+      };
+    }),
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class QuizService {
+  private readonly language = inject(LanguageService);
+
   async load(topicId: TopicId): Promise<QuizBank> {
-    return QUIZ_BANK_LOADERS[topicId]();
+    const bank = await QUIZ_BANK_LOADERS[topicId]();
+    if (this.language.lang() !== 'ar' || !hasArabicQuiz(topicId)) {
+      return bank;
+    }
+    const arabic = await ARABIC_QUIZ_LOADERS[topicId]!();
+    return mergeArabicQuizBank(bank, arabic);
   }
 
   /** Draw QUIZ_RULES.draw questions randomly (Fisher-Yates). Shuffles choice order too (except true-false). */

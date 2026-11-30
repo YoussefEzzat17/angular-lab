@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { hasArabicQuiz } from '../../core/data/quizzes/arabic-quizzes';
 import { TOPICS } from '../../core/data/topics';
+import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import { IconComponent } from '../../shared/icon.component';
 import { QuizService } from '../../core/services/quiz.service';
@@ -48,6 +50,7 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
             @if (currentQuestion()) {
               <app-quiz-question
                 [question]="currentQuestion()!"
+                [arabicContent]="arabicContent()"
                 [answer]="answers()[currentQuestion()!.id]"
                 (answerChange)="setAnswer(currentQuestion()!.id, $event)"
               />
@@ -83,6 +86,7 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
               [attempt]="attempt()!"
               [questions]="drawnQuestions()"
               [topicId]="topicId"
+              [arabicContent]="arabicContent()"
               (retry)="startQuiz()"
               (goComplete)="goToComplete()"
             />
@@ -97,6 +101,7 @@ export class QuizComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly quizService = inject(QuizService);
   private readonly progress = inject(ProgressService);
+  private readonly language = inject(LanguageService);
   protected readonly tr = translator('quiz', quizEn);
 
   /** Set on the parent topic route in learn.routes.ts (routes use literal topic segments, not a :topic param). */
@@ -108,6 +113,9 @@ export class QuizComponent implements OnInit {
   readonly attempt = signal<QuizAttempt | null>(null);
   private bankVersion = 1;
 
+  readonly arabicContent = computed(
+    () => this.language.lang() === 'ar' && hasArabicQuiz(this.topicId),
+  );
   readonly currentQuestion = computed(() => this.drawnQuestions()[this.currentQuestionIndex()] ?? null);
   readonly canSubmit = computed(() => {
     const qs = this.drawnQuestions();

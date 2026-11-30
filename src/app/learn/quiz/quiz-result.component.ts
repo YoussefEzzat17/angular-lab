@@ -82,8 +82,16 @@ import { quizEn } from './quiz.en';
               }
               <span class="sr-only">{{ isCorrect(q.id) ? tr('correct') : tr('incorrect') }}</span>
               <div class="flex-1 min-w-0">
-                <p class="font-semibold text-stone-100 text-sm" lang="en" dir="ltr">{{ q.prompt }}</p>
-                <p class="mt-2 text-xs text-stone-400" lang="en" dir="ltr">{{ q.explanation }}</p>
+                <p
+                  class="font-semibold text-stone-100 text-sm"
+                  [attr.lang]="arabicContent() ? null : 'en'"
+                  [attr.dir]="arabicContent() ? null : 'ltr'"
+                >{{ q.prompt }}</p>
+                <p
+                  class="mt-2 text-xs text-stone-400"
+                  [attr.lang]="arabicContent() ? null : 'en'"
+                  [attr.dir]="arabicContent() ? null : 'ltr'"
+                >{{ q.explanation }}</p>
               </div>
             </div>
           </div>
@@ -97,6 +105,8 @@ export class QuizResultComponent {
   readonly attempt = input.required<QuizAttempt>();
   readonly questions = input.required<QuizQuestion[]>();
   readonly topicId = input.required<TopicId>();
+  /** True when question copy was merged from the Arabic bank. */
+  readonly arabicContent = input(false);
   readonly retry = output<void>();
   readonly goComplete = output<void>();
 
