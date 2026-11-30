@@ -96,7 +96,7 @@ export function safeReturnUrl(url: string | undefined | null): string {
     <div class="scene relative min-h-dvh overflow-hidden text-stone-100" [class.lit]="lit()">
       <div class="ambient pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-      <a routerLink="/" class="absolute start-4 top-3 z-10 flex min-h-11 items-center gap-1 rounded-lg px-2 text-base font-bold sm:start-6">
+      <a routerLink="/" dir="ltr" class="absolute start-4 top-3 z-10 flex min-h-11 items-center gap-1 rounded-lg px-2 text-base font-bold sm:start-6">
         <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
       </a>
 

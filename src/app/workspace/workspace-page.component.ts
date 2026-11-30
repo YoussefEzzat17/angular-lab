@@ -27,7 +27,7 @@ import { downloadProject } from './zip';
   template: `
     <div class="flex h-dvh min-h-0 flex-col bg-stone-950 text-stone-100">
       <header class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stone-800 bg-stone-900 px-3 py-2 sm:px-4">
-        <a routerLink="/" class="flex min-h-11 items-center gap-1 rounded-lg px-1 text-base font-bold">
+        <a routerLink="/" dir="ltr" class="flex min-h-11 items-center gap-1 rounded-lg px-1 text-base font-bold">
           <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
         </a>
         <h1 class="text-sm font-semibold text-stone-200">{{ tr('title') }}</h1>
