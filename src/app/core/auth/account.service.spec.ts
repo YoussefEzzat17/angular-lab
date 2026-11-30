@@ -85,6 +85,25 @@ describe('AccountService', () => {
     expect(service.signedIn()).toBeTrue();
   });
 
+  it('loginWithGoogle() sends the Google credential and signs in with the account it returns', async () => {
+    const done = service.loginWithGoogle('google-id-token');
+    const req = http.expectOne('/api/auth/google');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ credential: 'google-id-token' });
+    req.flush(ANN);
+    expect(await done).toBeNull();
+    expect(service.user()).toEqual(ANN);
+  });
+
+  it('loginWithGoogle() passes on the server message when the account cannot be used', async () => {
+    const done = service.loginWithGoogle('google-id-token');
+    http.expectOne('/api/auth/google').flush({ message: 'An account with this email already exists. Sign in with your password.' }, { status: 409, statusText: 'Conflict' });
+    const failure = await done;
+    expect(failure?.kind).toBe('conflict');
+    expect(failure?.message).toContain('Sign in with your password');
+    expect(service.signedIn()).toBeFalse();
+  });
+
   it('name() falls back to the part of the email before the @', () => {
     service.user.set({ ...ANN, displayName: '' });
     expect(service.name()).toBe('ann');

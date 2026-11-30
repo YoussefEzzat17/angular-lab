@@ -11,6 +11,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmailIgnoreCase(String email);
 
+    Optional<User> findByGoogleSub(String googleSub);
+
     static String normalize(String email) {
         return email.trim().toLowerCase(java.util.Locale.ROOT);
     }

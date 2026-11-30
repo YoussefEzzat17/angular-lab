@@ -82,6 +82,7 @@ export const en = {
   footer: {
     tagline: 'A hands-on playground for learning Angular.',
     madeBy: 'Made by',
+    privacy: 'Privacy',
   },
   feedback: {
     prompt: 'Found something unclear or wrong in this lesson?',

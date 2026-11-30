@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { Account, AccountService, AuthFailure, SLOW_AFTER_MS } from '../core/auth/account.service';
+import { GOOGLE_CLIENT_ID, GOOGLE_IDENTITY, GoogleIdentityApi } from '../core/auth/google-sign-in';
 import { AccountPageComponent, safeReturnUrl } from './account-page.component';
 
 class FakeAccount {
@@ -12,6 +13,20 @@ class FakeAccount {
   readonly name = computed(() => 'Ann');
   login = jasmine.createSpy('login').and.resolveTo(null as AuthFailure | null);
   register = jasmine.createSpy('register').and.resolveTo(null as AuthFailure | null);
+  loginWithGoogle = jasmine.createSpy('loginWithGoogle').and.resolveTo(null as AuthFailure | null);
+}
+
+/** Stands in for Google's script: records how it was set up and draws a plain button. */
+class FakeGoogle implements GoogleIdentityApi {
+  config: Parameters<GoogleIdentityApi['initialize']>[0] | null = null;
+  locales: (string | undefined)[] = [];
+  initialize(config: Parameters<GoogleIdentityApi['initialize']>[0]): void {
+    this.config = config;
+  }
+  renderButton(parent: HTMLElement, options: Parameters<GoogleIdentityApi['renderButton']>[1]): void {
+    this.locales.push(options.locale);
+    parent.innerHTML = '<button type="button">Continue with Google</button>';
+  }
 }
 
 describe('safeReturnUrl', () => {
@@ -42,9 +57,13 @@ describe('AccountPageComponent', () => {
     fixture.detectChanges();
   };
 
-  function create(mode: 'login' | 'register' = 'login') {
+  function create(mode: 'login' | 'register' = 'login', google: { offered: boolean; api?: FakeGoogle } = { offered: false }) {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: AccountService, useClass: FakeAccount }],
+      providers: [
+        provideRouter([]),
+        { provide: AccountService, useClass: FakeAccount },
+        { provide: GOOGLE_IDENTITY, useValue: { offered: google.offered, load: () => Promise.resolve(google.api ?? null) } },
+      ],
     });
     account = TestBed.inject(AccountService) as unknown as FakeAccount;
     fixture = TestBed.createComponent(AccountPageComponent);
@@ -159,5 +178,44 @@ describe('AccountPageComponent', () => {
   it('offers a way on as a guest', () => {
     create();
     expect(el.querySelector('[data-testid=account-guest]')!.getAttribute('href')).toBe('/');
+  });
+  it('does not offer Google where Google does not know the site', () => {
+    create();
+    expect(el.querySelector('[data-testid=account-google]')).toBeNull();
+  });
+
+  it('draws the Google button and signs in with the credential it hands back', async () => {
+    const google = new FakeGoogle();
+    create('login', { offered: true, api: google });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(google.config?.client_id).toBe(GOOGLE_CLIENT_ID);
+    expect(google.config?.ux_mode).toBe('popup');
+    expect(el.querySelector('[data-testid=account-google] button')).not.toBeNull();
+    expect(google.locales).toEqual(['en']);
+
+    google.config!.callback({ credential: 'google-id-token' });
+    await fixture.whenStable();
+    expect(account.loginWithGoogle).toHaveBeenCalledWith('google-id-token');
+  });
+
+  it('shows the server message when Google sign-in is refused', async () => {
+    const google = new FakeGoogle();
+    create('login', { offered: true, api: google });
+    await fixture.whenStable();
+    account.loginWithGoogle.and.resolveTo({ kind: 'conflict', message: 'An account with this email already exists.', fields: {} });
+    google.config!.callback({ credential: 'google-id-token' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid=account-error]')!.textContent).toContain('already exists');
+  });
+
+  it('keeps the space for the Google button when the script cannot load', async () => {
+    create('login', { offered: true });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const slot = el.querySelector('[data-testid=account-google]')!;
+    expect(slot.children.length).toBe(0);
+    expect(slot.className).toContain('min-h-11');
   });
 });

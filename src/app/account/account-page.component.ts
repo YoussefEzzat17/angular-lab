@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { AccountService, AuthFailure, SLOW_AFTER_MS } from '../core/auth/account.service';
+import { GOOGLE_CLIENT_ID, GOOGLE_IDENTITY, GoogleIdentityApi } from '../core/auth/google-sign-in';
 import { LanguageService } from '../core/i18n/language.service';
 import { translator } from '../core/i18n/translator';
 import { ToastService } from '../core/services/toast.service';
@@ -70,6 +71,9 @@ export function safeReturnUrl(url: string | undefined | null): string {
     .field::placeholder { color: rgb(var(--stone-500)); }
     .field:focus { border-color: rgb(var(--gold-400)); }
     .field.invalid { border-color: rgb(var(--status-rose-strong)); }
+    /* Google's button is an iframe with a light page inside. Under the site's dark color-scheme the browser paints an
+       iframe whose scheme differs on an opaque white backdrop, so the frame is told it is light, like its page. */
+    .google-slot { color-scheme: light; }
     .error-text { color: rgb(var(--status-rose-strong)); }
     .error-panel {
       background: rgb(var(--panel-danger-bg));
@@ -193,6 +197,16 @@ export function safeReturnUrl(url: string | undefined | null): string {
             </p>
           </form>
 
+          @if (googleOffered) {
+            <div class="mt-5" [class.pointer-events-none]="busy()" [class.opacity-60]="busy()">
+              <div class="flex items-center gap-3 text-xs text-stone-500" aria-hidden="true">
+                <span class="h-px flex-1 bg-stone-800"></span>{{ tr('or') }}<span class="h-px flex-1 bg-stone-800"></span>
+              </div>
+              <!-- Google draws its own button in here. The height is kept so the page does not jump when it appears. -->
+              <div #googleSlot class="google-slot mt-4 flex min-h-11 justify-center" data-testid="account-google"></div>
+            </div>
+          }
+
           <div class="mt-5 flex flex-col items-center gap-1 text-sm text-stone-400">
             @if (isRegister()) {
               <p>{{ tr('haveAccount') }} <a routerLink="/login" queryParamsHandling="preserve" class="inline-flex min-h-11 items-center font-semibold text-gold-300 hover:underline">{{ tr('signIn') }}</a></p>
@@ -200,6 +214,7 @@ export function safeReturnUrl(url: string | undefined | null): string {
               <p>{{ tr('newHere') }} <a routerLink="/register" queryParamsHandling="preserve" class="inline-flex min-h-11 items-center font-semibold text-gold-300 hover:underline">{{ tr('createLink') }}</a></p>
             }
             <a routerLink="/" class="inline-flex min-h-11 items-center rounded-lg px-2 text-stone-400 hover:text-stone-200" data-testid="account-guest">{{ tr('guest') }}</a>
+            <a routerLink="/privacy" class="inline-flex min-h-11 items-center rounded-lg px-2 text-xs text-stone-500 hover:text-stone-300">{{ tr('privacyNote') }}</a>
           </div>
         </section>
       </main>
@@ -233,6 +248,11 @@ export class AccountPageComponent {
   protected readonly failure = signal<AuthFailure | null>(null);
   private readonly serverFields = signal<Record<string, string>>({});
   private readonly emailField = viewChild<ElementRef<HTMLInputElement>>('emailField');
+  private readonly googleSlot = viewChild<ElementRef<HTMLElement>>('googleSlot');
+  private readonly googleIdentity = inject(GOOGLE_IDENTITY);
+  /** Only where Google knows this site's address (see GOOGLE_ORIGINS); decided up front so the space is kept. */
+  protected readonly googleOffered = this.googleIdentity.offered;
+  private readonly google = signal<GoogleIdentityApi | null>(null);
   private readonly passwordField = viewChild<ElementRef<HTMLInputElement>>('passwordField');
 
   protected readonly isRegister = computed(() => this.mode() === 'register');
@@ -254,6 +274,32 @@ export class AccountPageComponent {
   constructor() {
     this.form.valueChanges.subscribe(() => this.tick.update((n) => n + 1));
     this.form.events.subscribe(() => this.tick.update((n) => n + 1));
+
+    if (this.googleOffered) {
+      afterNextRender(async () => {
+        const google = await this.googleIdentity.load();
+        if (!google) return;
+        // A popup, not a redirect: the page and its session stay as they are while the visitor picks an account.
+        google.initialize({ client_id: GOOGLE_CLIENT_ID, ux_mode: 'popup', callback: ({ credential }) => void this.googleSignIn(credential) });
+        this.google.set(google);
+      });
+    }
+
+    // Google's button carries its own text, so it is drawn again in the visitor's language.
+    effect(() => {
+      const google = this.google();
+      const slot = this.googleSlot()?.nativeElement;
+      const locale = this.language.lang();
+      if (!google || !slot) return;
+      // The outline style: the filled ones set the logo in an oversized white disc that outweighs the text.
+      // Google fills the button in a moment later, so a draw that is replaced must not land: each draw gets its own box.
+      const box = slot.ownerDocument.createElement('div');
+      slot.replaceChildren(box);
+      google.renderButton(box, {
+        theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center',
+        width: Math.min(Math.max(slot.clientWidth, 200), 400), locale,
+      });
+    });
 
     // Someone who is already signed in (or just signed in) has no use for this page.
     effect(() => {
@@ -290,6 +336,24 @@ export class AccountPageComponent {
       return;
     }
     this.toast.success(this.isRegister() ? this.tr('toastCreated') : this.tr('toastWelcome', { name: this.account.name() }));
+    this.busy.set(false);
+  }
+
+  /** Google's popup returned an ID token; the server checks it and signs the visitor in. */
+  protected async googleSignIn(credential: string): Promise<void> {
+    this.failure.set(null);
+    this.serverFields.set({});
+    this.busy.set(true);
+    const slowTimer = setTimeout(() => this.slow.set(true), SLOW_AFTER_MS);
+    const failed = await this.account.loginWithGoogle(credential);
+    clearTimeout(slowTimer);
+    this.slow.set(false);
+    if (failed) {
+      this.busy.set(false);
+      this.failure.set(failed);
+      return;
+    }
+    this.toast.success(this.tr('toastWelcome', { name: this.account.name() }));
     this.busy.set(false);
   }
 

@@ -12,6 +12,7 @@ import { HistoryComponent } from './history/history.component';
 import { HomeComponent } from './home/home.component';
 import { JourneyComponent } from './journey/journey.component';
 import { NotFoundComponent } from './not-found/not-found.component';
+import { PrivacyComponent } from './privacy/privacy.component';
 import type { Type } from '@angular/core';
 
 const PAGES: [string, Type<unknown>][] = [
@@ -22,6 +23,7 @@ const PAGES: [string, Type<unknown>][] = [
   ['bookmarks', BookmarksComponent],
   ['feedback', FeedbackComponent],
   ['not found', NotFoundComponent],
+  ['privacy', PrivacyComponent],
 ];
 
 /** The same quiet-mistake audit as the lessons, for the rest of the app, with and without saved progress. */

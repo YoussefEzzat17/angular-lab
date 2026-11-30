@@ -46,6 +46,7 @@ export const routes: Routes = [
     children: [
       // Loaded on demand: the home page is written as HTML at build time, so it does not have to be in the first download.
       { path: '', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent), title: 'Angular Lab' },
+      { path: 'privacy', loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent), title: 'Privacy policy' },
     ],
   },
 

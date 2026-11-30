@@ -3,6 +3,12 @@ package com.angularlab.server;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+import com.angularlab.server.auth.GoogleIdTokenVerifier;
+import com.angularlab.server.auth.GoogleIdTokenVerifier.GoogleIdentity;
+import com.angularlab.server.auth.GoogleIdTokenVerifier.InvalidGoogleToken;
 import com.jayway.jsonpath.JsonPath;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
@@ -11,10 +17,12 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
  * Talks to a real running server over HTTP with a cookie jar, the way a browser does, so the session cookie, the CSRF
@@ -30,6 +38,21 @@ class ApiIntegrationTests {
 
 	@LocalServerPort
 	int port;
+
+	/** Stands in for Google: a "credential" here is "sub|email|verified|name", and anything else is a bad token. */
+	@MockitoBean
+	GoogleIdTokenVerifier google;
+
+	@BeforeEach
+	void fakeGoogle() {
+		when(google.verify(anyString())).thenAnswer(call -> {
+			String[] parts = call.getArgument(0, String.class).split("\\|", -1);
+			if (parts.length != 4) {
+				throw new InvalidGoogleToken("bad token", null);
+			}
+			return new GoogleIdentity(parts[0], parts[1], Boolean.parseBoolean(parts[2]), parts[3]);
+		});
+	}
 
 	record Reply(int status, String body) {
 		<T> T json(String path) {
@@ -76,6 +99,11 @@ class ApiIntegrationTests {
 		Reply register(String email) throws Exception {
 			return write("POST", "/api/auth/register",
 					"{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"displayName\":\"Test\"}");
+		}
+
+		Reply google(String sub, String email, boolean verified) throws Exception {
+			return write("POST", "/api/auth/google",
+					"{\"credential\":\"" + sub + "|" + email + "|" + verified + "|Google Name\"}");
 		}
 
 		Reply login(String email, String password) throws Exception {
@@ -365,6 +393,66 @@ class ApiIntegrationTests {
 	void theWorkspaceNeedsASignedInUserAndACsrfToken() throws Exception {
 		assertEquals(401, new Browser().get("/api/workspace").status());
 		Reply noToken = registeredBrowser().send("PUT", "/api/workspace", project(0, "x", ""), false);
+		org.junit.jupiter.api.Assertions.assertTrue(noToken.status() == 401 || noToken.status() == 403, "was " + noToken.status());
+	}
+	@Test
+	void googleCreatesAnAccountThatHasNoPassword() throws Exception {
+		Browser browser = new Browser();
+		String email = uniqueEmail();
+		Reply signedIn = browser.google(UUID.randomUUID().toString(), email.toUpperCase(), true);
+		assertEquals(200, signedIn.status());
+		Reply me = browser.get("/api/auth/me");
+		assertEquals(email, me.json("$.email"));
+		assertEquals("Google Name", me.json("$.displayName"));
+		assertEquals(401, new Browser().login(email, PASSWORD).status());
+	}
+
+	@Test
+	void googleFindsTheSameAccountByItsIdEvenAfterTheEmailChanged() throws Exception {
+		String sub = UUID.randomUUID().toString();
+		String id = new Browser().google(sub, uniqueEmail(), true).json("$.id");
+		assertEquals(id, new Browser().google(sub, uniqueEmail(), true).<String>json("$.id"));
+	}
+
+	@Test
+	void googleLinksToTheAccountWithTheSameVerifiedEmailAndThePasswordStillWorks() throws Exception {
+		String email = uniqueEmail();
+		Browser first = new Browser();
+		String id = first.register(email).json("$.id");
+		assertEquals(id, new Browser().google(UUID.randomUUID().toString(), email.toUpperCase(), true).<String>json("$.id"));
+		assertEquals(200, new Browser().login(email, PASSWORD).status());
+	}
+
+	@Test
+	void anUnverifiedGoogleEmailNeitherLinksNorCreatesAnAccount() throws Exception {
+		String email = uniqueEmail();
+		assertEquals(201, new Browser().register(email).status());
+		String sub = UUID.randomUUID().toString();
+		assertEquals(401, new Browser().google(sub, email, false).status());
+		assertEquals(401, new Browser().google(UUID.randomUUID().toString(), uniqueEmail(), false).status());
+		// Nothing was linked, so the same Google account is still refused.
+		assertEquals(401, new Browser().google(sub, email, false).status());
+	}
+
+	@Test
+	void anAccountLinkedToOneGoogleAccountIsNotTakenByAnother() throws Exception {
+		String email = uniqueEmail();
+		assertEquals(200, new Browser().google(UUID.randomUUID().toString(), email, true).status());
+		assertEquals(409, new Browser().google(UUID.randomUUID().toString(), email, true).status());
+	}
+
+	@Test
+	void anInvalidGoogleTokenIsRefusedAndSignsNobodyIn() throws Exception {
+		Browser browser = new Browser();
+		assertEquals(401, browser.write("POST", "/api/auth/google", "{\"credential\":\"forged\"}").status());
+		assertEquals(401, browser.get("/api/auth/me").status());
+		assertEquals(400, browser.write("POST", "/api/auth/google", "{}").status());
+	}
+
+	@Test
+	void googleSignInNeedsACsrfToken() throws Exception {
+		Reply noToken = new Browser().send("POST", "/api/auth/google",
+				"{\"credential\":\"" + UUID.randomUUID() + "|" + uniqueEmail() + "|true|x\"}", false);
 		org.junit.jupiter.api.Assertions.assertTrue(noToken.status() == 401 || noToken.status() == 403, "was " + noToken.status());
 	}
 }

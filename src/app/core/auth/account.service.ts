@@ -61,6 +61,11 @@ export class AccountService {
     return this.signIn(() => this.http.post<Account>('/api/auth/login', { email, password }));
   }
 
+  /** Hands the ID token from Google's button to the server, which checks it and starts the same session as a login. */
+  async loginWithGoogle(credential: string): Promise<AuthFailure | null> {
+    return this.signIn(() => this.http.post<Account>('/api/auth/google', { credential }));
+  }
+
   async logout(): Promise<void> {
     try {
       await firstValueFrom(this.http.post<void>('/api/auth/logout', null).pipe(timeout(REQUEST_TIMEOUT_MS)));

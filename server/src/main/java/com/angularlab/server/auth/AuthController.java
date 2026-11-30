@@ -1,5 +1,7 @@
 package com.angularlab.server.auth;
 
+import com.angularlab.server.auth.GoogleIdTokenVerifier.GoogleIdentity;
+import com.angularlab.server.auth.GoogleIdTokenVerifier.InvalidGoogleToken;
 import com.angularlab.server.user.User;
 import com.angularlab.server.user.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -49,8 +51,14 @@ public class AuthController {
     public record LoginRequest(@NotBlank @Size(max = 254) String email, @NotBlank @Size(max = 200) String password) {
     }
 
+    /** The ID token Google's sign-in button gave the browser. */
+    public record GoogleRequest(@NotBlank @Size(max = 4096) String credential) {
+    }
+
     public record UserResponse(UUID id, String email, String displayName) {
     }
+
+    static final int DISPLAY_NAME_MAX = 80;
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
@@ -58,12 +66,13 @@ public class AuthController {
     private final SecurityContextRepository contextRepository;
     private final SecurityContextHolderStrategy holder = SecurityContextHolder.getContextHolderStrategy();
     private final AuthRateLimiter limiter;
+    private final GoogleIdTokenVerifier google;
     private final int loginFailuresPerEmail;
     private final int loginFailuresPerIp;
     private final int registrationsPerIp;
 
     public AuthController(UserRepository users, PasswordEncoder encoder, AuthenticationManager authenticationManager,
-                          SecurityContextRepository contextRepository, AuthRateLimiter limiter,
+                          SecurityContextRepository contextRepository, AuthRateLimiter limiter, GoogleIdTokenVerifier google,
                           @Value("${app.rate-limit.login-failures-per-email:5}") int loginFailuresPerEmail,
                           @Value("${app.rate-limit.login-failures-per-ip:20}") int loginFailuresPerIp,
                           @Value("${app.rate-limit.registrations-per-ip:10}") int registrationsPerIp) {
@@ -72,6 +81,7 @@ public class AuthController {
         this.authenticationManager = authenticationManager;
         this.contextRepository = contextRepository;
         this.limiter = limiter;
+        this.google = google;
         this.loginFailuresPerEmail = loginFailuresPerEmail;
         this.loginFailuresPerIp = loginFailuresPerIp;
         this.registrationsPerIp = registrationsPerIp;
@@ -130,6 +140,53 @@ public class AuthController {
         signIn(principal, request, response);
         return users.findById(principal.id()).map(AuthController::toResponse)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email or password is incorrect."));
+    }
+
+    /**
+     * Sign in with Google. The first time, this either links the Google account to the account that already uses its
+     * email (only when Google has verified that the person owns that email) or creates a new account without a password.
+     */
+    @PostMapping("/google")
+    public UserResponse google(@Valid @RequestBody GoogleRequest body, HttpServletRequest request,
+                               HttpServletResponse response) {
+        String ipKey = "google-ip:" + clientIp(request);
+        refuseIfLimited(ipKey, loginFailuresPerIp);
+        GoogleIdentity identity;
+        try {
+            identity = google.verify(body.credential());
+        } catch (InvalidGoogleToken invalid) {
+            limiter.record(ipKey);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Google sign-in could not be verified. Please try again.");
+        }
+        User user = users.findByGoogleSub(identity.sub()).orElseGet(() -> linkOrCreate(identity));
+        signIn(AppUserPrincipal.from(user), request, response);
+        return toResponse(user);
+    }
+
+    private User linkOrCreate(GoogleIdentity identity) {
+        // An unverified address could belong to someone else, so it may neither take over nor claim an account.
+        if (!identity.emailVerified()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                    "Google has not verified the email on this Google account, so it cannot be used to sign in.");
+        }
+        String email = UserRepository.normalize(identity.email());
+        User existing = users.findByEmailIgnoreCase(email).orElse(null);
+        if (existing != null) {
+            if (existing.getGoogleSub() != null) {
+                // The email's account is already linked to a different Google account.
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "An account with this email already exists. Sign in with your password.");
+            }
+            existing.linkGoogle(identity.sub());
+            return users.saveAndFlush(existing);
+        }
+        String name = identity.name().trim();
+        try {
+            return users.saveAndFlush(User.fromGoogle(email, identity.sub(),
+                    name.length() > DISPLAY_NAME_MAX ? name.substring(0, DISPLAY_NAME_MAX) : name));
+        } catch (DataIntegrityViolationException raced) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This account was just created. Please try again.");
+        }
     }
 
     @PostMapping("/logout")

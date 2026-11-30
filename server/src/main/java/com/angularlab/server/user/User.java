@@ -20,11 +20,16 @@ public class User {
     @Column(nullable = false)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
+    /** Null for an account made through Google, which then cannot sign in with a password. */
+    @Column(name = "password_hash")
     private String passwordHash;
 
     @Column(name = "display_name", nullable = false)
     private String displayName;
+
+    /** Google's user id for the linked Google account, or null. */
+    @Column(name = "google_sub")
+    private String googleSub;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
@@ -36,6 +41,21 @@ public class User {
         this.email = email;
         this.passwordHash = passwordHash;
         this.displayName = displayName;
+    }
+
+    /** An account made through Google: no password, linked to that Google account from the start. */
+    public static User fromGoogle(String email, String googleSub, String displayName) {
+        User user = new User(email, null, displayName);
+        user.googleSub = googleSub;
+        return user;
+    }
+
+    public void linkGoogle(String googleSub) {
+        this.googleSub = googleSub;
+    }
+
+    public String getGoogleSub() {
+        return googleSub;
     }
 
     public UUID getId() {

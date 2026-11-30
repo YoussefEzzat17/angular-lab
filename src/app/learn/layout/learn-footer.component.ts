@@ -25,6 +25,7 @@ import { IconComponent } from '../../shared/icon.component';
         <!-- Right: Feedback + Made by -->
         <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center lg:justify-end">
           <a routerLink="/feedback" class="inline-flex min-h-11 items-center gap-1.5 transition hover:text-gold-300"><app-icon name="message" class="h-4 w-4" />{{ 'nav.feedback' | t }}</a>
+          <a routerLink="/privacy" class="inline-flex min-h-11 items-center transition hover:text-gold-300">{{ 'footer.privacy' | t }}</a>
           <span class="hidden text-stone-700 lg:inline">·</span>
           <p>
             {{ 'footer.madeBy' | t }}

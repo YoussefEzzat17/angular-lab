@@ -79,6 +79,7 @@ export const ar: Translations<typeof en> = {
   footer: {
     tagline: 'ساحة عملية لتعلّم Angular.',
     madeBy: 'من إعداد',
+    privacy: 'الخصوصية',
   },
   feedback: {
     prompt: 'وجدت شيئًا غير واضح أو خاطئ في هذا الدرس؟',
