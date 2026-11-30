@@ -396,6 +396,13 @@ class ApiIntegrationTests {
 		org.junit.jupiter.api.Assertions.assertTrue(noToken.status() == 401 || noToken.status() == 403, "was " + noToken.status());
 	}
 	@Test
+	void livenessIsPublicAndUp() throws Exception {
+		Reply liveness = new Browser().get("/actuator/health/liveness");
+		assertEquals(200, liveness.status());
+		assertEquals("UP", liveness.json("$.status"));
+	}
+
+	@Test
 	void googleCreatesAnAccountThatHasNoPassword() throws Exception {
 		Browser browser = new Browser();
 		String email = uniqueEmail();
