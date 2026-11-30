@@ -41,6 +41,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** use `finalize(() => this.isLoading.set(false))`, or set `isLoading` to `false` in both `next` and `error`. Add `takeUntilDestroyed()`, or switch to `rxResource`/`httpResource`.
 
 ### H2. Duplicate "section-done" activity and history entries
+- **Status:** fixed. `completeSection` adds the activity only when the section was newly completed.
 - **File:** `src/app/core/services/progress.service.ts:90-97`
 - **Issue:**
   - `completeSection` patches progress idempotently (it returns the same object if the section is already done), but `addActivity` runs unconditionally.
@@ -57,6 +58,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** add `try/catch` with an `'error'` phase and a retry button, and ignore stale results (a request token). Consider `resource()`.
 
 ### H4. `/learn/:topic/complete` is unguarded
+- **Status:** fixed. The route has `completedGuard`.
 - **File:** `src/app/learn/learn.routes.ts:63`, `learn/quiz/topic-complete.component.ts`
 - **Issue:**
   - `quiz` has `quizUnlockedGuard`, but `complete` has none.
@@ -258,6 +260,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** move the data into `app/core/data/`.
 
 ### L11. `crypto.randomUUID()` requires a secure context
+- **Status:** fixed. `quiz.service.ts` falls back to a time-and-random id.
 - **File:** `core/services/quiz.service.ts:76`
 - **Issue:** it is undefined on plain `http://` hosts other than `localhost`, so grading throws and the attempt is lost.
 - **Fix:** add a fallback ID generator.

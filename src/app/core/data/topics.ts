@@ -14,7 +14,7 @@ export interface Topic {
   id: TopicId;
   /** Current route, e.g. '/learn/binding'. */
   path: string;
-  /** Old route, e.g. '/binding'. Kept for progress migration and navbar matching until Phase 2 ships. */
+  /** Old route, e.g. '/binding'. `app.routes.ts` redirects it to `path`, so links from before /learn/ still work. */
   legacyPath: string;
   icon: string;
   title: string;

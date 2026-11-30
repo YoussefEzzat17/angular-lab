@@ -97,7 +97,7 @@ A section is marked done only when the learner presses Next or Quiz in the playe
 ### Outdated or surprising (flagged, not changed)
 
 1. ~~**Stale lesson count.**~~ Fixed: `og:description` and `site.webmanifest` now say 34 lessons, matching the meta description.
-2. **Stale comments.** `learn.routes.ts` says only the pilot topics use the player "until Phase 3 splits them", and `topics.ts` says `legacyPath` stays "until Phase 2 ships". All 34 topics now use `LessonPlayerComponent`, so both comments refer to an older plan whose phase numbers clash with this one.
+2. ~~**Stale comments.**~~ Fixed: the `learn.routes.ts` comment is gone, and the `legacyPath` comment in `topics.ts` now says what it is for (the redirects in `app.routes.ts`).
 3. **Two "movies" entry points.** There is a lesson at `/learn/movies` (topic id `movies`) and a separate top-level `/movies` route with the title "Fetch API & HTTP". Phase 2 renames the demo, so both should be handled.
 4. **Silent quiz redirect.** `quizUnlockedGuard` redirects without telling the learner why. (Phase 2.)
 5. **SEO plumbing: addressed in Phase 5 (below).** Pages are prerendered, titles and descriptions are per page, and the sitemap is generated from the build.
@@ -106,8 +106,8 @@ A section is marked done only when the learner presses Next or Quiz in the playe
 8. **Hard-coded EmailJS IDs** in `feedback.service.ts`. Still there after Phase 3. They are public client IDs, so this is tidiness, not a leak.
 9. **Demo app removed.** The movie demo (`/products`, `/favorites`, `/watchlist`) was not tied to any lesson, and the Build it tasks now cover what it showed. Its old links redirect to the home page.
 10. **Tailwind 3.4.** Tailwind 4 exists. An upgrade is out of scope for every phase unless decided separately.
-11. **About 30 local branches** (`claude/*` and others) left over from earlier work. Worth pruning once their content is confirmed merged.
-12. **`CODE_REVIEW_REPORT.md` is partly out of date.** H2 (duplicate activity) and H4 (unguarded `complete` route) are already fixed in code, and L11 (`randomUUID` fallback) is handled.
+11. ~~**Leftover local branches.**~~ Done: the `claude/*` branches were already gone, and the four merged phase branches (`phase-4/editor`, `phase-4/editor-poc`, `phase-5/seo`, `phase-6/arabic-ui`) were deleted locally on 30 Nov 2026. The copies on GitHub were left as they are.
+12. ~~**`CODE_REVIEW_REPORT.md` is partly out of date.**~~ Fixed: H2, H4 and L11 are marked as fixed there.
 
 ---
 
@@ -143,7 +143,9 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - On first login, merge the existing `localStorage` progress into the account. After that the server is the source of truth.
   - Secrets in environment variables, and a README covering local run and deploy.
 - **Done when:** register and login work from the app, progress follows the user across devices, old local progress is kept, and API failures are handled in the UI.
-- **Left for later:** Google sign-in, email verification and password reset (both need an email sender), and recent-activity sync.
+- **Left for later:** email verification and password reset (both need an email sender), and recent-activity sync.
+- **Sign in with Google (30 Nov 2026, `558f184`):** Google Identity Services button on sign in and create account; the browser posts Google's ID token to `POST /api/auth/google`, the server checks its signature, issuer, audience and expiry (`GoogleIdTokenVerifier`, `spring-security-oauth2-jose`) and starts the same `al_session` session. A first Google sign-in links to the account with the same email only when Google has verified that email; otherwise it creates an account with no password (Flyway V4: `password_hash` nullable, unique `google_sub`). The button is offered only on the origins registered in Google Cloud (project `angular-lab-17`, published). A `/privacy` page in English and Arabic exists for Google's consent screen. Tests: 16 new on the server, 8 on the frontend.
+- **Keeping the free server awake (30 Nov 2026, `83670c0`):** `/actuator/health/liveness` answers without opening a database connection. UptimeRobot calls it every 10 minutes so Render does not put the instance to sleep after 15 idle minutes, while Neon can still suspend. One always-on free instance uses about 744 of Render's 750 free hours a month.
 
 ### Phase 4 — Code editor and personal project
 - **Gate 0:** a proof of concept of a real multi-file Angular compile and preview in an isolated sandbox (WebContainers or a server-side build). The licensing and cost decision waits for explicit approval. No paid plan is accepted inside the PoC.
@@ -212,7 +214,9 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - Search Console (the owner's step): add the site, then submit `https://angular-lab-omega.vercel.app/sitemap.xml`.
 
 ### Phase 6 — Arabic UI
-- **Stack:** Transloco (runtime switching, no per-language build).
+- **Status:** done (Nov 2026, merged in `d569238`). Arabic for the whole interface, all 34 lessons, Build it tasks and quizzes, with a persisted AR/EN switch and `dir="rtl"`. Checked by `npm run audit:arabic` (Playwright, 273 routes at 390 and 1400 px), unit tests and the SEO check. Details: `docs/phase-6-arabic-final-report.md`.
+- **Deviation:** a small signal-based translation service (`core/i18n/language.service.ts`) instead of Transloco; the reasons are in `docs/phase-6-stage-0-spike.md`.
+- **Stack (planned):** Transloco (runtime switching, no per-language build).
 - **Scope:**
   - Persisted AR/EN switch, with `dir="rtl"` on the document for Arabic.
   - Translation files for all UI strings, with technical terms kept in English.
@@ -265,6 +269,4 @@ Large phases may split into sub-branches such as `phase-3/backend-auth`, each wi
 
 ### Proposed changes (awaiting decision)
 
-- Update the stale "Phase 2/3" comments in `topics.ts` and `learn.routes.ts`.
-- Prune the merged `claude/*` branches.
-- Mark the fixed items in `CODE_REVIEW_REPORT.md` as done.
+- None at the moment.
