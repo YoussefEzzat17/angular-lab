@@ -29,7 +29,7 @@ export class LanguageService {
 
   readonly lang = signal<Lang>('en');
   readonly dir = computed(() => (this.lang() === 'ar' ? 'rtl' : 'ltr'));
-  /** `lang` for text that stays English (lesson bodies, badges, quiz prompts): `'en'` in Arabic, nothing in English. */
+  /** `lang` for text that stays English (code samples, untranslated pins): `'en'` in Arabic, nothing in English. */
   readonly englishOnly = computed(() => (this.lang() === 'ar' ? 'en' : null));
 
   /** Applies a saved Arabic choice. Called after the first render, so hydration finds the same English DOM the server wrote. */

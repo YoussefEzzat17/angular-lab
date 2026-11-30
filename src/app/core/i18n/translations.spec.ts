@@ -1,5 +1,5 @@
 import { LEVEL_LABEL, TOPIC_GROUPS, TOPICS } from '../data/topics';
-import { LEVELS } from '../services/gamification-rules';
+import { BADGES, LEVELS } from '../services/gamification-rules';
 import { TOPIC_STATUS_LABELS } from '../../learn/sidebar/topic-status-icon.component';
 import { SECTION_KIND_LABELS } from '../../shared/learning-icons';
 import { accountAr } from '../../account/account.ar';
@@ -98,6 +98,8 @@ describe('translation files', () => {
     expect(missing(SECTION_KIND_LABELS, arData.sectionKinds)).toEqual([]);
     expect(missing(Object.fromEntries(TOPIC_GROUPS.map((g) => [g.id, g.blurb])), arData.groupBlurbs)).toEqual([]);
     expect(missing(Object.fromEntries(LEVELS.map((l) => [String(l.number), l.title])), arData.ranks)).toEqual([]);
+    expect(missing(Object.fromEntries(BADGES.map((b) => [b.id, b.title])), arData.badgeTitles)).toEqual([]);
+    expect(missing(Object.fromEntries(BADGES.map((b) => [b.id, b.description])), arData.badgeDescriptions)).toEqual([]);
   });
 
   it('has Arabic title, description and every section title for every topic', () => {

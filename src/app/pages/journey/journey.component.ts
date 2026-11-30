@@ -108,8 +108,8 @@ import { progressEn } from '../progress.en';
             >
               <span class="text-3xl" [class]="badge.isEarned ? '' : 'opacity-50 grayscale'" aria-hidden="true">{{ badge.icon }}</span>
               <span class="min-w-0">
-                <span class="block font-semibold text-stone-100"><bdi [attr.lang]="language.englishOnly()">{{ badge.title }}</bdi></span>
-                <span class="block text-xs text-stone-400"><bdi [attr.lang]="language.englishOnly()">{{ badge.description }}</bdi></span>
+                <span class="block font-semibold text-stone-100">{{ badge.title | data: 'badgeTitles' : badge.id }}</span>
+                <span class="block text-xs text-stone-400">{{ badge.description | data: 'badgeDescriptions' : badge.id }}</span>
                 <span class="mt-1 block text-xs font-bold" [class]="badge.isEarned ? 'text-emerald-300' : 'text-stone-400'">
                   <span class="inline-flex items-center gap-1">
                     <app-icon [name]="badge.isEarned ? 'check' : 'lock'" class="h-3.5 w-3.5" />{{ badge.isEarned ? tr('journey.earned') : tr('journey.locked') }}

@@ -41,6 +41,10 @@ export interface ArabicData {
   groupBlurbs: Record<TopicGroup, string>;
   /** Gamification level names (`LEVELS`), keyed by level number. */
   ranks: Record<string, string>;
+  /** Journey badge titles (`BADGES`), keyed by badge id. */
+  badgeTitles: Record<string, string>;
+  /** Journey badge descriptions (`BADGES`), keyed by badge id. */
+  badgeDescriptions: Record<string, string>;
   levels: Record<TopicLevel, string>;
   status: Record<TopicStatus, string>;
   sectionKinds: Record<SectionKind, string>;

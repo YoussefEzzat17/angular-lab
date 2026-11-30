@@ -47,7 +47,7 @@ describe('Arabic interface: progress pages', () => {
     expect(auditAccessibility(root).length).toBe(englishFindings);
   });
 
-  it('journey: Arabic path labels, You-are-here, English badge titles kept', async () => {
+  it('journey: Arabic path labels, You-are-here, Arabic badge titles', async () => {
     await useArabic();
     const root = render(JourneyComponent);
     const text = visibleText(root);
@@ -58,7 +58,8 @@ describe('Arabic interface: progress pages', () => {
     expect(text).toContain('العالم');
     expect(text).toContain('الأساسيات');
     expect(root.querySelector('[data-testid="level-title"]')!.textContent).toContain('وافد جديد');
-    expect(root.querySelector('bdi[lang="en"]')!.textContent!.length).toBeGreaterThan(0);
+    expect(text).toContain('الخطوة الأولى');
+    expect(text).toContain('أنهِ أول قسم.');
     expect(physicalClasses(root)).toEqual([]);
     expect(RAW_KEY.test(text)).withContext(text).toBeFalse();
   });

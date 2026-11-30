@@ -228,7 +228,15 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | N saved | N محفوظ (six plural forms) | no |
 | Remove … from saved | أزل … من المحفوظات | no |
 | No bookmarks yet | لا محفوظات بعد | no |
-| Badge titles and descriptions | — | yes for now (content; marked `lang="en"`) |
+| Badge titles and descriptions | Arabic via `arData.badgeTitles` / `badgeDescriptions` | no |
+| First Step / Finish your first section. | الخطوة الأولى / أنهِ أول قسم. | no |
+| Quiz Taker / Pass your first quiz. | خائض الاختبار / انجح في أول اختبار. | no |
+| Perfectionist / Score 100% on a quiz. | الكمالي / احصل على 100% في اختبار. | no |
+| On a Roll / Learn 3 days in a row. | على الطريق / تعلّم 3 أيام متتالية. | no |
+| Week Warrior / Learn 7 days in a row. | محارب الأسبوع / تعلّم 7 أيام متتالية. | no |
+| Explorer (badge) / Complete 5 topics. | مستكشف / أكمل 5 دروس. | no |
+| Solid Foundations / Complete every Fundamentals topic. | أساس متين / أكمل كل دروس الأساسيات. | no |
+| Graduate / Complete every topic. | متخرّج / أكمل كل الدروس. | no |
 
 ## Account
 
@@ -309,7 +317,7 @@ These stay in English inside the Arabic sentence, wrapped so they read left to r
 | You were signed out | تم تسجيل خروجك | no |
 | Could not save your progress / code | تعذّر حفظ تقدمك / الكود | no |
 | Two devices changed the same file | جهازان غيّرا الملف نفسه | no |
-| Badge unlocked / Level up! | شارة جديدة / ارتقيت مستوى! | badge titles stay English for now |
+| Badge unlocked / Level up! | شارة جديدة / ارتقيت مستوى! | badge and rank titles follow active language |
 
 ## RTL pass (Stage 4)
 

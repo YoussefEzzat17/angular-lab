@@ -97,10 +97,16 @@ export class GamificationService {
     writeStored(KEY, next);
 
     for (const badge of fresh) {
-      this.toast.success(`${badge.icon} ${this.language.t('toast.badgeUnlocked', { title: badge.title })}`, badge.description);
+      const title = this.language.data('badgeTitles', badge.id, badge.title);
+      const description = this.language.data('badgeDescriptions', badge.id, badge.description);
+      this.toast.success(`${badge.icon} ${this.language.t('toast.badgeUnlocked', { title })}`, description);
     }
     if (leveledUp) {
-      this.toast.success(`⬆️ ${this.language.t('toast.levelUpTitle')}`, this.language.t('toast.levelUpBody', { number: levelNumber, title: this.level().level.title }));
+      const rankTitle = this.language.data('ranks', String(levelNumber), this.level().level.title);
+      this.toast.success(
+        `⬆️ ${this.language.t('toast.levelUpTitle')}`,
+        this.language.t('toast.levelUpBody', { number: levelNumber, title: rankTitle }),
+      );
     }
     if (fresh.length || leveledUp) {
       this.fireConfetti();
