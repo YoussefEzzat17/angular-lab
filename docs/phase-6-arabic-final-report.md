@@ -75,28 +75,6 @@ Earlier content-phase glossary already covered lesson chrome (Remember, Knowledg
 - Journey badge titles/descriptions + unlock toasts use `badgeTitles` / `badgeDescriptions` (same `data` pipe pattern as ranks). English mode unchanged.
 - Level-up toast rank title uses Arabic `ranks` when `lang === 'ar'`.
 - Empty states and account validation were already Arabic; no English behaviour changes.
-- Screenshots: `docs/phase-6-final-shots/` (Playwright Chrome, `angular-lab:lang` seeded like `arabic-audit.mjs`). Helper: `.spike/final-shots.mjs`.
-
-### Screenshot inventory
-
-| File | Notes |
-|---|---|
-| `ar-lesson-getting-started-what-is-{1400,390}.png` | fundamentals |
-| `ar-lesson-forms-reactive-{1400,390}.png` | forms-navigation |
-| `ar-lesson-signals-basics-{1400,390}.png` | reactivity |
-| `ar-lesson-http-httpclient-1400.png` | services-data |
-| `ar-lesson-testing-anatomy-{1400,390}.png` | quality |
-| `ar-lesson-drag-drop-why-{1400,390}.png` | advanced (first section) |
-| `ar-build-getting-started-1400.png` | Build it |
-| `ar-build-signals-1400.png` | Build it |
-| `ar-build-testing-1400.png` | Build it, tests mode |
-| `en-build-getting-started-1400.png` | English unchanged proof |
-| `ar-quiz-binding-question-1400.png` | question |
-| `ar-quiz-binding-result-1400.png` | result (seeded unlock) |
-| `ar-journey-{1400,390}.png` | |
-| `ar-dashboard-{1400,390}.png` | |
-| `ar-workspace-{1400,390}.png` | |
-
 ## English text allowed to remain in Arabic mode
 
 | English that stays visible | Why |
@@ -123,4 +101,3 @@ Uncommitted working tree (STEP 5):
 - `src/app/pages/journey/journey.component.ts`
 - `docs/arabic-glossary.md`
 - `docs/phase-6-arabic-final-report.md` (this file)
-- `.spike/final-shots.mjs` and `docs/phase-6-final-shots/*.png` (local spike artifacts; may be gitignored)

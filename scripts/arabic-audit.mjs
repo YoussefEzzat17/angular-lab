@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Real-browser Arabic audit (Playwright). Run against a production build:
+ * Real-browser Arabic audit (Playwright). Set CHROME_PATH to override the Chrome binary. Run against a production build:
  *   npm run build && npm run audit:arabic
  *
  * Asserts at 390 px and 1400 px:
@@ -20,11 +20,7 @@ const browserDir = join(root, 'dist/angular-lab/browser');
 const require = createRequire(import.meta.url);
 
 function loadPlaywright() {
-  try {
-    return require(join(root, '.spike/node_modules/playwright-core'));
-  } catch {
-    return require('playwright-core');
-  }
+  return require('playwright-core');
 }
 
 function parseTopics() {
@@ -209,7 +205,7 @@ async function main() {
   const server = await startStaticServer(browserDir, port);
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch({
-    executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     headless: true,
   });
 
