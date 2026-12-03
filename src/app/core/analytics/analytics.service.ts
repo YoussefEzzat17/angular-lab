@@ -1,0 +1,137 @@
+import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
+
+import { ProgressMilestone, ProgressService } from '../services/progress.service';
+import { readStored, writeStored } from '../services/safe-storage';
+
+export type AnalyticsEventType = 'topic_started' | 'section_completed' | 'quiz_passed' | 'quiz_failed' | 'editor_run' | 'build_done';
+
+export interface AnalyticsEvent {
+  type: AnalyticsEventType;
+  topicId: string;
+  sectionId?: string;
+}
+
+const VISITOR_KEY = 'angular-lab:visitor-id';
+/** The server takes at most this many events per request. */
+export const BATCH_SIZE = 20;
+/** Events wait this long so a burst (several sections in a row) goes out as one request. */
+export const FLUSH_AFTER_MS = 5_000;
+/** If the server cannot be reached, this many events are kept for the next try and older ones are dropped. */
+const MAX_QUEUED = 100;
+
+/**
+ * Sends what learners do to our own server (no third-party tracker), so the admin page can show where they stop. A
+ * visitor is a random id kept in this browser; it carries no name or email. Sending never gets in the learner's way:
+ * a failure is dropped quietly, and nothing is sent during prerendering.
+ */
+@Injectable({ providedIn: 'root' })
+export class AnalyticsService {
+  private readonly doc = inject(DOCUMENT);
+  private readonly win = this.doc.defaultView;
+  private readonly progress = inject(ProgressService);
+  private readonly destroyRef = inject(DestroyRef);
+  private queue: AnalyticsEvent[] = [];
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly once = new Set<string>();
+  private started = false;
+
+  /** Starts listening to progress, after sending on what happened before this code loaded. Browser only, once. */
+  start(early: readonly ProgressMilestone[] = []): void {
+    if (this.started || !this.win) return;
+    this.started = true;
+    early.forEach((m) => this.track(m.type, m.topicId, m.sectionId));
+    // build_done is sent by the task page, which knows when a task is finished for the first time.
+    const subs = [this.progress.milestones.subscribe((m) => this.track(m.type, m.topicId, m.sectionId))];
+    // Leaving or hiding the page sends what is waiting; keepalive lets the request finish after the page is gone.
+    const onHide = () => void this.flush(true);
+    this.win.addEventListener('pagehide', onHide);
+    const onVisibility = () => this.doc.visibilityState === 'hidden' && onHide();
+    this.doc.addEventListener('visibilitychange', onVisibility);
+    this.destroyRef.onDestroy(() => {
+      subs.forEach((s) => s.unsubscribe());
+      this.win?.removeEventListener('pagehide', onHide);
+      this.doc.removeEventListener('visibilitychange', onVisibility);
+    });
+  }
+
+  track(type: AnalyticsEventType, topicId: string, sectionId?: string): void {
+    if (!this.started) return;
+    this.queue = [...this.queue, sectionId ? { type, topicId, sectionId } : { type, topicId }].slice(-MAX_QUEUED);
+    if (this.queue.length >= BATCH_SIZE) {
+      void this.flush();
+    } else if (!this.timer) {
+      this.timer = setTimeout(() => void this.flush(), FLUSH_AFTER_MS);
+    }
+  }
+
+  /** The first press of Run per lesson on this page, so pressing it again and again counts once. */
+  editorRun(topicId: string): void {
+    if (this.once.has(topicId)) return;
+    this.once.add(topicId);
+    this.track('editor_run', topicId);
+  }
+
+  async flush(keepalive = false): Promise<void> {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    while (this.queue.length) {
+      const events = this.queue.slice(0, BATCH_SIZE);
+      this.queue = this.queue.slice(BATCH_SIZE);
+      const sent = await this.send(events, keepalive);
+      if (!sent) return;
+    }
+  }
+
+  /** True when the server took the events or refused them for good; false means "try again later". */
+  private async send(events: AnalyticsEvent[], keepalive: boolean): Promise<boolean> {
+    const fetchFn = this.win?.fetch?.bind(this.win);
+    if (!fetchFn) return true;
+    try {
+      const token = await this.csrfToken(fetchFn);
+      const response = await fetchFn('/api/events', {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive,
+        headers: { 'Content-Type': 'application/json', ...(token ? { 'X-XSRF-TOKEN': token } : {}) },
+        body: JSON.stringify({ visitorId: this.visitorId(), events }),
+      });
+      // 429 or a sleeping server: keep them for the next try. 400 means the events themselves are wrong: drop them.
+      if (response.status === 429 || response.status >= 500) {
+        this.queue = [...events, ...this.queue].slice(-MAX_QUEUED);
+        return false;
+      }
+      return true;
+    } catch {
+      this.queue = [...events, ...this.queue].slice(-MAX_QUEUED);
+      return false;
+    }
+  }
+
+  /** The CSRF cookie is set by any earlier answer from the API; if there was none yet, ask for it once. */
+  private async csrfToken(fetchFn: typeof fetch): Promise<string | null> {
+    const read = () => /(?:^|;\s*)XSRF-TOKEN=([^;]+)/.exec(this.doc.cookie)?.[1] ?? null;
+    if (!read()) await fetchFn('/api/auth/csrf', { credentials: 'same-origin' });
+    const token = read();
+    return token ? decodeURIComponent(token) : null;
+  }
+
+  /** A random id for this browser, made on first use. */
+  visitorId(): string {
+    const stored = readStored<string | null>(VISITOR_KEY, null);
+    if (typeof stored === 'string' && /^[0-9a-f-]{36}$/i.test(stored)) return stored;
+    const id = newUuid(this.win);
+    writeStored(VISITOR_KEY, id);
+    return id;
+  }
+}
+
+/** crypto.randomUUID needs a secure context; plain-http test hosts get a random version-4 id built by hand. */
+function newUuid(win: (Window & typeof globalThis) | null): string {
+  if (typeof win?.crypto?.randomUUID === 'function') return win.crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(Math.random() * 16);
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}

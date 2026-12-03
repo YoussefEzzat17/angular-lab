@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { AnalyticsService } from '../core/analytics/analytics.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { translator } from '../core/i18n/translator';
 import { IconComponent } from '../shared/icon.component';
@@ -140,6 +141,7 @@ export class WorkspacePageComponent {
   protected readonly tr = translator('workspace', workspaceEn);
   protected readonly workspace = inject(WorkspaceService);
   protected readonly language = inject(LanguageService);
+  private readonly analytics = inject(AnalyticsService);
   protected readonly entry = ENTRY_FILE;
 
   protected readonly panel = signal<'code' | 'preview'>('code');
@@ -163,6 +165,8 @@ export class WorkspacePageComponent {
     const files = this.workspace.files();
     this.lastRun.set(files);
     if (showPreview) this.panel.set('preview');
+    // showPreview is false only for the run the page does by itself on opening.
+    if (showPreview) this.analytics.editorRun('workspace');
     this.preview().run(files);
     // Wide screens show both panels, so only a phone actually switches.
     if (typeof matchMedia !== 'undefined' && matchMedia('(min-width: 768px)').matches) this.panel.set('code');

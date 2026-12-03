@@ -30,6 +30,9 @@ import { translator } from '../../core/i18n/translator';
       <h2 class="mt-10 text-xl font-semibold text-stone-100">{{ tr('privacy.storeTitle') }}</h2>
       <p class="mt-3 leading-relaxed">{{ tr('privacy.storeBody') }}</p>
 
+      <h2 class="mt-10 text-xl font-semibold text-stone-100">{{ tr('privacy.analyticsTitle') }}</h2>
+      <p class="mt-3 leading-relaxed">{{ tr('privacy.analyticsBody') }}</p>
+
       <h2 class="mt-10 text-xl font-semibold text-stone-100">{{ tr('privacy.googleTitle') }}</h2>
       <p class="mt-3 leading-relaxed">{{ tr('privacy.googleBody') }}</p>
 

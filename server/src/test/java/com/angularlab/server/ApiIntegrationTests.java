@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
+import com.angularlab.server.analytics.AnalyticsService;
 import com.angularlab.server.auth.GoogleIdTokenVerifier;
 import com.angularlab.server.auth.GoogleIdTokenVerifier.GoogleIdentity;
 import com.angularlab.server.auth.GoogleIdTokenVerifier.InvalidGoogleToken;
@@ -19,7 +20,9 @@ import java.net.http.HttpResponse;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -31,7 +34,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Import(TestcontainersConfiguration.class)
 // Every test calls from localhost, so the per-address limits are raised here; the per-email limit keeps its default.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-		"app.rate-limit.registrations-per-ip=1000", "app.rate-limit.login-failures-per-ip=1000"})
+		"app.rate-limit.registrations-per-ip=1000", "app.rate-limit.login-failures-per-ip=1000",
+		"app.rate-limit.event-batches-per-ip=1000", "app.admin.emails=Admin@Example.com"})
 class ApiIntegrationTests {
 
 	private static final String PASSWORD = "correct-horse-9";
@@ -42,6 +46,12 @@ class ApiIntegrationTests {
 	/** Stands in for Google: a "credential" here is "sub|email|verified|name", and anything else is a bad token. */
 	@MockitoBean
 	GoogleIdTokenVerifier google;
+
+	@Autowired
+	AnalyticsService analytics;
+
+	@Autowired
+	JdbcClient jdbc;
 
 	@BeforeEach
 	void fakeGoogle() {
@@ -461,5 +471,110 @@ class ApiIntegrationTests {
 		Reply noToken = new Browser().send("POST", "/api/auth/google",
 				"{\"credential\":\"" + UUID.randomUUID() + "|" + uniqueEmail() + "|true|x\"}", false);
 		org.junit.jupiter.api.Assertions.assertTrue(noToken.status() == 401 || noToken.status() == 403, "was " + noToken.status());
+	}
+	private static String batch(String visitorId, String... events) {
+		return "{\"visitorId\":\"" + visitorId + "\",\"events\":[" + String.join(",", events) + "]}";
+	}
+
+	private static String event(String type, String topic, String section) {
+		return "{\"type\":\"" + type + "\",\"topicId\":\"" + topic + "\""
+				+ (section == null ? "" : ",\"sectionId\":\"" + section + "\"") + "}";
+	}
+
+	private Browser adminBrowser() throws Exception {
+		Browser admin = new Browser();
+		Reply registered = admin.register("admin@example.com");
+		if (registered.status() == 409) {
+			assertEquals(200, admin.login("admin@example.com", PASSWORD).status());
+		}
+		return admin;
+	}
+
+	@SuppressWarnings("unchecked")
+	private java.util.Map<String, Object> topicStats(Browser admin, String topic) throws Exception {
+		Reply summary = admin.get("/api/admin/analytics?days=7");
+		assertEquals(200, summary.status());
+		java.util.List<java.util.Map<String, Object>> found = summary.json("$.topics[?(@.topicId == '" + topic + "')]");
+		return found.isEmpty() ? java.util.Map.of() : found.get(0);
+	}
+
+	@Test
+	void guestEventsAreCountedOncePerVisitorInTheAdminSummary() throws Exception {
+		String topic = "t-" + UUID.randomUUID().toString().substring(0, 8);
+		String guest = UUID.randomUUID().toString();
+		Browser browser = new Browser();
+		assertEquals(204, browser.write("POST", "/api/events", batch(guest,
+				event("topic_started", topic, null), event("topic_started", topic, null),
+				event("section_completed", topic, "intro"), event("quiz_failed", topic, null))).status());
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(UUID.randomUUID().toString(),
+				event("topic_started", topic, null))).status());
+
+		var stats = topicStats(adminBrowser(), topic);
+		assertEquals(2, ((Number) stats.get("started")).intValue());
+		assertEquals(1, ((Number) ((java.util.Map<String, Object>) stats.get("sections")).get("intro")).intValue());
+		assertEquals(1, ((Number) stats.get("quizFailed")).intValue());
+		assertEquals(0, ((Number) stats.get("quizPassed")).intValue());
+	}
+
+	@Test
+	void eventsFromASignedInBrowserAreLinkedToTheAccount() throws Exception {
+		String topic = "t-" + UUID.randomUUID().toString().substring(0, 8);
+		Browser browser = registeredBrowser();
+		String userId = browser.get("/api/auth/me").json("$.id");
+		assertEquals(204, browser.write("POST", "/api/events", batch(UUID.randomUUID().toString(),
+				event("build_done", topic, null))).status());
+		String stored = jdbc.sql("SELECT user_id::text FROM analytics_events WHERE topic_id = :t").param("t", topic)
+				.query(String.class).single();
+		assertEquals(userId, stored);
+	}
+
+	@Test
+	void unknownTypesBadIdsAndOversizedBatchesAreRejected() throws Exception {
+		Browser browser = new Browser();
+		String visitor = UUID.randomUUID().toString();
+		assertEquals(400, browser.write("POST", "/api/events", batch(visitor, event("page_view", "binding", null))).status());
+		assertEquals(400, browser.write("POST", "/api/events", batch(visitor, event("topic_started", "../etc", null))).status());
+		assertEquals(400, browser.write("POST", "/api/events", batch("not-a-uuid", event("topic_started", "binding", null))).status());
+		assertEquals(400, browser.write("POST", "/api/events", batch(visitor)).status());
+		String[] many = new String[21];
+		java.util.Arrays.fill(many, event("topic_started", "binding", null));
+		assertEquals(400, browser.write("POST", "/api/events", batch(visitor, many)).status());
+	}
+
+	@Test
+	void oneVisitorCannotSendWithoutLimit() throws Exception {
+		Browser browser = new Browser();
+		String visitor = UUID.randomUUID().toString();
+		String body = batch(visitor, event("editor_run", "binding", null));
+		for (int i = 0; i < 60; i++) {
+			assertEquals(204, browser.write("POST", "/api/events", body).status());
+		}
+		assertEquals(429, browser.write("POST", "/api/events", body).status());
+	}
+
+	@Test
+	void eventsNeedACsrfToken() throws Exception {
+		Reply noToken = new Browser().send("POST", "/api/events",
+				batch(UUID.randomUUID().toString(), event("topic_started", "binding", null)), false);
+		org.junit.jupiter.api.Assertions.assertTrue(noToken.status() == 401 || noToken.status() == 403, "was " + noToken.status());
+	}
+
+	@Test
+	void theAdminSummaryIsHiddenFromGuestsAndOrdinaryAccounts() throws Exception {
+		assertEquals(401, new Browser().get("/api/admin/analytics").status());
+		assertEquals(404, registeredBrowser().get("/api/admin/analytics").status());
+		assertEquals(200, adminBrowser().get("/api/admin/analytics").status());
+	}
+
+	@Test
+	void eventsOlderThanTheRetentionPeriodAreDeleted() throws Exception {
+		String topic = "t-" + UUID.randomUUID().toString().substring(0, 8);
+		jdbc.sql("""
+				INSERT INTO analytics_events (visitor_id, type, topic_id, created_at)
+				VALUES (gen_random_uuid(), 'topic_started', :t, now() - interval '91 days'),
+				       (gen_random_uuid(), 'topic_started', :t, now() - interval '89 days')""").param("t", topic).update();
+		analytics.deleteExpired();
+		assertEquals(1, (int) jdbc.sql("SELECT count(*) FROM analytics_events WHERE topic_id = :t").param("t", topic)
+				.query(Integer.class).single());
 	}
 }

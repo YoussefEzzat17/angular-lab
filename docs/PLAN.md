@@ -231,6 +231,14 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - A protected admin dashboard with a funnel per topic, drop-off points and active users.
   - No third-party trackers in v1, and documentation of what is collected.
 - **Done when:** "Where do learners leave?" can be answered from real data.
+- **Decisions (owner, 30 Nov 2026):** guests and accounts are both counted; a guest is a random id fixed per browser (`localStorage`, `angular-lab:visitor-id`), with no name, email or address; the admin page is for the accounts listed in `ADMIN_EMAILS`; raw events are kept 90 days.
+- **Status (Dec 2026, branch `phase-7/analytics`):**
+  - Server: Flyway V5 adds `analytics_events` (visitor id, user id when signed in, type, lesson, section, server time). `POST /api/events` is open to guests, keeps CSRF, takes up to 20 events of six known types (`topic_started`, `section_completed`, `quiz_passed`, `quiz_failed`, `editor_run`, `build_done`) and is limited per visitor id and per address. `GET /api/admin/analytics?days=` counts distinct visitors per day, per lesson and per section; anyone not in `ADMIN_EMAILS` gets 404 (401 when signed out). A nightly job deletes events older than 90 days. 7 integration tests.
+  - Client: `AnalyticsService` listens to `ProgressService.milestones` (a lesson opened for the first time, a section finished, a quiz taken); the task page sends `build_done` and the editor sends `editor_run` once per lesson per page. Events go out in batches after 5 seconds or when the page is hidden (`fetch` with `keepalive`), and a failure never reaches the learner. The service loads in its own chunk; the app start subscribes at once and hands it what happened meanwhile, so the initial bundle stays under the 610 kB warning (609.6 kB).
+  - `/admin`: visitors today, 7 and 30 days, signed-in accounts, visitors per day, and per lesson in course order the step that lost the most learners, with every step on demand. English only, as a tool for the owner. `/privacy` describes what is collected, in both languages.
+  - Checked in a real browser against the local server: a guest's events reach the table with one visitor id, and the admin page shows them; no horizontal scroll at 375 px.
+  - Owner's step: set `ADMIN_EMAILS` on Render to the account email(s) that may open `/admin`.
+  - Not done: the funnel counts each step on its own, so a learner who skips a section shows as a drop before it; per-device or per-country numbers (nothing is collected for them).
 
 ### Phase 8 — Final exam and certificate
 - **Scope:**

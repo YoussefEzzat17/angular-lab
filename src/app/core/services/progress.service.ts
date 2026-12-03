@@ -9,6 +9,12 @@ import { renameProgressTopicIds } from './topic-id-renames';
 
 const PROGRESS_KEY = 'angular-lab:progress';
 
+export interface ProgressMilestone {
+  type: 'topic_started' | 'section_completed' | 'quiz_passed' | 'quiz_failed';
+  topicId: TopicId;
+  sectionId?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProgressService {
   private readonly state = signal<ProgressStateV2>(this.load());
@@ -17,6 +23,8 @@ export class ProgressService {
   readonly snapshot = this.state.asReadonly();
   /** Things a merge cannot express (it only moves state forward), so the server must be told directly. */
   readonly removals = new Subject<{ kind: 'reset' } | { kind: 'completion'; topicId: TopicId }>();
+  /** Firsts worth counting (a lesson opened, a section finished, a quiz taken), for the analytics. */
+  readonly milestones = new Subject<ProgressMilestone>();
 
   /** Read-only view of every topic's saved progress (used to work out XP and badges). */
   readonly topics = computed(() => this.state().topics);
@@ -84,10 +92,13 @@ export class ProgressService {
   }
 
   markVisited(topicId: TopicId): void {
+    let first = false;
     this.patch(topicId, (t) => {
       if (t.firstVisitedAt) return t;
+      first = true;
       return { ...t, firstVisitedAt: new Date().toISOString(), lastVisitedAt: new Date().toISOString() };
     });
+    if (first) this.milestones.next({ type: 'topic_started', topicId });
   }
 
   setLastSection(topicId: TopicId, sectionId: string): void {
@@ -104,6 +115,7 @@ export class ProgressService {
     });
     if (wasNew) {
       this.addActivity({ kind: 'section-done', topicId, sectionId, at: new Date().toISOString() });
+      this.milestones.next({ type: 'section_completed', topicId, sectionId });
     }
   }
 
@@ -139,6 +151,7 @@ export class ProgressService {
       return next;
     });
     if (next) writeStored(PROGRESS_KEY, next);
+    this.milestones.next({ type: attempt.passed ? 'quiz_passed' : 'quiz_failed', topicId: attempt.topicId });
   }
 
   reset(): void {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { AnalyticsService } from '../core/analytics/analytics.service';
 import { TOPIC_GROUPS, TOPICS } from '../core/data/topics';
 import { DataTextPipe } from '../core/i18n/data-text.pipe';
 import { LanguageService } from '../core/i18n/language.service';
@@ -185,6 +186,7 @@ export class TaskPageComponent {
   protected readonly workspace = inject(WorkspaceService);
   protected readonly language = inject(LanguageService);
   private readonly build = inject(BuildProgressService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly progress = inject(ProgressService);
   private readonly toast = inject(ToastService);
   private readonly fireConfetti = inject(FIRE_CONFETTI);
@@ -233,6 +235,7 @@ export class TaskPageComponent {
       const id = this.topicId();
       untracked(() => {
         if (!this.build.markBuilt(id)) return;
+        this.analytics.track('build_done', id);
         this.fireConfetti();
         this.toast.success(this.tr('toastDoneTitle'), this.tr('toastDoneBody'));
       });
@@ -244,13 +247,15 @@ export class TaskPageComponent {
       this.build.markSeen(this.topicId());
       this.kept.set(this.workspace.applyCheckpoint(task.checkpoint).kept);
       this.workspace.select(task.files.includes(this.workspace.active()) ? this.workspace.active() : task.files[0]);
-      this.run();
+      this.run(false);
     });
   }
 
-  protected run(): void {
+  /** byLearner is false for the run the page does by itself on opening, which says nothing about the learner. */
+  protected run(byLearner = true): void {
     const pane = this.preview();
     if (!pane) return;
+    if (byLearner) this.analytics.editorRun(this.topicId());
     this.workspace.flush();
     const files = this.workspace.files();
     this.lastRun.set(files);
