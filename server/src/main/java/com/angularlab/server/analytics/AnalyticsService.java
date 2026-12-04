@@ -1,9 +1,14 @@
 package com.angularlab.server.analytics;
 
+import com.angularlab.server.analytics.AnalyticsDtos.Bucket;
 import com.angularlab.server.analytics.AnalyticsDtos.DayStats;
 import com.angularlab.server.analytics.AnalyticsDtos.EventDto;
+import com.angularlab.server.analytics.AnalyticsDtos.Path;
 import com.angularlab.server.analytics.AnalyticsDtos.Summary;
 import com.angularlab.server.analytics.AnalyticsDtos.TopicStats;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +27,23 @@ public class AnalyticsService {
 
     private static final Logger log = LoggerFactory.getLogger(AnalyticsService.class);
 
+    /**
+     * The events of the last :d days, each with the person who did it. A signed-in account is one person on every
+     * browser, and a browser that signed in later keeps its earlier guest events with that account. Everyone else is
+     * the browser's random id.
+     */
+    private static final String EVENTS = """
+            WITH ev AS (
+                SELECT e.type, e.topic_id, e.section_id, e.source, e.device, e.lang, e.created_at,
+                       COALESCE(e.user_id::text, m.user_id::text, e.visitor_id::text) AS person,
+                       COALESCE(e.user_id, m.user_id) IS NOT NULL AS signed_in
+                FROM analytics_events e
+                LEFT JOIN (SELECT visitor_id, (array_agg(user_id))[1] AS user_id
+                           FROM analytics_events WHERE user_id IS NOT NULL GROUP BY visitor_id) m
+                       ON m.visitor_id = e.visitor_id
+                WHERE e.created_at > now() - make_interval(days => :d))
+            """;
+
     private final JdbcClient jdbc;
     private final int retentionDays;
 
@@ -30,65 +52,97 @@ public class AnalyticsService {
         this.retentionDays = retentionDays;
     }
 
+    /** An account that no longer exists (its session outlived it) is recorded as a plain visitor, not as an error. */
     @Transactional
     public void record(UUID visitorId, UUID userId, List<EventDto> events) {
         for (EventDto e : events) {
+            boolean visit = e.isVisit();
             jdbc.sql("""
-                            INSERT INTO analytics_events (visitor_id, user_id, type, topic_id, section_id)
-                            VALUES (:v, :u, :type, :topic, :section)""")
+                            INSERT INTO analytics_events (visitor_id, user_id, type, topic_id, section_id, source, device, lang)
+                            VALUES (:v, (SELECT id FROM users WHERE id = :u), :type, :topic, :section, :source, :device, :lang)""")
                     .param("v", visitorId).param("u", userId).param("type", e.type())
-                    .param("topic", e.topicId()).param("section", e.type().equals("section_completed") ? e.sectionId() : null)
+                    .param("topic", visit ? null : e.topicId())
+                    .param("section", e.type().equals("section_completed") ? e.sectionId() : null)
+                    .param("source", visit ? e.source() : null)
+                    .param("device", visit ? e.device() : null)
+                    .param("lang", visit ? e.lang() : null)
                     .update();
         }
     }
 
-    /** Every count is of distinct visitors, so a learner who repeats something is still one learner. */
     @Transactional(readOnly = true)
     public Summary summary(int days) {
-        long today = visitorsSince(1);
-        long week = visitorsSince(7);
-        long month = visitorsSince(30);
-        long inRange = visitorsSince(days);
-        long signedIn = jdbc.sql("""
-                        SELECT count(DISTINCT user_id) FROM analytics_events
-                        WHERE user_id IS NOT NULL AND created_at > now() - make_interval(days => :d)""")
-                .param("d", days).query(Long.class).single();
-        List<DayStats> daily = jdbc.sql("""
-                        SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, count(DISTINCT visitor_id)
-                        FROM analytics_events WHERE created_at > now() - make_interval(days => :d)
-                        GROUP BY day ORDER BY day""")
+        long signedIn = count("SELECT count(DISTINCT person) FROM ev WHERE signed_in", days);
+        long learners = count("SELECT count(DISTINCT person) FROM ev WHERE type <> 'visit'", days);
+        List<DayStats> daily = jdbc.sql(EVENTS + """
+                        SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, count(DISTINCT person)
+                        FROM ev GROUP BY day ORDER BY day""")
                 .param("d", days).query((rs, n) -> new DayStats(rs.getString(1), rs.getLong(2))).list();
+        return new Summary(days, count(null, 1), count(null, 7), count(null, 30), count(null, days), learners, signedIn,
+                daily, topics(days),
+                buckets("COALESCE(source, 'direct')", "type = 'visit'", days, 8),
+                buckets("device", "type = 'visit' AND device IS NOT NULL", days, 3),
+                buckets("lang", "type = 'visit' AND lang IS NOT NULL", days, 2));
+    }
 
-        Map<String, long[]> perTopic = new LinkedHashMap<>();
-        Map<String, Map<String, Long>> perSection = new LinkedHashMap<>();
-        jdbc.sql("""
-                        SELECT topic_id, type, section_id, count(DISTINCT visitor_id)
-                        FROM analytics_events WHERE created_at > now() - make_interval(days => :d)
-                        GROUP BY topic_id, type, section_id""")
+    private long count(String select, int days) {
+        return jdbc.sql(EVENTS + (select == null ? "SELECT count(DISTINCT person) FROM ev" : select))
+                .param("d", days).query(Long.class).single();
+    }
+
+    private List<Bucket> buckets(String column, String where, int days, int limit) {
+        return jdbc.sql(EVENTS + "SELECT " + column + " AS name, count(DISTINCT person) FROM ev WHERE " + where
+                        + " GROUP BY name ORDER BY 2 DESC, name LIMIT " + limit)
+                .param("d", days).query((rs, n) -> new Bucket(rs.getString(1), rs.getLong(2))).list();
+    }
+
+    /** One entry per lesson that someone opened in the period (or that someone ran code in), in the order found. */
+    private List<TopicStats> topics(int days) {
+        Map<String, long[]> totals = new LinkedHashMap<>();           // started, passed, failed, built
+        Map<String, Map<Path, Long>> routes = new LinkedHashMap<>();
+        jdbc.sql(EVENTS + """
+                        , cohort AS (SELECT DISTINCT person, topic_id FROM ev WHERE type = 'topic_started'),
+                        per AS (
+                            SELECT c.topic_id,
+                                   array_agg(DISTINCT ev.section_id) FILTER (WHERE ev.type = 'section_completed') AS sections,
+                                   COALESCE(bool_or(ev.type = 'quiz_passed'), false) AS passed,
+                                   COALESCE(bool_or(ev.type = 'quiz_failed'), false) AS failed,
+                                   COALESCE(bool_or(ev.type = 'build_done'), false) AS built
+                            FROM cohort c JOIN ev ON ev.person = c.person AND ev.topic_id = c.topic_id
+                            GROUP BY c.person, c.topic_id)
+                        SELECT topic_id, sections, passed, failed, built, count(*)
+                        FROM per GROUP BY topic_id, sections, passed, failed, built""")
                 .param("d", days)
                 .query(rs -> {
                     String topic = rs.getString(1);
-                    String type = rs.getString(2);
-                    long count = rs.getLong(4);
-                    long[] totals = perTopic.computeIfAbsent(topic, k -> new long[5]);
-                    switch (type) {
-                        case "topic_started" -> totals[0] += count;
-                        case "quiz_passed" -> totals[1] += count;
-                        case "quiz_failed" -> totals[2] += count;
-                        case "editor_run" -> totals[3] += count;
-                        case "build_done" -> totals[4] += count;
-                        case "section_completed" -> perSection.computeIfAbsent(topic, k -> new LinkedHashMap<>())
-                                .put(rs.getString(3), count);
-                        default -> {
-                        }
-                    }
+                    boolean passed = rs.getBoolean(3);
+                    long learners = rs.getLong(6);
+                    long[] t = totals.computeIfAbsent(topic, k -> new long[4]);
+                    t[0] += learners;
+                    t[1] += passed ? learners : 0;
+                    t[2] += rs.getBoolean(4) ? learners : 0;
+                    t[3] += rs.getBoolean(5) ? learners : 0;
+                    routes.computeIfAbsent(topic, k -> new LinkedHashMap<>())
+                            .merge(new Path(sectionsOf(rs.getArray(2)), passed, 0), learners, Long::sum);
                 });
-        perSection.keySet().forEach(topic -> perTopic.computeIfAbsent(topic, k -> new long[5]));
-        List<TopicStats> topics = perTopic.entrySet().stream()
-                .map(e -> new TopicStats(e.getKey(), e.getValue()[0], perSection.getOrDefault(e.getKey(), Map.of()),
-                        e.getValue()[1], e.getValue()[2], e.getValue()[3], e.getValue()[4]))
-                .toList();
-        return new Summary(days, today, week, month, inRange, signedIn, daily, topics);
+        Map<String, Long> runs = new LinkedHashMap<>();
+        jdbc.sql(EVENTS + "SELECT topic_id, count(DISTINCT person) FROM ev WHERE type = 'editor_run' GROUP BY topic_id")
+                .param("d", days).query(rs -> {
+                    runs.put(rs.getString(1), rs.getLong(2));
+                });
+        runs.keySet().forEach(topic -> totals.computeIfAbsent(topic, k -> new long[4]));
+
+        List<TopicStats> topics = new ArrayList<>();
+        totals.forEach((topic, t) -> {
+            List<Path> paths = routes.getOrDefault(topic, Map.of()).entrySet().stream()
+                    .map(e -> new Path(e.getKey().sections(), e.getKey().passed(), e.getValue())).toList();
+            topics.add(new TopicStats(topic, t[0], t[1], t[2], runs.getOrDefault(topic, 0L), t[3], paths));
+        });
+        return topics;
+    }
+
+    private static List<String> sectionsOf(java.sql.Array array) throws SQLException {
+        return array == null ? List.of() : Arrays.asList((String[]) array.getArray());
     }
 
     /** Runs every night; keeps only the last retention-days of events. */
@@ -101,10 +155,5 @@ public class AnalyticsService {
             log.info("Deleted {} analytics events older than {} days", deleted, retentionDays);
         }
         return deleted;
-    }
-
-    private long visitorsSince(int days) {
-        return jdbc.sql("SELECT count(DISTINCT visitor_id) FROM analytics_events WHERE created_at > now() - make_interval(days => :d)")
-                .param("d", days).query(Long.class).single();
     }
 }

@@ -15,12 +15,22 @@ class FakeAccount {
 }
 
 const SUMMARY: AnalyticsSummary = {
-  days: 30, visitorsToday: 3, visitorsWeek: 12, visitorsMonth: 40, visitorsInRange: 40, signedInInRange: 5,
+  days: 30, visitorsToday: 3, visitorsWeek: 12, visitorsMonth: 40, visitorsInRange: 40, learnersInRange: 20, signedInInRange: 5,
   daily: [{ date: '2026-12-01', visitors: 4 }, { date: '2026-12-02', visitors: 8 }],
   topics: [
-    { topicId: 'binding', started: 10, sections: { overview: 9, interpolation: 4 }, quizPassed: 1, quizFailed: 2, editorRuns: 3, buildDone: 1 },
-    { topicId: 'workspace', started: 0, sections: {}, quizPassed: 0, quizFailed: 0, editorRuns: 7, buildDone: 0 },
+    {
+      topicId: 'binding', started: 10, quizPassed: 0, quizFailed: 2, editorRuns: 3, buildDone: 1,
+      paths: [
+        { sections: ['overview', 'interpolation'], passed: false, learners: 5 },
+        { sections: ['overview'], passed: false, learners: 3 },
+        { sections: [], passed: false, learners: 2 },
+      ],
+    },
+    { topicId: 'workspace', started: 0, quizPassed: 0, quizFailed: 0, editorRuns: 7, buildDone: 0, paths: [] },
   ],
+  sources: [{ name: 'linkedin.com', visitors: 20 }, { name: 'direct', visitors: 10 }],
+  devices: [{ name: 'mobile', visitors: 25 }, { name: 'desktop', visitors: 15 }],
+  languages: [{ name: 'ar', visitors: 30 }, { name: 'en', visitors: 10 }],
 };
 
 describe('AdminComponent', () => {
@@ -47,10 +57,36 @@ describe('AdminComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-testid=admin-kpis]')!.textContent).toContain('40');
     expect(el.querySelector('[data-testid=admin-topics]')!.textContent).toContain('Data Binding');
-    expect(el.querySelector('[data-testid=admin-drop]')!.textContent).toContain('−5 (56%)');
+    expect(el.querySelector('[data-testid=admin-drop]')!.textContent).toContain('−5 (100%)');
     expect(el.textContent).toContain('Ran code in the workspace: 7');
     expect(el.querySelector('[data-testid=admin-daily]')!.textContent).toContain('Visitors per day');
     expect(el.querySelector('[data-testid=admin-popular]')!.textContent).toContain('Data Binding');
+  });
+
+  it('shows who started learning, and where visitors come from, on which devices and in which language', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush(SUMMARY);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid=admin-kpis]')!.textContent).toContain('50% of 40 visitors');
+    const boxes = el.querySelector('[data-testid=admin-breakdowns]')!.textContent!;
+    expect(boxes).toContain('linkedin.com');
+    expect(boxes).toContain('Direct or hidden');
+    expect(boxes).toContain('Phone');
+    expect(boxes).toContain('Arabic');
+  });
+
+  it('says so when no visit has been recorded yet', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush({ ...SUMMARY, sources: [], devices: [], languages: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid=admin-breakdowns]').textContent).toContain('No visits recorded yet');
   });
 
   it('asks the server again for the period the admin picks', async () => {
@@ -72,7 +108,7 @@ describe('AdminComponent', () => {
     create();
     const fixture = TestBed.createComponent(AdminComponent);
     fixture.detectChanges();
-    http.expectOne('/api/admin/analytics?days=30').flush({ ...SUMMARY, visitorsInRange: 0, daily: [], topics: [] });
+    http.expectOne('/api/admin/analytics?days=30').flush({ ...SUMMARY, visitorsInRange: 0, learnersInRange: 0, signedInInRange: 0, daily: [], topics: [] });
     await fixture.whenStable();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;

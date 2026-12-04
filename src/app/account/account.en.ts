@@ -39,7 +39,7 @@ export const accountEn = {
   privacyNote: 'How we use your data',
   privacy: {
     title: 'Privacy policy',
-    updated: 'Last updated: 3 December 2026',
+    updated: 'Last updated: 4 December 2026',
     intro: 'Angular Lab is a free site for learning Angular. This page says what we keep about you, why, and how to have it deleted.',
     collectTitle: 'What we keep',
     collectAccount: 'If you create an account with an email and password: your email, the name you give, and your password stored only as a one-way hash that nobody can read back.',
@@ -51,7 +51,7 @@ export const accountEn = {
     storeTitle: 'Where it is kept',
     storeBody: 'Our server runs on Render and the database on Neon. One cookie, al_session, keeps you signed in; it is not used for anything else. Messages you send through the feedback form are delivered to us by email through EmailJS.',
     analyticsTitle: 'Usage statistics',
-    analyticsBody: 'To see where learners get stuck, the site sends our own server a note when you open a lesson, finish a section, take a quiz, run code in the editor or finish a Build it task. Each note has the lesson and section, the time, and a random id made by your browser, plus your account if you are signed in. It has no name, email or address. We use no outside analytics service, and the notes are deleted after 90 days. Clearing your browser data gives you a new random id.',
+    analyticsBody: 'To see where learners get stuck, the site sends our own server a note when you open a lesson, finish a section, take a quiz, run code in the editor or finish a Build it task. Each time you open the site it also notes the name of the site that sent you (for example linkedin.com, never the full address), whether your screen is a phone, tablet or computer, and your language. Each note has the lesson and section where there is one, the time, and a random id made by your browser, plus your account if you are signed in. It has no name, email or address. We use no outside analytics service, and the notes are deleted after 90 days. Clearing your browser data gives you a new random id.',
     googleTitle: 'Google user data',
     googleBody: "Angular Lab's use of information received from Google follows the Google API Services User Data Policy, including its Limited Use requirements.",
     deleteTitle: 'Deleting your data',

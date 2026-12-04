@@ -235,10 +235,16 @@ The order is deliberate: quick wins first, then the backend that the editor depe
 - **Status (Dec 2026, branch `phase-7/analytics`):**
   - Server: Flyway V5 adds `analytics_events` (visitor id, user id when signed in, type, lesson, section, server time). `POST /api/events` is open to guests, keeps CSRF, takes up to 20 events of six known types (`topic_started`, `section_completed`, `quiz_passed`, `quiz_failed`, `editor_run`, `build_done`) and is limited per visitor id and per address. `GET /api/admin/analytics?days=` counts distinct visitors per day, per lesson and per section; anyone not in `ADMIN_EMAILS` gets 404 (401 when signed out). A nightly job deletes events older than 90 days. 7 integration tests.
   - Client: `AnalyticsService` listens to `ProgressService.milestones` (a lesson opened for the first time, a section finished, a quiz taken); the task page sends `build_done` and the editor sends `editor_run` once per lesson per page. Events go out in batches after 5 seconds or when the page is hidden (`fetch` with `keepalive`), and a failure never reaches the learner. The service loads in its own chunk; the app start subscribes at once and hands it what happened meanwhile, so the initial bundle stays under the 610 kB warning (609.6 kB).
-  - `/admin`: visitors today, 7 and 30 days, signed-in accounts, visitors per day, and per lesson in course order the step that lost the most learners, with every step on demand. English only, as a tool for the owner. `/privacy` describes what is collected, in both languages.
+  - `/admin`: visitors today, 7 and 30 days, signed-in accounts, visitors per day, and per lesson in course order the step that lost the most learners, with every step on demand. `/privacy` describes what is collected, in both languages.
   - Checked in a real browser against the local server: a guest's events reach the table with one visitor id, and the admin page shows them; no horizontal scroll at 375 px.
   - Owner's step: set `ADMIN_EMAILS` on Render to the account email(s) that may open `/admin`.
-  - Not done: the funnel counts each step on its own, so a learner who skips a section shows as a drop before it; per-device or per-country numbers (nothing is collected for them).
+  - `/admin` now follows the site language (English and Arabic, strings in `admin.en.ts` / `admin.ar.ts`) and shows a visitors-per-day chart, the most opened lessons and the funnel as bars.
+  - **Analytics v2 (Dec 2026, branch `phase-7/analytics-v2`):**
+    - The funnel counts a step as everyone who finished it or any later one, and only people who opened the lesson in the period, so skipping a section is no longer a drop and no step has more people than the one before. The server returns each lesson's routes (`paths`: sections finished, quiz passed, how many learners) and the page works out each step.
+    - A person is an account on all of its browsers (a browser that signed in later keeps its earlier guest events with the account), otherwise the browser's id.
+    - A new `visit` event, once per page load (Flyway V6): the referring site's name only (never the address; `?ref=` or `?utm_source=` on a link we post wins over the referrer), a device class from the screen width (phone under 768 px, tablet under 1024) and the language. It gives "started learning" as a share of visitors, where visitors come from, devices and languages. Counted from the day it shipped.
+    - An event from an account that no longer exists (its session outlived it) is kept as a guest event instead of failing. `/privacy` describes the new fields.
+  - Not done: per-country numbers (nothing is collected for them); a visitor who clears their browser data counts as a new person.
 
 ### Phase 8 — Final exam and certificate
 - **Scope:**

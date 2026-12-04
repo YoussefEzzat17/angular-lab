@@ -6,7 +6,12 @@ import { AnalyticsService, FLUSH_AFTER_MS } from './analytics.service';
 describe('AnalyticsService', () => {
   let service: AnalyticsService;
   let fetchSpy: jasmine.Spy;
-  const sentBodies = () => fetchSpy.calls.all().filter((c) => c.args[0] === '/api/events').map((c) => JSON.parse(c.args[1].body));
+  const rawBodies = () => fetchSpy.calls.all().filter((c) => c.args[0] === '/api/events').map((c) => JSON.parse(c.args[1].body));
+  /** The lesson events only: every page load also sends one 'visit', which has its own test. */
+  const sentBodies = () =>
+    rawBodies()
+      .map((b) => ({ ...b, events: b.events.filter((e: { type: string }) => e.type !== 'visit') }))
+      .filter((b) => b.events.length > 0);
 
   beforeEach(() => {
     localStorage.clear();
@@ -39,6 +44,16 @@ describe('AnalyticsService', () => {
     ]);
     expect(body.visitorId).toMatch(/^[0-9a-f-]{36}$/);
     expect(fetchSpy.calls.mostRecent().args[1].headers['X-XSRF-TOKEN']).toBe('token-1');
+  });
+
+  it('sends one visit per page load with the source, the device class and the language, and no lesson', async () => {
+    await service.flush();
+    const [visit] = rawBodies()[0].events;
+    expect(visit.type).toBe('visit');
+    expect(visit.topicId).toBeUndefined();
+    expect(['mobile', 'tablet', 'desktop']).toContain(visit.device);
+    expect(['en', 'ar']).toContain(visit.lang);
+    expect(Object.keys(visit).sort()).not.toContain('url');
   });
 
   it('keeps the same visitor id across sends', async () => {
@@ -102,6 +117,6 @@ describe('AnalyticsService before its code loaded', () => {
     await service.flush();
     document.cookie = 'XSRF-TOKEN=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
     const body = JSON.parse(fetchSpy.calls.mostRecent().args[1]!.body as string);
-    expect(body.events).toEqual([{ type: 'topic_started', topicId: 'binding' }]);
+    expect(body.events.filter((e: { type: string }) => e.type !== 'visit')).toEqual([{ type: 'topic_started', topicId: 'binding' }]);
   });
 });

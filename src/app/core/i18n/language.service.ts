@@ -8,7 +8,8 @@ import type { ArabicBundle, ArabicData, Area, Dict, Plural, TranslationParams } 
 
 export type Lang = 'en' | 'ar';
 
-const STORAGE_KEY = 'angular-lab:lang';
+/** Where the chosen language is kept; analytics reads it too, because the saved choice is applied after the first render. */
+export const LANGUAGE_STORAGE_KEY = 'angular-lab:lang';
 /** First strong isolate and pop directional isolate: the text form of `<bdi>`, so a name or number cannot drag punctuation across it. */
 const FSI = '\u2068';
 const PDI = '\u2069';
@@ -35,7 +36,7 @@ export class LanguageService {
   /** Applies a saved Arabic choice. Called after the first render, so hydration finds the same English DOM the server wrote. */
   restore(): Promise<void> {
     if (!this.isBrowser) return Promise.resolve();
-    return readStored<unknown>(STORAGE_KEY, 'en') === 'ar' ? this.use('ar') : Promise.resolve();
+    return readStored<unknown>(LANGUAGE_STORAGE_KEY, 'en') === 'ar' ? this.use('ar') : Promise.resolve();
   }
 
   async use(lang: Lang): Promise<void> {
@@ -48,7 +49,7 @@ export class LanguageService {
     const root = this.document.documentElement;
     root.lang = lang;
     root.dir = this.dir();
-    if (this.isBrowser) writeStored(STORAGE_KEY, lang);
+    if (this.isBrowser) writeStored(LANGUAGE_STORAGE_KEY, lang);
   }
 
   toggle(): Promise<void> {
