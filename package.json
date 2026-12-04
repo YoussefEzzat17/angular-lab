@@ -38,8 +38,7 @@
     "@emailjs/browser": "^4.4.1",
     "canvas-confetti": "^1.9.4",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^22.2.5",
@@ -59,7 +58,8 @@
     "playwright-core": "^1.49.0",
     "postcss": "^8.5.26",
     "tailwindcss": "^3.4.17",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "zone.js": "~0.15.0"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0"
