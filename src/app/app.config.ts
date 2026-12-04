@@ -1,6 +1,6 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { ApplicationConfig, Injector, PLATFORM_ID, afterNextRender, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, Injector, PLATFORM_ID, afterNextRender, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 
@@ -15,7 +15,7 @@ import { WorkspaceSyncService } from './workspace/workspace-sync.service';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideZonelessChangeDetection(),
     // Same-origin /api calls carry the session cookie, and HttpClient echoes the XSRF-TOKEN cookie back as X-XSRF-TOKEN.
     provideHttpClient(withXhr()),
     // Not awaited: a sleeping free-tier server must never keep the app from opening. Guests see the app straight away.

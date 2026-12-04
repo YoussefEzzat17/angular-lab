@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, Type, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, PendingTasks, signal, Type, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { LanguageService } from '../core/i18n/language.service';
@@ -10,6 +10,7 @@ import { TOPIC_LOADERS } from './topic-loaders';
 /**
  * Route shell for `/learn/:topic/:section`. Picks the Arabic lesson body when the UI is Arabic and a
  * translation exists; otherwise loads the English page. Switching language keeps the same section input.
+ * The load is a pending task, so the build waits for the lesson before it writes the page as HTML.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +29,7 @@ export class TopicLessonHostComponent {
 
   private readonly route = inject(ActivatedRoute);
   private readonly language = inject(LanguageService);
+  private readonly pendingTasks = inject(PendingTasks);
   private loadSeq = 0;
 
   protected readonly lesson = signal<Type<unknown> | null>(null);
@@ -36,7 +38,7 @@ export class TopicLessonHostComponent {
     effect(() => {
       const lang = this.language.lang();
       const topicId = this.topicId();
-      untracked(() => void this.load(lang, topicId));
+      untracked(() => void this.pendingTasks.run(() => this.load(lang, topicId)));
     });
   }
 
