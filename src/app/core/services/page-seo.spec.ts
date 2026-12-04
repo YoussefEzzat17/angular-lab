@@ -1,5 +1,5 @@
 import { TOPICS } from '../data/topics';
-import { HOME_TITLE, SITE_DESCRIPTION, pagePath, seoForUrl } from './page-seo';
+import { HOME_TITLE, SITE_DESCRIPTION, SITE_URL, pagePath, seoForUrl } from './page-seo';
 
 describe('pagePath', () => {
   it('drops the query, the fragment and a trailing slash, so a page has one address', () => {
@@ -14,12 +14,14 @@ describe('seoForUrl', () => {
   const signals = TOPICS.find((t) => t.id === 'signals')!;
 
   it('describes the home page with the site title and description, and lets it be indexed', () => {
-    expect(seoForUrl('/')).toEqual({ title: HOME_TITLE, description: SITE_DESCRIPTION, path: '/', index: true });
+    const seo = seoForUrl('/');
+    expect(seo).toEqual(jasmine.objectContaining({ title: HOME_TITLE, description: SITE_DESCRIPTION, path: '/', index: true }));
+    expect(seo.jsonLd).toEqual([jasmine.objectContaining({ '@type': 'WebSite', url: `${SITE_URL}/` })]);
   });
 
   it('gives each lesson overview its own title and description', () => {
     const seo = seoForUrl('/learn/signals');
-    expect(seo.title).toBe('Angular Lab | Signals');
+    expect(seo.title).toBe('Signals in Angular: Interactive Tutorial | Angular Lab');
     expect(seo.description).toContain(signals.description);
     expect(seo.description).toContain(`${signals.sections.length} short sections`);
     expect(seo.index).toBeTrue();
@@ -28,10 +30,35 @@ describe('seoForUrl', () => {
   it('gives each section its own title that names the lesson', () => {
     const section = signals.sections[1];
     const seo = seoForUrl(`/learn/signals/${section.id}`);
-    expect(seo.title).toBe(`Angular Lab | ${section.title} (Signals)`);
+    expect(seo.title).toBe(`${section.title}: Signals in Angular | Angular Lab`);
     expect(seo.description).toContain(section.title);
     expect(seo.path).toBe(`/learn/signals/${section.id}`);
     expect(seo.index).toBeTrue();
+  });
+
+  it('does not say "in Angular" twice for a lesson whose title already names Angular', () => {
+    expect(seoForUrl('/learn/forms').title).toBe('Angular Forms: Interactive Tutorial | Angular Lab');
+  });
+
+  it('describes a lesson as a Course and places it under the home page', () => {
+    const [course, crumbs] = seoForUrl('/learn/signals').jsonLd as Record<string, any>[];
+    expect(course).toEqual(jasmine.objectContaining({ '@type': 'Course', name: 'Signals in Angular', url: `${SITE_URL}/learn/signals`, isAccessibleForFree: true }));
+    expect(course['provider']).toEqual(jasmine.objectContaining({ '@type': 'Organization', name: 'Angular Lab' }));
+    expect(course['timeRequired']).toBe(`PT${signals.sections.reduce((n, s) => n + s.minutes, 0)}M`);
+    expect(crumbs['itemListElement'].map((c: any) => c.item)).toEqual([`${SITE_URL}/`, `${SITE_URL}/learn/signals`]);
+  });
+
+  it('describes a section as part of its lesson, with a breadcrumb trail of three', () => {
+    const section = signals.sections[0];
+    const [resource, crumbs] = seoForUrl(`/learn/signals/${section.id}`).jsonLd as Record<string, any>[];
+    expect(resource).toEqual(jasmine.objectContaining({ '@type': 'LearningResource', name: section.title, timeRequired: `PT${section.minutes}M` }));
+    expect(resource['isPartOf']['url']).toBe(`${SITE_URL}/learn/signals`);
+    expect(crumbs['itemListElement'].map((c: any) => c.position)).toEqual([1, 2, 3]);
+  });
+
+  it('gives pages that are not indexed no structured data', () => {
+    expect(seoForUrl('/dashboard').jsonLd).toEqual([]);
+    expect(seoForUrl('/learn/signals/quiz').jsonLd).toEqual([]);
   });
 
   it('gives every public page a different title', () => {

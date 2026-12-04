@@ -1,9 +1,9 @@
-import { TOPICS } from '../data/topics';
+import { LEVEL_LABEL, TOPICS, type Topic } from '../data/topics';
 
 /** The public address of the site. Canonical links, link previews and the sitemap all name pages under it. */
 export const SITE_URL = 'https://angular-lab-omega.vercel.app';
 export const SITE_NAME = 'Angular Lab';
-export const HOME_TITLE = `${SITE_NAME} | Learn Angular by Building`;
+export const HOME_TITLE = `${SITE_NAME} | Learn Angular with Interactive Lessons`;
 
 /** The description is built from the data, so it never goes stale when lessons are added. */
 export const SITE_DESCRIPTION = `Angular Lab is a hands-on playground for learning Angular — ${TOPICS.length} interactive lessons on signals, RxJS, forms, routing, HTTP and more.`;
@@ -27,7 +27,21 @@ export interface PageSeo {
   path: string;
   /** False for pages that belong to one learner (progress, code, quiz) or are not real pages (404): search engines skip them. */
   index: boolean;
+  /** Structured data (schema.org) for the page: what it is, and where it sits in the site. Empty for pages that are not indexed. */
+  jsonLd: object[];
 }
+
+/** "Signals" becomes "Signals in Angular"; a title that already says Angular ("Angular Forms") is left alone. */
+const inAngular = (title: string) => (/angular/i.test(title) ? title : `${title} in Angular`);
+
+const PUBLISHER = { '@type': 'Organization', name: SITE_NAME, url: SITE_URL };
+
+const breadcrumbs = (...crumbs: { name: string; path: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, name: crumb.name, item: SITE_URL + crumb.path })),
+});
+
 
 /** Strips the query, the fragment and a trailing slash, so one page has one address. */
 export function pagePath(url: string): string {
@@ -43,7 +57,10 @@ export function pagePath(url: string): string {
 export function seoForUrl(url: string, pageTitle?: string): PageSeo {
   const path = pagePath(url);
 
-  if (path === '/') return { title: HOME_TITLE, description: SITE_DESCRIPTION, path, index: true };
+  if (path === '/') {
+    const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/', description: SITE_DESCRIPTION, inLanguage: 'en', publisher: PUBLISHER };
+    return { title: HOME_TITLE, description: SITE_DESCRIPTION, path, index: true, jsonLd: [site] };
+  }
 
   const [, area, topicId, sectionId, ...rest] = path.split('/');
   const topic = area === 'learn' ? TOPICS.find((t) => t.id === topicId) : undefined;
@@ -51,23 +68,53 @@ export function seoForUrl(url: string, pageTitle?: string): PageSeo {
   if (topic && !sectionId) {
     const sections = topic.sections.length;
     return {
-      title: `${SITE_NAME} | ${topic.title}`,
-      description: `${topic.description} ${sections} short sections with live examples, then a quiz and a hands-on task.`,
+      title: `${inAngular(topic.title)}: Interactive Tutorial | ${SITE_NAME}`,
+      description: `${topic.description} A free interactive Angular tutorial: ${sections} short sections with live examples, then a quiz and a hands-on task.`,
       path,
       index: true,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Course',
+          name: inAngular(topic.title),
+          description: topic.description,
+          url: SITE_URL + topic.path,
+          inLanguage: 'en',
+          isAccessibleForFree: true,
+          educationalLevel: LEVEL_LABEL[topic.level],
+          timeRequired: `PT${topic.sections.reduce((total, s) => total + s.minutes, 0)}M`,
+          provider: PUBLISHER,
+        },
+        breadcrumbs({ name: SITE_NAME, path: '/' }, { name: topic.title, path: topic.path }),
+      ],
     };
   }
 
   const section = topic && rest.length === 0 ? topic.sections.find((s) => s.id === sectionId) : undefined;
   if (topic && section) {
     return {
-      title: `${SITE_NAME} | ${section.title} (${topic.title})`,
-      description: `${section.title}, part of the ${topic.title} lesson. ${topic.description}`,
+      title: `${section.title}: ${inAngular(topic.title)} | ${SITE_NAME}`,
+      description: `${section.title} in Angular, part of the ${topic.title} lesson. ${topic.description}`,
       path,
       index: true,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'LearningResource',
+          name: section.title,
+          description: `${section.title}, part of the ${topic.title} lesson. ${topic.description}`,
+          url: SITE_URL + path,
+          inLanguage: 'en',
+          isAccessibleForFree: true,
+          educationalLevel: LEVEL_LABEL[topic.level],
+          timeRequired: `PT${section.minutes}M`,
+          isPartOf: { '@type': 'Course', name: inAngular(topic.title), url: SITE_URL + topic.path },
+        },
+        breadcrumbs({ name: SITE_NAME, path: '/' }, { name: topic.title, path: topic.path }, { name: section.title, path }),
+      ],
     };
   }
 
   const title = pageTitle && pageTitle !== SITE_NAME ? `${SITE_NAME} | ${pageTitle}` : HOME_TITLE;
-  return { title, description: CLIENT_PAGE_DESCRIPTIONS[path] ?? SITE_DESCRIPTION, path, index: false };
+  return { title, description: CLIENT_PAGE_DESCRIPTIONS[path] ?? SITE_DESCRIPTION, path, index: false, jsonLd: [] };
 }

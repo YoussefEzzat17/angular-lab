@@ -59,7 +59,7 @@ describe('AppTitleStrategy', () => {
 
     await router.navigateByUrl(`/learn/signals/${section.id}?utm=x`);
 
-    expect(title.getTitle()).toBe(`Angular Lab | ${section.title} (Signals)`);
+    expect(title.getTitle()).toBe(`${section.title}: Signals in Angular | Angular Lab`);
     expect(meta.getTag('name="description"')?.content).toContain(section.title);
     expect(meta.getTag('property="og:title"')?.content).toBe(title.getTitle());
     expect(meta.getTag('property="og:url"')?.content).toBe(`https://angular-lab-omega.vercel.app/learn/signals/${section.id}`);
@@ -76,5 +76,22 @@ describe('AppTitleStrategy', () => {
     await router.navigateByUrl('/dashboard');
     expect(meta.getTag('name="robots"')?.content).toBe('noindex, follow');
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+  });
+
+  it('writes the page\'s structured data as one script, replaces it on navigation and removes it for private pages', async () => {
+    const { router } = setup();
+    const script = () => document.head.querySelectorAll('script[data-seo="json-ld"]');
+
+    await router.navigateByUrl('/learn/signals/basics');
+    expect(script().length).toBe(1);
+    expect(script()[0].getAttribute('type')).toBe('application/ld+json');
+    expect(JSON.parse(script()[0].textContent!).map((d: { '@type': string }) => d['@type'])).toEqual(['LearningResource', 'BreadcrumbList']);
+
+    await router.navigateByUrl('/learn/signals');
+    expect(script().length).toBe(1);
+    expect(JSON.parse(script()[0].textContent!)[0]['@type']).toBe('Course');
+
+    await router.navigateByUrl('/dashboard');
+    expect(script().length).toBe(0);
   });
 });
