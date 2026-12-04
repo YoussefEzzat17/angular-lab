@@ -4,6 +4,7 @@ import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Account, AccountService } from '../../core/auth/account.service';
+import { LanguageService } from '../../core/i18n/language.service';
 import { AdminComponent } from './admin.component';
 import { AnalyticsSummary } from './admin-funnel';
 
@@ -48,6 +49,49 @@ describe('AdminComponent', () => {
     expect(el.querySelector('[data-testid=admin-topics]')!.textContent).toContain('Data Binding');
     expect(el.querySelector('[data-testid=admin-drop]')!.textContent).toContain('−5 (56%)');
     expect(el.textContent).toContain('Ran code in the workspace: 7');
+    expect(el.querySelector('[data-testid=admin-daily]')!.textContent).toContain('Visitors per day');
+    expect(el.querySelector('[data-testid=admin-popular]')!.textContent).toContain('Data Binding');
+  });
+
+  it('asks the server again for the period the admin picks', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush(SUMMARY);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[data-testid=admin-days] button');
+    buttons[0].click();
+    http.expectOne('/api/admin/analytics?days=7').flush({ ...SUMMARY, days: 7 });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('explains an empty period instead of drawing empty charts', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush({ ...SUMMARY, visitorsInRange: 0, daily: [], topics: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid=admin-empty]')).not.toBeNull();
+    expect(el.querySelector('[data-testid=admin-daily]')).toBeNull();
+  });
+
+  it('speaks Arabic when the site does', async () => {
+    create();
+    await TestBed.inject(LanguageService).use('ar');
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush(SUMMARY);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')!.textContent).toContain('الإحصاءات');
+    expect(el.querySelector('[data-testid=admin-topics]')!.textContent).toContain('الـ Data Binding');
+    await TestBed.inject(LanguageService).use('en');
   });
 
   it('looks like a missing page to anyone the server does not know as an admin', async () => {

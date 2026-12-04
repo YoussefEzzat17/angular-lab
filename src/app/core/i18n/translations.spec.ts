@@ -4,6 +4,8 @@ import { TOPIC_STATUS_LABELS } from '../../learn/sidebar/topic-status-icon.compo
 import { SECTION_KIND_LABELS } from '../../shared/learning-icons';
 import { accountAr } from '../../account/account.ar';
 import { accountEn } from '../../account/account.en';
+import { adminAr } from '../../pages/admin/admin.ar';
+import { adminEn } from '../../pages/admin/admin.en';
 import { learnAr } from '../../learn/learn.ar';
 import { quizAr } from '../../learn/quiz/quiz.ar';
 import { quizEn } from '../../learn/quiz/quiz.en';
@@ -36,6 +38,7 @@ const PAIRS: [string, Dict, Dict][] = [
   ['onboarding', onboardingEn, onboardingAr],
   ['quiz', quizEn, quizAr],
   ['workspace', workspaceEn, workspaceAr],
+  ['admin', adminEn, adminAr],
 ];
 
 const isPlural = (v: unknown): v is Plural => typeof v === 'object' && v !== null && typeof (v as Plural).other === 'string';

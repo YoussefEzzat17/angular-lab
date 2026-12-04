@@ -1,4 +1,5 @@
 import { accountAr } from '../../account/account.ar';
+import { adminAr } from '../../pages/admin/admin.ar';
 import { learnAr } from '../../learn/learn.ar';
 import { lessonAr } from '../../learn/player/lesson.ar';
 import { quizAr } from '../../learn/quiz/quiz.ar';
@@ -31,6 +32,7 @@ export const arabicBundle: ArabicBundle = {
     onboarding: onboardingAr as Dict,
     quiz: quizAr as Dict,
     workspace: workspaceAr as Dict,
+    admin: adminAr as Dict,
   },
 };
 
