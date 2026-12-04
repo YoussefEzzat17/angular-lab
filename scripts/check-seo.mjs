@@ -1,5 +1,6 @@
 // Fails the build when a page that is meant to be found is missing what a search engine needs: one h1, a title and a
-// description that no other page has, a canonical link to its own address, "index" robots, and no leftovers from the
+// description that no other page has, a canonical link to its own address, "index" robots, structured data that
+// matches the kind of page, and no leftovers from the
 // first-visit dialog. Runs after the sitemap (npm "postbuild").
 import { pagePaths, readPage, site } from './dist-pages.mjs';
 
@@ -28,6 +29,19 @@ for (const path of pagePaths()) {
   if (attr(html, /<link rel="canonical" href="([^"]+)"/) !== site + path) fail('canonical link is missing or points elsewhere');
   if (attr(html, /<meta name="robots" content="([^"]+)"/) !== 'index, follow') fail('robots is not "index, follow"');
   if (!attr(html, /<meta property="og:title" content="([^"]+)"/)) fail('no og:title');
+  const jsonLd = /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  if (!jsonLd) fail('no structured data');
+  else {
+    try {
+      const types = JSON.parse(jsonLd).map((d) => d['@type']);
+      const depth = path === '/' ? 0 : path.split('/').length - 2; // 0 home, 1 lesson, 2 section
+      const expected = [['WebSite'], ['Course', 'BreadcrumbList'], ['LearningResource', 'BreadcrumbList']][depth];
+      if (JSON.stringify(types) !== JSON.stringify(expected)) fail(`structured data is ${types}, expected ${expected}`);
+      if (!jsonLd.includes(`"url":"${site}${path === '/' ? '/' : path}"`)) fail('structured data does not name the page address');
+    } catch {
+      fail('structured data is not valid JSON');
+    }
+  }
   if (html.includes('onboarding-title')) fail('the first-visit dialog was written into the page');
 }
 
@@ -35,4 +49,4 @@ if (problems.length) {
   console.error(`SEO check failed for ${problems.length} problem(s):\n  ${problems.slice(0, 30).join('\n  ')}`);
   process.exit(1);
 }
-console.log(`SEO check: ${titles.size} pages, each with one h1 and its own title, description and canonical link`);
+console.log(`SEO check: ${titles.size} pages, each with one h1, its own title, description and canonical link, and structured data`);

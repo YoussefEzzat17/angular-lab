@@ -30,6 +30,25 @@ export class AppTitleStrategy extends TitleStrategy {
     this.meta.updateTag({ name: 'twitter:title', content: seo.title });
     this.meta.updateTag({ name: 'twitter:description', content: seo.description });
     this.setCanonical(seo.index ? address : null);
+    this.setJsonLd(seo.jsonLd);
+  }
+
+  /** One script holds the page's structured data. It is replaced on every navigation, and removed for pages with none. */
+  private setJsonLd(data: object[]): void {
+    const head = this.document.head;
+    let script = head.querySelector<HTMLScriptElement>('script[data-seo="json-ld"]');
+    if (data.length === 0) {
+      script?.remove();
+      return;
+    }
+    if (!script) {
+      script = this.document.createElement('script');
+      script.setAttribute('type', 'application/ld+json');
+      script.setAttribute('data-seo', 'json-ld');
+      head.appendChild(script);
+    }
+    // "<" is escaped so a title can never close the script element.
+    script.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
   }
 
   private setCanonical(href: string | null): void {
