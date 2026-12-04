@@ -511,9 +511,85 @@ class ApiIntegrationTests {
 
 		var stats = topicStats(adminBrowser(), topic);
 		assertEquals(2, ((Number) stats.get("started")).intValue());
-		assertEquals(1, ((Number) ((java.util.Map<String, Object>) stats.get("sections")).get("intro")).intValue());
+		var paths = (java.util.List<java.util.Map<String, Object>>) stats.get("paths");
+		assertEquals(1, paths.stream().filter(p -> p.get("sections").equals(java.util.List.of("intro"))).count());
 		assertEquals(1, ((Number) stats.get("quizFailed")).intValue());
 		assertEquals(0, ((Number) stats.get("quizPassed")).intValue());
+	}
+
+	private static String visit(String source, String device, String lang) {
+		return "{\"type\":\"visit\"" + (source == null ? "" : ",\"source\":\"" + source + "\"")
+				+ ",\"device\":\"" + device + "\",\"lang\":\"" + lang + "\"}";
+	}
+
+	@SuppressWarnings("unchecked")
+	private long bucket(Browser admin, String list, String name) throws Exception {
+		java.util.List<java.util.Map<String, Object>> found = admin.get("/api/admin/analytics?days=7")
+				.json("$." + list + "[?(@.name == '" + name + "')]");
+		return found.isEmpty() ? 0 : ((Number) found.get(0).get("visitors")).longValue();
+	}
+
+	@Test
+	void aVisitRecordsWhereFromWhichDeviceAndWhichLanguageButNoLesson() throws Exception {
+		String source = "src-" + UUID.randomUUID().toString().substring(0, 8) + ".test";
+		Browser admin = adminBrowser();
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(UUID.randomUUID().toString(),
+				visit(source, "mobile", "ar"))).status());
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(UUID.randomUUID().toString(),
+				visit(source, "desktop", "en"))).status());
+		assertEquals(2, bucket(admin, "sources", source));
+		assertEquals(0, (int) jdbc.sql("SELECT count(*) FROM analytics_events WHERE type = 'visit' AND source = :s AND topic_id IS NOT NULL")
+				.param("s", source).query(Integer.class).single());
+	}
+
+	@Test
+	void aVisitWithoutASourceCountsAsDirect() throws Exception {
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(UUID.randomUUID().toString(),
+				visit(null, "tablet", "en"))).status());
+		org.junit.jupiter.api.Assertions.assertTrue(bucket(adminBrowser(), "sources", "direct") >= 1);
+	}
+
+	@Test
+	void badVisitFieldsAndLessonEventsWithoutALessonAreRejected() throws Exception {
+		Browser browser = new Browser();
+		String visitor = UUID.randomUUID().toString();
+		assertEquals(400, browser.write("POST", "/api/events", batch(visitor, visit("a.test", "phone", "en"))).status());
+		assertEquals(400, browser.write("POST", "/api/events", batch(visitor, visit("https://a.test/x?y=1", "mobile", "en"))).status());
+		assertEquals(400, browser.write("POST", "/api/events", batch(visitor, "{\"type\":\"topic_started\"}")).status());
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void theFunnelCountsOnlyPeopleWhoOpenedTheLessonAndKeepsEachRoute() throws Exception {
+		String topic = "t-" + UUID.randomUUID().toString().substring(0, 8);
+		Browser browser = new Browser();
+		String steady = UUID.randomUUID().toString();
+		assertEquals(204, browser.write("POST", "/api/events", batch(steady, event("topic_started", topic, null),
+				event("section_completed", topic, "a"), event("section_completed", topic, "b"))).status());
+		String skipper = UUID.randomUUID().toString();
+		assertEquals(204, browser.write("POST", "/api/events", batch(skipper, event("topic_started", topic, null),
+				event("section_completed", topic, "b"), event("quiz_passed", topic, null))).status());
+		// Opened the lesson before the period: has no topic_started inside it, so is not in this lesson's funnel.
+		assertEquals(204, browser.write("POST", "/api/events", batch(UUID.randomUUID().toString(),
+				event("section_completed", topic, "a"))).status());
+
+		var stats = topicStats(adminBrowser(), topic);
+		assertEquals(2, ((Number) stats.get("started")).intValue());
+		assertEquals(1, ((Number) stats.get("quizPassed")).intValue());
+		var paths = (java.util.List<java.util.Map<String, Object>>) stats.get("paths");
+		assertEquals(2, paths.size());
+		assertEquals(1, paths.stream().filter(p -> p.get("sections").equals(java.util.List.of("a", "b")) && !(Boolean) p.get("passed")).count());
+		assertEquals(1, paths.stream().filter(p -> p.get("sections").equals(java.util.List.of("b")) && (Boolean) p.get("passed")).count());
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void oneAccountOnTwoBrowsersIsOnePerson() throws Exception {
+		String topic = "t-" + UUID.randomUUID().toString().substring(0, 8);
+		Browser account = registeredBrowser();
+		assertEquals(204, account.write("POST", "/api/events", batch(UUID.randomUUID().toString(), event("topic_started", topic, null))).status());
+		assertEquals(204, account.write("POST", "/api/events", batch(UUID.randomUUID().toString(), event("topic_started", topic, null))).status());
+		assertEquals(1, ((Number) topicStats(adminBrowser(), topic).get("started")).intValue());
 	}
 
 	@Test
@@ -526,6 +602,18 @@ class ApiIntegrationTests {
 		String stored = jdbc.sql("SELECT user_id::text FROM analytics_events WHERE topic_id = :t").param("t", topic)
 				.query(String.class).single();
 		assertEquals(userId, stored);
+	}
+
+	@Test
+	void eventsFromADeletedAccountsSessionAreKeptAsAGuest() throws Exception {
+		String topic = "t-" + UUID.randomUUID().toString().substring(0, 8);
+		Browser browser = registeredBrowser();
+		String userId = browser.get("/api/auth/me").json("$.id");
+		jdbc.sql("DELETE FROM users WHERE id = :id::uuid").param("id", userId).update();
+		assertEquals(204, browser.write("POST", "/api/events", batch(UUID.randomUUID().toString(),
+				event("topic_started", topic, null))).status());
+		assertEquals(0, (int) jdbc.sql("SELECT count(*) FROM analytics_events WHERE topic_id = :t AND user_id IS NOT NULL")
+				.param("t", topic).query(Integer.class).single());
 	}
 
 	@Test

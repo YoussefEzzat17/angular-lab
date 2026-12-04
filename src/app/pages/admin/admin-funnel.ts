@@ -1,18 +1,33 @@
 import type { Topic } from '../../core/data/topics';
 
-/** What GET /api/admin/analytics returns for one lesson. Every number counts distinct visitors. */
+/** One route through a lesson: the sections finished and whether the quiz was passed, and how many learners took it. */
+export interface LearnerPath {
+  sections: string[];
+  passed: boolean;
+  learners: number;
+}
+
+/**
+ * What GET /api/admin/analytics returns for one lesson. Everyone counted opened the lesson in the period, so no step
+ * can have more people than the one before it. `paths` is how the page works out who reached each step.
+ */
 export interface TopicStats {
   topicId: string;
   started: number;
-  sections: Record<string, number>;
   quizPassed: number;
   quizFailed: number;
   editorRuns: number;
   buildDone: number;
+  paths: LearnerPath[];
 }
 
 export interface DayStats {
   date: string;
+  visitors: number;
+}
+
+export interface Bucket {
+  name: string;
   visitors: number;
 }
 
@@ -22,9 +37,14 @@ export interface AnalyticsSummary {
   visitorsWeek: number;
   visitorsMonth: number;
   visitorsInRange: number;
+  /** People who did something besides open the site. */
+  learnersInRange: number;
   signedInInRange: number;
   daily: DayStats[];
   topics: TopicStats[];
+  sources: Bucket[];
+  devices: Bucket[];
+  languages: Bucket[];
 }
 
 /** One step of a lesson. `label` is the English name; the page shows its translation by `kind` and `id`. */
@@ -43,11 +63,20 @@ export interface TopicFunnel {
   biggestDrop: { index: number; step: string; lost: number; percent: number } | null;
 }
 
-/** The learner's path through a lesson, in order: opened it, finished each section, passed the quiz. */
+/**
+ * The learner's way through a lesson, in order: opened it, reached each section, passed the quiz. A section counts
+ * everyone who finished it or any later one (or passed the quiz), so a learner who skipped a section is not shown as
+ * having left before it.
+ */
 export function topicFunnel(topic: Topic, stats: TopicStats): TopicFunnel {
+  const order = new Map(topic.sections.map((s, i) => [s.id, i]));
+  const reached = (index: number) =>
+    stats.paths
+      .filter((p) => p.passed || p.sections.some((id) => (order.get(id) ?? -1) >= index))
+      .reduce((total, p) => total + p.learners, 0);
   const steps: FunnelStep[] = [
     { kind: 'opened', id: 'opened', label: 'Opened the lesson', count: stats.started },
-    ...topic.sections.map((s): FunnelStep => ({ kind: 'section', id: s.id, label: s.title, count: stats.sections[s.id] ?? 0 })),
+    ...topic.sections.map((s, i): FunnelStep => ({ kind: 'section', id: s.id, label: s.title, count: reached(i) })),
     { kind: 'quiz', id: 'quiz', label: 'Passed the quiz', count: stats.quizPassed },
   ];
   let biggestDrop: TopicFunnel['biggestDrop'] = null;

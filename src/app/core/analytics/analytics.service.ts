@@ -1,14 +1,21 @@
 import { DOCUMENT, DestroyRef, Injectable, inject } from '@angular/core';
 
+import { LANGUAGE_STORAGE_KEY } from '../i18n/language.service';
 import { ProgressMilestone, ProgressService } from '../services/progress.service';
 import { readStored, writeStored } from '../services/safe-storage';
+import { DeviceClass, campaignSource, deviceClass, referrerSite } from './visit-info';
 
-export type AnalyticsEventType = 'topic_started' | 'section_completed' | 'quiz_passed' | 'quiz_failed' | 'editor_run' | 'build_done';
+export type AnalyticsEventType = 'visit' | 'topic_started' | 'section_completed' | 'quiz_passed' | 'quiz_failed' | 'editor_run' | 'build_done';
 
 export interface AnalyticsEvent {
   type: AnalyticsEventType;
-  topicId: string;
+  /** Every type but 'visit', which belongs to no lesson. */
+  topicId?: string;
   sectionId?: string;
+  /** Only on a 'visit': the referring site's name, a device class and the language. */
+  source?: string;
+  device?: DeviceClass;
+  lang?: 'en' | 'ar';
 }
 
 const VISITOR_KEY = 'angular-lab:visitor-id';
@@ -21,7 +28,8 @@ const MAX_QUEUED = 100;
 
 /**
  * Sends what learners do to our own server (no third-party tracker), so the admin page can show where they stop. A
- * visitor is a random id kept in this browser; it carries no name or email. Sending never gets in the learner's way:
+ * visitor is a random id kept in this browser; it carries no name or email. Each page load also sends one 'visit', so
+ * the admin page can count people who came but never opened a lesson. Sending never gets in the learner's way:
  * a failure is dropped quietly, and nothing is sent during prerendering.
  */
 @Injectable({ providedIn: 'root' })
@@ -39,6 +47,7 @@ export class AnalyticsService {
   start(early: readonly ProgressMilestone[] = []): void {
     if (this.started || !this.win) return;
     this.started = true;
+    this.enqueue(this.visit(this.win));
     early.forEach((m) => this.track(m.type, m.topicId, m.sectionId));
     // build_done is sent by the task page, which knows when a task is finished for the first time.
     const subs = [this.progress.milestones.subscribe((m) => this.track(m.type, m.topicId, m.sectionId))];
@@ -54,9 +63,19 @@ export class AnalyticsService {
     });
   }
 
-  track(type: AnalyticsEventType, topicId: string, sectionId?: string): void {
+  track(type: Exclude<AnalyticsEventType, 'visit'>, topicId: string, sectionId?: string): void {
     if (!this.started) return;
-    this.queue = [...this.queue, sectionId ? { type, topicId, sectionId } : { type, topicId }].slice(-MAX_QUEUED);
+    this.enqueue(sectionId ? { type, topicId, sectionId } : { type, topicId });
+  }
+
+  private visit(win: Window): AnalyticsEvent {
+    const source = campaignSource(win.location.search) ?? referrerSite(this.doc.referrer, win.location.hostname);
+    const lang = readStored<unknown>(LANGUAGE_STORAGE_KEY, 'en') === 'ar' ? 'ar' : 'en';
+    return { type: 'visit', ...(source ? { source } : {}), device: deviceClass(win.innerWidth), lang };
+  }
+
+  private enqueue(event: AnalyticsEvent): void {
+    this.queue = [...this.queue, event].slice(-MAX_QUEUED);
     if (this.queue.length >= BATCH_SIZE) {
       void this.flush();
     } else if (!this.timer) {

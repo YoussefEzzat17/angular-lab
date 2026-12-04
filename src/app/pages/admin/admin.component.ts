@@ -49,6 +49,8 @@ const PLOT_H = 200;
     .chevron.open { transform: rotate(180deg); }
     .fade { transition: opacity 0.15s; }
     .bar { min-width: 0.25rem; }
+    .kpi-last { grid-column: span 2; }
+    @media (min-width: 1024px) { .kpi-last { grid-column: auto; } }
   `,
   template: `
     <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -84,9 +86,9 @@ const PLOT_H = 200;
             </header>
 
             <div class="fade" [class.opacity-60]="refreshing()" [attr.aria-busy]="refreshing()">
-              <dl class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="admin-kpis">
+              <dl class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5" data-testid="admin-kpis">
                 @for (kpi of kpis(); track kpi.label) {
-                  <div class="rounded-2xl border border-stone-800 bg-stone-900 p-5">
+                  <div class="rounded-2xl border border-stone-800 bg-stone-900 p-5" [class.kpi-last]="$last">
                     <dt class="text-sm text-stone-400">{{ kpi.label }}</dt>
                     <dd class="mt-2 text-3xl font-semibold text-stone-100">{{ kpi.value }}</dd>
                     @if (kpi.note) {
@@ -102,6 +104,32 @@ const PLOT_H = 200;
                   <p class="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-stone-400">{{ tr('empty.body') }}</p>
                 </div>
               } @else {
+                <div class="mt-6 grid gap-4 md:grid-cols-3" data-testid="admin-breakdowns">
+                  @for (b of breakdowns(); track b.id) {
+                    <article class="rounded-2xl border border-stone-800 bg-stone-900 p-5">
+                      <h2 class="text-base font-semibold text-stone-100">{{ b.title }}</h2>
+                      <p class="mt-1 text-xs leading-relaxed text-stone-500">{{ b.sub }}</p>
+                      @if (b.rows.length) {
+                        <ul class="mt-4 space-y-3">
+                          @for (r of b.rows; track r.label) {
+                            <li>
+                              <div class="flex items-baseline justify-between gap-3 text-sm">
+                                <bdi class="truncate text-stone-200">{{ r.label }}</bdi>
+                                <span class="shrink-0 text-stone-100"><span class="font-semibold tabular-nums">{{ r.visitors }}</span> <span class="text-xs text-stone-500">· {{ r.percent }}%</span></span>
+                              </div>
+                              <div class="mt-1.5 h-2 rounded-full bg-stone-800" aria-hidden="true">
+                                <div class="bar h-full rounded-full bg-gold-400" [style.width.%]="r.percent"></div>
+                              </div>
+                            </li>
+                          }
+                        </ul>
+                      } @else {
+                        <p class="mt-4 text-xs leading-relaxed text-stone-500">{{ tr('where.empty') }}</p>
+                      }
+                    </article>
+                  }
+                </div>
+
                 <div class="mt-6 grid gap-6 lg:grid-cols-5">
                   <!-- Visitors per day: one series, so no legend; the title names it. -->
                   <article class="rounded-2xl border border-stone-800 bg-stone-900 p-5 sm:p-6 lg:col-span-3" data-testid="admin-daily">
@@ -170,6 +198,9 @@ const PLOT_H = 200;
                   <article class="rounded-2xl border border-stone-800 bg-stone-900 p-5 sm:p-6 lg:col-span-2" data-testid="admin-popular">
                     <h2 class="text-lg font-semibold text-stone-100">{{ tr('popular.title') }}</h2>
                     <p class="mt-1 text-xs text-stone-500">{{ tr('popular.sub', { count: popular().length }) }}</p>
+                    @if (!popular().length) {
+                      <p class="mt-5 text-sm text-stone-500">{{ tr('popular.empty') }}</p>
+                    }
                     <ol class="mt-5 space-y-3">
                       @for (f of popular(); track f.topic.id) {
                         <li>
@@ -219,7 +250,7 @@ const PLOT_H = 200;
                             <td class="px-3 py-2 text-end tabular-nums">{{ f.stats.buildDone }}</td>
                             <td class="py-2 ps-3" data-testid="admin-drop">
                               @if (f.biggestDrop; as d) {
-                                <span class="font-semibold text-rose-300">{{ tr('funnel.lost', { lost: d.lost, percent: d.percent }) }}</span>
+                                <bdi dir="ltr" class="font-semibold text-rose-300">{{ tr('funnel.lost', { lost: d.lost, percent: d.percent }) }}</bdi>
                                 <span class="drop-step text-xs text-stone-500">{{ tr('funnel.before', { step: stepLabel(f, f.steps[d.index]) }) }}</span>
                               } @else {
                                 <span class="text-stone-500">{{ tr('funnel.none') }}</span>
@@ -294,7 +325,23 @@ export class AdminComponent {
       { label: this.tr('kpi.today'), value: s.visitorsToday, note: '' },
       { label: this.tr('kpi.week'), value: s.visitorsWeek, note: '' },
       { label: this.tr('kpi.month'), value: s.visitorsMonth, note: '' },
+      { label: this.tr('kpi.learners'), value: s.learnersInRange, note: this.tr('kpi.learnersShare', { percent: this.percentOf(s.learnersInRange, s.visitorsInRange), total: s.visitorsInRange }) },
       { label: this.tr('kpi.signedIn'), value: s.signedInInRange, note: this.tr('kpi.signedInShare', { percent: share, total: s.visitorsInRange }) },
+    ];
+  });
+
+  /** Sources, devices and languages as lists of a label, a count and a share of everyone who visited. */
+  protected readonly breakdowns = computed(() => {
+    const s = this.summary();
+    if (!s) return [];
+    const rows = (list: { name: string; visitors: number }[], label: (name: string) => string) =>
+      list.map((b) => ({ label: label(b.name), visitors: b.visitors, percent: this.percentOf(b.visitors, s.visitorsInRange) }));
+    const devices: Record<string, string> = { mobile: this.tr('device.mobile'), tablet: this.tr('device.tablet'), desktop: this.tr('device.desktop') };
+    const languages: Record<string, string> = { en: this.tr('language.en'), ar: this.tr('language.ar') };
+    return [
+      { id: 'sources', title: this.tr('where.title'), sub: this.tr('where.sub', { count: 8 }), rows: rows(s.sources, (n) => (n === 'direct' ? this.tr('where.direct') : n)) },
+      { id: 'devices', title: this.tr('device.title'), sub: this.tr('device.sub'), rows: rows(s.devices, (n) => devices[n] ?? n) },
+      { id: 'languages', title: this.tr('language.title'), sub: this.tr('language.sub'), rows: rows(s.languages, (n) => languages[n] ?? n) },
     ];
   });
 
@@ -392,7 +439,7 @@ export class AdminComponent {
   }
 
   protected percentOf(part: number, whole: number): number {
-    return Math.round((part / whole) * 100);
+    return whole ? Math.round((part / whole) * 100) : 0;
   }
 
   /** "3 Dec" or "3 ديسمبر", always with Western digits like the rest of the site. */

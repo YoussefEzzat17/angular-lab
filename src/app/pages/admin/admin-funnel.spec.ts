@@ -3,22 +3,44 @@ import { fillDays, niceScale, topicFunnel } from './admin-funnel';
 
 describe('topicFunnel', () => {
   const binding = TOPICS.find((t) => t.id === 'binding')!;
-  const [first, second] = binding.sections;
+  const [first, second, third] = binding.sections.map((s) => s.id);
+  const stats = (paths: { sections: string[]; passed?: boolean; learners: number }[], started = paths.reduce((n, p) => n + p.learners, 0)) => ({
+    topicId: 'binding', started, quizPassed: paths.filter((p) => p.passed).reduce((n, p) => n + p.learners, 0), quizFailed: 0, editorRuns: 0, buildDone: 0,
+    paths: paths.map((p) => ({ passed: false, ...p })),
+  });
 
-  it('lists the lesson, every section in order and the quiz, and finds the step that lost the most learners', () => {
-    const funnel = topicFunnel(binding, {
-      topicId: 'binding', started: 10, sections: { [first.id]: 9, [second.id]: 3 }, quizPassed: 2, quizFailed: 1, editorRuns: 0, buildDone: 0,
-    });
+  it('lists the lesson, every section in order and the quiz', () => {
+    const funnel = topicFunnel(binding, stats([{ sections: [first, second], learners: 6 }, { sections: [], learners: 4 }]));
     expect(funnel.steps.length).toBe(binding.sections.length + 2);
     expect(funnel.steps[0]).toEqual({ kind: 'opened', id: 'opened', label: 'Opened the lesson', count: 10 });
-    expect(funnel.steps[1]).toEqual({ kind: 'section', id: first.id, label: first.title, count: 9 });
-    expect(funnel.steps.at(-1)).toEqual({ kind: 'quiz', id: 'quiz', label: 'Passed the quiz', count: 2 });
-    expect(funnel.biggestDrop).toEqual({ index: 2, step: second.title, lost: 6, percent: 67 });
+    expect(funnel.steps[1]).toEqual({ kind: 'section', id: first, label: binding.sections[0].title, count: 6 });
+    expect(funnel.steps.at(-1)).toEqual({ kind: 'quiz', id: 'quiz', label: 'Passed the quiz', count: 0 });
+  });
+
+  it('counts someone who skipped a section as having reached it, so the drop is where learners really left', () => {
+    // 10 opened. 4 finished the three sections and passed. 3 skipped the first one. 3 left at once.
+    const short = { ...binding, sections: binding.sections.slice(0, 3) };
+    const funnel = topicFunnel(short, stats([
+      { sections: [first, second, third], passed: true, learners: 4 },
+      { sections: [second, third], learners: 3 },
+      { sections: [], learners: 3 },
+    ]));
+    expect(funnel.steps.map((s) => s.count)).toEqual([10, 7, 7, 7, 4]);
+    expect(funnel.biggestDrop).toEqual({ index: 1, step: short.sections[0].title, lost: 3, percent: 30 });
+  });
+
+  it('never has more people at a later step', () => {
+    const counts = topicFunnel(binding, stats([{ sections: [third], learners: 2 }, { sections: [first], learners: 5 }, { sections: [second], passed: true, learners: 1 }])).steps.map((s) => s.count);
+    for (let i = 1; i < counts.length; i++) expect(counts[i]).toBeLessThanOrEqual(counts[i - 1]);
+  });
+
+  it('counts a learner who passed the quiz as having reached every section', () => {
+    const funnel = topicFunnel(binding, stats([{ sections: [], passed: true, learners: 2 }]));
+    expect(funnel.steps.map((s) => s.count).every((c) => c === 2)).toBeTrue();
   });
 
   it('reports no drop when nobody started', () => {
-    const funnel = topicFunnel(binding, { topicId: 'binding', started: 0, sections: {}, quizPassed: 0, quizFailed: 0, editorRuns: 0, buildDone: 0 });
-    expect(funnel.biggestDrop).toBeNull();
+    expect(topicFunnel(binding, stats([], 0)).biggestDrop).toBeNull();
   });
 });
 
