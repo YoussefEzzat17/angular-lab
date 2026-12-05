@@ -19,11 +19,11 @@ export class RevealDirective implements OnInit {
   /** Milliseconds before this element's batch starts, so a title can lead its cards. */
   readonly revealDelay = input(0);
   /** Milliseconds between elements that come into view together. */
-  readonly revealStagger = input(60);
+  readonly revealStagger = input(80);
   readonly revealDirection = input<RevealDirection>(null);
   readonly revealSheen = input(false, { transform: booleanAttribute });
   /** Seconds the spring takes to settle. */
-  readonly revealDuration = input(0.5);
+  readonly revealDuration = input(0.65);
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly reveal = inject(RevealService);

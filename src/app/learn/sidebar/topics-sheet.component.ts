@@ -78,9 +78,9 @@ const CLOSE_MS = 320;
     @keyframes sheet-slide-in { from { transform: translateY(100%); } }
     @keyframes sheet-fade-in { from { opacity: 0; } }
     .sheet-panel { will-change: transform; }
-    .sheet-panel.sheet-in { animation: sheet-slide-in 360ms cubic-bezier(0.32, 0.72, 0, 1); }
+    .sheet-panel.sheet-in { animation: sheet-slide-in 360ms var(--ease-drawer); }
     .sheet-scrim.sheet-in { animation: sheet-fade-in 260ms ease-out; }
-    .sheet-panel.sheet-settle { transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+    .sheet-panel.sheet-settle { transition: transform 320ms var(--ease-drawer); }
     .sheet-scrim-fade { transition: opacity 320ms ease-out; }
     @media (prefers-reduced-motion: reduce) {
       .sheet-panel, .sheet-scrim { animation: none !important; transition: none !important; }

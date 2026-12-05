@@ -37,13 +37,13 @@ export interface MotionApi {
 }
 
 /** The stagger never adds more than this, so a long list does not keep the learner waiting. */
-const MAX_STAGGER_MS = 400;
+const MAX_STAGGER_MS = 480;
 /** If Motion has not loaded by then, everything waiting is shown without animation. */
 const FAIL_OPEN_MS = 1500;
 /** Coming back to a page: a short, plain rise with no stagger, tilt or sheen, so it feels alive without waiting. */
-const QUICK: Partial<RevealOptions> = { variant: 'rise', delay: 0, stagger: 0, sheen: false, duration: 0.2, quick: true };
+const QUICK: Partial<RevealOptions> = { variant: 'rise', delay: 0, stagger: 0, sheen: false, duration: 0.35, quick: true };
 /** The page came out of a navigation button: cards drop in after it, lightly, every time. */
-const FOLLOW: Partial<RevealOptions> = { variant: 'rise', delay: 180, stagger: 45, sheen: false, duration: 0.42, follow: true };
+const FOLLOW: Partial<RevealOptions> = { variant: 'rise', delay: 180, stagger: 80, sheen: false, duration: 0.6, follow: true };
 const SHEEN = 'linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%)';
 
 interface Waiting {
@@ -168,17 +168,17 @@ export class RevealService {
 
   private keyframes({ variant, direction, quick, follow }: RevealOptions): Record<string, string[]> {
     const opacity = ['0', '1'];
-    if (follow) return { opacity, transform: ['translateY(-14px)', 'translateY(0px)'] };
+    if (follow) return { opacity, transform: ['translateY(-24px)', 'translateY(0px)'] };
     if (variant === 'tilt') {
-      return { opacity, transform: ['perspective(800px) translateY(24px) rotateX(-14deg)', 'perspective(800px) translateY(0px) rotateX(0deg)'] };
+      return { opacity, transform: ['perspective(800px) translateY(36px) rotateX(-18deg)', 'perspective(800px) translateY(0px) rotateX(0deg)'] };
     }
     if (variant === 'line') return { opacity, transform: ['translateY(105%)', 'translateY(0%)'] };
     if (variant === 'slide' && direction) {
       const rtl = this.document.documentElement.dir === 'rtl';
-      const x = 24 * (direction === 'back' ? -1 : 1) * (rtl ? -1 : 1);
+      const x = 40 * (direction === 'back' ? -1 : 1) * (rtl ? -1 : 1);
       return { opacity, transform: [`translateX(${x}px)`, 'translateX(0px)'] };
     }
-    return { opacity, transform: [`translateY(${quick ? 8 : 16}px)`, 'translateY(0px)'] };
+    return { opacity, transform: [`translateY(${quick ? 12 : 28}px)`, 'translateY(0px)'] };
   }
 
   /** One light sweep across a card that has landed. The layer is removed when it is done. */
@@ -196,7 +196,7 @@ export class RevealService {
       element.style.overflow = overflow;
     };
     try {
-      motion.animate(layer, { transform: ['translateX(-120%)', 'translateX(120%)'] }, { duration: 0.9, ease: 'easeInOut' }).finished.then(done, done);
+      motion.animate(layer, { transform: ['translateX(-120%)', 'translateX(120%)'] }, { duration: 0.9, ease: [0.77, 0, 0.175, 1] }).finished.then(done, done);
     } catch {
       done();
     }

@@ -22,6 +22,12 @@ module.exports = {
         // gold-solid is for buttons with white text: dark enough for 4.5:1, and the hover goes darker, not lighter.
         gold: { ...themeVarScale('gold'), solid: themeVar('--gold-solid'), 'solid-hover': themeVar('--gold-solid-hover') },
       },
+      // Motion tokens (the curves live in src/styles.css :root). ease-out and ease-in-out replace Tailwind's weaker defaults.
+      transitionTimingFunction: {
+        out: 'var(--ease-out)',
+        'in-out': 'var(--ease-in-out)',
+        drawer: 'var(--ease-drawer)',
+      },
       // Elevation tokens ("Lifted cards" in DESIGN.md). Strength and color come from --shadow-* in src/styles.css,
       // so each theme tunes its own shadows.
       boxShadow: {

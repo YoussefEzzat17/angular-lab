@@ -62,8 +62,9 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
                 <span class="font-semibold text-gold-300"><bdi dir="ltr">{{ facade.completedCount() }}/{{ facade.totalCount }}</bdi></span>
               </div>
               <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-700">
-                <div class="h-full min-w-2 rounded-full bg-gold-500 transition-all duration-700"
-                     [style.width.%]="facade.percent()"></div>
+                <!-- scaleX, not width (no layout per frame), starting from 0 so it fills up instead of shrinking from full. At 0% a small stub still shows where the bar starts. -->
+                <div class="h-full w-full origin-left [transform:scaleX(0)] rounded-full bg-gold-500 transition-transform duration-500 ease-out rtl:origin-right"
+                     [style.transform]="'scaleX(' + (facade.percent() < 3 ? 3 : facade.percent()) / 100 + ')'"></div>
               </div>
               <p class="mt-1 text-xs text-stone-500">{{ tr('dash.percentComplete', { percent: facade.percent() }) }}</p>
             </div>

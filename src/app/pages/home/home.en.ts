@@ -25,6 +25,7 @@ export const homeEn = {
     heading: { other: '{{count}} topics, one learning path' },
     sub: 'From data binding to performance — each topic builds on the last.',
     completed: ', completed',
+    groupMeta: { one: '1 topic', other: '{{count}} topics' },
   },
   notFound: {
     title: 'This page drifted away.',

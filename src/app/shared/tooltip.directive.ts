@@ -1,6 +1,8 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Directive, ElementRef, EmbeddedViewRef, OnDestroy, PLATFORM_ID, TemplateRef, ViewContainerRef, inject, input } from '@angular/core';
 
+import { DURATION, EASE_OUT } from './motion';
+
 let nextId = 0;
 
 /** Space between the element and the tip, and between the tip and the edge of the screen. */
@@ -62,7 +64,7 @@ export class TooltipDirective implements OnDestroy {
             { opacity: 0, transform: `perspective(600px) rotateX(${panel.dataset['side'] === 'above' ? 16 : -16}deg) translateY(${panel.dataset['side'] === 'above' ? 6 : -6}px) scale(0.96)` },
             { opacity: 1, transform: 'none' },
           ],
-      { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      { duration: DURATION.tooltip, easing: EASE_OUT },
     );
     this.document.addEventListener('scroll', this.onScroll, { capture: true, passive: true });
   }
@@ -79,7 +81,7 @@ export class TooltipDirective implements OnDestroy {
       panel.remove();
       view?.destroy();
     };
-    const fade = panel.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out' });
+    const fade = panel.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: DURATION.tooltipOut, easing: EASE_OUT });
     if (fade) fade.finished.then(remove, remove);
     else remove();
   }
@@ -108,6 +110,9 @@ export class TooltipDirective implements OnDestroy {
     panel.dataset['side'] = above ? 'above' : 'below';
     panel.style.left = `${left}px`;
     panel.style.top = `${above ? box.top - GAP - height : box.bottom + GAP}px`;
-    arrow.style.left = `${Math.min(Math.max(centre - left, 16), width - 16)}px`;
+    const arrowX = Math.min(Math.max(centre - left, 16), width - 16);
+    arrow.style.left = `${arrowX}px`;
+    // It grows from its arrow, the point that touches the element, even when the screen edge pushed it sideways.
+    panel.style.transformOrigin = `${arrowX}px ${above ? '100%' : '0'}`;
   }
 }

@@ -63,7 +63,7 @@ export function scrollPageKey(url: string): string {
 
       <!-- Desktop sidebar -->
       <aside
-        class="hidden h-full lg:flex lg:flex-col lg:border-e lg:border-stone-800 lg:bg-stone-950 lg:transition-all lg:duration-300"
+        class="hidden h-full lg:flex lg:flex-col lg:border-e lg:border-stone-800 lg:bg-stone-950 lg:transition-[width] lg:duration-300 lg:ease-out"
         [style.width]="sidebarState.collapsed() ? '72px' : '280px'"
         [style.overflow]="sidebarState.collapsed() ? 'visible' : 'hidden'"
       >

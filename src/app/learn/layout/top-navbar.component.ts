@@ -85,7 +85,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
           {{ (facade.completedCount() === 0 ? 'nav.start' : 'nav.continue') | t }}
           <bdi dir="ltr" class="border-s border-gold-500/30 ps-2 tabular-nums">{{ facade.completedCount() }}/{{ facade.totalCount }}</bdi>
           <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-0.5 bg-gold-500/20">
-            <span class="block h-full bg-gold-400 transition-all duration-500" [style.width.%]="facade.percent()"></span>
+            <span class="block h-full w-full origin-left [transform:scaleX(0)] bg-gold-400 transition-transform duration-500 ease-out rtl:origin-right" [style.transform]="'scaleX(' + facade.percent() / 100 + ')'"></span>
           </span>
         </a>
 

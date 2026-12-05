@@ -43,8 +43,9 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
             </div>
             <!-- Progress bar -->
             <div class="mb-6 h-1.5 w-full overflow-hidden rounded-full bg-stone-800">
-              <div class="h-full rounded-full bg-gold-500 transition-all duration-300"
-                   [style.width.%]="((currentQuestionIndex() + 1) / drawnQuestions().length) * 100"></div>
+              <!-- scaleX, not width: the bar fills on the GPU without laying the page out again each frame. -->
+              <div class="h-full w-full origin-left [transform:scaleX(0)] rounded-full bg-gold-500 transition-transform ease-out rtl:origin-right duration-300"
+                   [style.transform]="'scaleX(' + (currentQuestionIndex() + 1) / drawnQuestions().length + ')'"></div>
             </div>
             <!-- Question body may stay English; chrome (select hint, nav) stays translated outside any lang pin. -->
             <!-- Keyed by question, so each new question is a new card and gets its own entrance. -->

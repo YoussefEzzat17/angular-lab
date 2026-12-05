@@ -38,10 +38,10 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
   styles: `
     .toast {
       --from: translate(1.5rem, 0);
-      animation: toast-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation: toast-in 240ms var(--ease-out) both;
     }
     .toast-leave {
-      animation: toast-out 180ms ease-in forwards;
+      animation: toast-out 180ms var(--ease-out) forwards;
     }
     .toast-bar {
       animation-name: toast-countdown;
@@ -97,7 +97,7 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
         animation: toast-fade 150ms ease-out both;
       }
       .toast-leave {
-        animation: toast-fade-out 150ms ease-in forwards;
+        animation: toast-fade-out 150ms var(--ease-out) forwards;
       }
     }
   `,
@@ -105,6 +105,7 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
     <div class="pointer-events-none fixed inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 flex flex-col gap-3 sm:inset-x-auto sm:bottom-auto sm:end-5 sm:top-24 sm:w-96">
       @for (t of toast.toasts(); track t.id) {
         <div
+          data-motion-safe
           class="toast pointer-events-auto overflow-hidden rounded-2xl border shadow-float"
           [class]="kinds[t.kind].card"
           [class.toast-leave]="t.leaving"
