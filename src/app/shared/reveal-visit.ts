@@ -9,6 +9,8 @@ import { pagePath } from '../core/services/page-seo';
  * which pages the learner has already seen. Small on purpose: it is created at start-up, while the reveal itself
  * (`RevealService` and Motion One) loads with the pages that use it.
  */
+export type RevealEntrance = 'full' | 'quick' | 'none';
+
 @Injectable({ providedIn: 'root' })
 export class RevealVisit {
   private readonly router = inject(Router);
@@ -31,10 +33,13 @@ export class RevealVisit {
     });
   }
 
-  /** False on the server, on the first page of a visit when it is already on screen, and on a page seen before. */
-  isNewPage(): boolean {
-    if (!this.browser) return false;
-    if (this.firstPagePrerendered && this.starts <= 1) return false;
-    return !this.seen.has(pagePath(this.router.url));
+  /**
+   * How the current page may enter: `full` the first time in a visit, `quick` when the learner comes back to it, and
+   * `none` on the server or on the first page of a visit when the build already put it on screen.
+   */
+  entrance(): RevealEntrance {
+    if (!this.browser) return 'none';
+    if (this.firstPagePrerendered && this.starts <= 1) return 'none';
+    return this.seen.has(pagePath(this.router.url)) ? 'quick' : 'full';
   }
 }

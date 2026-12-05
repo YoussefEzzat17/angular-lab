@@ -165,7 +165,7 @@ describe('RevealDirective', () => {
     expect(el('a').style.opacity).toBe('');
   });
 
-  it('does not animate a page again in the same visit', async () => {
+  it('enters a page seen before with a short plain rise: no stagger, tilt or sheen', async () => {
     const { fixture, el } = setup();
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/');
@@ -176,8 +176,12 @@ describe('RevealDirective', () => {
     fixture.detectChanges();
     fixture.componentInstance.shown.set(true);
     fixture.detectChanges();
+    FakeObserver.last.enter(el('a'), el('b'), el('c'));
+    await frame();
 
-    expect(el('a').style.opacity).toBe('');
+    expect(calls.map((c) => c.keyframes['transform'][0])).toEqual(['translateY(8px)', 'translateY(8px)', 'translateY(8px)']);
+    expect(calls.map((c) => c.options['delay'])).toEqual([0, 0, 0]);
+    expect(calls.every((c) => c.options['visualDuration'] === 0.2)).toBeTrue();
   });
 
   it('slides in from the end side going forward and from the start side going back, mirrored right to left', async () => {

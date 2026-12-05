@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 
-import { RevealVisit } from './reveal-visit';
+import { RevealEntrance, RevealVisit } from './reveal-visit';
 
 export type RevealVariant = 'rise' | 'tilt' | 'line' | 'slide';
 export type RevealDirection = 'forward' | 'back' | null;
@@ -18,6 +18,8 @@ export interface RevealOptions {
   sheen: boolean;
   /** Seconds the spring takes to settle. */
   duration: number;
+  /** A page seen before: a smaller rise. */
+  quick?: boolean;
 }
 
 interface Controls {
@@ -33,6 +35,8 @@ export interface MotionApi {
 const MAX_STAGGER_MS = 400;
 /** If Motion has not loaded by then, everything waiting is shown without animation. */
 const FAIL_OPEN_MS = 1500;
+/** Coming back to a page: a short, plain rise with no stagger, tilt or sheen, so it feels alive without waiting. */
+const QUICK: Partial<RevealOptions> = { variant: 'rise', delay: 0, stagger: 0, sheen: false, duration: 0.2, quick: true };
 const SHEEN = 'linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%)';
 
 interface Waiting {
@@ -41,8 +45,8 @@ interface Waiting {
 }
 
 /**
- * Decides whether a page may animate and runs the entrance reveal of `appReveal` elements. A page animates once per
- * visit, never on the server, never with reduced motion, and not when it is the first page of a visit that the build
+ * Decides how a page may animate and runs the entrance reveal of `appReveal` elements. A page enters in full the first
+ * time in a visit and with a short rise when the learner comes back, never on the server, never with reduced motion, and not when it is the first page of a visit that the build
  * wrote as HTML (it is already on screen). Motion One loads only when something is about to animate, and if it does
  * not arrive the content is simply shown.
  */
@@ -62,20 +66,22 @@ export class RevealService {
   /** Replaced in tests. */
   loadMotion: () => Promise<MotionApi> = () => import('motion/mini').then((m) => ({ animate: m.animate as unknown as MotionApi['animate'] }));
 
-  /** Whether elements created now may start hidden and animate in. */
-  canAnimate(): boolean {
-    if (this.failed || !this.visit.isNewPage()) return false;
+  /** How elements created now may enter: in full, quickly (a page seen before in this visit), or not at all. */
+  entrance(): RevealEntrance {
+    if (this.failed) return 'none';
     // A page opened in a background tab gets no frames and no observer callbacks, so it would stay hidden: show it.
-    if (this.document.visibilityState === 'hidden') return false;
-    return !this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (this.document.visibilityState === 'hidden') return 'none';
+    if (this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'none';
+    return this.visit.entrance();
   }
 
   /** Hides the element and reveals it when it comes into view. Returns a function that forgets it. */
   observe(element: HTMLElement, options: RevealOptions): () => void {
-    if (!this.canAnimate() || typeof IntersectionObserver === 'undefined') return () => undefined;
+    const entrance = this.entrance();
+    if (entrance === 'none' || typeof IntersectionObserver === 'undefined') return () => undefined;
     element.style.opacity = '0';
     this.startLoading();
-    this.waiting.set(element, { element, options });
+    this.waiting.set(element, { element, options: entrance === 'quick' ? { ...options, ...QUICK } : options });
     this.observer ??= new IntersectionObserver((entries) => this.onVisible(entries));
     this.observer.observe(element);
     return () => {
@@ -149,7 +155,7 @@ export class RevealService {
     );
   }
 
-  private keyframes({ variant, direction }: RevealOptions): Record<string, string[]> {
+  private keyframes({ variant, direction, quick }: RevealOptions): Record<string, string[]> {
     const opacity = ['0', '1'];
     if (variant === 'tilt') {
       return { opacity, transform: ['perspective(800px) translateY(24px) rotateX(-14deg)', 'perspective(800px) translateY(0px) rotateX(0deg)'] };
@@ -160,7 +166,7 @@ export class RevealService {
       const x = 24 * (direction === 'back' ? -1 : 1) * (rtl ? -1 : 1);
       return { opacity, transform: [`translateX(${x}px)`, 'translateX(0px)'] };
     }
-    return { opacity, transform: ['translateY(16px)', 'translateY(0px)'] };
+    return { opacity, transform: [`translateY(${quick ? 8 : 16}px)`, 'translateY(0px)'] };
   }
 
   /** One light sweep across a card that has landed. The layer is removed when it is done. */

@@ -3,8 +3,8 @@ import { DestroyRef, Directive, ElementRef, OnInit, booleanAttribute, inject, in
 import { RevealDirection, RevealService, RevealVariant } from './reveal.service';
 
 /**
- * The site's one entrance reveal. The element starts hidden and rises in when it comes into view, once per page per
- * visit. Elements that come into view together are staggered in document order.
+ * The site's one entrance reveal. The element starts hidden and rises in when it comes into view: in full the first
+ * time a page is opened in a visit, with a short rise when the learner comes back. Elements that come into view together are staggered in document order.
  *
  *   <div appReveal>…</div>                        rise
  *   <a appReveal="tilt" revealSheen>…</a>         a card that tilts up, then a light sweep
