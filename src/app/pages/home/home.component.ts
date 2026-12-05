@@ -11,13 +11,14 @@ import { ProgressService } from '../../core/services/progress.service';
 import { homeEn } from './home.en';
 import { SignalNetworkComponent } from './signal-network.component';
 import { IconComponent } from '../../shared/icon.component';
-import { GROUP_ICONS } from '../../shared/learning-icons';
+import { TOPIC_ILLUSTRATIONS } from '../../shared/learning-icons';
+import { TopicIllustrationComponent } from '../../shared/topic-illustration.component';
 import { RevealDirective } from '../../shared/reveal.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, SignalNetworkComponent, IconComponent, TranslatePipe, DataTextPipe, TopicTextPipe, RevealDirective],
+  imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe, RevealDirective],
   template: `
     <!-- ── Hero ───────────────────────────────────────────────────────── -->
     <section class="border-b border-stone-800 bg-stone-950">
@@ -69,67 +70,67 @@ import { RevealDirective } from '../../shared/reveal.directive';
 
     <!-- ── Why Angular Lab: one slim strip, so the curriculum comes into view sooner ──────────── -->
     <section class="border-b border-stone-800 bg-stone-950/50">
-      <ul class="mx-auto grid max-w-6xl gap-x-8 gap-y-4 px-4 py-6 sm:grid-cols-3 sm:px-6">
+      <ul class="mx-auto grid max-w-6xl gap-x-10 gap-y-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
         @for (item of why; track item.icon) {
           <li class="flex items-start gap-3">
-            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-500/10 text-gold-400" aria-hidden="true">
-              <app-icon [name]="item.icon" class="h-[18px] w-[18px]" />
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gold-500/10 text-gold-400" aria-hidden="true">
+              <app-icon [name]="item.icon" class="h-5 w-5" />
             </span>
             <span class="min-w-0">
-              <h2 class="text-sm font-bold text-stone-100">{{ tr(item.title) }}</h2>
-              <p class="mt-0.5 text-xs leading-relaxed text-stone-500">{{ tr(item.body) }}</p>
+              <h2 class="font-bold text-stone-100">{{ tr(item.title) }}</h2>
+              <p class="mt-1 text-sm leading-relaxed text-stone-400">{{ tr(item.body) }}</p>
             </span>
           </li>
         }
       </ul>
     </section>
 
-    <!-- ── Curriculum: one card per group, its topics as compact links (all 34 stay in the page for search engines) ── -->
+    <!-- ── Curriculum: one chapter per group. Its title stays in view on wide screens while its topics scroll past. ── -->
     <section class="bg-stone-950">
-      <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-widest text-gold-400">{{ tr('curriculum.eyebrow') }}</p>
-            <h2 class="mt-2 text-3xl font-bold text-stone-100">{{ tr('curriculum.heading', { count: topics.length }) }}</h2>
-            <p class="mt-2 text-stone-400">{{ tr('curriculum.sub') }}</p>
-          </div>
-          <!-- What the dots on each topic mean. -->
-          <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-500" [attr.aria-label]="tr('curriculum.levelsAria')">
-            @for (level of levels; track level) {
-              <li class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full" [class]="levelDot[level]" aria-hidden="true"></span>{{ levelLabel[level] | data: 'levels' : level }}</li>
-            }
-          </ul>
+      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div class="mb-6 max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-widest text-gold-400">{{ tr('curriculum.eyebrow') }}</p>
+          <h2 class="mt-2 text-3xl font-bold text-stone-100 sm:text-4xl">{{ tr('curriculum.heading', { count: topics.length }) }}</h2>
+          <p class="mt-3 text-stone-400">{{ tr('curriculum.sub') }}</p>
         </div>
 
-        <!-- Columns, not a grid: groups have 3 to 9 topics, and columns pack them without gaps. -->
-        <div class="gap-4 sm:columns-2 lg:columns-3">
+        <div class="divide-y divide-stone-800/80">
           @for (group of groups; track group.id; let n = $index) {
-            <article appReveal="tilt" class="card mb-4 break-inside-avoid p-0" [attr.aria-labelledby]="'group-' + group.id">
-              <header class="flex items-start gap-3 border-b border-stone-800 px-4 py-3.5">
-                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-500/10 text-gold-400" aria-hidden="true">
-                  <app-icon [name]="groupIcons[group.id]" class="h-[18px] w-[18px]" />
-                </span>
-                <span class="min-w-0 flex-1">
-                  <h3 [id]="'group-' + group.id" class="font-bold text-stone-100">
-                    <span class="me-1 text-xs font-semibold tabular-nums text-stone-500" aria-hidden="true"><bdi dir="ltr">{{ n + 1 }}.</bdi></span>{{ group.title | data: 'groups' : group.id }}
-                  </h3>
-                  <p class="mt-0.5 text-xs text-stone-500">{{ group.blurb | data: 'groupBlurbs' : group.id }}</p>
-                  <p class="mt-1 text-[11px] font-semibold text-stone-500">{{ tr('curriculum.groupMeta', { count: group.topics.length }) }} · {{ 'common.minutes' | t: { count: groupMinutes(group.topics) } }}</p>
-                </span>
+            <article class="grid gap-6 py-12 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12" [attr.aria-labelledby]="'group-' + group.id">
+              <header class="lg:sticky lg:top-24 lg:self-start">
+                <p class="text-sm font-bold tabular-nums text-gold-400" aria-hidden="true"><bdi dir="ltr">{{ n + 1 < 10 ? '0' + (n + 1) : n + 1 }}</bdi></p>
+                <h3 [id]="'group-' + group.id" class="mt-1 text-2xl font-bold text-stone-100">{{ group.title | data: 'groups' : group.id }}</h3>
+                <p class="mt-2 text-sm text-stone-400">{{ group.blurb | data: 'groupBlurbs' : group.id }}</p>
+                <p class="mt-3 text-xs font-semibold text-stone-500">{{ tr('curriculum.groupMeta', { count: group.topics.length }) }} · {{ 'common.minutes' | t: { count: groupMinutes(group.topics) } }}</p>
+                <!-- One illustration per chapter (its first topic's), instead of one per topic. -->
+                <div class="theme-dark-scope mt-5 hidden h-40 place-items-center overflow-hidden rounded-2xl border border-stone-800 bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 lg:grid" aria-hidden="true">
+                  @defer (on viewport) {
+                    <app-topic-illustration [name]="illustrations[group.topics[0].id]" class="block w-full max-w-[12rem] py-1" />
+                  } @placeholder {
+                    <span class="block h-full w-full"></span>
+                  }
+                </div>
               </header>
-              <ul class="p-1.5">
+
+              <ul class="grid content-start gap-3 sm:grid-cols-2">
                 @for (topic of group.topics; track topic.id) {
                   <li>
-                    <a [routerLink]="topic.path"
-                       class="group flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm text-stone-300 transition hover:bg-stone-800 hover:text-stone-100">
-                      <span class="h-2 w-2 shrink-0 rounded-full" [class]="levelDot[topic.level]" aria-hidden="true"></span>
-                      <span class="min-w-0 flex-1 truncate font-medium">{{ topic.title | topicText: topic.id }}</span>
-                      @if (progress.isCompleted(topic.path)) {
-                        <app-icon name="check" class="h-4 w-4 shrink-0 text-emerald-400" />
-                        <span class="sr-only">{{ tr('curriculum.completed') }}</span>
-                      }
-                      <span class="shrink-0 text-xs tabular-nums text-stone-500">
-                        <span class="sr-only">{{ levelLabel[topic.level] | data: 'levels' : topic.level }} · </span>{{ 'common.minutes' | t: { count: minutes(topic) } }}
+                    <a appReveal="tilt" [routerLink]="topic.path"
+                       class="group flex h-full flex-col rounded-xl border border-stone-800 bg-stone-900 p-4 shadow-card transition hover:border-gold-400/40 hover:bg-stone-800 hover:shadow-card-lift motion-safe:hover:-translate-y-0.5">
+                      <span class="flex items-start gap-2.5">
+                        <span class="text-xl leading-none" aria-hidden="true">{{ topic.icon }}</span>
+                        <span class="min-w-0 flex-1 font-semibold text-stone-100">{{ topic.title | topicText: topic.id }}</span>
+                        @if (progress.isCompleted(topic.path)) {
+                          <app-icon name="check" class="h-4 w-4 shrink-0 text-emerald-400" />
+                          <span class="sr-only">{{ tr('curriculum.completed') }}</span>
+                        } @else {
+                          <span class="inline-block text-gold-400 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" aria-hidden="true">→</span>
+                        }
+                      </span>
+                      <span class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-500">{{ topic.description | topicText: topic.id : 'description' }}</span>
+                      <span class="mt-auto flex items-center gap-1.5 pt-3 text-[11px] font-semibold text-stone-500">
+                        <span class="h-1.5 w-1.5 rounded-full" [class]="levelDot[topic.level]" aria-hidden="true"></span>
+                        {{ levelLabel[topic.level] | data: 'levels' : topic.level }} · {{ 'common.minutes' | t: { count: minutes(topic) } }}
                       </span>
                     </a>
                   </li>
@@ -151,9 +152,8 @@ export class HomeComponent {
   readonly groups = GROUPED_TOPICS;
   readonly levelLabel = LEVEL_LABEL;
   readonly minutes = topicMinutes;
-  protected readonly groupIcons = GROUP_ICONS;
-  protected readonly levels: TopicLevel[] = ['beginner', 'intermediate', 'advanced'];
-  /** The colour of a topic's level dot. The legend above the groups says what each colour means. */
+  readonly illustrations = TOPIC_ILLUSTRATIONS;
+  /** The colour of the dot beside a topic's level. */
   protected readonly levelDot: Record<TopicLevel, string> = { beginner: 'bg-emerald-400', intermediate: 'bg-gold-400', advanced: 'bg-rose-400' };
   protected readonly why = [
     { icon: 'play', title: 'why.tryTitle', body: 'why.tryBody' },

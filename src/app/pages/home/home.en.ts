@@ -26,7 +26,6 @@ export const homeEn = {
     sub: 'From data binding to performance — each topic builds on the last.',
     completed: ', completed',
     groupMeta: { one: '1 topic', other: '{{count}} topics' },
-    levelsAria: 'Topic levels',
   },
   notFound: {
     title: 'This page drifted away.',
