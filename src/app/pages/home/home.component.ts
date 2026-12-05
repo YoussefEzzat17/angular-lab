@@ -54,7 +54,7 @@ import { RevealDirective } from '../../shared/reveal.directive';
                   <span class="font-semibold text-gold-300">{{ tr('hero.progressCount', { done: progress.completedCount(), count: progress.totalCount }) }}</span>
                 </div>
                 <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-800">
-                  <div class="h-full rounded-full bg-gold-500 transition-all duration-500" [style.width.%]="progress.percent()"></div>
+                  <div class="h-full w-full origin-left [transform:scaleX(0)] rounded-full bg-gold-500 transition-transform ease-out rtl:origin-right duration-500" [style.transform]="'scaleX(' + progress.percent() / 100 + ')'"></div>
                 </div>
               </div>
             }

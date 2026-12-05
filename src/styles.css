@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 :root {
+  /* Motion: the site's easing curves, used by Tailwind (ease-out, ease-in-out, ease-drawer) and by src/app/shared/motion.ts. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: dark;
 
   /* stone — warm neutral scale. Dark values match the site's original look exactly. */
@@ -164,17 +168,16 @@
   .tip-panel {
     @apply fixed z-[70] w-72 max-w-[calc(100vw-16px)] rounded-2xl border border-gold-400/25 bg-stone-900 p-4 text-sm text-stone-300;
     box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 24px -6px rgb(0 0 0 / 0.45), 0 24px 48px -12px rgb(0 0 0 / 0.5);
-    transform-origin: top center;
   }
-  .tip-panel[data-side='above'] { transform-origin: bottom center; }
   .tip-arrow { @apply absolute h-3 w-3 -translate-x-1/2 rotate-45 border-gold-400/25 bg-stone-900; top: -6px; border-top-width: 1px; border-left-width: 1px; }
   .tip-panel[data-side='above'] .tip-arrow { top: auto; bottom: -6px; border-width: 0 1px 1px 0; }
   /* Buttons: 44px tall, 12px corners. One .btn-primary per view (The One Lamp Rule). */
-  .btn-base { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40; }
+  /* Pressing a button shrinks it a little (160ms): the press is felt, not just seen. */
+  .btn-base { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100; }
   .btn-primary { @apply btn-base bg-gold-solid text-white hover:bg-gold-solid-hover; }
   .btn-secondary { @apply btn-base border border-stone-700 text-stone-200 hover:bg-stone-800; }
   .btn-ghost { @apply btn-base text-stone-300 hover:bg-stone-800 hover:text-stone-100; }
-  .btn-icon { @apply inline-grid h-11 w-11 shrink-0 place-items-center rounded-xl text-stone-300 transition hover:bg-stone-800 hover:text-gold-300; }
+  .btn-icon { @apply inline-grid h-11 w-11 shrink-0 place-items-center rounded-xl text-stone-300 transition duration-150 ease-out hover:bg-stone-800 hover:text-gold-300 active:scale-[0.97]; }
 
   /* Cards: resting lift, and a further lift when the card itself responds (hover, or keyboard focus on it or
      inside it). The movement is motion-safe only; the shadow and brass edge carry the state on their own. */
@@ -285,12 +288,16 @@
   to { stroke-dashoffset: 0; }
 }
 
-/* Respect "reduce motion" everywhere, including animations that components do not guard themselves. */
+/* "Reduce motion" means no movement, not no feedback: transforms and keyframe animations stop, while fades and colour
+   changes stay, because they still say what changed. A component that already has its own gentle reduced-motion
+   version (a fade) marks itself with data-motion-safe and keeps it. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow !important;
+  }
+  :not([data-motion-safe]), :not([data-motion-safe])::before, :not([data-motion-safe])::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

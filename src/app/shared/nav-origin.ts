@@ -3,6 +3,7 @@ import { Directive, ElementRef, Injectable, Injector, PLATFORM_ID, afterNextRend
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 
 import { pagePath } from '../core/services/page-seo';
+import { DURATION, EASE_OUT } from './motion';
 
 interface Origin {
   path: string;
@@ -11,9 +12,6 @@ interface Origin {
   y: number;
 }
 
-/** How long the page takes to come out of the button. Short, because it plays on every click. */
-const EMERGE_MS = 520;
-const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 /**
  * Remembers which navigation button the learner pressed, so the page they open can come out of that button. It holds
@@ -87,8 +85,9 @@ export class RouteEmergeDirective {
     const box = this.element.getBoundingClientRect();
     this.element.style.transformOrigin = `${origin.x - box.left}px ${origin.y - box.top}px`;
     const animation = this.element.animate(
-      [{ opacity: 0, transform: 'scale(0.2)' }, { opacity: 1, transform: 'scale(1)' }],
-      { duration: EMERGE_MS, easing: EASE_OUT },
+      // It plays on every press of a button people use all day, so it is short and starts close to full size.
+      [{ opacity: 0, transform: 'scale(0.94)' }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: DURATION.emerge, easing: EASE_OUT },
     );
     const reset = () => this.element.style.removeProperty('transform-origin');
     animation.finished.then(reset, reset);

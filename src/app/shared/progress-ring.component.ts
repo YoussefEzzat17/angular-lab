@@ -31,7 +31,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         [attr.cy]="size() / 2"
         [attr.r]="radius()"
         fill="none"
-        class="stroke-gold-500 transition-all duration-500"
+        class="stroke-gold-500 transition-[stroke-dashoffset] duration-500 ease-out"
         [attr.stroke-width]="strokeWidth()"
         stroke-linecap="round"
         [attr.stroke-dasharray]="circumference()"

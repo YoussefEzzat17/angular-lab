@@ -76,7 +76,7 @@ describe('NavOrigin', () => {
 
     expect(animate).toHaveBeenCalledTimes(1);
     const [keyframes] = animate.calls.mostRecent().args as [Keyframe[]];
-    expect(keyframes).toEqual([{ opacity: 0, transform: 'scale(0.2)' }, { opacity: 1, transform: 'scale(1)' }]);
+    expect(keyframes).toEqual([{ opacity: 0, transform: 'scale(0.94)' }, { opacity: 1, transform: 'scale(1)' }]);
     expect(main.style.transformOrigin).toBe('140px -60px');
   });
 

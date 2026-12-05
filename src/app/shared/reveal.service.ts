@@ -37,13 +37,13 @@ export interface MotionApi {
 }
 
 /** The stagger never adds more than this, so a long list does not keep the learner waiting. */
-const MAX_STAGGER_MS = 400;
+const MAX_STAGGER_MS = 240;
 /** If Motion has not loaded by then, everything waiting is shown without animation. */
 const FAIL_OPEN_MS = 1500;
 /** Coming back to a page: a short, plain rise with no stagger, tilt or sheen, so it feels alive without waiting. */
 const QUICK: Partial<RevealOptions> = { variant: 'rise', delay: 0, stagger: 0, sheen: false, duration: 0.2, quick: true };
 /** The page came out of a navigation button: cards drop in after it, lightly, every time. */
-const FOLLOW: Partial<RevealOptions> = { variant: 'rise', delay: 180, stagger: 45, sheen: false, duration: 0.42, follow: true };
+const FOLLOW: Partial<RevealOptions> = { variant: 'rise', delay: 120, stagger: 40, sheen: false, duration: 0.35, follow: true };
 const SHEEN = 'linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%)';
 
 interface Waiting {
@@ -196,7 +196,7 @@ export class RevealService {
       element.style.overflow = overflow;
     };
     try {
-      motion.animate(layer, { transform: ['translateX(-120%)', 'translateX(120%)'] }, { duration: 0.9, ease: 'easeInOut' }).finished.then(done, done);
+      motion.animate(layer, { transform: ['translateX(-120%)', 'translateX(120%)'] }, { duration: 0.9, ease: [0.77, 0, 0.175, 1] }).finished.then(done, done);
     } catch {
       done();
     }

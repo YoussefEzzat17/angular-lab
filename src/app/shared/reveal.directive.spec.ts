@@ -102,7 +102,7 @@ describe('RevealDirective', () => {
     await frame();
 
     expect(Object.keys(calls[0].keyframes).sort()).toEqual(['opacity', 'transform']);
-    expect(calls[0].options).toEqual(jasmine.objectContaining({ type: 'spring', bounce: 0, visualDuration: 0.5 }));
+    expect(calls[0].options).toEqual(jasmine.objectContaining({ type: 'spring', bounce: 0, visualDuration: 0.35 }));
     expect(el('a').style.opacity).toBe('');
     expect(el('a').style.transform).toBe('');
   });
@@ -114,10 +114,10 @@ describe('RevealDirective', () => {
     await frame();
 
     expect(calls.map((c) => (c.el as HTMLElement).id)).toEqual(['a', 'b', 'c']);
-    expect(calls.map((c) => c.options['delay'])).toEqual([0, 0.16, 0.12]);
+    expect(calls.map((c) => c.options['delay'])).toEqual([0, 0.14, 0.08]);
   });
 
-  it('caps the stagger at 400 ms however long the batch is', async () => {
+  it('caps the stagger at 240 ms however long the batch is', async () => {
     const { el, service } = setup();
     const extra = Array.from({ length: 12 }, () => {
       const div = document.createElement('div');
@@ -129,7 +129,7 @@ describe('RevealDirective', () => {
     FakeObserver.last.enter(el('a'), el('b'), el('c'), ...extra);
     await frame();
 
-    expect(Math.max(...calls.map((c) => c.options['delay'] as number))).toBe(0.4);
+    expect(Math.max(...calls.map((c) => c.options['delay'] as number))).toBe(0.24);
   });
 
   it('starts a later batch at its own delay, not after the earlier one', async () => {
@@ -203,7 +203,7 @@ describe('RevealDirective', () => {
     await frame();
 
     expect(calls.map((c) => c.keyframes['transform'][0])).toEqual(['translateY(-14px)', 'translateY(-14px)', 'translateY(-14px)']);
-    expect(calls.map((c) => c.options['delay'])).toEqual([0.18, 0.225, 0.27]);
+    expect(calls.map((c) => c.options['delay'])).toEqual([0.12, 0.16, 0.2]);
   });
 
   it('slides in from the end side going forward and from the start side going back, mirrored right to left', async () => {
