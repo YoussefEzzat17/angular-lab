@@ -1,0 +1,192 @@
+import { Component, PLATFORM_ID, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+
+import { RevealDirective } from './reveal.directive';
+import { MotionApi, RevealService } from './reveal.service';
+
+@Component({
+  standalone: true,
+  imports: [RevealDirective],
+  template: `
+    @if (shown()) {
+      <div id="a" appReveal></div>
+      <div id="b" appReveal="tilt" [revealDelay]="100"></div>
+      <div id="c" appReveal="slide" [revealDirection]="direction()"></div>
+    }
+  `,
+})
+class HostComponent {
+  readonly shown = signal(true);
+  readonly direction = signal<'forward' | 'back' | null>('forward');
+}
+
+@Component({ standalone: true, template: '' })
+class BlankComponent {}
+
+/** Stands in for IntersectionObserver: the test says when elements come into view. */
+class FakeObserver {
+  static last: FakeObserver;
+  readonly observed = new Set<Element>();
+  constructor(readonly callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+    FakeObserver.last = this;
+  }
+  observe(el: Element) { this.observed.add(el); }
+  unobserve(el: Element) { this.observed.delete(el); }
+  disconnect() { this.observed.clear(); }
+  enter(...els: Element[]) { this.callback(els.map((target) => ({ target, isIntersecting: true }))); }
+}
+
+const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+
+describe('RevealDirective', () => {
+  let calls: { el: Element; keyframes: Record<string, string[]>; options: Record<string, unknown> }[];
+  let realObserver: typeof IntersectionObserver;
+  let reduced: boolean;
+
+  beforeEach(() => {
+    calls = [];
+    reduced = false;
+    realObserver = window.IntersectionObserver;
+    (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = FakeObserver;
+    spyOn(window, 'matchMedia').and.callFake((q: string) => ({ matches: q.includes('reduce') && reduced }) as MediaQueryList);
+  });
+
+  afterEach(() => {
+    window.IntersectionObserver = realObserver;
+    document.documentElement.dir = 'ltr';
+  });
+
+  function setup(motion: () => Promise<MotionApi> = () => Promise.resolve(fakeMotion()), platform = 'browser') {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: '', component: BlankComponent }, { path: 'other', component: BlankComponent }]), { provide: PLATFORM_ID, useValue: platform }],
+    });
+    const service = TestBed.inject(RevealService);
+    service.loadMotion = motion;
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const el = (id: string) => fixture.nativeElement.querySelector('#' + id) as HTMLElement;
+    return { fixture, service, el };
+  }
+
+  function fakeMotion(): MotionApi {
+    return {
+      animate: (el, keyframes, options) => {
+        calls.push({ el, keyframes, options });
+        return { finished: Promise.resolve() };
+      },
+    };
+  }
+
+  it('does nothing on the server', () => {
+    const { el } = setup(undefined, 'server');
+    expect(el('a').style.opacity).toBe('');
+  });
+
+  it('does nothing when reduced motion is preferred, and never loads Motion', () => {
+    reduced = true;
+    const load = jasmine.createSpy('load');
+    const { el } = setup(load);
+    expect(el('a').style.opacity).toBe('');
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it('hides, then animates only transform and opacity with a spring, then gives the element back to its stylesheet', async () => {
+    const { el } = setup();
+    expect(el('a').style.opacity).toBe('0');
+
+    FakeObserver.last.enter(el('a'));
+    await frame();
+
+    expect(Object.keys(calls[0].keyframes).sort()).toEqual(['opacity', 'transform']);
+    expect(calls[0].options).toEqual(jasmine.objectContaining({ type: 'spring', bounce: 0, visualDuration: 0.5 }));
+    expect(el('a').style.opacity).toBe('');
+    expect(el('a').style.transform).toBe('');
+  });
+
+  it('staggers elements that come into view together, in document order, after each one\'s own delay', async () => {
+    const { el } = setup();
+
+    FakeObserver.last.enter(el('c'), el('a'), el('b'));
+    await frame();
+
+    expect(calls.map((c) => (c.el as HTMLElement).id)).toEqual(['a', 'b', 'c']);
+    expect(calls.map((c) => c.options['delay'])).toEqual([0, 0.16, 0.12]);
+  });
+
+  it('caps the stagger at 400 ms however long the batch is', async () => {
+    const { el, service } = setup();
+    const extra = Array.from({ length: 12 }, () => {
+      const div = document.createElement('div');
+      el('c').after(div);
+      service.observe(div, { variant: 'rise', delay: 0, stagger: 60, direction: null, sheen: false, duration: 0.5 });
+      return div;
+    });
+
+    FakeObserver.last.enter(el('a'), el('b'), el('c'), ...extra);
+    await frame();
+
+    expect(Math.max(...calls.map((c) => c.options['delay'] as number))).toBe(0.4);
+  });
+
+  it('starts a later batch at its own delay, not after the earlier one', async () => {
+    const { el } = setup();
+    FakeObserver.last.enter(el('a'));
+    await frame();
+
+    FakeObserver.last.enter(el('c'));
+    await frame();
+
+    expect(calls[1].options['delay']).toBe(0);
+  });
+
+  it('shows the element when Motion fails to load', async () => {
+    const { el } = setup(() => Promise.reject(new Error('blocked')));
+    await frame();
+    expect(el('a').style.opacity).toBe('');
+  });
+
+  it('shows the element when Motion takes longer than 1.5 s', async () => {
+    jasmine.clock().install();
+    try {
+      const { el } = setup(() => new Promise(() => undefined));
+      jasmine.clock().tick(1501);
+      expect(el('a').style.opacity).toBe('');
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('does not animate a page again in the same visit', async () => {
+    const { fixture, el } = setup();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    await router.navigateByUrl('/other');
+    await router.navigateByUrl('/');
+
+    fixture.componentInstance.shown.set(false);
+    fixture.detectChanges();
+    fixture.componentInstance.shown.set(true);
+    fixture.detectChanges();
+
+    expect(el('a').style.opacity).toBe('');
+  });
+
+  it('slides in from the end side going forward and from the start side going back, mirrored right to left', async () => {
+    const { el, fixture } = setup();
+    FakeObserver.last.enter(el('c'));
+    await frame();
+    expect(calls[0].keyframes['transform'][0]).toBe('translateX(24px)');
+
+    document.documentElement.dir = 'rtl';
+    fixture.componentInstance.direction.set('back');
+    fixture.componentInstance.shown.set(false);
+    fixture.detectChanges();
+    fixture.componentInstance.shown.set(true);
+    fixture.detectChanges();
+    FakeObserver.last.enter(el('c'));
+    await frame();
+
+    expect(calls[1].keyframes['transform'][0]).toBe('translateX(24px)');
+  });
+});
