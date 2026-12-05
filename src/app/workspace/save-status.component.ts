@@ -10,13 +10,27 @@ import { workspaceEn } from './workspace.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-save-status',
-  template: `<span class="text-xs text-stone-400" aria-live="polite" data-testid="save-state">{{ text() }}</span>`,
+  template: `
+    <span class="flex min-w-0 items-center gap-1.5 text-xs text-stone-400" aria-live="polite" data-testid="save-state">
+      <!-- A small light, so the line reads as a state, not a link: green when safe, gold while saving or retrying. -->
+      <span class="h-1.5 w-1.5 shrink-0 rounded-full" [class]="settled() ? 'bg-emerald-400' : 'bg-gold-400'" aria-hidden="true"></span>
+      <!-- One line: on a phone it shortens with an ellipsis rather than pushing the header taller. -->
+      <span class="truncate">{{ text() }}</span>
+    </span>
+  `,
 })
 export class SaveStatusComponent {
   private readonly workspace = inject(WorkspaceService);
   private readonly account = inject(AccountService);
   private readonly sync = inject(WorkspaceSyncService);
   private readonly tr = translator('workspace', workspaceEn);
+
+  /** Saved for good: in this browser for a guest, in the account once synced. */
+  protected readonly settled = computed(() => {
+    if (this.workspace.saveState() === 'saving') return false;
+    if (!this.account.signedIn()) return true;
+    return this.sync.status() !== 'error' && this.sync.status() !== 'syncing' && !this.sync.dirty();
+  });
 
   protected readonly text = computed(() => {
     if (this.workspace.saveState() === 'saving') return this.tr('saving');

@@ -6,6 +6,7 @@ export const workspaceEn = {
   previewStale: 'The preview is out of date. Press Run',
   downloadZip: 'Download .zip',
   resetFile: 'Reset file',
+  moreActions: 'More actions',
   resetProject: 'Reset project',
   run: 'Run',
   runTests: 'Run tests',
