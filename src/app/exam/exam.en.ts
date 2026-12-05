@@ -151,4 +151,35 @@ export const examEn = {
     back: 'Back to the exam page',
     signIn: 'Sign in',
   },
+  /** The result page, after the server has graded. It says how the learner did, never which question was wrong. */
+  result: {
+    title: 'Your result',
+    loading: 'Loading your result…',
+    score: 'Score',
+    outOf: '{{correct}} of {{total}} questions correct',
+    passed: 'You passed',
+    failed: 'Not passed this time',
+    distinction: 'With distinction',
+    certificate: 'View certificate',
+    back: 'Back to the exam page',
+    groups: {
+      title: 'How you did in each part of the course',
+      score: '{{correct}} of {{total}}',
+    },
+    study: {
+      title: 'Topics to study',
+      body: 'Read these sections again. They cover the questions you missed.',
+      missed: {
+        one: 'One question missed',
+        other: '{{count}} questions missed',
+      },
+    },
+    again: {
+      ready: 'You can take the exam again now.',
+      button: 'Take the exam again',
+    },
+    inProgress: 'This exam is still in progress, so there is no result yet.',
+    resume: 'Go back to the exam',
+    notFound: 'We could not find this result. It may belong to another account.',
+  },
 };

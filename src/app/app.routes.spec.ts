@@ -26,4 +26,11 @@ describe('app routes', () => {
     expect(attempt?.loadComponent).toBeDefined();
     expect(attempt?.component).toBeUndefined();
   });
+
+  it('opens the exam result inside the learn layout, with the attempt id in the path', () => {
+    const learn = routes.find((r) => r.children?.some((c) => c.path === 'dashboard'));
+    const result = learn?.children?.find((c) => c.path === 'exam/result/:id');
+    expect(result?.title).toBe('Exam result');
+    expect(result?.loadComponent).toBeDefined();
+  });
 });
