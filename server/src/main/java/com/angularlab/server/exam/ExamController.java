@@ -4,6 +4,7 @@ import com.angularlab.server.auth.AppUserPrincipal;
 import com.angularlab.server.exam.ExamDtos.AttemptView;
 import com.angularlab.server.exam.ExamDtos.ResultView;
 import com.angularlab.server.exam.ExamDtos.SaveAnswerRequest;
+import com.angularlab.server.exam.ExamDtos.StatusView;
 import com.angularlab.server.exam.ExamDtos.StartRequest;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -27,6 +28,11 @@ public class ExamController {
 
     public ExamController(ExamService exam) {
         this.exam = exam;
+    }
+
+    @GetMapping("/status")
+    public StatusView status(@AuthenticationPrincipal AppUserPrincipal user) {
+        return exam.status(user.id());
     }
 
     @PostMapping("/attempts")

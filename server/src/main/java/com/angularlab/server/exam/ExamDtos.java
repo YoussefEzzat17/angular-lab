@@ -64,4 +64,27 @@ public final class ExamDtos {
                              boolean distinction, Breakdown breakdown, Instant submittedAt, Instant nextAttemptAt,
                              String certificateId) {
     }
+
+    /** The attempt the learner can pick up again. */
+    public record OpenAttempt(UUID id, Instant deadline) {
+    }
+
+    /** The newest graded attempt, for the "your last result" line on the exam page. */
+    public record LastResult(UUID attemptId, int percent, boolean passed, Instant submittedAt) {
+    }
+
+    public record CertificateSummary(String id, int percent, boolean distinction, Instant issuedAt) {
+    }
+
+    /** The rules the exam page states, so the numbers live on the server only. */
+    public record Rules(int questions, int minutes, int passPercent, int distinctionPercent) {
+    }
+
+    /**
+     * What the exam page needs in one call. `available` is false while the bank is too small ("coming soon");
+     * `cooldownUntil` is set only while a retake wait is running; `openAttempt` and `lastResult` are null when there is none.
+     */
+    public record StatusView(boolean available, boolean canStart, Instant cooldownUntil, OpenAttempt openAttempt,
+                             LastResult lastResult, List<CertificateSummary> certificates, Instant serverNow, Rules rules) {
+    }
 }

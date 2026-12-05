@@ -3,6 +3,7 @@ package com.angularlab.server.exam;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.angularlab.server.TestBrowser;
@@ -507,12 +508,204 @@ class ExamApiTests extends ExamIntegrationTest {
 		TestBrowser browser = signedIn();
 		String old = start(browser).json("$.id");
 		jdbc.sql("UPDATE exam_attempts SET deadline = now() - interval '1 minute' WHERE id = CAST(:a AS uuid)").param("a", old).update();
-		start(browser);
+		Reply again = start(browser);
 		assertEquals("graded", status(old));
+		// Nothing was answered, so the old attempt failed and the retake wait applies to the new one.
+		assertEquals(409, again.status());
+		assertEquals("cooldown", again.json("$.message"));
 	}
 
 	private String status(String attemptId) {
 		return jdbc.sql("SELECT status FROM exam_attempts WHERE id = CAST(:a AS uuid)").param("a", attemptId)
 				.query(String.class).single();
+	}
+
+	// ---- Task 11: retake waits and status ----
+
+	private String userId(TestBrowser browser) throws Exception {
+		return browser.get("/api/auth/me").json("$.id");
+	}
+
+	/** A finished attempt for the user, `ago` before now. */
+	private UUID gradedAttempt(String userId, boolean passed, Duration ago, boolean distinction) {
+		return jdbc.sql("""
+				INSERT INTO exam_attempts (user_id, holder_name, started_at, deadline, submitted_at, status, correct_count,
+				                           total, percent, passed, distinction)
+				VALUES (CAST(:u AS uuid), 'Test Holder', now() - CAST(:ago AS interval) - interval '10 minutes',
+				        now() - CAST(:ago AS interval) + interval '65 minutes', now() - CAST(:ago AS interval), 'graded',
+				        :correct, 50, :percent, :passed, :distinction)
+				RETURNING id""")
+				.param("u", userId).param("ago", ago.toSeconds() + " seconds").param("correct", passed ? 40 : 10)
+				.param("percent", passed ? (distinction ? 95 : 80) : 20).param("passed", passed).param("distinction", distinction)
+				.query(UUID.class).single();
+	}
+
+	private void certificate(String userId, UUID attemptId, boolean distinction) {
+		jdbc.sql("""
+				INSERT INTO certificates (id, user_id, attempt_id, holder_name, percent, distinction)
+				VALUES (:id, CAST(:u AS uuid), :a, 'Test Holder', :percent, :distinction)""")
+				.param("id", "AL-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase() + "-"
+						+ UUID.randomUUID().toString().substring(0, 4).toUpperCase())
+				.param("u", userId).param("a", attemptId).param("percent", distinction ? 95 : 80).param("distinction", distinction)
+				.update();
+	}
+
+	@Test
+	void status_needs_a_signed_in_user() throws Exception {
+		assertEquals(401, browser().get("/api/exam/status").status());
+	}
+
+	@Test
+	void status_for_a_new_user() throws Exception {
+		Reply status = signedIn().get("/api/exam/status");
+		assertEquals(200, status.status());
+		assertEquals(true, status.json("$.available"));
+		assertEquals(true, status.json("$.canStart"));
+		assertNull(status.<Object>json("$.cooldownUntil"));
+		assertNull(status.<Object>json("$.openAttempt"));
+		assertNull(status.<Object>json("$.lastResult"));
+		assertEquals(0, ((List<?>) status.json("$.certificates")).size());
+		assertEquals(50, (int) status.json("$.rules.questions"));
+		assertEquals(75, (int) status.json("$.rules.minutes"));
+		assertEquals(70, (int) status.json("$.rules.passPercent"));
+		assertEquals(90, (int) status.json("$.rules.distinctionPercent"));
+		assertNotNull(status.<String>json("$.serverNow"));
+	}
+
+	@Test
+	void status_says_coming_soon_when_the_bank_is_not_ready() throws Exception {
+		ExamFixtures.reset(jdbc);
+		Reply status = signedIn().get("/api/exam/status");
+		assertEquals(false, status.json("$.available"));
+		assertEquals(false, status.json("$.canStart"));
+	}
+
+	@Test
+	void status_shows_the_open_attempt() throws Exception {
+		TestBrowser browser = signedIn();
+		Reply started = start(browser);
+		Reply status = browser.get("/api/exam/status");
+		assertEquals(started.<String>json("$.id"), status.<String>json("$.openAttempt.id"));
+		assertEquals(started.<String>json("$.deadline"), status.<String>json("$.openAttempt.deadline"));
+		assertEquals(false, status.json("$.canStart"));
+	}
+
+	@Test
+	void start_during_cooldown_is_409() throws Exception {
+		TestBrowser browser = signedIn();
+		String id = start(browser).json("$.id");
+		Instant before = Instant.now();
+		Reply result = submit(browser, id);
+		assertEquals(false, result.json("$.passed"));
+
+		Instant until = Instant.parse(result.json("$.nextAttemptAt"));
+		assertTrue(Duration.between(before.plus(Duration.ofDays(1)), until).abs().toSeconds() < 30, "one day after the fail: " + until);
+
+		Reply again = start(browser);
+		assertEquals(409, again.status());
+		assertEquals("cooldown", again.json("$.message"));
+		assertEquals(until, Instant.parse(again.json("$.fields.cooldownUntil")));
+
+		Reply status = browser.get("/api/exam/status");
+		assertEquals(false, status.json("$.canStart"));
+		assertEquals(until, Instant.parse(status.json("$.cooldownUntil")));
+		assertEquals(id, status.<String>json("$.lastResult.attemptId"));
+		assertEquals(false, status.json("$.lastResult.passed"));
+		assertEquals(0, (int) status.json("$.lastResult.percent"));
+	}
+
+	@Test
+	void the_wait_ends() throws Exception {
+		TestBrowser browser = signedIn();
+		String id = start(browser).json("$.id");
+		submit(browser, id);
+		jdbc.sql("UPDATE exam_attempts SET submitted_at = now() - interval '25 hours' WHERE id = CAST(:a AS uuid)").param("a", id).update();
+		assertEquals(true, browser.get("/api/exam/status").json("$.canStart"));
+		assertNull(browser.get("/api/exam/status").<Object>json("$.cooldownUntil"));
+		assertEquals(201, start(browser).status());
+	}
+
+	@Test
+	void five_fails_in_a_row_wait_three_days() throws Exception {
+		TestBrowser browser = signedIn();
+		String user = userId(browser);
+		for (int i = 4; i >= 1; i--) {
+			gradedAttempt(user, false, Duration.ofDays(5).plusHours(i), false);
+		}
+		gradedAttempt(user, false, Duration.ofHours(1), false);
+		Reply again = start(browser);
+		assertEquals(409, again.status());
+		Instant until = Instant.parse(again.json("$.fields.cooldownUntil"));
+		long hoursFromNow = Duration.between(Instant.now(), until).toHours();
+		assertEquals(3 * 24 - 2, hoursFromNow, "five fails: three days after the last, which was an hour ago, is just under 71 hours away");
+	}
+
+	@Test
+	void six_fails_wait_seven_days() throws Exception {
+		TestBrowser browser = signedIn();
+		String user = userId(browser);
+		for (int i = 6; i >= 1; i--) {
+			gradedAttempt(user, false, Duration.ofHours(i * 30L), false);
+		}
+		long days = Duration.between(Instant.now(), Instant.parse(start(browser).json("$.fields.cooldownUntil"))).toDays();
+		assertEquals(5, days, "seven days after a fail 30 hours ago leaves 5 full days");
+	}
+
+	@Test
+	void a_pass_clears_the_wait_and_the_count() throws Exception {
+		TestBrowser browser = signedIn();
+		String user = userId(browser);
+		for (int i = 6; i >= 1; i--) {
+			gradedAttempt(user, false, Duration.ofDays(10).plusHours(i), false);
+		}
+		gradedAttempt(user, true, Duration.ofHours(2), false);
+		assertEquals(201, start(browser).status(), "after a pass the learner may try again for a distinction");
+	}
+
+	@Test
+	void distinction_holder_cannot_start() throws Exception {
+		TestBrowser browser = signedIn();
+		String user = userId(browser);
+		UUID attempt = gradedAttempt(user, true, Duration.ofDays(3), true);
+		certificate(user, attempt, true);
+		Reply reply = start(browser);
+		assertEquals(409, reply.status());
+		assertEquals("has_distinction", reply.json("$.message"));
+		Reply status = browser.get("/api/exam/status");
+		assertEquals(false, status.json("$.canStart"));
+		assertEquals(1, ((List<?>) status.json("$.certificates")).size());
+		assertEquals(true, status.json("$.certificates[0].distinction"));
+		assertEquals(95, (int) status.json("$.certificates[0].percent"));
+	}
+
+	@Test
+	void a_plain_certificate_does_not_block_a_retry() throws Exception {
+		TestBrowser browser = signedIn();
+		String user = userId(browser);
+		UUID attempt = gradedAttempt(user, true, Duration.ofDays(3), false);
+		certificate(user, attempt, false);
+		assertEquals(201, start(browser).status());
+	}
+
+	@Test
+	void status_grades_an_attempt_that_ran_out_of_time() throws Exception {
+		TestBrowser browser = signedIn();
+		String id = start(browser).json("$.id");
+		jdbc.sql("UPDATE exam_attempts SET deadline = now() - interval '1 minute' WHERE id = CAST(:a AS uuid)").param("a", id).update();
+		Reply status = browser.get("/api/exam/status");
+		assertNull(status.<Object>json("$.openAttempt"));
+		assertEquals(false, status.json("$.lastResult.passed"));
+		assertNotNull(status.<String>json("$.cooldownUntil"));
+		assertEquals("graded", status(id));
+	}
+
+	@Test
+	void result_shows_no_wait_after_a_pass() throws Exception {
+		TestBrowser browser = signedIn();
+		String id = start(browser).json("$.id");
+		saveRight(browser, id, 40);
+		Reply result = submit(browser, id);
+		assertEquals(true, result.json("$.passed"));
+		assertNull(result.<Object>json("$.nextAttemptAt"));
 	}
 }

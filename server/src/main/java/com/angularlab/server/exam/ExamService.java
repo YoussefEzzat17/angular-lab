@@ -2,10 +2,16 @@ package com.angularlab.server.exam;
 
 import com.angularlab.server.exam.ExamDtos.AttemptView;
 import com.angularlab.server.exam.ExamDtos.Breakdown;
+import com.angularlab.server.exam.ExamDtos.CertificateSummary;
+import com.angularlab.server.exam.CooldownPolicy.GradedAttempt;
 import com.angularlab.server.exam.ExamDtos.Grade;
+import com.angularlab.server.exam.ExamDtos.LastResult;
+import com.angularlab.server.exam.ExamDtos.OpenAttempt;
 import com.angularlab.server.exam.ExamDtos.LocalizedView;
 import com.angularlab.server.exam.ExamDtos.QuestionView;
 import com.angularlab.server.exam.ExamDtos.ResultView;
+import com.angularlab.server.exam.ExamDtos.Rules;
+import com.angularlab.server.exam.ExamDtos.StatusView;
 import com.angularlab.server.exam.Grader.AttemptRow;
 import java.sql.Array;
 import java.sql.SQLException;
@@ -76,6 +82,12 @@ public class ExamService {
         openAttemptId(userId).ifPresent(id -> {
             throw openAttempt(id);
         });
+        if (holdsDistinction(userId)) {
+            throw new ExamException(HttpStatus.CONFLICT, "has_distinction");
+        }
+        cooldownUntil(userId).ifPresent(until -> {
+            throw new ExamException(HttpStatus.CONFLICT, "cooldown", Map.of("cooldownUntil", until.toString()));
+        });
         if (!bank.ready()) {
             throw new ExamException(HttpStatus.SERVICE_UNAVAILABLE, "bank_not_ready");
         }
@@ -126,6 +138,51 @@ public class ExamService {
         return buildView(attemptId, attempt.deadline(), Instant.now());
     }
 
+    /** Everything the exam page needs. An attempt that ran out of time unseen is graded first, so the page is right. */
+    @Transactional
+    public StatusView status(UUID userId) {
+        openAttemptId(userId).ifPresent(id -> gradeIfExpired(userId, id));
+        boolean available = bank.ready();
+
+        OpenAttempt open = jdbc.sql("SELECT id, deadline FROM exam_attempts WHERE user_id = :u AND status = 'in_progress'")
+                .param("u", userId)
+                .query((rs, n) -> new OpenAttempt(rs.getObject(1, UUID.class), rs.getTimestamp(2).toInstant()))
+                .optional().orElse(null);
+        LastResult last = jdbc.sql("""
+                        SELECT id, percent, passed, submitted_at FROM exam_attempts
+                        WHERE user_id = :u AND status = 'graded' ORDER BY submitted_at DESC LIMIT 1""")
+                .param("u", userId)
+                .query((rs, n) -> new LastResult(rs.getObject(1, UUID.class), rs.getInt(2), rs.getBoolean(3),
+                        rs.getTimestamp(4).toInstant()))
+                .optional().orElse(null);
+        List<CertificateSummary> certificates = jdbc.sql(
+                        "SELECT id, percent, distinction, issued_at FROM certificates WHERE user_id = :u ORDER BY issued_at")
+                .param("u", userId)
+                .query((rs, n) -> new CertificateSummary(rs.getString(1), rs.getInt(2), rs.getBoolean(3),
+                        rs.getTimestamp(4).toInstant()))
+                .list();
+
+        Instant cooldown = cooldownUntil(userId).orElse(null);
+        boolean canStart = available && open == null && cooldown == null && certificates.stream().noneMatch(CertificateSummary::distinction);
+        return new StatusView(available, canStart, cooldown, open, last, certificates, Instant.now(),
+                new Rules(ExamRules.QUESTIONS, ExamRules.MINUTES, ExamRules.PASS_PERCENT, ExamRules.DISTINCTION_PERCENT));
+    }
+
+    /** The end of the learner's retake wait, if one is still running. */
+    private Optional<Instant> cooldownUntil(UUID userId) {
+        List<GradedAttempt> graded = jdbc.sql("""
+                        SELECT submitted_at, passed FROM exam_attempts
+                        WHERE user_id = :u AND status = 'graded' ORDER BY submitted_at DESC""")
+                .param("u", userId)
+                .query((rs, n) -> new GradedAttempt(rs.getTimestamp(1).toInstant(), rs.getBoolean(2))).list();
+        return CooldownPolicy.nextStart(graded).filter(until -> until.isAfter(Instant.now()));
+    }
+
+    private boolean holdsDistinction(UUID userId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM certificates WHERE user_id = :u AND distinction)")
+                .param("u", userId).query(Boolean.class).single();
+    }
+
     /** Finishes the attempt now. Calling it again returns the same result. */
     @Transactional
     public ResultView submit(UUID userId, UUID attemptId) {
@@ -133,7 +190,7 @@ public class ExamService {
         if (!attempt.graded()) {
             grade(userId, attemptId, attempt.holderName());
         }
-        return resultOf(attemptId);
+        return resultOf(userId, attemptId);
     }
 
     /** The result of a graded attempt. Open attempts have none yet (409), unless they have run out of time. */
@@ -143,7 +200,7 @@ public class ExamService {
         if (!attempt.graded()) {
             throw new ExamException(HttpStatus.CONFLICT, "in_progress", Map.of("attemptId", attemptId.toString()));
         }
-        return resultOf(attemptId);
+        return resultOf(userId, attemptId);
     }
 
     /**
@@ -290,15 +347,24 @@ public class ExamService {
     }
 
     /** The stored result of a graded attempt. */
-    private ResultView resultOf(UUID attemptId) {
+    private ResultView resultOf(UUID userId, UUID attemptId) {
         return jdbc.sql("""
                         SELECT percent, correct_count, total, passed, distinction, breakdown::text, submitted_at
                         FROM exam_attempts WHERE id = :a""")
                 .param("a", attemptId)
                 .query((rs, n) -> new ResultView(attemptId, rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getBoolean(4),
                         rs.getBoolean(5), json.readValue(rs.getString(6), Breakdown.class),
-                        rs.getTimestamp(7).toInstant(), null, certificateOf(attemptId)))
+                        rs.getTimestamp(7).toInstant(), nextAttemptAt(userId, attemptId), certificateOf(attemptId)))
                 .single();
+    }
+
+    /** When a retake becomes possible: only for the learner's newest graded attempt, and only while the wait lasts. */
+    private Instant nextAttemptAt(UUID userId, UUID attemptId) {
+        boolean newest = jdbc.sql("""
+                        SELECT id = :a FROM exam_attempts WHERE user_id = :u AND status = 'graded'
+                        ORDER BY submitted_at DESC LIMIT 1""")
+                .param("a", attemptId).param("u", userId).query(Boolean.class).optional().orElse(false);
+        return newest ? cooldownUntil(userId).orElse(null) : null;
     }
 
     private String certificateOf(UUID attemptId) {
