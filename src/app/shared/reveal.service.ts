@@ -1,5 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { NavOrigin } from './nav-origin';
 
 import { RevealEntrance, RevealVisit } from './reveal-visit';
 
@@ -20,6 +23,8 @@ export interface RevealOptions {
   duration: number;
   /** A page seen before: a smaller rise. */
   quick?: boolean;
+  /** The page came out of a navigation button: elements drop down after it. */
+  follow?: boolean;
 }
 
 interface Controls {
@@ -37,6 +42,8 @@ const MAX_STAGGER_MS = 400;
 const FAIL_OPEN_MS = 1500;
 /** Coming back to a page: a short, plain rise with no stagger, tilt or sheen, so it feels alive without waiting. */
 const QUICK: Partial<RevealOptions> = { variant: 'rise', delay: 0, stagger: 0, sheen: false, duration: 0.2, quick: true };
+/** The page came out of a navigation button: cards drop in after it, lightly, every time. */
+const FOLLOW: Partial<RevealOptions> = { variant: 'rise', delay: 180, stagger: 45, sheen: false, duration: 0.42, follow: true };
 const SHEEN = 'linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%)';
 
 interface Waiting {
@@ -54,6 +61,8 @@ interface Waiting {
 export class RevealService {
   private readonly document = inject(DOCUMENT);
   private readonly visit = inject(RevealVisit);
+  private readonly origins = inject(NavOrigin);
+  private readonly router = inject(Router);
 
   private readonly waiting = new Map<Element, Waiting>();
   private batch: Waiting[] = [];
@@ -67,12 +76,14 @@ export class RevealService {
   loadMotion: () => Promise<MotionApi> = () => import('motion/mini').then((m) => ({ animate: m.animate as unknown as MotionApi['animate'] }));
 
   /** How elements created now may enter: in full, quickly (a page seen before in this visit), or not at all. */
-  entrance(): RevealEntrance {
+  entrance(): RevealEntrance | 'follow' {
     if (this.failed) return 'none';
     // A page opened in a background tab gets no frames and no observer callbacks, so it would stay hidden: show it.
     if (this.document.visibilityState === 'hidden') return 'none';
     if (this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'none';
-    return this.visit.entrance();
+    const entrance = this.visit.entrance();
+    // Opened from a navigation button: the page grows out of it (RouteEmergeDirective) and its cards follow, every time.
+    return entrance !== 'none' && this.origins.for(this.router.url) ? 'follow' : entrance;
   }
 
   /** Hides the element and reveals it when it comes into view. Returns a function that forgets it. */
@@ -81,7 +92,7 @@ export class RevealService {
     if (entrance === 'none' || typeof IntersectionObserver === 'undefined') return () => undefined;
     element.style.opacity = '0';
     this.startLoading();
-    this.waiting.set(element, { element, options: entrance === 'quick' ? { ...options, ...QUICK } : options });
+    this.waiting.set(element, { element, options: entrance === 'quick' ? { ...options, ...QUICK } : entrance === 'follow' ? { ...options, ...FOLLOW } : options });
     this.observer ??= new IntersectionObserver((entries) => this.onVisible(entries));
     this.observer.observe(element);
     return () => {
@@ -155,8 +166,9 @@ export class RevealService {
     );
   }
 
-  private keyframes({ variant, direction, quick }: RevealOptions): Record<string, string[]> {
+  private keyframes({ variant, direction, quick, follow }: RevealOptions): Record<string, string[]> {
     const opacity = ['0', '1'];
+    if (follow) return { opacity, transform: ['translateY(-14px)', 'translateY(0px)'] };
     if (variant === 'tilt') {
       return { opacity, transform: ['perspective(800px) translateY(24px) rotateX(-14deg)', 'perspective(800px) translateY(0px) rotateX(0deg)'] };
     }
