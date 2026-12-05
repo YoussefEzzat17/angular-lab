@@ -37,6 +37,7 @@
     "@angular/ssr": "22.2.8",
     "@emailjs/browser": "^4.4.1",
     "canvas-confetti": "^1.9.4",
+    "motion": "^15.0.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

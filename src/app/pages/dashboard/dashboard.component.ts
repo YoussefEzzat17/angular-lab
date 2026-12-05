@@ -16,6 +16,7 @@ import { BuildProgressService } from '../../workspace/build-progress.service';
 import { TOPIC_STATUS_LABELS, TopicStatusIconComponent } from '../../learn/sidebar/topic-status-icon.component';
 import { IconComponent, IconName } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
+import { RevealDirective } from '../../shared/reveal.directive';
 import type { ActivityKind, TopicId } from '../../core/models/learning.models';
 import { progressEn } from '../progress.en';
 
@@ -28,24 +29,26 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, IconComponent, TopicStatusIconComponent, DataTextPipe, TopicTextPipe],
+  imports: [RouterLink, IconComponent, TopicStatusIconComponent, DataTextPipe, TopicTextPipe, RevealDirective],
   template: `
     <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
 
       <!-- ── Hero: welcome + topic map ──────────────────────────────────── -->
-      <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 border border-gold-400/50 shadow-featured">
+      <div appReveal class="overflow-hidden rounded-3xl bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 border border-gold-400/50 shadow-featured">
         <div class="grid grid-cols-1 lg:grid-cols-2">
 
           <!-- Copy + stats -->
           <div class="px-6 py-10 sm:px-10 sm:py-12">
             <p class="text-xs font-bold uppercase tracking-widest text-gold-400">{{ tr('dash.eyebrow') }}</p>
             <h1 class="mt-2 text-3xl font-bold text-stone-100 sm:text-4xl">
+              <span class="block overflow-hidden pb-1"><span appReveal="line" [revealDelay]="120" class="block">
               @if (facade.name()) {
                 {{ tr('dash.welcomeLead') }} <span class="text-gold-400"><bdi dir="auto">{{ facade.name() }}</bdi></span>
                 <span aria-hidden="true"> {{ tr('dash.welcomeEmoji') }}</span>
               } @else {
                 {{ tr('dash.guestTitle') }}<br/><span class="text-gold-400">{{ tr('dash.guestAccent') }}</span>
               }
+              </span></span>
             </h1>
 
             @if (facade.streak() > 0) {
@@ -124,7 +127,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
         </div>
       </div>
 
-      <a routerLink="/workspace" data-testid="open-workspace" class="card interactive-card mt-4 block p-5">
+      <a appReveal="tilt" revealSheen [revealDelay]="200" routerLink="/workspace" data-testid="open-workspace" class="card interactive-card mt-4 block p-5">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p class="flex items-center gap-2 text-lg font-bold text-stone-100">
             <app-icon name="code" class="h-5 w-5 text-gold-400" />
@@ -134,7 +137,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
         </div>
       </a>
 
-      <a routerLink="/journey" data-testid="open-journey" class="card interactive-card mt-4 block p-5">
+      <a appReveal="tilt" revealSheen [revealDelay]="200" routerLink="/journey" data-testid="open-journey" class="card interactive-card mt-4 block p-5">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p class="text-lg font-bold text-stone-100">
             {{ tr('dash.levelLine', { number: game.level().level.number }) }}
@@ -153,7 +156,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
       <h2 class="mt-12 text-lg font-bold text-stone-100">{{ tr('dash.topicsByGroup') }}</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @for (group of facade.groups(); track group.id) {
-          <div class="card flex flex-col p-5">
+          <div appReveal="tilt" class="card flex flex-col p-5">
             <div class="flex items-center gap-2.5">
               <app-icon [name]="groupIcons[group.id]" class="h-5 w-5 shrink-0 text-gold-400" />
               <h3 class="flex-1 font-semibold text-stone-100">{{ group.title | data: 'groups' : group.id }}</h3>
@@ -190,7 +193,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
               {{ tr('dash.viewHistory') }} <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" />
             </a>
           </div>
-          <ul class="card mt-3 divide-y divide-stone-800 p-0">
+          <ul appReveal class="card mt-3 divide-y divide-stone-800 p-0">
             @for (entry of facade.recentActivity(); track entry.at + entry.kind + entry.topicId + (entry.sectionId ?? '')) {
               <li class="flex items-center gap-3 px-5 py-3 text-sm">
                 <app-icon [name]="activityIcons[entry.kind].icon" class="h-4 w-4 shrink-0" [class]="activityIcons[entry.kind].tone" />

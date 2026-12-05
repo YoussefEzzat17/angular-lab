@@ -11,6 +11,7 @@ import { ProgressSyncService } from './core/auth/progress-sync.service';
 import { LanguageService } from './core/i18n/language.service';
 import { AppTitleStrategy } from './core/services/app-title-strategy';
 import { WorkspaceSyncService } from './workspace/workspace-sync.service';
+import { RevealVisit } from './shared/reveal-visit';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,6 +23,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       // Prerendering runs this on a server at build time, where nobody is signed in and there is no session to look up.
       if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+      // Created before hydration, so it can still see that the first page came from the build, and hears every navigation.
+      inject(RevealVisit);
       inject(ProgressSyncService);
       // Analytics listens from the first moment, but its code loads in its own chunk; it gets what happened meanwhile.
       const progress = inject(ProgressService);

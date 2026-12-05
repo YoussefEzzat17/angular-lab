@@ -3,15 +3,16 @@ import type { QuizQuestion } from '../../core/models/learning.models';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import { CodeBlockDirective } from '../../shared/code-block.directive';
+import { RevealDirective } from '../../shared/reveal.directive';
 import { quizEn } from './quiz.en';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-quiz-question',
   standalone: true,
-  imports: [CodeBlockDirective],
+  imports: [CodeBlockDirective, RevealDirective],
   template: `
-    <div class="card sm:p-8">
+    <div appReveal [revealDuration]="0.25" class="card sm:p-8">
       <div
         [attr.lang]="arabicContent() ? null : language.englishOnly()"
         [attr.dir]="arabicContent() ? null : (language.lang() === 'ar' ? 'ltr' : null)"
@@ -28,6 +29,7 @@ import { quizEn } from './quiz.en';
         <legend class="sr-only">{{ question().prompt }}</legend>
         @for (choice of question().choices; track choice.id) {
           <label
+            appReveal [revealDelay]="60" [revealStagger]="40" [revealDuration]="0.25"
             class="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-stone-800 p-4 transition hover:border-gold-400/50 hover:bg-stone-800 has-[:focus-visible]:border-gold-400"
             [class.border-gold-400]="isSelected(choice.id)"
             [class.bg-gold-500/10]="isSelected(choice.id)"

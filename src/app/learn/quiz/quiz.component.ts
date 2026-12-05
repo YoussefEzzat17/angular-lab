@@ -47,13 +47,16 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
                    [style.width.%]="((currentQuestionIndex() + 1) / drawnQuestions().length) * 100"></div>
             </div>
             <!-- Question body may stay English; chrome (select hint, nav) stays translated outside any lang pin. -->
-            @if (currentQuestion()) {
-              <app-quiz-question
-                [question]="currentQuestion()!"
-                [arabicContent]="arabicContent()"
-                [answer]="answers()[currentQuestion()!.id]"
-                (answerChange)="setAnswer(currentQuestion()!.id, $event)"
-              />
+            <!-- Keyed by question, so each new question is a new card and gets its own entrance. -->
+            @if (currentQuestion(); as question) {
+              @for (q of [question]; track q.id) {
+                <app-quiz-question
+                  [question]="q"
+                  [arabicContent]="arabicContent()"
+                  [answer]="answers()[q.id]"
+                  (answerChange)="setAnswer(q.id, $event)"
+                />
+              }
             }
             <!-- Navigation -->
             <div class="mt-8 flex items-center justify-between gap-4">
