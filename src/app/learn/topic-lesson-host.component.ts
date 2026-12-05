@@ -10,7 +10,7 @@ import { TOPIC_LOADERS } from './topic-loaders';
 /**
  * Route shell for `/learn/:topic/:section`. Picks the Arabic lesson body when the UI is Arabic and a
  * translation exists; otherwise loads the English page. Switching language keeps the same section input.
- * The load is a pending task, so the build waits for the lesson before it writes the page as HTML.
+ * The route resolves the English body first; a later load (Arabic) is a pending task, so the build waits for it too.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,12 +32,16 @@ export class TopicLessonHostComponent {
   private readonly pendingTasks = inject(PendingTasks);
   private loadSeq = 0;
 
-  protected readonly lesson = signal<Type<unknown> | null>(null);
+  /** The route resolves the English lesson before it activates, so the first render (and hydration) already has it. */
+  private readonly resolved = (this.route.snapshot.data['lesson'] as Type<unknown> | undefined) ?? null;
+  protected readonly lesson = signal<Type<unknown> | null>(this.resolved);
 
   constructor() {
     effect(() => {
       const lang = this.language.lang();
       const topicId = this.topicId();
+      if (lang === 'en' && this.resolved && this.lesson() === this.resolved) return;
+      // The lesson on screen stays until the next one has loaded, so switching language never shows a blank page.
       untracked(() => void this.pendingTasks.run(() => this.load(lang, topicId)));
     });
   }

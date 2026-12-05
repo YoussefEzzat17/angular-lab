@@ -39,6 +39,8 @@ export const LEARN_ROUTES: Routes = [
       {
         path: ':section',
         loadComponent: () => import('./topic-lesson-host.component').then((m) => m.TopicLessonHostComponent),
+        // Loaded before the route activates: hydration keeps the prerendered lesson, and navigation never shows a blank page.
+        resolve: { lesson: () => TOPIC_LOADERS[t.id]() },
         title: t.title,
       },
     ],
