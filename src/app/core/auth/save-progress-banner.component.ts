@@ -1,18 +1,26 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ActivatedRouteSnapshot, Router, RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { LearningFacade } from '../services/learning.facade';
 import { SavePromptService } from './save-prompt.service';
 
-/** A slim, dismissible invitation for guests who have started learning. It never blocks anything. */
+/** The page on screen, deepest route first: its `data` says whether the invitation belongs there. */
+function deepest(route: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
+  return route.firstChild ? deepest(route.firstChild) : route;
+}
+
+/**
+ * A slim, dismissible invitation for guests who have started learning. It never blocks anything.
+ * Pages that are not about learning (404, privacy, feedback, admin) opt out with route data `{ savePrompt: false }`.
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-save-progress-banner',
   standalone: true,
   imports: [RouterLink, TranslatePipe],
   template: `
-    @if (prompt.visible()) {
+    @if (prompt.visible() && pageAllows()) {
       <section
         [attr.aria-label]="'savePrompt.aria' | t"
         data-testid="save-prompt"
@@ -43,4 +51,10 @@ import { SavePromptService } from './save-prompt.service';
 export class SaveProgressBannerComponent {
   protected readonly prompt = inject(SavePromptService);
   protected readonly facade = inject(LearningFacade);
+  private readonly router = inject(Router);
+
+  protected readonly pageAllows = computed(() => {
+    this.facade.currentUrl(); // re-read the route on every navigation
+    return deepest(this.router.routerState.snapshot.root).data['savePrompt'] !== false;
+  });
 }

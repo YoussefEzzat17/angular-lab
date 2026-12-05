@@ -4,6 +4,7 @@ import {
   hasArabicQuiz,
   type ArabicQuizBank,
 } from '../data/quizzes/arabic-quizzes';
+import { isolateLatin } from '../i18n/bidi';
 import { LanguageService } from '../i18n/language.service';
 import type { QuizBank, QuizAttempt, QuizQuestion, TopicId } from '../models/learning.models';
 import { QUIZ_RULES } from '../models/learning.models';
@@ -55,12 +56,13 @@ export function mergeArabicQuizBank(english: QuizBank, arabic: ArabicQuizBank): 
       const arById = new Map(ar.choices.map((c) => [c.id, c.text]));
       return {
         ...q,
-        prompt: ar.prompt,
-        explanation: ar.explanation,
-        choices: q.choices.map((c) => ({
-          ...c,
-          text: arById.get(c.id) ?? c.text,
-        })),
+        // Code inside the Arabic keeps its own order (see isolateLatin), so computed() never shows as ()computed.
+        prompt: isolateLatin(ar.prompt),
+        explanation: isolateLatin(ar.explanation),
+        choices: q.choices.map((c) => {
+          const text = arById.get(c.id);
+          return { ...c, text: text === undefined ? c.text : isolateLatin(text) };
+        }),
       };
     }),
   };
