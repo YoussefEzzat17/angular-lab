@@ -1,6 +1,6 @@
 # Phase 8: Final exam and certificate. Design
 
-Status: design for review (owner approval pending). Branch `phase-8/exam-certificate`.
+Status: approved by the owner on 5 December 2026. Branch `phase-8/exam-certificate`.
 Every decision marked **Owner** was made by the project owner in conversation on 5 December 2026. Decisions marked
 **Proposed** were made by Claude and are open to correction while this document is reviewed.
 
@@ -56,6 +56,7 @@ only on the server, the browser never sees a correct answer, and anyone can chec
 | D13 | The certificate PDF is generated on the server with OpenPDF. | Owner |
 | D14 | Certificate: English; the account's name, frozen at issue; a public verification page `/certificate/<ID>` showing name, date, score and distinction, never the email; Download PDF and Add to LinkedIn. The first certificate is kept; a later pass with distinction issues a new, distinction certificate. | Owner |
 | D15 | The certificate looks formal, elegant and well organised, like an official certificate (section 8.2). | Owner |
+| D16 | The founder's signature is handwritten in style (Mrs Saint Delafield); the holder's name is printed in a clear, bold font. | Owner |
 
 ---
 
@@ -393,8 +394,12 @@ link**. Unknown id: "We couldn't find this certificate". The page sets `noindex`
 ### 8.1 PDF generation (D13)
 `CertificatePdf` builds an A4 landscape PDF with OpenPDF (`com.github.librepdf:openpdf`, latest stable at
 implementation) and draws the QR code from ZXing (`com.google.zxing:core`) as vector squares. Fonts are embedded from
-`server/src/main/resources/fonts/` (both under the SIL Open Font License, licence files included): a serif for titles
-and the name (Cormorant Garamond or Playfair Display), a sans for text (Inter). The PDF carries title, author and
+`server/src/main/resources/fonts/` (all under the SIL Open Font License, licence files included):
+- **Playfair Display Bold** for the holder's name: clear, bold and formal, the most prominent text on the page. **Owner**
+  (clear and bold); the font is Claude's pick.
+- **Cormorant Garamond** (500/600) for the title and headings.
+- **Inter** for running text, the date, the ID and labels.
+- **Mrs Saint Delafield** for the founder's handwritten signature, "Youssef Ezzat". **Owner** (option 1 of four shown). The PDF carries title, author and
 subject metadata. Generated on request (it is small and fast); responses cached for a day.
 
 ### 8.2 Look (D15)
@@ -427,10 +432,12 @@ subject metadata. Generated on request (it is small and fast); responses cached 
 - Ivory paper (`#FBF8F1`), deep ink (`#1C1917`) text, the site's gold (`#C9A263`) for the double border, rules,
   brackets and seal.
 - Double border: a thin outer gold line and a thicker inner one, with small corner ornaments.
-- The name is the largest text, in the serif, centred, over a gold rule.
+- The holder's name is the largest text, in Playfair Display Bold, centred, over a gold rule. It is printed type,
+  never a script font, so it reads at a glance. **Owner**
 - The distinction seal is a gold circular rosette with "WITH DISTINCTION"; without distinction the space shows
   "PASSED" in a quieter outline seal.
-- The signature block is the founder's typed name over a line (no scanned signature image), title "Founder, Angular Lab".
+- The signature block is the founder's: "Youssef Ezzat" in Mrs Saint Delafield (handwritten look, about 34 pt, ink
+  colour) above a gold line, then "Youssef Ezzat" in Inter and "Founder, Angular Lab" below it. No scanned image. **Owner**
 - The QR code links to the verification page.
 - The HTML verification page reproduces the same layout in CSS, scaled to the viewport.
 
@@ -468,5 +475,4 @@ subject metadata. Generated on request (it is small and fast); responses cached 
 
 - Exact component structure, file names inside the new folders, and styling details beyond section 8.2.
 - The backoff timing for saves, and the scheduled-job mechanism (Spring `@Scheduled` is expected).
-- Which of the two serif fonts reads better in the PDF.
 - Library versions, checked against official sources at implementation.
