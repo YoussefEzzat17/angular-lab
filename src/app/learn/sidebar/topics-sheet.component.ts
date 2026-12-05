@@ -40,7 +40,7 @@ const CLOSE_MS = 320;
         [attr.aria-label]="tr('sidebar.sheetAria')"
         cdkTrapFocus
         [cdkTrapFocusAutoCapture]="true"
-        class="sheet-panel fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col rounded-t-3xl border-t-2 border-gold-400 bg-stone-900 shadow-[0_-10px_32px_rgb(var(--gold-400)/0.22)] lg:hidden"
+        class="sheet-panel fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col rounded-t-3xl border border-gold-400 bg-stone-900 shadow-[0_-10px_32px_rgb(var(--gold-400)/0.22)] lg:hidden"
         [class.sheet-in]="!closing()"
         [class.sheet-settle]="!dragging()"
         [class.pointer-events-none]="closing()"
