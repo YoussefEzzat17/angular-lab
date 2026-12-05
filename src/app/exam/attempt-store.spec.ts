@@ -206,6 +206,43 @@ describe('ExamAttemptStore', () => {
     expect(again.flagged().size).toBe(0);
   });
 
+  describe('the question the learner is on', () => {
+    async function reload(): Promise<ExamAttemptStore> {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [ExamAttemptStore, { provide: ExamApiService, useValue: api }] });
+      const again = TestBed.inject(ExamAttemptStore);
+      await again.load('attempt-1');
+      return again;
+    }
+
+    it('goTo moves there and remembers it in the tab', () => {
+      store.goTo(3);
+      expect(store.current()).toBe(3);
+      expect(JSON.parse(sessionStorage.getItem('angular-lab:exam-position:attempt-1')!)).toBe(3);
+    });
+
+    it('stays inside the exam: a position past the ends is brought back to the nearest question', () => {
+      store.goTo(99);
+      expect(store.current()).toBe(4);
+      store.goTo(-5);
+      expect(store.current()).toBe(0);
+    });
+
+    it('opens on the same question after a refresh, and only for that attempt', async () => {
+      store.goTo(2);
+      sessionStorage.setItem('angular-lab:exam-position:other', '4');
+      const again = await reload();
+      expect(again.current()).toBe(2);
+    });
+
+    it('starts at question 1 when storage holds something that is not a question number', async () => {
+      for (const junk of ['"two"', '-3', '1.5', '40', 'null']) {
+        sessionStorage.setItem('angular-lab:exam-position:attempt-1', junk);
+        expect((await reload()).current()).withContext(junk).toBe(0);
+      }
+    });
+  });
+
   it('submits after the saves in flight have finished', async () => {
     let finish!: () => void;
     api.saveAnswer.and.returnValue(new Promise<void>((resolve) => (finish = resolve)));

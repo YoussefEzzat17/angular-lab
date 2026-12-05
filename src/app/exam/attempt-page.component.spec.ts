@@ -164,6 +164,19 @@ describe('AttemptPageComponent', () => {
     expect(navItems().map((b) => b.dataset['flagged'])).toEqual(['false', 'true', 'false']);
   });
 
+  it('opens on the same question after a refresh of the page', async () => {
+    await create(fakeAttempt(3));
+    q<HTMLButtonElement>('attempt-next')!.click();
+    q<HTMLButtonElement>('attempt-next')!.click();
+    await settle();
+    expect(text()).toContain('Question 3 of 3');
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    await create(fakeAttempt(3));
+    expect(text()).toContain('Question 3 of 3');
+    expect(text()).toContain('English prompt 3');
+  });
+
   it('the language switch shows the same questions in Arabic without asking the server again', async () => {
     await create();
     radios()[1].click();

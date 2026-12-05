@@ -121,7 +121,7 @@ const RED_UNDER_MS = 60_000;
                     [attr.data-current]="store.current() === $index"
                     [attr.data-answered]="isAnswered(question.position)"
                     [attr.data-flagged]="store.flagged().has(question.position)"
-                    (click)="store.current.set($index)"
+                    (click)="store.goTo($index)"
                   >
                     {{ $index + 1 }}
                     @if (store.flagged().has(question.position)) {
@@ -318,8 +318,7 @@ export class AttemptPageComponent {
   }
 
   protected step(by: number): void {
-    const next = Math.min(Math.max(this.store.current() + by, 0), this.store.questions().length - 1);
-    this.store.current.set(next);
+    this.store.goTo(this.store.current() + by);
   }
 
   protected isAnswered(position: number): boolean {

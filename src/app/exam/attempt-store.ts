@@ -14,6 +14,7 @@ const RETRY_EVERY_MS = 8_000;
 const FLUSH_MAX_MS = 4_000;
 
 const FLAGS_KEY = (id: string) => `angular-lab:exam-flags:${id}`;
+const POSITION_KEY = (id: string) => `angular-lab:exam-position:${id}`;
 
 /** What is happening to the save of one question. */
 interface Slot {
@@ -75,7 +76,7 @@ export class ExamAttemptStore implements OnDestroy {
     this.answers.set(new Map(Object.entries(view.answers).map(([position, choices]) => [Number(position), choices])));
     this.saveState.set(new Map());
     this.flagged.set(this.readFlags(view.id));
-    this.current.set(0);
+    this.current.set(this.readPosition(view.id, view.questions.length));
     this.closed.set(null);
     this.clock.set(createExamClock(view.deadline, view.serverNow));
   }
@@ -89,6 +90,20 @@ export class ExamAttemptStore implements OnDestroy {
     const slot = this.slots.get(position);
     if (slot && !slot.inFlight) slot.failures = 0;
     void this.send(position);
+  }
+
+  /** Moves to a question (clamped to the exam) and remembers it for this tab, so a refresh comes back to the same place. */
+  goTo(index: number): void {
+    const last = Math.max(this.questions().length - 1, 0);
+    const next = Math.min(Math.max(index, 0), last);
+    this.current.set(next);
+    const id = this.attemptId();
+    if (!id) return;
+    try {
+      sessionStorage.setItem(POSITION_KEY(id), JSON.stringify(next));
+    } catch {
+      // Storage blocked: the exam still works, it just starts at question 1 after a refresh.
+    }
   }
 
   toggleFlag(position: number): void {
@@ -188,6 +203,15 @@ export class ExamAttemptStore implements OnDestroy {
 
   private setState(position: number, state: SaveState): void {
     this.saveState.update((map) => new Map(map).set(position, state));
+  }
+
+  private readPosition(id: string, count: number): number {
+    try {
+      const stored: unknown = JSON.parse(sessionStorage.getItem(POSITION_KEY(id)) ?? '0');
+      return Number.isInteger(stored) && (stored as number) >= 0 && (stored as number) < count ? (stored as number) : 0;
+    } catch {
+      return 0;
+    }
   }
 
   private readFlags(id: string): Set<number> {
