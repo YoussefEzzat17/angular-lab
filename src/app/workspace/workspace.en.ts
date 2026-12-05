@@ -1,6 +1,8 @@
 /** English for workspace chrome (not task body text). Arabic: `workspace.ar.ts`. */
 export const workspaceEn = {
   title: 'Workspace',
+  back: 'Back',
+  backAria: 'Back to where you were',
   previewStale: 'The preview is out of date. Press Run',
   downloadZip: 'Download .zip',
   resetFile: 'Reset file',

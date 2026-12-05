@@ -33,6 +33,7 @@ export const lessonAr: Translations<typeof lessonEn> = {
     whatYoullLearn: 'ماذا ستتعلم',
     sections: 'الأقسام',
     finalQuiz: 'الاختبار النهائي',
+    buildHint: 'مهمة عملية في مشروعك',
     passed: 'نجحت · أفضل نتيجة {{score}}',
     ready: 'أنهيت كل الأقسام: أنت جاهز',
     locked: 'أنهِ كل الأقسام لتفتحه',
@@ -61,6 +62,9 @@ export const lessonAr: Translations<typeof lessonEn> = {
     optional: 'اختياري',
     quiz: 'الاختبار',
     lockedSr: '(مقفل: {{reason}})',
+    quizLockedTitle: 'الاختبار يفتح بعد الأقسام',
+    sectionsDone: 'خلصت {{done}} من {{total}} أقسام',
+    nextSection: 'التالي: {{title}}',
     sectionsLeft: {
       zero: 'أنهِ كل الأقسام لتفتح الاختبار',
       one: 'أنهِ قسمًا واحدًا آخر لتفتح الاختبار',

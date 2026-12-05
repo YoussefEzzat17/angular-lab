@@ -3,6 +3,8 @@ import type { workspaceEn } from './workspace.en';
 
 export const workspaceAr: Translations<typeof workspaceEn> = {
   title: 'مساحة العمل',
+  back: 'رجوع',
+  backAria: 'ارجع للصفحة اللي كنت فيها',
   previewStale: 'المعاينة قديمة. اضغط Run',
   downloadZip: 'نزّل .zip',
   resetFile: 'أعد الملف',

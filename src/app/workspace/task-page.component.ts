@@ -12,6 +12,7 @@ import { FIRE_CONFETTI } from '../core/services/gamification.service';
 import { ProgressService } from '../core/services/progress.service';
 import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/icon.component';
+import { LessonTabsComponent } from '../learn/player/lesson-tabs.component';
 import { ARABIC_TASKS, hasArabicTask } from './arabic-tasks';
 import { BuildProgressService } from './build-progress.service';
 import { CodeEditorComponent } from './code-editor.component';
@@ -40,6 +41,7 @@ import { workspaceEn } from './workspace.en';
     SaveStatusComponent,
     TopicTextPipe,
     DataTextPipe,
+    LessonTabsComponent,
   ],
   template: `
     @if (task(); as t) {
@@ -58,6 +60,9 @@ import { workspaceEn } from './workspace.en';
           <h1 class="mt-3 text-2xl font-bold text-stone-100 [text-wrap:balance] sm:text-3xl" data-testid="task-title">{{ displayTitle() }}</h1>
           <p class="mt-2 max-w-[60ch] text-sm text-stone-400">{{ displayIntro() }}</p>
         </div>
+
+        <!-- The lesson's tab row, as on its section pages, with Build it as the current tab. -->
+        <app-lesson-tabs [topicId]="topicId()" active="build" />
 
         @if (kept().length) {
           <p class="mt-4 max-w-[70ch] rounded-xl border border-stone-800 bg-stone-900 px-4 py-3 text-sm text-stone-300" role="note" data-testid="kept-note">
