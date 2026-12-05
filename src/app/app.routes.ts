@@ -46,8 +46,8 @@ export const routes: Routes = [
     children: [
       // Loaded on demand: the home page is written as HTML at build time, so it does not have to be in the first download.
       { path: '', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent), title: 'Angular Lab' },
-      { path: 'admin', loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent), title: 'Analytics' },
-      { path: 'privacy', loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent), title: 'Privacy policy' },
+      { path: 'admin', loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent), title: 'Analytics', data: { savePrompt: false } },
+      { path: 'privacy', loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent), title: 'Privacy policy', data: { savePrompt: false } },
     ],
   },
 
@@ -61,8 +61,8 @@ export const routes: Routes = [
       { path: 'history',      loadComponent: () => import('./pages/history/history.component').then((m) => m.HistoryComponent),                  title: 'History' },
       { path: 'bookmarks',    loadComponent: () => import('./pages/bookmarks/bookmarks.component').then((m) => m.BookmarksComponent),            title: 'My Bookmarks' },
       { path: 'learn',        loadChildren: () => import('./learn/learn.routes').then((m) => m.LEARN_ROUTES) },
-      { path: 'feedback',     loadComponent: () => import('./pages/feedback/feedback.component').then((m) => m.FeedbackComponent),              title: 'Feedback' },
-      { path: 'guards/members', canActivate: [membersGuard], loadComponent: () => import('./pages/guards/members.component').then((m) => m.MembersComponent), title: 'Members Area' },
+      { path: 'feedback',     loadComponent: () => import('./pages/feedback/feedback.component').then((m) => m.FeedbackComponent),              title: 'Feedback', data: { savePrompt: false } },
+      { path: 'guards/members', canActivate: [membersGuard], loadComponent: () => import('./pages/guards/members.component').then((m) => m.MembersComponent), title: 'Members Area', data: { savePrompt: false } },
     ],
   },
 
@@ -71,7 +71,7 @@ export const routes: Routes = [
     path: '**',
     component: SiteLayoutComponent,
     children: [
-      { path: '', loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent), title: 'Not Found' },
+      { path: '', loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent), title: 'Not Found', data: { savePrompt: false } },
     ],
   },
 ];

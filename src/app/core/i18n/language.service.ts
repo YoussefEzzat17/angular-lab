@@ -3,6 +3,7 @@ import { Injectable, PLATFORM_ID, computed, inject, isDevMode, signal } from '@a
 
 import type { TopicId } from '../models/learning.models';
 import { readStored, writeStored } from '../services/safe-storage';
+import { isolateLatin } from './bidi';
 import { en, type CoreKey } from './en';
 import type { ArabicBundle, ArabicData, Area, Dict, Plural, TranslationParams } from './types';
 
@@ -13,13 +14,6 @@ export const LANGUAGE_STORAGE_KEY = 'angular-lab:lang';
 /** First strong isolate and pop directional isolate: the text form of `<bdi>`, so a name or number cannot drag punctuation across it. */
 const FSI = '\u2068';
 const PDI = '\u2069';
-/** Left-to-right isolate: code like `computed()` or `@defer` keeps its own order inside Arabic, so its brackets and `@` stay put. */
-const LRI = '\u2066';
-const CODE = /@?[A-Za-z_$][\w$.]*\(\)|@[A-Za-z]\w*/g;
-
-function isolateCode(arabic: string): string {
-  return arabic.replace(CODE, (code) => `${LRI}${code}${PDI}`);
-}
 
 function lookup(dict: Dict | undefined, key: string): string | Plural | undefined {
   let node: unknown = dict;
@@ -76,19 +70,19 @@ export class LanguageService {
   /** Topic title from `topics.ts`, or its Arabic by id. */
   topicTitle(id: TopicId, english: string): string {
     const arabic = this.lang() === 'ar' && this.arabic()?.data.topics[id]?.title;
-    return arabic ? isolateCode(arabic) : english;
+    return arabic ? isolateLatin(arabic) : english;
   }
 
   /** Topic description from `topics.ts`, or its Arabic by id. */
   topicDescription(id: TopicId, english: string): string {
     const arabic = this.lang() === 'ar' && this.arabic()?.data.topics[id]?.description;
-    return arabic ? isolateCode(arabic) : english;
+    return arabic ? isolateLatin(arabic) : english;
   }
 
   /** Section title from `topics.ts`, or its Arabic by topic + section id. */
   sectionTitle(topicId: TopicId, sectionId: string, english: string): string {
     const arabic = this.lang() === 'ar' && this.arabic()?.data.topics[topicId]?.sections[sectionId];
-    return arabic ? isolateCode(arabic) : english;
+    return arabic ? isolateLatin(arabic) : english;
   }
 
   /** Falls back to English when Arabic lacks the key, and never shows the key itself. */
