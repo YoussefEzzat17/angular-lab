@@ -95,17 +95,75 @@ public class ExamService {
     /** The attempt as the page needs it to resume: same questions, same order, the answers saved so far. */
     @Transactional(readOnly = true)
     public AttemptView view(UUID userId, UUID attemptId) {
-        Timestamp[] deadline = new Timestamp[1];
-        String status = jdbc.sql("SELECT status, deadline FROM exam_attempts WHERE id = :id AND user_id = :u")
-                .param("id", attemptId).param("u", userId)
-                .query((rs, n) -> {
-                    deadline[0] = rs.getTimestamp(2);
-                    return rs.getString(1);
-                }).optional().orElseThrow(ExamException::notFound);
-        if (status.equals("graded")) {
-            throw new ExamException(HttpStatus.CONFLICT, "graded", Map.of("attemptId", attemptId.toString()));
+        AttemptState attempt = attempt(userId, attemptId, "");
+        if (attempt.graded()) {
+            throw graded(attemptId);
         }
-        return buildView(attemptId, deadline[0].toInstant(), Instant.now());
+        return buildView(attemptId, attempt.deadline(), Instant.now());
+    }
+
+    /**
+     * Stores one answer. It is accepted until the deadline plus the grace period (network delays, the free server waking
+     * up), and only while the attempt is still open. Positions are into the order the attempt showed.
+     */
+    @Transactional
+    public void saveAnswer(UUID userId, UUID attemptId, int position, List<Integer> choices) {
+        // FOR SHARE: grading locks the same row, so a save and a submit never interleave.
+        AttemptState attempt = attempt(userId, attemptId, " FOR SHARE");
+        if (attempt.graded()) {
+            throw graded(attemptId);
+        }
+        if (Instant.now().isAfter(attempt.deadline().plus(ExamRules.GRACE))) {
+            throw new ExamException(HttpStatus.CONFLICT, "expired", Map.of("attemptId", attemptId.toString()));
+        }
+
+        record Slot(int choiceCount, String type) {
+        }
+        Slot slot = jdbc.sql("""
+                        SELECT cardinality(aq.choice_order), q.type
+                        FROM exam_attempt_questions aq JOIN exam_questions q ON q.id = aq.question_id
+                        WHERE aq.attempt_id = :a AND aq.position = :p""")
+                .param("a", attemptId).param("p", position)
+                .query((rs, n) -> new Slot(rs.getInt(1), rs.getString(2))).optional()
+                .orElseThrow(() -> new ExamException(HttpStatus.BAD_REQUEST, "invalid_position"));
+
+        List<Integer> picked = choices.stream().filter(java.util.Objects::nonNull).distinct().sorted().toList();
+        boolean repeated = picked.size() != choices.size();
+        boolean outOfRange = picked.stream().anyMatch(index -> index < 0 || index >= slot.choiceCount());
+        boolean tooMany = !slot.type().equals("multi") && picked.size() > 1;
+        if (repeated || outOfRange || tooMany) {
+            throw new ExamException(HttpStatus.BAD_REQUEST, "invalid_choices");
+        }
+
+        if (picked.isEmpty()) {
+            jdbc.sql("UPDATE exam_attempt_questions SET answer = NULL, answered_at = NULL WHERE attempt_id = :a AND position = :p")
+                    .param("a", attemptId).param("p", position).update();
+        } else {
+            jdbc.sql("""
+                            UPDATE exam_attempt_questions SET answer = CAST(:answer AS integer[]), answered_at = now()
+                            WHERE attempt_id = :a AND position = :p""")
+                    .param("a", attemptId).param("p", position)
+                    .param("answer", "{" + picked.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(",")) + "}")
+                    .update();
+        }
+    }
+
+    private record AttemptState(String status, Instant deadline) {
+        boolean graded() {
+            return status.equals("graded");
+        }
+    }
+
+    /** The caller's attempt, or 404 whether it is missing or someone else's. `lock` is "" or a row-lock clause. */
+    private AttemptState attempt(UUID userId, UUID attemptId, String lock) {
+        return jdbc.sql("SELECT status, deadline FROM exam_attempts WHERE id = :id AND user_id = :u" + lock)
+                .param("id", attemptId).param("u", userId)
+                .query((rs, n) -> new AttemptState(rs.getString(1), rs.getTimestamp(2).toInstant()))
+                .optional().orElseThrow(ExamException::notFound);
+    }
+
+    private static ExamException graded(UUID attemptId) {
+        return new ExamException(HttpStatus.CONFLICT, "graded", Map.of("attemptId", attemptId.toString()));
     }
 
     private AttemptView buildView(UUID attemptId, Instant deadline, Instant now) {

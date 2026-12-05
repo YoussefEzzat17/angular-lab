@@ -2,6 +2,7 @@ package com.angularlab.server.exam;
 
 import com.angularlab.server.auth.AppUserPrincipal;
 import com.angularlab.server.exam.ExamDtos.AttemptView;
+import com.angularlab.server.exam.ExamDtos.SaveAnswerRequest;
 import com.angularlab.server.exam.ExamDtos.StartRequest;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -10,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -35,5 +37,12 @@ public class ExamController {
     @GetMapping("/attempts/{id}")
     public AttemptView attempt(@AuthenticationPrincipal AppUserPrincipal user, @PathVariable UUID id) {
         return exam.view(user.id(), id);
+    }
+
+    @PutMapping("/attempts/{id}/answers/{position}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void saveAnswer(@AuthenticationPrincipal AppUserPrincipal user, @PathVariable UUID id,
+                           @PathVariable int position, @Valid @RequestBody SaveAnswerRequest body) {
+        exam.saveAnswer(user.id(), id, position, body.choices());
     }
 }

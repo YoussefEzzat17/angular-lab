@@ -188,4 +188,112 @@ class ExamApiTests extends ExamIntegrationTest {
 		assertEquals(started.<Object>json("$.questions"), resumed.<Object>json("$.questions"));
 		assertNotNull(resumed.<String>json("$.serverNow"));
 	}
+
+	// ---- Task 9: saving answers ----
+
+	private static String answerBody(int... choices) {
+		return "{\"choices\":" + java.util.Arrays.toString(choices) + "}";
+	}
+
+	private Reply save(TestBrowser browser, Object attemptId, int position, int... choices) throws Exception {
+		return browser.write("PUT", "/api/exam/attempts/" + attemptId + "/answers/" + position, answerBody(choices));
+	}
+
+	/** The first position whose question is (or is not) a multiple-answer one. */
+	private static int positionOf(Reply started, boolean multi) {
+		List<Boolean> flags = started.json("$.questions[*].multi");
+		return flags.indexOf(multi);
+	}
+
+	@Test
+	void saves_and_returns_answers() throws Exception {
+		TestBrowser browser = signedIn();
+		Reply started = start(browser);
+		String id = started.json("$.id");
+		int single = positionOf(started, false);
+		int multi = positionOf(started, true);
+
+		assertEquals(204, save(browser, id, single, 2).status());
+		assertEquals(204, save(browser, id, multi, 0, 3).status());
+		Reply resumed = browser.get("/api/exam/attempts/" + id);
+		assertEquals(List.of(2), resumed.json("$.answers['" + single + "']"));
+		assertEquals(List.of(0, 3), resumed.json("$.answers['" + multi + "']"));
+		assertEquals(2, ((java.util.Map<?, ?>) resumed.json("$.answers")).size());
+
+		// Changing an answer replaces it; an empty list clears it.
+		assertEquals(204, save(browser, id, single, 1).status());
+		assertEquals(List.of(1), browser.get("/api/exam/attempts/" + id).json("$.answers['" + single + "']"));
+		assertEquals(204, save(browser, id, single).status());
+		assertEquals(1, ((java.util.Map<?, ?>) browser.get("/api/exam/attempts/" + id).json("$.answers")).size());
+	}
+
+	@Test
+	void saving_the_same_answer_twice_is_harmless() throws Exception {
+		TestBrowser browser = signedIn();
+		Reply started = start(browser);
+		String id = started.json("$.id");
+		assertEquals(204, save(browser, id, 3, 1).status());
+		assertEquals(204, save(browser, id, 3, 1).status());
+		assertEquals(1, jdbc.sql("SELECT count(*) FROM exam_attempt_questions WHERE attempt_id = CAST(:a AS uuid) AND answer IS NOT NULL")
+				.param("a", id).query(Integer.class).single());
+	}
+
+	@Test
+	void rejects_bad_positions_and_choices() throws Exception {
+		TestBrowser browser = signedIn();
+		Reply started = start(browser);
+		String id = started.json("$.id");
+		int single = positionOf(started, false);
+		int multi = positionOf(started, true);
+
+		assertEquals(400, save(browser, id, 50, 0).status(), "position 50");
+		assertEquals(400, save(browser, id, -1, 0).status(), "position -1");
+		assertEquals(400, save(browser, id, single, 4).status(), "choice index 4 of 4");
+		assertEquals(400, save(browser, id, single, -1).status(), "negative choice");
+		assertEquals(400, save(browser, id, single, 0, 1).status(), "two choices on a single-answer question");
+		assertEquals(400, save(browser, id, multi, 1, 1).status(), "the same choice twice");
+		assertEquals(400, browser.write("PUT", "/api/exam/attempts/" + id + "/answers/0", "{}").status(), "no choices field");
+		assertEquals(400, browser.write("PUT", "/api/exam/attempts/" + id + "/answers/0", "not json").status());
+		assertEquals(0, ((java.util.Map<?, ?>) browser.get("/api/exam/attempts/" + id).json("$.answers")).size());
+		assertEquals(204, save(browser, id, multi, 0, 1, 2, 3).status(), "a multi question may have every choice picked");
+	}
+
+	@Test
+	void other_users_attempt_is_404_for_view_and_save() throws Exception {
+		Reply started = start(signedIn());
+		String id = started.json("$.id");
+		TestBrowser stranger = signedIn();
+		assertEquals(404, stranger.get("/api/exam/attempts/" + id).status());
+		assertEquals(404, save(stranger, id, 0, 1).status());
+		assertEquals(404, stranger.get("/api/exam/attempts/" + UUID.randomUUID()).status(), "an id that does not exist looks the same");
+		assertEquals(0, jdbc.sql("SELECT count(*) FROM exam_attempt_questions WHERE answer IS NOT NULL").query(Integer.class).single());
+	}
+
+	@Test
+	void rejects_after_deadline_plus_grace() throws Exception {
+		TestBrowser browser = signedIn();
+		Reply started = start(browser);
+		String id = started.json("$.id");
+
+		jdbc.sql("UPDATE exam_attempts SET deadline = now() - interval '10 seconds' WHERE id = CAST(:a AS uuid)").param("a", id).update();
+		assertEquals(204, save(browser, id, 0, 1).status(), "10 s late is inside the 15 s grace");
+
+		jdbc.sql("UPDATE exam_attempts SET deadline = now() - interval '20 seconds' WHERE id = CAST(:a AS uuid)").param("a", id).update();
+		Reply late = save(browser, id, 1, 1);
+		assertEquals(409, late.status());
+		assertEquals("expired", late.json("$.message"));
+		assertEquals(1, jdbc.sql("SELECT count(*) FROM exam_attempt_questions WHERE attempt_id = CAST(:a AS uuid) AND answer IS NOT NULL")
+				.param("a", id).query(Integer.class).single(), "the late answer was not stored");
+	}
+
+	@Test
+	void rejects_a_save_on_a_graded_attempt() throws Exception {
+		TestBrowser browser = signedIn();
+		String id = start(browser).json("$.id");
+		jdbc.sql("UPDATE exam_attempts SET status = 'graded', submitted_at = now(), correct_count = 0, percent = 0, passed = false, distinction = false WHERE id = CAST(:a AS uuid)")
+				.param("a", id).update();
+		Reply reply = save(browser, id, 0, 1);
+		assertEquals(409, reply.status());
+		assertEquals("graded", reply.json("$.message"));
+	}
 }

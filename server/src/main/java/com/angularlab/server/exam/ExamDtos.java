@@ -1,6 +1,7 @@
 package com.angularlab.server.exam;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
@@ -18,6 +19,10 @@ public final class ExamDtos {
 
     /** The name the certificate will carry. The service checks it is in Latin letters. */
     public record StartRequest(@NotBlank @Size(max = 200) String confirmedName) {
+    }
+
+    /** The choice positions picked for one question (positions into the order shown). An empty list clears the answer. */
+    public record SaveAnswerRequest(@NotNull List<Integer> choices) {
     }
 
     /** A prompt and its choices (text only, in the order shown) in one language. */
