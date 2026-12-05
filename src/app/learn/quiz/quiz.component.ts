@@ -5,6 +5,7 @@ import { TOPICS } from '../../core/data/topics';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import { IconComponent } from '../../shared/icon.component';
+import { LessonTabsComponent } from '../player/lesson-tabs.component';
 import { QuizService } from '../../core/services/quiz.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { QuizQuestionComponent } from './quiz-question.component';
@@ -17,9 +18,11 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [QuizQuestionComponent, QuizResultComponent, RouterLink, IconComponent],
+  imports: [QuizQuestionComponent, QuizResultComponent, RouterLink, IconComponent, LessonTabsComponent],
   template: `
-    <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div class="mx-auto max-w-3xl px-4 pb-10 sm:px-6">
+      <!-- The lesson's tab row, as on its sections and Build it, so the quiz is never a dead end. -->
+      <div class="mb-8"><app-lesson-tabs [topicId]="topicId" active="quiz" /></div>
       @switch (phase()) {
         @case ('loading') {
           <div class="flex items-center justify-center py-20 text-stone-400">{{ tr('loading') }}</div>

@@ -6,6 +6,7 @@ import { SearchPaletteService } from '../../core/services/search-palette.service
 import { ThemeService } from '../../core/services/theme.service';
 import { AccountMenuComponent } from '../../core/auth/account-menu.component';
 import { IconComponent } from '../../shared/icon.component';
+import { LogoMarkComponent } from '../../shared/logo-mark.component';
 import { NavOriginDirective } from '../../shared/nav-origin';
 import { LanguageService } from '../../core/i18n/language.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -14,7 +15,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-top-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, TranslatePipe, NavOriginDirective],
+  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, TranslatePipe, NavOriginDirective, LogoMarkComponent],
   // The host must not be a box of its own: a sticky header can only stick inside its parent, and the host is exactly as tall as the header.
   host: { class: 'contents' },
   template: `
@@ -23,18 +24,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       <!-- Left: logo -->
       <div class="flex shrink-0 items-center gap-2">
         <a routerLink="/" [attr.aria-label]="'nav.homeAria' | t" dir="ltr" class="flex min-h-11 items-center font-bold">
-          <svg width="10" height="18" viewBox="0 0 12 20" fill="none" aria-hidden="true" class="text-gold-400">
-            <path d="M10 2L2 10L10 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-              stroke-dasharray="24" stroke-dashoffset="24"
-              style="animation: draw-bracket 0.5s ease forwards 0.1s"></path>
-          </svg>
-          <span class="text-base text-gold-400 sm:text-lg">Angular</span>
-          <span class="text-base text-stone-100 sm:text-lg">&nbsp;Lab</span>
-          <svg width="10" height="18" viewBox="0 0 12 20" fill="none" aria-hidden="true" class="text-gold-400">
-            <path d="M2 2L10 10L2 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-              stroke-dasharray="24" stroke-dashoffset="24"
-              style="animation: draw-bracket 0.5s ease forwards 0.3s"></path>
-          </svg>
+          <app-logo-mark class="text-base sm:text-lg" />
         </a>
       </div>
 

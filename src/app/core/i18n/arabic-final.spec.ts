@@ -80,10 +80,14 @@ describe('Arabic interface: account, feedback, quiz, workspace', () => {
     const fixture = TestBed.createComponent(WorkspacePageComponent);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
+    // The resets live in the "more actions" menu: open it so its labels are on screen too.
+    (root.querySelector('[data-testid="more-actions"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
     const text = visibleText(root);
 
     expect(root.querySelector('h1')!.textContent).toContain('مساحة العمل');
     expect(text).toContain('أعد الملف');
+    expect(text).toContain('أعد المشروع');
     expect(text).toContain('محفوظ في هذا المتصفح');
     expect(RAW_KEY.test(text)).withContext(text).toBeFalse();
     expect(physicalClasses(root)).toEqual([]);

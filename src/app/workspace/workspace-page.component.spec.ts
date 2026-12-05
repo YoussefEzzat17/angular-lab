@@ -33,6 +33,21 @@ describe('WorkspacePageComponent', () => {
     expect(hrefs).toEqual(jasmine.arrayContaining(['/', '/journey', '/dashboard']));
   });
 
+  it('keeps the resets in a menu, away from Run, and closes it on a click outside', async () => {
+    const { fixture } = await open(null);
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-testid="reset-project"]')).toBeNull();
+
+    (root.querySelector('[data-testid="more-actions"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid="more-actions"]')!.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelectorAll('[role="menu"] [role="menuitem"]').length).toBe(2);
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(root.querySelector('[role="menu"]')).toBeNull();
+  });
+
   it('goes back to the page the learner came from', async () => {
     const { back, location } = await open('/learn/signals');
     const goBack = spyOn(location, 'back');

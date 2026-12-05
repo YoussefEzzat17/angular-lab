@@ -8,6 +8,7 @@ export const workspaceAr: Translations<typeof workspaceEn> = {
   previewStale: 'المعاينة قديمة. اضغط Run',
   downloadZip: 'نزّل .zip',
   resetFile: 'أعد الملف',
+  moreActions: 'إجراءات أخرى',
   resetProject: 'أعد المشروع',
   run: 'Run',
   runTests: 'شغّل الاختبارات',

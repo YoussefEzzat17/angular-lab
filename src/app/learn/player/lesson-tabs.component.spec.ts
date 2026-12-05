@@ -30,6 +30,12 @@ describe('LessonTabsComponent', () => {
     expect(root.querySelector('[aria-current="step"][data-section-tab]')).toBeNull();
   });
 
+  it('marks the quiz as the current tab on the quiz page', () => {
+    const { root } = setup('quiz', (p) => topic.sections.forEach((s) => p.completeSection(topic.id, s.id)));
+    expect(root.querySelector('[data-testid="quiz-tab"]')!.getAttribute('aria-current')).toBe('step');
+    expect(root.querySelector('[data-testid="build-tab"]')!.getAttribute('aria-current')).toBeNull();
+  });
+
   it('lists the sections, then Build it, then the quiz', () => {
     const { root } = setup(topic.sections[0].id);
     const labels = [...root.querySelectorAll('nav li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim());

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { TOPICS } from '../../core/data/topics';
@@ -27,8 +27,9 @@ import { QuizLockTipComponent } from './quiz-lock-tip.component';
   template: `
     @if (topic(); as t) {
       <!-- relative: the sr-only labels are absolutely positioned; without it they escape the scroll clip and widen the page on phones. -->
-      <nav [attr.aria-label]="tr('player.tabsAria')" class="relative -mx-4 mt-6 overflow-x-auto border-b border-stone-800 px-4 sm:-mx-6 sm:px-6">
-        <ol class="flex min-w-max gap-1">
+      <nav [attr.aria-label]="tr('player.tabsAria')" class="relative -mx-4 mt-6 overflow-x-auto border-b border-stone-800 sm:-mx-6">
+        <!-- The side padding is on the list, not the scrolling nav: a scroll box drops its end padding, which cut the last tab short. -->
+        <ol class="flex min-w-max gap-1 px-4 sm:px-6">
           @for (s of t.sections; track s.id) {
             <li>
               <a
@@ -70,8 +71,10 @@ import { QuizLockTipComponent } from './quiz-lock-tip.component';
           }
           <li>
             @if (quizUnlocked()) {
-              <a [routerLink]="['/learn', t.id, 'quiz']"
-                 class="-mb-px flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-semibold text-stone-300 transition hover:border-stone-600 hover:text-gold-300">
+              <a [routerLink]="['/learn', t.id, 'quiz']" data-testid="quiz-tab"
+                 [attr.aria-current]="active() === 'quiz' ? 'step' : null"
+                 class="-mb-px flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm font-semibold transition"
+                 [class]="active() === 'quiz' ? 'border-gold-400 text-gold-300' : 'border-transparent text-stone-300 hover:border-stone-600 hover:text-gold-300'">
                 <app-icon name="help" class="h-4 w-4" />
                 {{ tr('player.quiz') }}
               </a>
@@ -93,7 +96,7 @@ import { QuizLockTipComponent } from './quiz-lock-tip.component';
 })
 export class LessonTabsComponent {
   readonly topicId = input.required<TopicId>();
-  /** The section id on screen, or 'build' on the Build it page. */
+  /** The section id on screen, 'build' on the Build it page, or 'quiz' on the quiz. */
   readonly active = input<string>('');
 
   protected readonly tr = translator('lesson', lessonEn);
@@ -109,6 +112,32 @@ export class LessonTabsComponent {
     const left = (this.topic()?.sections ?? []).filter((s) => !this.isDone(s.id)).length;
     return this.tr('player.sectionsLeft', { count: left });
   });
+
+  constructor() {
+    // The Build it and quiz tabs sit at the end of the row, off screen on a phone: bring the current one into view.
+    // The row grows after the first paint (the Arabic titles load later), so it re-centres on each resize until the
+    // learner scrolls it themselves. Section pages also re-centre on every section change (LessonPlayerComponent).
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const row = host.querySelector('nav');
+      const list = row?.querySelector('ol');
+      if (!row || !list || typeof ResizeObserver === 'undefined') return;
+      const centre = () => {
+        const tab = row.querySelector<HTMLElement>('[aria-current="step"]');
+        if (!tab) return;
+        const tabBox = tab.getBoundingClientRect();
+        const rowBox = row.getBoundingClientRect();
+        // No clamp at 0: in right-to-left rows scrollLeft runs from 0 down to negative, and the browser clamps it.
+        row.scrollLeft = row.scrollLeft + tabBox.left - rowBox.left - row.clientWidth / 2 + tabBox.width / 2;
+      };
+      const follow = new ResizeObserver(centre);
+      follow.observe(list);
+      const stop = () => follow.disconnect();
+      for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown']) row.addEventListener(type, stop, { once: true, passive: true });
+      destroyRef.onDestroy(stop);
+    });
+  }
 
   protected isDone(sectionId: string): boolean {
     return this.progress.isSectionDone(this.topicId(), sectionId);

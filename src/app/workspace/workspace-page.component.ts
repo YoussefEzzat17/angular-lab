@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -8,6 +8,7 @@ import { LanguageService } from '../core/i18n/language.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { translator } from '../core/i18n/translator';
 import { IconComponent } from '../shared/icon.component';
+import { LogoMarkComponent } from '../shared/logo-mark.component';
 import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { PreviewPaneComponent } from './preview-pane.component';
@@ -25,44 +26,68 @@ import { downloadProject } from './zip';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-workspace-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent, TranslatePipe],
-  host: { class: 'theme-dark-scope block' },
+  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent, TranslatePipe, LogoMarkComponent],
+  host: {
+    class: 'theme-dark-scope block',
+    '(document:click)': 'closeMoreOutside($event)',
+    '(document:keydown.escape)': 'moreOpen.set(false)',
+  },
   template: `
     <div class="flex h-dvh min-h-0 flex-col bg-stone-950 text-stone-100">
-      <header class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stone-800 bg-stone-900 px-3 py-2 sm:px-4">
+      <!-- Three groups: where you are, where you can go, what you can do. The resets sit in a menu, away from Run. -->
+      <header class="flex items-center gap-2 border-b border-stone-800 bg-stone-900 px-3 py-2 sm:gap-3 sm:px-4">
         <!-- The workspace fills the screen, so the way out has to be obvious: back to where the learner was. -->
         <button type="button" (click)="goBack()" [attr.aria-label]="tr('backAria')" data-testid="workspace-back"
-                class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-stone-700 px-2.5 text-sm font-semibold text-stone-200 transition hover:bg-stone-800 sm:px-3">
+                class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-stone-700 text-stone-200 transition hover:bg-stone-800">
           <app-icon name="chevron-left" class="h-4 w-4 rtl:-scale-x-100" />
-          <span class="hidden sm:inline">{{ tr('back') }}</span>
         </button>
-        <a routerLink="/" dir="ltr" class="flex min-h-11 items-center gap-1 rounded-lg px-1 text-base font-bold">
-          <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
+        <!-- One line, read like a path: the logo, then this page, then its save state as a quiet pill. -->
+        <a routerLink="/" [attr.aria-label]="'nav.homeAria' | t" class="hidden min-h-11 shrink-0 items-center rounded-lg px-1 text-base sm:flex">
+          <app-logo-mark />
         </a>
-        <h1 class="text-sm font-semibold text-stone-200">{{ tr('title') }}</h1>
-        <app-save-status />
+        <app-icon name="chevron-right" class="hidden h-4 w-4 shrink-0 text-stone-600 rtl:-scale-x-100 sm:block" aria-hidden="true" />
+        <h1 class="shrink-0 text-sm font-semibold text-stone-100 sm:text-base">{{ tr('title') }}</h1>
+        <app-save-status class="min-w-0" />
+
+        <span class="hidden h-6 w-px shrink-0 bg-stone-800 lg:block" aria-hidden="true"></span>
         <nav class="hidden items-center gap-1 lg:flex" [attr.aria-label]="'nav.primaryAria' | t">
-          <a routerLink="/journey" class="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200">
+          <a routerLink="/journey" class="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-300 transition hover:bg-stone-800 hover:text-stone-100">
             <app-icon name="map" class="h-4 w-4 shrink-0" />{{ 'nav.journey' | t }}
           </a>
-          <a routerLink="/dashboard" class="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200">
+          <a routerLink="/dashboard" class="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-300 transition hover:bg-stone-800 hover:text-stone-100">
             <app-icon name="gauge" class="h-4 w-4 shrink-0" />{{ 'nav.dashboard' | t }}
           </a>
         </nav>
 
-        <div class="ms-auto flex flex-wrap items-center gap-2">
+        <div class="ms-auto flex shrink-0 items-center gap-2">
           @if (stale()) {
-            <span class="hidden text-xs font-semibold text-gold-300 sm:inline" data-testid="stale-hint">{{ tr('previewStale') }}</span>
+            <span class="hidden text-xs font-semibold text-gold-300 xl:inline" data-testid="stale-hint">{{ tr('previewStale') }}</span>
           }
-          <button type="button" (click)="download()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="download-zip">
-            {{ tr('downloadZip') }}
+          <button type="button" (click)="download()" [attr.aria-label]="tr('downloadZip')" data-testid="download-zip"
+                  class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800">
+            <app-icon name="download" class="h-4 w-4" />
+            <span class="hidden sm:inline" aria-hidden="true">{{ tr('downloadZip') }}</span>
           </button>
-          <button type="button" (click)="askResetFile()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-file">
-            {{ tr('resetFile') }}
-          </button>
-          <button type="button" (click)="askResetProject()" class="min-h-11 rounded-xl border border-stone-700 px-3 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="reset-project">
-            {{ tr('resetProject') }}
-          </button>
+          <div class="relative" #moreMenu>
+            <button type="button" (click)="moreOpen.set(!moreOpen())" [attr.aria-expanded]="moreOpen()" aria-haspopup="menu"
+                    [attr.aria-label]="tr('moreActions')" data-testid="more-actions"
+                    class="grid h-11 w-11 place-items-center rounded-xl border border-stone-700 text-stone-200 transition hover:bg-stone-800"
+                    [class.bg-stone-800]="moreOpen()">
+              <app-icon name="more" class="h-4 w-4" />
+            </button>
+            @if (moreOpen()) {
+              <div role="menu" class="absolute end-0 top-12 z-40 w-56 rounded-2xl border border-stone-800 bg-stone-900 p-1.5 shadow-float">
+                <button type="button" role="menuitem" (click)="moreOpen.set(false); askResetFile()" data-testid="reset-file"
+                        class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-start text-sm font-semibold text-stone-200 transition hover:bg-stone-800">
+                  <app-icon name="refresh" class="h-4 w-4 shrink-0 text-stone-400" />{{ tr('resetFile') }}
+                </button>
+                <button type="button" role="menuitem" (click)="moreOpen.set(false); askResetProject()" data-testid="reset-project"
+                        class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-start text-sm font-semibold text-red-300 transition hover:bg-red-500/10">
+                  <app-icon name="trash" class="h-4 w-4 shrink-0" />{{ tr('resetProject') }}
+                </button>
+              </div>
+            }
+          </div>
           <button type="button" (click)="run()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white transition hover:bg-gold-solid-hover" data-testid="run">
             <app-icon name="play" class="h-4 w-4" />
             {{ tr('run') }}
@@ -178,6 +203,14 @@ export class WorkspacePageComponent {
   }
 
   /** Back to the page the learner came from, or the Dashboard when the workspace was the first page of the visit. */
+  /** The menu with the two resets: kept out of the way of Run, and the destructive one in red. */
+  protected readonly moreOpen = signal(false);
+  private readonly moreMenu = viewChild<ElementRef<HTMLElement>>('moreMenu');
+
+  protected closeMoreOutside(event: Event): void {
+    if (this.moreOpen() && !this.moreMenu()?.nativeElement.contains(event.target as Node)) this.moreOpen.set(false);
+  }
+
   protected goBack(): void {
     if (this.router.lastSuccessfulNavigation()?.previousNavigation) this.location.back();
     else void this.router.navigateByUrl('/dashboard');
