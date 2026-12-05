@@ -127,7 +127,7 @@ import { RevealDirective } from '../../shared/reveal.directive';
                           <span class="inline-block text-gold-400 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" aria-hidden="true">→</span>
                         }
                       </span>
-                      <span class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-500">{{ topic.description | topicText: topic.id : 'description' }}</span>
+                      <span class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-500 max-sm:hidden">{{ topic.description | topicText: topic.id : 'description' }}</span>
                       <span class="mt-auto flex items-center gap-1.5 pt-3 text-[11px] font-semibold text-stone-500">
                         <span class="h-1.5 w-1.5 rounded-full" [class]="levelDot[topic.level]" aria-hidden="true"></span>
                         {{ levelLabel[topic.level] | data: 'levels' : topic.level }} · {{ 'common.minutes' | t: { count: minutes(topic) } }}

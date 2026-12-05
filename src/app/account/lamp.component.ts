@@ -26,8 +26,8 @@ const VIEW_WIDTH = 240;
     .lit .rim-lit { opacity: 1; }
     .lit .bulb { opacity: 1; }
 
-    .cord-line { transform-origin: 156px 170px; transition: transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
-    .handle { transition: transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); cursor: grab; touch-action: none; outline: none; }
+    .cord-line { transform-origin: 156px 170px; transition: transform 0.32s var(--ease-out); }
+    .handle { transition: transform 0.32s var(--ease-out); cursor: grab; touch-action: none; outline: none; }
     .dragging .cord-line, .dragging .handle { transition: none; cursor: grabbing; }
     .handle-bead { fill: rgb(var(--gold-300)); transition: fill 0.3s ease; }
     .handle:hover .handle-bead, .handle:focus-visible .handle-bead { fill: rgb(var(--gold-200)); }
