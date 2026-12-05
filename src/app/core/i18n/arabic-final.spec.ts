@@ -97,7 +97,7 @@ describe('Arabic interface: account, feedback, quiz, workspace', () => {
 
     expect(root.querySelector('main')!.getAttribute('dir')).toBe('ltr');
     expect(root.querySelector('app-code-editor')!.getAttribute('dir')).toBe('ltr');
-    expect(root.querySelector('nav[aria-label]')!.getAttribute('dir')).toBe('rtl');
+    expect(root.querySelector('main nav[aria-label]')!.getAttribute('dir')).toBe('rtl');
     expect(root.querySelector('app-preview-pane')!.closest('section')!.getAttribute('dir')).toBe('rtl');
   });
 

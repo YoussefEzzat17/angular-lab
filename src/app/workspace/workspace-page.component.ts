@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 
 import { AnalyticsService } from '../core/analytics/analytics.service';
 import { LanguageService } from '../core/i18n/language.service';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { translator } from '../core/i18n/translator';
 import { IconComponent } from '../shared/icon.component';
 import { CodeEditorComponent } from './code-editor.component';
@@ -23,16 +25,30 @@ import { downloadProject } from './zip';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-workspace-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent],
+  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent, TranslatePipe],
   host: { class: 'theme-dark-scope block' },
   template: `
     <div class="flex h-dvh min-h-0 flex-col bg-stone-950 text-stone-100">
       <header class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stone-800 bg-stone-900 px-3 py-2 sm:px-4">
+        <!-- The workspace fills the screen, so the way out has to be obvious: back to where the learner was. -->
+        <button type="button" (click)="goBack()" [attr.aria-label]="tr('backAria')" data-testid="workspace-back"
+                class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-stone-700 px-2.5 text-sm font-semibold text-stone-200 transition hover:bg-stone-800 sm:px-3">
+          <app-icon name="chevron-left" class="h-4 w-4 rtl:-scale-x-100" />
+          <span class="hidden sm:inline">{{ tr('back') }}</span>
+        </button>
         <a routerLink="/" dir="ltr" class="flex min-h-11 items-center gap-1 rounded-lg px-1 text-base font-bold">
           <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
         </a>
         <h1 class="text-sm font-semibold text-stone-200">{{ tr('title') }}</h1>
         <app-save-status />
+        <nav class="hidden items-center gap-1 lg:flex" [attr.aria-label]="'nav.primaryAria' | t">
+          <a routerLink="/journey" class="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200">
+            <app-icon name="map" class="h-4 w-4 shrink-0" />{{ 'nav.journey' | t }}
+          </a>
+          <a routerLink="/dashboard" class="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200">
+            <app-icon name="gauge" class="h-4 w-4 shrink-0" />{{ 'nav.dashboard' | t }}
+          </a>
+        </nav>
 
         <div class="ms-auto flex flex-wrap items-center gap-2">
           @if (stale()) {
@@ -142,6 +158,8 @@ export class WorkspacePageComponent {
   protected readonly workspace = inject(WorkspaceService);
   protected readonly language = inject(LanguageService);
   private readonly analytics = inject(AnalyticsService);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
   protected readonly entry = ENTRY_FILE;
 
   protected readonly panel = signal<'code' | 'preview'>('code');
@@ -157,6 +175,12 @@ export class WorkspacePageComponent {
 
   constructor() {
     afterNextRender(() => this.run(false));
+  }
+
+  /** Back to the page the learner came from, or the Dashboard when the workspace was the first page of the visit. */
+  protected goBack(): void {
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) this.location.back();
+    else void this.router.navigateByUrl('/dashboard');
   }
 
   /** Runs the project. Pressing Run on a phone also switches to the preview, because only one panel shows there. */
