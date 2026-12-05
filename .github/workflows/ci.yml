@@ -23,6 +23,10 @@ jobs:
         run: npm test -- --watch=false --browsers=ChromeHeadlessNoSandbox
       - name: Production build
         run: npm run build -- --configuration production
+      # The build served like Vercel (headers, CSP, fallback) in the runner's Google Chrome: hydration, the workspace
+      # preview, the Arabic switch and the security headers. See e2e/smoke.e2e.mjs.
+      - name: E2E smoke tests
+        run: npm run e2e
 
   # The targets of Phase 5, on the public pages (median of 3 mobile runs): SEO 100 and Accessibility 95 or more fail the job.
   # Performance is 95 or more on a developer machine, but shared runners are slower and vary a lot (the same page scored

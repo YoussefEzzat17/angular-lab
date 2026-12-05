@@ -11,6 +11,7 @@
     "prebuild": "npm run prepare:editor",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "e2e": "node --test --test-concurrency=1 \"e2e/*.e2e.mjs\"",
     "audit:arabic": "node scripts/arabic-audit.mjs"
   },
   "prettier": {
