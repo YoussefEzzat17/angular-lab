@@ -38,4 +38,30 @@ public final class ExamDtos {
     public record AttemptView(UUID id, Instant deadline, Instant serverNow, List<QuestionView> questions,
                               Map<Integer, List<Integer>> answers) {
     }
+
+    /** How the learner did in one group of the course. `correct` is a count of right answers, never which ones. */
+    public record GroupScore(String groupId, int correct, int total, int percent) {
+    }
+
+    /** A topic with wrong answers, and the sections of the lessons to read again. `missed` is how many were wrong. */
+    public record StudyTopic(String topicId, List<String> sectionIds, int missed) {
+    }
+
+    /** Per-group scores in course order, and up to five topics to study, most missed first. No question detail. */
+    public record Breakdown(List<GroupScore> groups, List<StudyTopic> study) {
+    }
+
+    /** The outcome of grading an attempt. */
+    public record Grade(int correctCount, int total, int percent, boolean passed, boolean distinction,
+                        Breakdown breakdown) {
+    }
+
+    /**
+     * What the learner sees after an attempt is graded. `nextAttemptAt` is when a retake becomes possible (null after a
+     * pass); `certificateId` is the certificate this attempt earned, if any.
+     */
+    public record ResultView(UUID attemptId, int percent, int correctCount, int total, boolean passed,
+                             boolean distinction, Breakdown breakdown, Instant submittedAt, Instant nextAttemptAt,
+                             String certificateId) {
+    }
 }

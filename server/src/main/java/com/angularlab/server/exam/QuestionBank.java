@@ -36,6 +36,23 @@ public class QuestionBank {
                 .list();
     }
 
+    /** The given questions whether or not they are retired: an attempt must be gradable after its question leaves the bank. */
+    public Map<String, BankQuestion> byIds(java.util.Collection<String> ids) {
+        Map<String, BankQuestion> found = new HashMap<>();
+        if (ids.isEmpty()) {
+            return found;
+        }
+        jdbc.sql("""
+                        SELECT id, topic_id, group_id, section_id, difficulty, type, content::text, correct
+                        FROM exam_questions WHERE id IN (:ids)""")
+                .param("ids", ids)
+                .query((rs, n) -> new BankQuestion(rs.getString("id"), rs.getString("topic_id"), rs.getString("group_id"),
+                        rs.getString("section_id"), rs.getString("difficulty"), rs.getString("type"),
+                        json.readTree(rs.getString(7)), texts(rs.getArray("correct"))))
+                .list().forEach(q -> found.put(q.id(), q));
+        return found;
+    }
+
     /** Distinct topics that have an active question, per group, in the course's group order (0 when a group has none). */
     public Map<String, Integer> topicsPerGroup() {
         Map<String, Integer> found = new HashMap<>();

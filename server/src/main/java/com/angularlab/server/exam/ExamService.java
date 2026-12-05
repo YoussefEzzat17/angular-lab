@@ -1,8 +1,12 @@
 package com.angularlab.server.exam;
 
 import com.angularlab.server.exam.ExamDtos.AttemptView;
+import com.angularlab.server.exam.ExamDtos.Breakdown;
+import com.angularlab.server.exam.ExamDtos.Grade;
 import com.angularlab.server.exam.ExamDtos.LocalizedView;
 import com.angularlab.server.exam.ExamDtos.QuestionView;
+import com.angularlab.server.exam.ExamDtos.ResultView;
+import com.angularlab.server.exam.Grader.AttemptRow;
 import java.sql.Array;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -19,10 +23,15 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -37,21 +46,33 @@ public class ExamService {
     /** Latin letters, then letters, spaces, apostrophes, dots and hyphens: 2 to 60 characters in all. */
     private static final Pattern HOLDER_NAME = Pattern.compile("^[\\p{IsLatin}][\\p{IsLatin} .'\\-]{1,59}$");
 
+    private static final Logger log = LoggerFactory.getLogger(ExamService.class);
+
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final QuestionBank bank;
+    private final TransactionTemplate transaction;
     private final RandomGenerator random = RandomGenerator.getDefault();
 
-    public ExamService(JdbcClient jdbc, JsonMapper json, QuestionBank bank) {
+    public ExamService(JdbcClient jdbc, JsonMapper json, QuestionBank bank, PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
         this.json = json;
         this.bank = bank;
+        this.transaction = new TransactionTemplate(transactions);
     }
 
-    /** Opens an attempt: picks the questions, shuffles every question's choices and fixes the deadline. */
-    @Transactional
+    /**
+     * Opens an attempt: picks the questions, shuffles every question's choices and fixes the deadline. An earlier attempt
+     * that ran out of time unseen is graded first, in a transaction of its own, so grading it survives even when the new
+     * attempt is then refused (a retake wait, say).
+     */
     public AttemptView start(UUID userId, String confirmedName) {
         String holder = holderName(confirmedName);
+        openAttemptId(userId).ifPresent(id -> transaction.executeWithoutResult(status -> gradeIfExpired(userId, id)));
+        return transaction.execute(status -> open(userId, holder));
+    }
+
+    private AttemptView open(UUID userId, String holder) {
         openAttemptId(userId).ifPresent(id -> {
             throw openAttempt(id);
         });
@@ -92,14 +113,62 @@ public class ExamService {
         return buildView(attemptId, deadline, now);
     }
 
-    /** The attempt as the page needs it to resume: same questions, same order, the answers saved so far. */
-    @Transactional(readOnly = true)
+    /**
+     * The attempt as the page needs it to resume: same questions, same order, the answers saved so far. An attempt past its
+     * deadline and grace period is graded here, and the caller is told it is graded.
+     */
+    @Transactional(noRollbackFor = ExamException.class)
     public AttemptView view(UUID userId, UUID attemptId) {
-        AttemptState attempt = attempt(userId, attemptId, "");
+        AttemptState attempt = settleIfExpired(userId, attemptId);
         if (attempt.graded()) {
             throw graded(attemptId);
         }
         return buildView(attemptId, attempt.deadline(), Instant.now());
+    }
+
+    /** Finishes the attempt now. Calling it again returns the same result. */
+    @Transactional
+    public ResultView submit(UUID userId, UUID attemptId) {
+        AttemptState attempt = attempt(userId, attemptId, " FOR UPDATE");
+        if (!attempt.graded()) {
+            grade(userId, attemptId, attempt.holderName());
+        }
+        return resultOf(attemptId);
+    }
+
+    /** The result of a graded attempt. Open attempts have none yet (409), unless they have run out of time. */
+    @Transactional(noRollbackFor = ExamException.class)
+    public ResultView result(UUID userId, UUID attemptId) {
+        AttemptState attempt = settleIfExpired(userId, attemptId);
+        if (!attempt.graded()) {
+            throw new ExamException(HttpStatus.CONFLICT, "in_progress", Map.of("attemptId", attemptId.toString()));
+        }
+        return resultOf(attemptId);
+    }
+
+    /**
+     * Grades every attempt whose deadline and grace period have passed without the learner submitting, so their retake
+     * wait and certificate are right even if they never come back. Each attempt is its own transaction, so one bad row
+     * cannot hold up the rest. Returns how many were graded.
+     */
+    @Scheduled(fixedDelayString = "${app.exam.expiry-sweep:PT5M}", initialDelayString = "${app.exam.expiry-sweep:PT5M}")
+    public int gradeExpired() {
+        record Open(UUID id, UUID userId) {
+        }
+        List<Open> expired = jdbc.sql("SELECT id, user_id FROM exam_attempts WHERE status = 'in_progress' AND deadline < :cutoff")
+                .param("cutoff", Timestamp.from(Instant.now().minus(ExamRules.GRACE)))
+                .query((rs, n) -> new Open(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class))).list();
+        int graded = 0;
+        for (Open attempt : expired) {
+            try {
+                if (Boolean.TRUE.equals(transaction.execute(status -> gradeIfExpired(attempt.userId(), attempt.id())))) {
+                    graded++;
+                }
+            } catch (RuntimeException failure) {
+                log.error("Could not grade the expired exam attempt {}", attempt.id(), failure);
+            }
+        }
+        return graded;
     }
 
     /**
@@ -113,7 +182,7 @@ public class ExamService {
         if (attempt.graded()) {
             throw graded(attemptId);
         }
-        if (Instant.now().isAfter(attempt.deadline().plus(ExamRules.GRACE))) {
+        if (attempt.expired()) {
             throw new ExamException(HttpStatus.CONFLICT, "expired", Map.of("attemptId", attemptId.toString()));
         }
 
@@ -148,18 +217,93 @@ public class ExamService {
         }
     }
 
-    private record AttemptState(String status, Instant deadline) {
+    private record AttemptState(String status, Instant deadline, String holderName) {
         boolean graded() {
             return status.equals("graded");
+        }
+
+        /** Past the deadline and the grace period for late saves: nothing more can be saved. */
+        boolean expired() {
+            return Instant.now().isAfter(deadline.plus(ExamRules.GRACE));
         }
     }
 
     /** The caller's attempt, or 404 whether it is missing or someone else's. `lock` is "" or a row-lock clause. */
     private AttemptState attempt(UUID userId, UUID attemptId, String lock) {
-        return jdbc.sql("SELECT status, deadline FROM exam_attempts WHERE id = :id AND user_id = :u" + lock)
+        return jdbc.sql("SELECT status, deadline, holder_name FROM exam_attempts WHERE id = :id AND user_id = :u" + lock)
                 .param("id", attemptId).param("u", userId)
-                .query((rs, n) -> new AttemptState(rs.getString(1), rs.getTimestamp(2).toInstant()))
+                .query((rs, n) -> new AttemptState(rs.getString(1), rs.getTimestamp(2).toInstant(), rs.getString(3)))
                 .optional().orElseThrow(ExamException::notFound);
+    }
+
+    /** Grades the attempt if it is open and out of time, and returns its state afterwards. */
+    private AttemptState settleIfExpired(UUID userId, UUID attemptId) {
+        AttemptState attempt = attempt(userId, attemptId, "");
+        if (!attempt.graded() && attempt.expired()) {
+            gradeIfExpired(userId, attemptId);
+            attempt = attempt(userId, attemptId, "");
+        }
+        return attempt;
+    }
+
+    /** Under the row lock, grades an open attempt that is out of time. True when this call did the grading. */
+    private boolean gradeIfExpired(UUID userId, UUID attemptId) {
+        AttemptState attempt = attempt(userId, attemptId, " FOR UPDATE");
+        if (attempt.graded() || !attempt.expired()) {
+            return false;
+        }
+        grade(userId, attemptId, attempt.holderName());
+        return true;
+    }
+
+    /** Grades an open attempt (the caller holds its row lock): scores it, marks it graded and issues any certificate. */
+    private void grade(UUID userId, UUID attemptId, String holderName) {
+        List<AttemptRow> rows = jdbc.sql("""
+                        SELECT position, question_id, choice_order, answer FROM exam_attempt_questions
+                        WHERE attempt_id = :a ORDER BY position""")
+                .param("a", attemptId)
+                .query((rs, n) -> new AttemptRow(rs.getInt(1), rs.getString(2), texts(rs.getArray(3)), numbers(rs.getArray(4))))
+                .list();
+        Map<String, BankQuestion> questions = bank.byIds(rows.stream().map(AttemptRow::questionId).distinct().toList());
+        Grade grade = Grader.grade(rows, questions);
+
+        for (AttemptRow row : rows) {
+            jdbc.sql("UPDATE exam_attempt_questions SET is_correct = :c WHERE attempt_id = :a AND position = :p")
+                    .param("c", Grader.isCorrect(row, questions.get(row.questionId()))).param("a", attemptId)
+                    .param("p", row.position()).update();
+        }
+        jdbc.sql("""
+                        UPDATE exam_attempts SET status = 'graded', submitted_at = :now, correct_count = :correct,
+                            percent = :percent, passed = :passed, distinction = :distinction,
+                            breakdown = CAST(:breakdown AS jsonb)
+                        WHERE id = :a""")
+                .param("now", Timestamp.from(Instant.now().truncatedTo(ChronoUnit.MICROS)))
+                .param("correct", grade.correctCount()).param("percent", grade.percent()).param("passed", grade.passed())
+                .param("distinction", grade.distinction()).param("breakdown", json.writeValueAsString(grade.breakdown()))
+                .param("a", attemptId).update();
+        issueCertificate(userId, attemptId, grade, holderName);
+    }
+
+    /** Certificates arrive in Task 12; until then nothing is issued. */
+    private String issueCertificate(UUID userId, UUID attemptId, Grade grade, String holderName) {
+        return null;
+    }
+
+    /** The stored result of a graded attempt. */
+    private ResultView resultOf(UUID attemptId) {
+        return jdbc.sql("""
+                        SELECT percent, correct_count, total, passed, distinction, breakdown::text, submitted_at
+                        FROM exam_attempts WHERE id = :a""")
+                .param("a", attemptId)
+                .query((rs, n) -> new ResultView(attemptId, rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getBoolean(4),
+                        rs.getBoolean(5), json.readValue(rs.getString(6), Breakdown.class),
+                        rs.getTimestamp(7).toInstant(), null, certificateOf(attemptId)))
+                .single();
+    }
+
+    private String certificateOf(UUID attemptId) {
+        return jdbc.sql("SELECT id FROM certificates WHERE attempt_id = :a ORDER BY issued_at LIMIT 1")
+                .param("a", attemptId).query(String.class).optional().orElse(null);
     }
 
     private static ExamException graded(UUID attemptId) {

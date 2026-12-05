@@ -2,6 +2,7 @@ package com.angularlab.server.exam;
 
 import com.angularlab.server.auth.AppUserPrincipal;
 import com.angularlab.server.exam.ExamDtos.AttemptView;
+import com.angularlab.server.exam.ExamDtos.ResultView;
 import com.angularlab.server.exam.ExamDtos.SaveAnswerRequest;
 import com.angularlab.server.exam.ExamDtos.StartRequest;
 import jakarta.validation.Valid;
@@ -44,5 +45,15 @@ public class ExamController {
     public void saveAnswer(@AuthenticationPrincipal AppUserPrincipal user, @PathVariable UUID id,
                            @PathVariable int position, @Valid @RequestBody SaveAnswerRequest body) {
         exam.saveAnswer(user.id(), id, position, body.choices());
+    }
+
+    @PostMapping("/attempts/{id}/submit")
+    public ResultView submit(@AuthenticationPrincipal AppUserPrincipal user, @PathVariable UUID id) {
+        return exam.submit(user.id(), id);
+    }
+
+    @GetMapping("/attempts/{id}/result")
+    public ResultView result(@AuthenticationPrincipal AppUserPrincipal user, @PathVariable UUID id) {
+        return exam.result(user.id(), id);
     }
 }
