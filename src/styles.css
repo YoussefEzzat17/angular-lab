@@ -160,6 +160,15 @@
 }
 
 @layer components {
+  /* Rich tooltip (TooltipDirective): a raised card drawn on the body, with a soft gold edge and a deep shadow. */
+  .tip-panel {
+    @apply fixed z-[70] w-72 max-w-[calc(100vw-16px)] rounded-2xl border border-gold-400/25 bg-stone-900 p-4 text-sm text-stone-300;
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 24px -6px rgb(0 0 0 / 0.45), 0 24px 48px -12px rgb(0 0 0 / 0.5);
+    transform-origin: top center;
+  }
+  .tip-panel[data-side='above'] { transform-origin: bottom center; }
+  .tip-arrow { @apply absolute h-3 w-3 -translate-x-1/2 rotate-45 border-gold-400/25 bg-stone-900; top: -6px; border-top-width: 1px; border-left-width: 1px; }
+  .tip-panel[data-side='above'] .tip-arrow { top: auto; bottom: -6px; border-width: 0 1px 1px 0; }
   /* Buttons: 44px tall, 12px corners. One .btn-primary per view (The One Lamp Rule). */
   .btn-base { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40; }
   .btn-primary { @apply btn-base bg-gold-solid text-white hover:bg-gold-solid-hover; }

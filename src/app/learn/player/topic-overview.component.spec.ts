@@ -20,6 +20,14 @@ describe('TopicOverviewComponent', () => {
 
   afterEach(() => localStorage.clear());
 
+  it('lists the optional Build it task with the sections, linked to its page', () => {
+    const { root } = setup('getting-started');
+    const build = root.querySelector('[data-testid="overview-build"]')!;
+    expect(build.getAttribute('href')).toBe('/learn/getting-started/build');
+    expect(build.textContent).toContain('Build it');
+    expect(build.textContent).toContain('optional');
+  });
+
   it('shows a beginner topic as Beginner', () => {
     expect(setup('binding').text('topic-level')).toBe('Beginner');
   });

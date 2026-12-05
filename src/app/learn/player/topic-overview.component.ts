@@ -13,12 +13,16 @@ import { IconComponent } from '../../shared/icon.component';
 import { GROUP_ICONS, SECTION_KIND_ICONS, SECTION_KIND_LABELS, TOPIC_ILLUSTRATIONS } from '../../shared/learning-icons';
 import { TopicIllustrationComponent } from '../../shared/topic-illustration.component';
 import { TopicStatusIconComponent } from '../sidebar/topic-status-icon.component';
+import { TooltipDirective } from '../../shared/tooltip.directive';
+import { BuildProgressService } from '../../workspace/build-progress.service';
+import { hasTask } from '../../workspace/task-topics';
+import { QuizLockTipComponent } from './quiz-lock-tip.component';
 import type { TopicId, TopicObjective } from '../../core/models/learning.models';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe],
+  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe, TooltipDirective, QuizLockTipComponent],
   template: `
     @if (topic(); as t) {
       <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -115,6 +119,29 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
               </a>
             }
           </div>
+
+          <!-- The optional build task, listed with the sections so it is not missed. -->
+          @if (hasTask()) {
+            <a [routerLink]="['/learn', t.id, 'build']" data-testid="overview-build"
+               class="card interactive-card mt-2 flex min-h-14 items-center gap-3 px-4 py-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                    [class]="build.isBuilt(t.id) ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gold-500/15 text-gold-300'" aria-hidden="true">
+                <app-icon [name]="build.isBuilt(t.id) ? 'check' : 'code'" class="h-4 w-4" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-2 font-semibold text-stone-100">
+                  {{ tr('player.buildIt') }}
+                  @if (!build.isBuilt(t.id)) {
+                    <span class="text-[11px] font-normal text-stone-500">{{ tr('player.optional') }}</span>
+                  }
+                </span>
+                <span class="mt-0.5 block text-xs text-stone-500">{{ tr('overview.buildHint') }}</span>
+              </span>
+              @if (build.isBuilt(t.id)) {
+                <span class="sr-only">{{ 'common.doneSuffix' | t }}</span>
+              }
+            </a>
+          }
         </div>
 
         <!-- Quiz status -->
@@ -138,9 +165,11 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
                 {{ tr(isCompleted() ? 'overview.retake' : 'overview.take') }}
               </a>
             } @else {
-              <span class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-800 px-4 text-sm text-stone-500">
+              <span tabindex="0" [appTooltip]="lockTip" data-testid="overview-quiz-locked"
+                    class="inline-flex min-h-11 cursor-not-allowed items-center gap-2 rounded-xl border border-stone-800 px-4 text-sm text-stone-500 outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60">
                 <app-icon name="lock" class="h-4 w-4" /> {{ tr('overview.lockedBadge') }}
               </span>
+              <ng-template #lockTip><app-quiz-lock-tip [topicId]="t.id" /></ng-template>
             }
           </div>
         </div>
@@ -151,6 +180,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
 export class TopicOverviewComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly progress = inject(ProgressService);
+  protected readonly build = inject(BuildProgressService);
   private readonly router = inject(Router);
 
   /** Set on the parent route in learn.routes.ts. */
@@ -201,6 +231,8 @@ export class TopicOverviewComponent {
     if (!t || !t.sections.length) return 0;
     return Math.round((this.doneSections() / t.sections.length) * 100);
   });
+  protected readonly hasTask = computed(() => { const t = this.topic(); return !!t && hasTask(t.id); });
+
   protected readonly allSectionsDone = computed(() => {
     const t = this.topic();
     return t ? this.progress.allSectionsDone(t.id) : false;

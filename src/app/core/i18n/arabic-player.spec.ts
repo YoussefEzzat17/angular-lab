@@ -56,7 +56,7 @@ describe('Arabic interface: lesson player', () => {
     expect(header.querySelector('button[aria-pressed]')!.getAttribute('aria-label')).toBe('احفظ هذا القسم لوقت لاحق');
     expect(header.querySelectorAll('nav')[1].getAttribute('aria-label')).toBe('أقسام الدرس');
     expect(header.querySelector('[data-section-tab] bdi')).toBeNull();
-    expect(header.querySelector('[data-testid="quiz-tab-locked"]')!.getAttribute('title')).toContain('لتفتح الاختبار');
+    expect(header.querySelector('[data-testid="quiz-tab-locked"]')!.textContent).toContain('لتفتح الاختبار');
 
     expect(RAW_KEY.test(visibleText(root))).withContext(visibleText(root)).toBeFalse();
     expect(physicalClasses(root)).toEqual([]);
