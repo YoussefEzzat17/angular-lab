@@ -57,13 +57,16 @@ public class ExamService {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final QuestionBank bank;
+    private final CertificateService certificates;
     private final TransactionTemplate transaction;
     private final RandomGenerator random = RandomGenerator.getDefault();
 
-    public ExamService(JdbcClient jdbc, JsonMapper json, QuestionBank bank, PlatformTransactionManager transactions) {
+    public ExamService(JdbcClient jdbc, JsonMapper json, QuestionBank bank, CertificateService certificates,
+                       PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
         this.json = json;
         this.bank = bank;
+        this.certificates = certificates;
         this.transaction = new TransactionTemplate(transactions);
     }
 
@@ -338,12 +341,8 @@ public class ExamService {
                 .param("correct", grade.correctCount()).param("percent", grade.percent()).param("passed", grade.passed())
                 .param("distinction", grade.distinction()).param("breakdown", json.writeValueAsString(grade.breakdown()))
                 .param("a", attemptId).update();
-        issueCertificate(userId, attemptId, grade, holderName);
-    }
-
-    /** Certificates arrive in Task 12; until then nothing is issued. */
-    private String issueCertificate(UUID userId, UUID attemptId, Grade grade, String holderName) {
-        return null;
+        // In the same transaction, so a pass and its certificate appear together or not at all.
+        certificates.issueIfEarned(userId, attemptId, grade, holderName);
     }
 
     /** The stored result of a graded attempt. */
@@ -354,7 +353,8 @@ public class ExamService {
                 .param("a", attemptId)
                 .query((rs, n) -> new ResultView(attemptId, rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getBoolean(4),
                         rs.getBoolean(5), json.readValue(rs.getString(6), Breakdown.class),
-                        rs.getTimestamp(7).toInstant(), nextAttemptAt(userId, attemptId), certificateOf(attemptId)))
+                        rs.getTimestamp(7).toInstant(), nextAttemptAt(userId, attemptId),
+                        rs.getBoolean(4) ? certificateFor(userId, attemptId) : null))
                 .single();
     }
 
@@ -367,9 +367,15 @@ public class ExamService {
         return newest ? cooldownUntil(userId).orElse(null) : null;
     }
 
-    private String certificateOf(UUID attemptId) {
-        return jdbc.sql("SELECT id FROM certificates WHERE attempt_id = :a ORDER BY issued_at LIMIT 1")
-                .param("a", attemptId).query(String.class).optional().orElse(null);
+    /**
+     * The certificate to show on a passing result: the one this attempt earned or, when it earned none (a second plain
+     * pass), the learner's latest, so "View certificate" always has somewhere to go.
+     */
+    private String certificateFor(UUID userId, UUID attemptId) {
+        return jdbc.sql("""
+                        SELECT id FROM certificates WHERE user_id = :u
+                        ORDER BY (attempt_id = :a) DESC, issued_at DESC LIMIT 1""")
+                .param("u", userId).param("a", attemptId).query(String.class).optional().orElse(null);
     }
 
     private static ExamException graded(UUID attemptId) {

@@ -87,4 +87,8 @@ public final class ExamDtos {
     public record StatusView(boolean available, boolean canStart, Instant cooldownUntil, OpenAttempt openAttempt,
                              LastResult lastResult, List<CertificateSummary> certificates, Instant serverNow, Rules rules) {
     }
+
+    /** What the public verification page shows. It carries no email and no account id on purpose. */
+    public record CertificateView(String id, String holderName, int percent, boolean distinction, Instant issuedAt) {
+    }
 }
