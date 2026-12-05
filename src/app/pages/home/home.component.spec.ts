@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { TOPICS, topicMinutes } from '../../core/data/topics';
+import { TOPIC_GROUPS, TOPICS, topicMinutes } from '../../core/data/topics';
 import { ProgressService } from '../../core/services/progress.service';
 import { HomeComponent } from './home.component';
 
@@ -21,6 +21,15 @@ describe('HomeComponent', () => {
     const root = setup();
 
     expect(root.textContent).toContain(`Beginner · ${topicMinutes(TOPICS[0])} min`);
+  });
+
+  it('shows one card per group, with every topic as a link, so all 34 stay in the page', () => {
+    const root = setup();
+    const groups = root.querySelectorAll('article[aria-labelledby^="group-"]');
+    const links = [...root.querySelectorAll('article a[href^="/learn/"]')].map((a) => a.getAttribute('href'));
+
+    expect(groups.length).toBe(TOPIC_GROUPS.length);
+    expect(links).toEqual(TOPICS.map((t) => t.path));
   });
 
   it('no longer shows a Start here card', () => {

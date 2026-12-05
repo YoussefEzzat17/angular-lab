@@ -30,6 +30,8 @@ export const homeAr: Translations<typeof homeEn> = {
     trackBody: 'تقدمك محفوظ على جهازك. تابع من حيث توقفت، في أي وقت.',
   },
   curriculum: {
+    groupMeta: { zero: 'لا دروس', one: 'درس واحد', two: 'درسان', few: '{{count}} دروس', many: '{{count}} درسًا', other: '{{count}} درس' },
+    levelsAria: 'مستويات الدروس',
     eyebrow: 'محتوى الكورس',
     heading: {
       zero: 'لا دروس بعد',
