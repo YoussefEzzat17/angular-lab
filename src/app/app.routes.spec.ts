@@ -33,4 +33,13 @@ describe('app routes', () => {
     expect(result?.title).toBe('Exam result');
     expect(result?.loadComponent).toBeDefined();
   });
+
+  it('opens a certificate for anyone, in the site layout, without the save prompt', () => {
+    const site = routes.find((r) => r.children?.some((c) => c.path === 'privacy'));
+    const certificate = site?.children?.find((c) => c.path === 'certificate/:id');
+    expect(certificate?.title).toBe('Certificate');
+    expect(certificate?.data).toEqual({ savePrompt: false });
+    expect(certificate?.canActivate ?? []).toEqual([]);
+    expect(certificate?.loadComponent).toBeDefined();
+  });
 });

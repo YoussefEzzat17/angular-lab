@@ -186,4 +186,21 @@ export const examAr: Translations<typeof examEn> = {
     resume: 'العودة إلى الامتحان',
     notFound: 'لم نجد هذه النتيجة. ربما تخص حسابًا آخر.',
   },
+  cert: {
+    title: 'شهادة Angular Lab',
+    loading: 'جارٍ التحقق من الشهادة…',
+    verified: 'شهادة موثّقة',
+    issued: 'صدرت في {{date}}',
+    download: 'نزّل ملف PDF',
+    linkedin: 'أضفها إلى LinkedIn',
+    copy: 'انسخ الرابط',
+    copied: 'تم نسخ الرابط',
+    copyFailed: 'تعذّر النسخ تلقائيًا. انسخ العنوان من الحقل أدناه.',
+    linkLabel: 'رابط هذه الشهادة',
+    notFound: {
+      title: 'لم نجد هذه الشهادة',
+      body: 'تحقق من رقم الشهادة في العنوان. يبدو هكذا: AL-7K2M-9QXD.',
+      home: 'اذهب إلى Angular Lab',
+    },
+  },
 };

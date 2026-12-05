@@ -182,4 +182,22 @@ export const examEn = {
     resume: 'Go back to the exam',
     notFound: 'We could not find this result. It may belong to another account.',
   },
+  /** The page around the public certificate. The certificate itself is English on purpose and is not here. */
+  cert: {
+    title: 'Angular Lab certificate',
+    loading: 'Checking the certificate…',
+    verified: 'Verified certificate',
+    issued: 'Issued on {{date}}',
+    download: 'Download PDF',
+    linkedin: 'Add to LinkedIn',
+    copy: 'Copy link',
+    copied: 'Link copied',
+    copyFailed: 'We could not copy it for you. Copy the address below instead.',
+    linkLabel: 'Link to this certificate',
+    notFound: {
+      title: "We couldn't find this certificate",
+      body: 'Check the certificate ID in the address. It looks like AL-7K2M-9QXD.',
+      home: 'Go to Angular Lab',
+    },
+  },
 };

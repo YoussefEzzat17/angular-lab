@@ -54,6 +54,8 @@ export const routes: Routes = [
       // Loaded on demand: the home page is written as HTML at build time, so it does not have to be in the first download.
       { path: '', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent), title: 'Angular Lab' },
       { path: 'admin', loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent), title: 'Analytics', data: { savePrompt: false } },
+      // Public and open to anyone: this is the page a certificate's QR code and LinkedIn entry lead to.
+      { path: 'certificate/:id', loadComponent: () => import('./exam/certificate-page.component').then((m) => m.CertificatePageComponent), title: 'Certificate', data: { savePrompt: false } },
       { path: 'privacy', loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent), title: 'Privacy policy', data: { savePrompt: false } },
     ],
   },
