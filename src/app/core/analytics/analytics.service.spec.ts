@@ -73,6 +73,18 @@ describe('AnalyticsService', () => {
     expect(sentBodies()[0].events).toEqual([{ type: 'quiz_passed', topicId: 'pipes' }]);
   });
 
+  it('sends the three exam events against the final-exam topic', async () => {
+    service.track('exam_started', 'final-exam');
+    service.track('exam_submitted', 'final-exam');
+    service.track('certificate_viewed', 'final-exam');
+    await service.flush();
+    expect(sentBodies()[0].events).toEqual([
+      { type: 'exam_started', topicId: 'final-exam' },
+      { type: 'exam_submitted', topicId: 'final-exam' },
+      { type: 'certificate_viewed', topicId: 'final-exam' },
+    ]);
+  });
+
   it('counts the editor once per lesson however often Run is pressed', async () => {
     service.editorRun('binding');
     service.editorRun('binding');

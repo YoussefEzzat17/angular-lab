@@ -578,6 +578,21 @@ class ApiIntegrationTests {
 	}
 
 	@Test
+	void examEventsAreAcceptedAgainstTheFinalExamTopic() throws Exception {
+		Browser browser = new Browser();
+		String visitor = UUID.randomUUID().toString();
+		assertEquals(204, browser.write("POST", "/api/events", batch(visitor,
+				event("exam_started", "final-exam", null),
+				event("exam_submitted", "final-exam", null),
+				event("certificate_viewed", "final-exam", null))).status());
+		assertEquals(3, (int) jdbc.sql("SELECT count(*) FROM analytics_events WHERE visitor_id = :v AND topic_id = 'final-exam'")
+				.param("v", UUID.fromString(visitor)).query(Integer.class).single());
+		// An exam event, like any lesson event, has to name its topic.
+		assertEquals(400, browser.write("POST", "/api/events",
+				batch(visitor, "{\"type\":\"exam_started\"}")).status());
+	}
+
+	@Test
 	void oneVisitorCannotSendWithoutLimit() throws Exception {
 		Browser browser = new Browser();
 		String visitor = UUID.randomUUID().toString();
