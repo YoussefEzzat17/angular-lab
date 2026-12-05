@@ -7,10 +7,11 @@
     "prestart": "npm run prepare:editor",
     "start": "ng serve",
     "build": "ng build",
-    "postbuild": "node scripts/generate-sitemap.mjs && node scripts/check-seo.mjs",
+    "postbuild": "node scripts/generate-sitemap.mjs && node scripts/check-seo.mjs && node scripts/add-csp.mjs",
     "prebuild": "npm run prepare:editor",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "e2e": "node --test --test-concurrency=1 \"e2e/*.e2e.mjs\"",
     "audit:arabic": "node scripts/arabic-audit.mjs"
   },
   "prettier": {
