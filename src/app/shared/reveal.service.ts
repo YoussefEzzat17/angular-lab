@@ -65,6 +65,8 @@ export class RevealService {
   /** Whether elements created now may start hidden and animate in. */
   canAnimate(): boolean {
     if (this.failed || !this.visit.isNewPage()) return false;
+    // A page opened in a background tab gets no frames and no observer callbacks, so it would stay hidden: show it.
+    if (this.document.visibilityState === 'hidden') return false;
     return !this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   }
 
@@ -77,7 +79,7 @@ export class RevealService {
     this.observer ??= new IntersectionObserver((entries) => this.onVisible(entries));
     this.observer.observe(element);
     return () => {
-      this.observer?.unobserve(element);
+      this.observer?.unobserve?.(element);
       this.waiting.delete(element);
     };
   }
@@ -101,14 +103,14 @@ export class RevealService {
     this.waiting.clear();
     this.batch.forEach(({ element }) => show(element));
     this.batch = [];
-    this.observer?.disconnect();
+    this.observer?.disconnect?.();
   }
 
   private onVisible(entries: IntersectionObserverEntry[]): void {
     for (const entry of entries) {
       const waiting = this.waiting.get(entry.target);
       if (!entry.isIntersecting || !waiting) continue;
-      this.observer?.unobserve(entry.target);
+      this.observer?.unobserve?.(entry.target);
       this.waiting.delete(entry.target);
       this.batch.push(waiting);
     }

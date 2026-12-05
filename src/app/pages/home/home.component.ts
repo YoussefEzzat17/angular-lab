@@ -13,11 +13,12 @@ import { SignalNetworkComponent } from './signal-network.component';
 import { IconComponent } from '../../shared/icon.component';
 import { TOPIC_ILLUSTRATIONS } from '../../shared/learning-icons';
 import { TopicIllustrationComponent } from '../../shared/topic-illustration.component';
+import { RevealDirective } from '../../shared/reveal.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe],
+  imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe, RevealDirective],
   template: `
     <!-- ── Hero ───────────────────────────────────────────────────────── -->
     <section class="border-b border-stone-800 bg-stone-950">
@@ -25,7 +26,7 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
         <div class="grid items-center gap-12 lg:grid-cols-2">
 
           <!-- Left: copy -->
-          <div>
+          <div appReveal>
             <h1 class="text-4xl font-bold leading-tight tracking-tight text-stone-100 sm:text-5xl lg:text-6xl">
               {{ tr('hero.title') }}<br/>
               <span class="text-gold-400">{{ tr('hero.accent') }}</span>
@@ -60,7 +61,7 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
           </div>
 
           <!-- Right: animated visual -->
-          <div class="theme-dark-scope relative overflow-hidden rounded-2xl border border-gold-400/30 bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 p-6 shadow-featured">
+          <div appReveal [revealDelay]="150" class="theme-dark-scope relative overflow-hidden rounded-2xl border border-gold-400/30 bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 p-6 shadow-featured">
             <app-signal-network class="block h-[280px] w-full sm:h-[320px]" />
           </div>
         </div>
@@ -71,17 +72,17 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
     <section class="border-b border-stone-800 bg-stone-950/50">
       <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div class="grid gap-6 sm:grid-cols-3">
-          <div class="card">
+          <div appReveal="tilt" class="card">
             <app-icon name="play" class="mb-3 h-6 w-6 text-gold-400" />
             <h2 class="font-bold text-stone-100">{{ tr('why.tryTitle') }}</h2>
             <p class="mt-2 text-sm text-stone-400">{{ tr('why.tryBody') }}</p>
           </div>
-          <div class="card">
+          <div appReveal="tilt" class="card">
             <app-icon name="help" class="mb-3 h-6 w-6 text-gold-400" />
             <h2 class="font-bold text-stone-100">{{ tr('why.quizTitle') }}</h2>
             <p class="mt-2 text-sm text-stone-400">{{ tr('why.quizBody') }}</p>
           </div>
-          <div class="card">
+          <div appReveal="tilt" class="card">
             <app-icon name="gauge" class="mb-3 h-6 w-6 text-gold-400" />
             <h2 class="font-bold text-stone-100">{{ tr('why.trackTitle') }}</h2>
             <p class="mt-2 text-sm text-stone-400">{{ tr('why.trackBody') }}</p>
@@ -108,7 +109,7 @@ import { TopicIllustrationComponent } from '../../shared/topic-illustration.comp
               </div>
               <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @for (topic of group.topics; track topic.id) {
-                  <a [routerLink]="topic.path"
+                  <a appReveal="tilt" [routerLink]="topic.path"
                      class="group flex flex-col gap-3 rounded-xl border border-stone-800 bg-stone-900 p-4 shadow-card transition hover:border-gold-400/40 hover:bg-stone-800 hover:shadow-card-lift motion-safe:hover:-translate-y-0.5">
                     <div class="theme-dark-scope grid h-[10.5rem] place-items-center overflow-hidden rounded-lg border border-stone-800 bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950" aria-hidden="true">
                       @defer (on viewport) {

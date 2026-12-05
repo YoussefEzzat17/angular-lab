@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, OnInit, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, OnInit, booleanAttribute, inject, input } from '@angular/core';
 
 import { RevealDirection, RevealService, RevealVariant } from './reveal.service';
 
@@ -21,7 +21,7 @@ export class RevealDirective implements OnInit {
   /** Milliseconds between elements that come into view together. */
   readonly revealStagger = input(60);
   readonly revealDirection = input<RevealDirection>(null);
-  readonly revealSheen = input(false);
+  readonly revealSheen = input(false, { transform: booleanAttribute });
   /** Seconds the spring takes to settle. */
   readonly revealDuration = input(0.5);
 

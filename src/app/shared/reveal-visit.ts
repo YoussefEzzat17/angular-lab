@@ -16,24 +16,25 @@ export class RevealVisit {
   /** Read before hydration: the first page came from the build when `app-root` carries the server context. */
   private readonly firstPagePrerendered = this.browser && !!inject(DOCUMENT).querySelector('app-root')?.hasAttribute('ng-server-context');
   private readonly seen = new Set<string>();
-  private navigations = 0;
+  /** Navigations started, the first one included. NavigationEnd would be too late: it fires before the page's components exist. */
+  private starts = 0;
   private current: string | null = null;
 
   constructor() {
     if (!this.browser) return;
     this.router.events.subscribe((event) => {
-      if (event instanceof NavigationStart && this.current) this.seen.add(this.current);
-      if (event instanceof NavigationEnd) {
-        this.current = pagePath(event.urlAfterRedirects);
-        this.navigations++;
+      if (event instanceof NavigationStart) {
+        this.starts++;
+        if (this.current) this.seen.add(this.current);
       }
+      if (event instanceof NavigationEnd) this.current = pagePath(event.urlAfterRedirects);
     });
   }
 
   /** False on the server, on the first page of a visit when it is already on screen, and on a page seen before. */
   isNewPage(): boolean {
     if (!this.browser) return false;
-    if (this.firstPagePrerendered && this.navigations === 0) return false;
+    if (this.firstPagePrerendered && this.starts <= 1) return false;
     return !this.seen.has(pagePath(this.router.url));
   }
 }

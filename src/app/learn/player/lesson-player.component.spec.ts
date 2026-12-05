@@ -7,6 +7,7 @@ import { BookmarkService } from '../../core/services/bookmark.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { ToastService } from '../../core/services/toast.service';
 import { PageHeaderComponent } from '../../shared/page-header.component';
+import { RevealService } from '../../shared/reveal.service';
 import { LessonPlayerComponent, SECTION_END_SETTLE_MS } from './lesson-player.component';
 import { LessonSectionDirective } from './lesson-section.directive';
 
@@ -51,7 +52,8 @@ describe('LessonPlayerComponent', () => {
   function setup(section: string | null = 'interpolation', seed?: () => void) {
     localStorage.clear();
     seed?.();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    // The entrance reveal has its own observer; it is left out so these tests see only the section-end one.
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: RevealService, useValue: { observe: () => () => undefined } }] });
     const router = TestBed.inject(Router);
     const navigate = spyOn(router, 'navigate').and.resolveTo(true);
     const scrollIntoView = spyOn(HTMLElement.prototype, 'scrollIntoView');

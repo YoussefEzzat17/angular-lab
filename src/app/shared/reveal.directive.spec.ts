@@ -43,10 +43,12 @@ describe('RevealDirective', () => {
   let calls: { el: Element; keyframes: Record<string, string[]>; options: Record<string, unknown> }[];
   let realObserver: typeof IntersectionObserver;
   let reduced: boolean;
+  let dir: string;
 
   beforeEach(() => {
     calls = [];
     reduced = false;
+    dir = document.documentElement.dir;
     realObserver = window.IntersectionObserver;
     (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = FakeObserver;
     spyOn(window, 'matchMedia').and.callFake((q: string) => ({ matches: q.includes('reduce') && reduced }) as MediaQueryList);
@@ -54,7 +56,7 @@ describe('RevealDirective', () => {
 
   afterEach(() => {
     window.IntersectionObserver = realObserver;
-    document.documentElement.dir = 'ltr';
+    document.documentElement.dir = dir;
   });
 
   function setup(motion: () => Promise<MotionApi> = () => Promise.resolve(fakeMotion()), platform = 'browser') {
@@ -155,6 +157,12 @@ describe('RevealDirective', () => {
     } finally {
       jasmine.clock().uninstall();
     }
+  });
+
+  it('does nothing in a background tab, which gets no frames to reveal it', () => {
+    spyOnProperty(document, 'visibilityState').and.returnValue('hidden');
+    const { el } = setup();
+    expect(el('a').style.opacity).toBe('');
   });
 
   it('does not animate a page again in the same visit', async () => {

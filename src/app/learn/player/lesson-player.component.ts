@@ -13,6 +13,8 @@ import { FeedbackPromptComponent } from '../../shared/feedback-prompt.component'
 import { IconComponent } from '../../shared/icon.component';
 import { SECTION_KIND_ICONS, SECTION_KIND_LABELS } from '../../shared/learning-icons';
 import { IN_LESSON_PLAYER } from '../../shared/lesson-context';
+import { RevealDirective } from '../../shared/reveal.directive';
+import type { RevealDirection } from '../../shared/reveal.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
 import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
@@ -31,7 +33,7 @@ export const SECTION_END_SETTLE_MS = 600;
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-player',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent, FeedbackPromptComponent, DataTextPipe, TopicTextPipe],
+  imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent, FeedbackPromptComponent, DataTextPipe, TopicTextPipe, RevealDirective],
   template: `
     <div class="flex min-h-[calc(100dvh-4rem)] flex-col">
       <!-- Lesson header: where you are, what this section is, and every step of the topic -->
@@ -55,7 +57,7 @@ export const SECTION_END_SETTLE_MS = 600;
             <div class="min-w-0">
               @if (currentSection(); as cur) {
                 <h1 #heading tabindex="-1" class="text-2xl font-bold text-stone-100 [text-wrap:balance] focus:outline-none sm:text-3xl">
-                  {{ cur.title | topicText: t.id : cur.id }}
+                  <span class="block overflow-hidden pb-1"><span appReveal="line" class="block">{{ cur.title | topicText: t.id : cur.id }}</span></span>
                 </h1>
               }
   
@@ -166,7 +168,9 @@ export const SECTION_END_SETTLE_MS = 600;
         >
           @for (sec of sectionDirectives(); track sec.appLessonSection()) {
             @if (sec.appLessonSection() === activeSectionId()) {
-              <ng-container [ngTemplateOutlet]="sec.tpl" [ngTemplateOutletInjector]="sectionInjector" />
+              <div appReveal="slide" [revealDirection]="sectionDirection()" [revealDelay]="80">
+                <ng-container [ngTemplateOutlet]="sec.tpl" [ngTemplateOutletInjector]="sectionInjector" />
+              </div>
             }
           }
         </div>
@@ -279,6 +283,16 @@ export class LessonPlayerComponent {
     const meta = this.topicMeta();
     if (!meta) return 0;
     return meta.sections.findIndex((s) => s.id === this.activeSectionId());
+  });
+
+  private lastSectionIndex = -1;
+  /** Which way the learner moved, so the new section slides in from that side. Null on the first section shown. */
+  protected readonly sectionDirection = computed((): RevealDirection => {
+    const index = this.currentIndex();
+    const previous = this.lastSectionIndex;
+    this.lastSectionIndex = index;
+    if (previous < 0 || previous === index) return null;
+    return index > previous ? 'forward' : 'back';
   });
 
   protected readonly currentSection = computed(() => {
