@@ -19,6 +19,42 @@ Node 22 + `pg` in the bank repo.
 **Spec:** `docs/superpowers/specs/2026-12-05-phase-8-exam-certificate-design.md` (read it first; section numbers below
 refer to it).
 
+## Start here
+
+Everything is ready; begin with Task 1 without further questions. Ask the owner only when a step is impossible as
+written (a command fails for a reason outside the code, or two parts of this plan contradict each other).
+
+**Folders (side by side):**
+- App: `/Users/test/Desktop/Projects/angular lab` (note the space; quote the path). Branch `phase-8/exam-certificate`
+  (already checked out, holds the spec and this plan). Never switch to `main`.
+- Bank: `/Users/test/Desktop/Projects/angular-lab-exam-bank` (private, cloned, empty, branch `main`). Tasks 1 to 4
+  commit to its `main`; Task 22 uses one branch and pull request per batch.
+
+**Tools already installed:** Node 22+, npm, JDK 25, Docker (running; the server tests start PostgreSQL with
+Testcontainers), Google Chrome (for Karma and the E2E tests).
+
+**Commands:**
+
+| What | Where | Command |
+|---|---|---|
+| Server tests | `angular lab/server` | `./mvnw test` (one class: `./mvnw test -Dtest=ClassName`) |
+| Frontend unit tests | `angular lab` | `npx ng test --watch=false --browsers=ChromeHeadless` |
+| Production build | `angular lab` | `npm run build` (also generates the sitemap, checks SEO and adds the CSP) |
+| E2E | `angular lab` | `npm run build && npm run e2e` |
+| Bank tests / checks | `angular-lab-exam-bank` | `npm test`, `npm run validate`, `npm run stats` |
+
+**Working rules:**
+1. Do the tasks in order, 1 to 21. Task 22 (content) starts after Task 4 and can run alongside Part B and C. Task 23
+   is the owner's launch with you.
+2. Each task: write the failing tests, run them and see them fail, implement, run them and see them pass, run the
+   whole suite of that project, commit with the message given. One commit per task (more is fine; never fewer).
+3. Read the files a task modifies before changing them, and match their style (comments, naming, Tailwind classes).
+4. Never commit real exam questions, answers or a `DATABASE_URL` to `angular lab` (it is public). Fixtures are
+   generated.
+5. Never push, merge or open a pull request in `angular lab` unless the owner says "Merge and push". In the bank repo,
+   push only the branches Task 4 and Task 22 ask for.
+6. After each part (A, B, C), stop and report: what was built, test counts, anything that differed from this plan.
+
 ## Global Constraints
 
 - `angular-lab` is a **public** repository. Never commit real exam questions, answers or a `DATABASE_URL` to it. Server
@@ -489,17 +525,39 @@ All frontend tasks: `npx ng test --watch=false --browsers=ChromeHeadless`.
 - [ ] **Step 2–4:** fail → implement → pass. Check the CSP: no new origin is needed (fonts are self-hosted).
 - [ ] **Step 5:** Commit: `feat(exam): certificate page`.
 
-### Task 20: Entry points
+### Task 20: Entry points (owner-approved, spec 7.1)
 
 **Files:**
-- Modify: `src/app/pages/dashboard/dashboard.component.ts`, `src/app/pages/journey/journey.component.ts`, the sidebar
-  footer (`src/app/learn/sidebar/sidebar-user.component.ts`), their `*.en.ts`/`*.ar.ts`, and their specs
+- Modify: `src/app/learn/layout/top-navbar.component.ts` (+ spec): the "Final exam" link
+- Modify: `src/app/shared/mobile-nav.component.ts` (+ spec): "Exam" replaces "Saved"
+- Modify: `src/app/pages/home/home.component.ts`, `home.en.ts`, `home.ar.ts` (+ spec): the exam section
+- Modify: `src/app/pages/dashboard/dashboard.component.ts` (+ en/ar, spec): exam card and "Saved topics" link
+- Modify: `src/app/pages/journey/journey.component.ts` (+ en/ar, spec): last milestone
+- Modify: `src/app/learn/quiz/topic-complete.component.ts` (+ en/ar, spec): the "Ready for the final exam?" line
+- Modify: `src/app/shared/icon.component.ts`: add an `award` icon (outline medal) to `ICON_NAMES`
+- Modify: `src/app/core/i18n/en.ts`, `ar.ts`: `nav.exam` ("Final exam" / "الامتحان النهائي"), `mobileNav.exam` ("Exam" / "الامتحان")
 
-- [ ] **Step 1: Failing tests:** the Dashboard shows a "Final exam" card linking to `/exam` (with "Certificate earned"
-  when the status has one, for signed-in users; plain for guests, no status call); the Journey ends with a "Final exam"
-  milestone linking to `/exam`; the sidebar footer has an "Exam" link.
-- [ ] **Step 2–4:** fail → implement (reuse the Dashboard card and `appReveal` patterns) → pass.
-- [ ] **Step 5:** Commit: `feat(exam): entry points`.
+- [ ] **Step 1: Failing tests:**
+  - Navbar: a link to `/exam` labelled `nav.exam`, after the Dashboard link, with the `award` icon and the class
+    `nav-exam` (gold outline: `border border-gold-400/60 bg-gold-500/10 text-gold-300`); `routerLinkActive` like the others.
+  - Mobile bar: five items, in order home, topics, journey, dashboard, exam; no `/bookmarks` link; the exam item links
+    to `/exam` with `aria-label` `mobileNav.exam`.
+  - Home: a `section[data-testid="home-exam"]` after the curriculum section, with the heading, the three facts
+    (50 questions, 75 minutes, a shareable verified certificate), a `<app-certificate-sheet>`-like static preview (a
+    small CSS miniature, sample name "Your Name", no API call), and a link to `/exam`; the prerendered `/` HTML
+    contains `data-testid="home-exam"` (check in `scripts/check-seo.mjs` style or a spec on the component).
+  - Dashboard: a card `data-testid="dashboard-exam"` linking to `/exam`; for a signed-in user with a certificate it
+    says "Certificate earned" and links to `/certificate/<id>` too (status fetched once); for a guest it markets the exam
+    without calling the API; a link to `/bookmarks` labelled "Saved topics".
+  - Journey: the last item is the exam milestone linking to `/exam`.
+  - Topic complete: when the finished topic is the last of its group, a line linking to `/exam`.
+- [ ] **Step 2:** run → fail.
+- [ ] **Step 3:** implement. Home section design: full-width band on `bg-stone-900` with a gold top rule, two columns
+  from `lg` (text left, the tilted certificate miniature right, `appReveal="tilt"` with sheen), one column on phones;
+  heading "Finish with a certificate you can share" / "اختم الكورس بشهادة تقدر تشاركها"; primary button "See the exam"
+  / "شوف الامتحان". Dashboard card: the same gold accent as the hero card, award icon, one line of pitch, one button.
+- [ ] **Step 4:** run → pass; `npm run build` → the home page still prerenders, `scripts/check-seo.mjs` passes.
+- [ ] **Step 5:** Commit: `feat(exam): entry points in the navbar, home, mobile bar, dashboard and journey`.
 
 ### Task 21: E2E
 

@@ -348,7 +348,16 @@ All pages are lazy, standalone, OnPush, signals, client-rendered, bilingual (`ex
   certificates, the last result, and one of: **Start** (opens a confirm step: "Your certificate will show this name, in English letters",
   editable, pre-filled with the account name when it is in Latin letters); **Resume** (open attempt, with time left); **Next attempt in …** (cooldown
   countdown); **coming soon** (`available: false`).
-- Entry points: a card on the Dashboard and one at the end of the Journey; a link in the sidebar footer area.
+- Entry points (**Owner**, 5 December 2026), so learners know there is an exam without opening a topic:
+  1. **Desktop navbar:** "Final exam" after Dashboard, the only highlighted link (gold outline, award icon).
+  2. **Home page:** an eye-catching section after the curriculum, with a small certificate preview and "See the exam".
+     Static content, so the home page stays prerendered.
+  3. **Mobile bottom bar:** "Exam" replaces "Saved" (the exam matters more). Saved stays reachable from the Dashboard
+     and the desktop navbar.
+  4. **Dashboard:** a prominent "Final exam" card that markets the exam (and shows the certificate once earned), plus a
+     "Saved topics" link.
+  5. **Journey:** the last milestone.
+  6. **After the last topic quiz of a group:** one line, "Ready for the final exam?", linking to `/exam`.
 
 ### 7.2 `/exam/attempt/:id`: taking the exam (focused full-screen layout, like the workspace)
 ```
