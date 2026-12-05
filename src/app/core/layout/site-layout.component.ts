@@ -5,18 +5,19 @@ import { TopNavbarComponent } from '../../learn/layout/top-navbar.component';
 import { LearnFooterComponent } from '../../learn/layout/learn-footer.component';
 import { TopicsSheetComponent } from '../../learn/sidebar/topics-sheet.component';
 import { MobileNavComponent } from '../../shared/mobile-nav.component';
+import { RouteEmergeDirective } from '../../shared/nav-origin';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-site-layout',
   standalone: true,
-  imports: [RouterOutlet, SaveProgressBannerComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, TopicsSheetComponent],
+  imports: [RouterOutlet, SaveProgressBannerComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, TopicsSheetComponent, RouteEmergeDirective],
   template: `
     <!-- The bottom padding sits below the footer so the fixed phone nav never covers it. dvh follows the visible viewport on phones. -->
     <div class="flex min-h-dvh flex-col pb-[calc(4.375rem+env(safe-area-inset-bottom))] lg:pb-0">
       <app-top-navbar />
       <app-save-progress-banner />
-      <main class="flex-1">
+      <main appRouteEmerge class="flex-1">
         <router-outlet />
       </main>
       <app-learn-footer />

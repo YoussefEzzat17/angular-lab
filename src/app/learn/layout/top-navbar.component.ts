@@ -6,6 +6,7 @@ import { SearchPaletteService } from '../../core/services/search-palette.service
 import { ThemeService } from '../../core/services/theme.service';
 import { AccountMenuComponent } from '../../core/auth/account-menu.component';
 import { IconComponent } from '../../shared/icon.component';
+import { NavOriginDirective } from '../../shared/nav-origin';
 import { LanguageService } from '../../core/i18n/language.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
@@ -13,7 +14,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-top-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, TranslatePipe],
+  imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, TranslatePipe, NavOriginDirective],
   // The host must not be a box of its own: a sticky header can only stick inside its parent, and the host is exactly as tall as the header.
   host: { class: 'contents' },
   template: `
@@ -39,7 +40,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
       <!-- The three places people go every day. Saved topics and feedback sit in the More menu. -->
       <nav class="hidden items-center gap-1 lg:flex" [attr.aria-label]="'nav.primaryAria' | t">
-        <a routerLink="/journey" routerLinkActive="bg-gold-500/10 text-gold-300"
+        <a routerLink="/journey" appNavOrigin="/journey" routerLinkActive="bg-gold-500/10 text-gold-300"
            class="flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
            [attr.aria-label]="'nav.journey' | t">
           <app-icon name="map" class="h-4 w-4 shrink-0" />
@@ -51,7 +52,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
           <app-icon name="code" class="h-4 w-4 shrink-0" />
           {{ 'nav.workspace' | t }}
         </a>
-        <a routerLink="/dashboard" routerLinkActive="bg-gold-500/10 text-gold-300"
+        <a routerLink="/dashboard" appNavOrigin="/dashboard" routerLinkActive="bg-gold-500/10 text-gold-300"
            class="flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
            [attr.aria-label]="'nav.dashboard' | t">
           <app-icon name="gauge" class="h-4 w-4 shrink-0" />
@@ -89,7 +90,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         </a>
 
         <!-- Saved topics (desktop; the phone has it in the bottom bar). Feedback lives in the footer. -->
-        <a routerLink="/bookmarks" routerLinkActive="bg-gold-500/10 text-gold-300"
+        <a routerLink="/bookmarks" appNavOrigin="/bookmarks" routerLinkActive="bg-gold-500/10 text-gold-300"
            [attr.aria-label]="'nav.savedTopics' | t" [attr.title]="'nav.savedTopics' | t"
            class="hidden h-11 w-11 shrink-0 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-800 hover:text-gold-300 lg:grid">
           <app-icon name="bookmark" class="h-[18px] w-[18px]" />

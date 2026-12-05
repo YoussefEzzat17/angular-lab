@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 
 import { RevealDirective } from './reveal.directive';
 import { MotionApi, RevealService } from './reveal.service';
+import { NavOrigin } from './nav-origin';
 
 @Component({
   standalone: true,
@@ -182,6 +183,27 @@ describe('RevealDirective', () => {
     expect(calls.map((c) => c.keyframes['transform'][0])).toEqual(['translateY(8px)', 'translateY(8px)', 'translateY(8px)']);
     expect(calls.map((c) => c.options['delay'])).toEqual([0, 0, 0]);
     expect(calls.every((c) => c.options['visualDuration'] === 0.2)).toBeTrue();
+  });
+
+  it('drops cards in after the page when it came out of a navigation button, even on a page seen before', async () => {
+    const { fixture, el } = setup();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/other');
+    await router.navigateByUrl('/');
+    const button = document.createElement('a');
+    document.body.appendChild(button);
+    TestBed.inject(NavOrigin).record('/', button);
+    button.remove();
+
+    fixture.componentInstance.shown.set(false);
+    fixture.detectChanges();
+    fixture.componentInstance.shown.set(true);
+    fixture.detectChanges();
+    FakeObserver.last.enter(el('a'), el('b'), el('c'));
+    await frame();
+
+    expect(calls.map((c) => c.keyframes['transform'][0])).toEqual(['translateY(-14px)', 'translateY(-14px)', 'translateY(-14px)']);
+    expect(calls.map((c) => c.options['delay'])).toEqual([0.18, 0.225, 0.27]);
   });
 
   it('slides in from the end side going forward and from the start side going back, mirrored right to left', async () => {

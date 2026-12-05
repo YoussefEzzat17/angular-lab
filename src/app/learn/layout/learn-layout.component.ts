@@ -22,6 +22,7 @@ import { translator } from '../../core/i18n/translator';
 import { learnEn } from '../learn.en';
 import { TopNavbarComponent } from './top-navbar.component';
 import { LearnFooterComponent } from './learn-footer.component';
+import { RouteEmergeDirective } from '../../shared/nav-origin';
 
 /**
  * The page a URL belongs to, for deciding when to scroll back to the top. Sections of one lesson share a page:
@@ -37,7 +38,7 @@ export function scrollPageKey(url: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-learn-layout',
   standalone: true,
-  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, OnboardingDialogComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, DataTextPipe],
+  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, OnboardingDialogComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, DataTextPipe, RouteEmergeDirective],
   template: `
     @if (showOnboarding()) {
       <app-onboarding-dialog (closed)="onOnboardingClosed()" />
@@ -132,7 +133,7 @@ export function scrollPageKey(url: string): string {
         <app-save-progress-banner />
 
         <!-- Router outlet -->
-        <main class="flex-1 focus:outline-none" id="learn-main" tabindex="-1">
+        <main appRouteEmerge class="flex-1 focus:outline-none" id="learn-main" tabindex="-1">
           <router-outlet />
         </main>
 
