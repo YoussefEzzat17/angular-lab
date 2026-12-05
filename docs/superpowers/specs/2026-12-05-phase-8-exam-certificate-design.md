@@ -124,9 +124,9 @@ One JSON file per topic, an array of questions:
     "explanation": "For reviewers only, never sent to learners."
   },
   "ar": {
-    "prompt": "إيه اللي بيتطبع بعد الضغط على الزرار مرتين؟",
-    "choices": { "a": "0", "b": "2", "c": "4", "d": "مفيش، الـ computed() كسول" },
-    "explanation": "للمراجعة بس، عمره ما بيتبعت للمتعلم."
+    "prompt": "ما الذي يُطبع بعد الضغط على الزر مرتين؟",
+    "choices": { "a": "0", "b": "2", "c": "4", "d": "لا شيء، لأن computed() كسول" },
+    "explanation": "للمراجعة فقط، ولا يُرسل إلى المتعلم أبداً."
   }
 }
 ```
@@ -171,7 +171,7 @@ Questions are written in batches of one group (or about 100 questions) by Claude
 repo, as a pull request. The owner reviews and merges, then runs `npm run import`. The README holds the writing guide:
 one unambiguous answer; plausible wrong choices taken from real mistakes; code that compiles under Angular 22 and
 matches the lessons' style (signals, standalone, `@if`/`@for`, `inject()`); "find the bug" code with exactly one bug;
-no trick questions on trivia; Arabic in the site's Egyptian-neutral register with English terms kept
+no trick questions on trivia; Arabic in clear Modern Standard Arabic (formal, no dialect, like the site) with English terms kept
 (see `angular-lab/docs/arabic-glossary.md`).
 
 ---
