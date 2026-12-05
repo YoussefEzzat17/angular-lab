@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { accountEn } from '../account/account.en';
 import { en } from '../core/i18n/en';
+import { examEn } from '../exam/exam.en';
 import { LanguageService } from '../core/i18n/language.service';
 import { onboardingEn } from '../core/onboarding/onboarding.en';
 import { learnEn } from '../learn/learn.en';
@@ -24,6 +25,7 @@ const NAMESPACES = [
     ...Object.keys(onboardingEn),
     ...Object.keys(quizEn),
     ...Object.keys(workspaceEn),
+    ...Object.keys(examEn),
     'status',
     'levels',
     'sectionKinds',

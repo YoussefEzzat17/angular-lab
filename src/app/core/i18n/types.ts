@@ -53,7 +53,7 @@ export interface ArabicData {
 }
 
 /** The lazy areas that keep their own pair of translation files. */
-export type Area = 'lesson' | 'learn' | 'home' | 'progress' | 'account' | 'feedback' | 'onboarding' | 'quiz' | 'workspace' | 'admin';
+export type Area = 'lesson' | 'learn' | 'home' | 'progress' | 'account' | 'feedback' | 'onboarding' | 'quiz' | 'workspace' | 'admin' | 'exam';
 
 export interface ArabicBundle {
   core: Dict;
