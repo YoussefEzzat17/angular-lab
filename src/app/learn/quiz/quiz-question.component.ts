@@ -12,7 +12,7 @@ import { quizEn } from './quiz.en';
   standalone: true,
   imports: [CodeBlockDirective, RevealDirective],
   template: `
-    <div appReveal [revealDuration]="0.25" class="card sm:p-8">
+    <div appReveal [revealDuration]="0.45" class="card sm:p-8">
       <div
         [attr.lang]="arabicContent() ? null : language.englishOnly()"
         [attr.dir]="arabicContent() ? null : (language.lang() === 'ar' ? 'ltr' : null)"
@@ -29,7 +29,7 @@ import { quizEn } from './quiz.en';
         <legend class="sr-only">{{ question().prompt }}</legend>
         @for (choice of question().choices; track choice.id) {
           <label
-            appReveal [revealDelay]="60" [revealStagger]="40" [revealDuration]="0.25"
+            appReveal [revealDelay]="120" [revealStagger]="60" [revealDuration]="0.45"
             class="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-stone-800 p-4 transition hover:border-gold-400/50 hover:bg-stone-800 has-[:focus-visible]:border-gold-400"
             [class.border-gold-400]="isSelected(choice.id)"
             [class.bg-gold-500/10]="isSelected(choice.id)"

@@ -85,8 +85,8 @@ export class RouteEmergeDirective {
     const box = this.element.getBoundingClientRect();
     this.element.style.transformOrigin = `${origin.x - box.left}px ${origin.y - box.top}px`;
     const animation = this.element.animate(
-      // It plays on every press of a button people use all day, so it is short and starts close to full size.
-      [{ opacity: 0, transform: 'scale(0.94)' }, { opacity: 1, transform: 'scale(1)' }],
+      // Long and wide enough to read as "it came out of the button", but it never starts from nothing.
+      [{ opacity: 0, transform: 'scale(0.88)' }, { opacity: 1, transform: 'scale(1)' }],
       { duration: DURATION.emerge, easing: EASE_OUT },
     );
     const reset = () => this.element.style.removeProperty('transform-origin');
