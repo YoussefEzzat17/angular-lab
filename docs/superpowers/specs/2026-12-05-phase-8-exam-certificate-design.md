@@ -54,7 +54,7 @@ only on the server, the browser never sees a correct answer, and anyone can chec
 | D11 | The bank's source files live in a **separate private GitHub repository** (`angular-lab-exam-bank`). An import script loads them into Neon. The server reads questions only from Neon. `angular-lab` stays public. | Owner |
 | D12 | The timer is owned by the server (a fixed deadline). The browser only displays it, corrected for clock skew. An attempt past its deadline is graded with the answers saved so far. | Owner |
 | D13 | The certificate PDF is generated on the server with OpenPDF. | Owner |
-| D14 | Certificate: English; the account's name, frozen at issue; a public verification page `/certificate/<ID>` showing name, date, score and distinction, never the email; Download PDF and Add to LinkedIn. The first certificate is kept; a later pass with distinction issues a new, distinction certificate. | Owner |
+| D14 | Certificate: English; the holder's name (confirmed before the exam, in Latin letters: Proposed), frozen at issue; a public verification page `/certificate/<ID>` showing name, date, score and distinction, never the email; Download PDF and Add to LinkedIn. The first certificate is kept; a later pass with distinction issues a new, distinction certificate. | Owner |
 | D15 | The certificate looks formal, elegant and well organised, like an official certificate (section 8.2). | Owner |
 | D16 | The founder's signature is handwritten in style (Mrs Saint Delafield); the holder's name is printed in a clear, bold font. | Owner |
 
@@ -196,6 +196,7 @@ CREATE INDEX exam_questions_pick ON exam_questions (group_id, difficulty) WHERE 
 CREATE TABLE exam_attempts (
     id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id       UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    holder_name   TEXT NOT NULL,          -- the name confirmed for the certificate, Latin letters
     started_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
     deadline      TIMESTAMPTZ NOT NULL,
     submitted_at  TIMESTAMPTZ,            -- set when graded, by submit or by expiry
@@ -247,7 +248,7 @@ All under `/api/exam` need a signed-in user; the user is always the session's (n
 | Method and path | Purpose | Notes |
 |---|---|---|
 | `GET /api/exam/status` | What the exam page needs | `{ available, canStart, cooldownUntil?, openAttempt?: {id, deadline}, lastResult?: {attemptId, percent, passed, submittedAt}, certificates: [{id, percent, distinction, issuedAt}], serverNow, rules: {questions, minutes, passPercent, distinctionPercent} }` |
-| `POST /api/exam/attempts` | Start | Body `{ confirmedName }`. 409 `open_attempt` (returns it), 409 `cooldown` (with `cooldownUntil`), 409 `has_distinction`, 503 `bank_not_ready`. `confirmedName` is trimmed, 2 to 80 characters (400 otherwise), and saved as the account's `display_name` (there is no other name-change endpoint today). Returns the attempt view |
+| `POST /api/exam/attempts` | Start | Body `{ confirmedName }`. 409 `open_attempt` (returns it), 409 `cooldown` (with `cooldownUntil`), 409 `has_distinction`, 503 `bank_not_ready`. `confirmedName` is trimmed, 2 to 60 characters, Latin letters, spaces, apostrophes, dots and hyphens only (400 otherwise), and stored on the attempt as `holder_name`; the account's display name is not changed. Returns the attempt view |
 | `GET /api/exam/attempts/{id}` | Resume | The attempt view (below). 404 if not this user's. If past deadline: grades first, returns 409 `graded` with the result id |
 | `PUT /api/exam/attempts/{id}/answers/{position}` | Save one answer | Body `{ choices: [positions] }`, empty array clears. 204. 409 `expired` after deadline plus 15 s grace, 409 `graded` if submitted |
 | `POST /api/exam/attempts/{id}/submit` | Finish now | Grades; idempotent (a second call returns the same result). Returns the result |
@@ -322,7 +323,8 @@ certificate, starting returns 409 `has_distinction`.
 On a graded pass: if the learner has no certificate, issue one; if this pass has distinction and no existing
 certificate has distinction, issue a new distinction certificate. Earlier certificates stay valid.
 ID: `AL-` + 8 characters from Crockford base32 (no I, L, O, U), split `XXXX-XXXX`, from `SecureRandom`, retried on
-collision. `holder_name` is the account's display name at issue.
+collision. `holder_name` is copied from the passing attempt's `holder_name`.
+**Proposed:** the name is in Latin letters because the certificate is English and its fonts carry no Arabic glyphs; the confirm step explains this and pre-fills the account name only when it is already Latin.
 
 ### 6.9 Clock and grace (D12)
 The deadline is the only truth. The browser receives `serverNow` with every attempt view and status, computes
@@ -343,8 +345,8 @@ All pages are lazy, standalone, OnPush, signals, client-rendered, bilingual (`ex
 ### 7.1 `/exam`: the exam page (in the learn layout)
 - Guest: the rules and "Sign in to take the exam" (to `/login?returnUrl=/exam`).
 - Signed in: the rules (50 questions, 75 minutes, pass 70%, distinction 90%, retake waits), the learner's
-  certificates, the last result, and one of: **Start** (opens a confirm step: "Your certificate will show this name",
-  editable, default the account name); **Resume** (open attempt, with time left); **Next attempt in …** (cooldown
+  certificates, the last result, and one of: **Start** (opens a confirm step: "Your certificate will show this name, in English letters",
+  editable, pre-filled with the account name when it is in Latin letters); **Resume** (open attempt, with time left); **Next attempt in …** (cooldown
   countdown); **coming soon** (`available: false`).
 - Entry points: a card on the Dashboard and one at the end of the Journey; a link in the sidebar footer area.
 
