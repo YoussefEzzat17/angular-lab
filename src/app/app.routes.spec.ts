@@ -12,4 +12,11 @@ describe('app routes', () => {
   it('no longer loads a page for the demo app', () => {
     expect(JSON.stringify(routes.flatMap((r) => r.children ?? []).map((r) => r.path))).not.toMatch(/products|favorites|watchlist/);
   });
+
+  it('opens the exam page inside the learn layout', () => {
+    const learn = routes.find((r) => r.children?.some((c) => c.path === 'dashboard'));
+    const exam = learn?.children?.find((c) => c.path === 'exam');
+    expect(exam?.title).toBe('Final exam');
+    expect(exam?.loadComponent).toBeDefined();
+  });
 });

@@ -114,3 +114,6 @@ export interface CertificateView {
   distinction: boolean;
   issuedAt: string;
 }
+
+/** What the rules card says for a visitor who has not signed in (the status call needs a login). The server's numbers replace these once signed in. */
+export const DEFAULT_RULES: ExamRules = { questions: 50, minutes: 75, passPercent: 70, distinctionPercent: 90 };
