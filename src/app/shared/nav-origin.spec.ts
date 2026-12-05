@@ -46,6 +46,8 @@ describe('NavOrigin', () => {
 
   it('ignores a click that opens a new tab', () => {
     const { button, origins } = setup();
+    // Stops the browser from really opening a tab, which would push the test page into the background.
+    button.addEventListener('click', (event) => event.preventDefault());
 
     button.dispatchEvent(new MouseEvent('click', { button: 0, metaKey: true, bubbles: true, cancelable: true }));
 
