@@ -1,0 +1,90 @@
+package com.angularlab.server.exam;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Generated questions for the tests. Nothing here is real exam content: every prompt just names its own id. */
+final class ExamFixtures {
+
+	/** Today's topic counts per group, in the order the exam uses them. */
+	static final Map<String, Integer> TOPICS_PER_GROUP = topicsPerGroup();
+
+	static final List<String> DIFFICULTIES = List.of("medium", "hard", "very-hard");
+
+	private static final String[] LETTERS = {"a", "b", "c", "d"};
+	private static final JsonMapper JSON = JsonMapper.builder().build();
+
+	private ExamFixtures() {
+	}
+
+	private static Map<String, Integer> topicsPerGroup() {
+		Map<String, Integer> counts = new LinkedHashMap<>();
+		counts.put("fundamentals", 9);
+		counts.put("forms-navigation", 3);
+		counts.put("reactivity", 3);
+		counts.put("services-data", 5);
+		counts.put("performance", 4);
+		counts.put("quality", 5);
+		counts.put("advanced", 5);
+		return counts;
+	}
+
+	/** Removes every attempt, certificate and question (users stay), so a test starts from an empty exam. */
+	static void reset(JdbcClient jdbc) {
+		jdbc.sql("DELETE FROM certificates").update();
+		jdbc.sql("DELETE FROM exam_attempt_questions").update();
+		jdbc.sql("DELETE FROM exam_attempts").update();
+		jdbc.sql("DELETE FROM exam_questions").update();
+	}
+
+	/**
+	 * Inserts `perCell` questions for every group and difficulty, ids `fx-<group>-<difficulty>-<n>`, topics
+	 * `<group>-t1..tN`. Types rotate single, multi, predict, bug; the correct choice rotates over a to d.
+	 */
+	static void seedBank(JdbcClient jdbc, int perCell) {
+		for (Map.Entry<String, Integer> group : TOPICS_PER_GROUP.entrySet()) {
+			for (String difficulty : DIFFICULTIES) {
+				for (int n = 1; n <= perCell; n++) {
+					insert(jdbc, group.getKey(), group.getValue(), difficulty, n);
+				}
+			}
+		}
+	}
+
+	private static void insert(JdbcClient jdbc, String group, int topics, String difficulty, int n) {
+		String id = "fx-" + group + "-" + difficulty + "-" + n;
+		String type = new String[] {"single", "multi", "predict", "bug"}[(n - 1) % 4];
+		String correct = type.equals("multi") ? "{a,c}" : "{" + LETTERS[n % 4] + "}";
+
+		Map<String, Object> content = new LinkedHashMap<>();
+		if (type.equals("predict") || type.equals("bug")) {
+			content.put("code", "const fixture = '" + id + "';");
+		}
+		content.put("choices", List.of(LETTERS));
+		content.put("en", language("Fixture question " + id, "Option"));
+		content.put("ar", language("سؤال تجريبي " + id, "خيار"));
+
+		jdbc.sql("""
+				INSERT INTO exam_questions (id, topic_id, group_id, section_id, difficulty, type, content, correct)
+				VALUES (:id, :topic, :group, 's1', :difficulty, :type, CAST(:content AS jsonb), CAST(:correct AS text[]))
+				ON CONFLICT (id) DO NOTHING""")
+				.param("id", id).param("topic", group + "-t" + (n % topics + 1)).param("group", group)
+				.param("difficulty", difficulty).param("type", type)
+				.param("content", JSON.writeValueAsString(content)).param("correct", correct).update();
+	}
+
+	private static Map<String, Object> language(String prompt, String optionWord) {
+		Map<String, String> choices = new LinkedHashMap<>();
+		for (String letter : LETTERS) {
+			choices.put(letter, optionWord + " " + letter.toUpperCase());
+		}
+		Map<String, Object> block = new LinkedHashMap<>();
+		block.put("prompt", prompt);
+		block.put("choices", choices);
+		block.put("explanation", "For reviewers only");
+		return block;
+	}
+}
