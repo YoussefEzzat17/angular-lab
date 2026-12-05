@@ -29,4 +29,6 @@ export const quizEn = {
   allDone: "You've completed all topics!",
   backHome: 'Back to Home',
   reviewTopic: 'Review topic',
+  examReady: 'Ready for the final exam?',
+  examLink: 'See the exam',
 };

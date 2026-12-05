@@ -25,6 +25,15 @@ export const progressEn = {
     topicsCompletedSr: ' topics completed',
     recent: 'Recent activity',
     viewHistory: 'View full history',
+    exam: {
+      title: 'Final exam',
+      pitch: '{{questions}} questions in {{minutes}} minutes. Pass it to earn a certificate you can share.',
+      earned: 'Certificate earned',
+      earnedBody: 'You passed the final exam. Your certificate is ready to share.',
+      see: 'See the exam',
+      viewCertificate: 'View your certificate',
+    },
+    savedTopics: 'Saved topics',
   },
   journey: {
     title: 'From Newcomer to Angular Wizard',
@@ -44,6 +53,11 @@ export const progressEn = {
     completed: 'Completed',
     inProgress: 'In progress',
     notStarted: 'Not started',
+    exam: {
+      title: 'Final exam',
+      body: 'The last step: an exam on the whole course, and a certificate you can share when you pass.',
+      open: 'See the exam',
+    },
   },
   history: {
     back: '← Back to dashboard',

@@ -127,7 +127,7 @@ export const examEn = {
     },
     previous: 'Previous',
     next: 'Next',
-    submit: 'Submit',
+    submit: 'Submit exam',
     confirm: {
       title: 'Submit your exam?',
       body: 'You cannot change your answers after you submit.',

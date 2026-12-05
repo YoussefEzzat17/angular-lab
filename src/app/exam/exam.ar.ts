@@ -120,7 +120,7 @@ export const examAr: Translations<typeof examEn> = {
     },
     previous: 'السابق',
     next: 'التالي',
-    submit: 'سلّم',
+    submit: 'سلّم الامتحان',
     confirm: {
       title: 'هل تريد تسليم الامتحان؟',
       body: 'لا يمكنك تغيير إجاباتك بعد التسليم.',

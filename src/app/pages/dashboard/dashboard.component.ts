@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { AccountService } from '../../core/auth/account.service';
 import { TOPICS } from '../../core/data/topics';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
 import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
@@ -18,6 +19,8 @@ import { IconComponent, IconName } from '../../shared/icon.component';
 import { GROUP_ICONS } from '../../shared/learning-icons';
 import { RevealDirective } from '../../shared/reveal.directive';
 import type { ActivityKind, TopicId } from '../../core/models/learning.models';
+import { ExamApiService } from '../../exam/exam-api.service';
+import { DEFAULT_RULES, type ExamStatus } from '../../exam/exam.models';
 import { progressEn } from '../progress.en';
 
 const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
@@ -128,6 +131,32 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
         </div>
       </div>
 
+      <!-- The final exam: a pitch for everyone, and for a learner who has passed, the way to their certificate. -->
+      <div appReveal [revealDelay]="150" data-testid="dashboard-exam" class="mt-4 overflow-hidden rounded-3xl border border-gold-400/50 bg-gradient-to-br from-gold-950 via-stone-900 to-stone-950 p-5 shadow-featured sm:p-6">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-4">
+          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold-500/15 text-gold-300" aria-hidden="true">
+            <app-icon name="award" class="h-6 w-6" />
+          </span>
+          <div class="min-w-0 flex-1 basis-60">
+            <h2 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-bold text-stone-100">
+              {{ tr('dash.exam.title') }}
+              @if (certificate()) {
+                <span class="rounded-full border border-gold-400/50 bg-gold-500/10 px-3 py-0.5 text-xs font-semibold text-gold-300">{{ tr('dash.exam.earned') }}</span>
+              }
+            </h2>
+            <p class="mt-1 text-sm text-stone-300">
+              {{ certificate() ? tr('dash.exam.earnedBody') : tr('dash.exam.pitch', { questions: rules().questions, minutes: rules().minutes }) }}
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            @if (certificate(); as cert) {
+              <a [routerLink]="['/certificate', cert.id]" class="btn-primary" data-testid="dashboard-certificate">{{ tr('dash.exam.viewCertificate') }}</a>
+            }
+            <a routerLink="/exam" [class]="certificate() ? 'btn-secondary' : 'btn-primary'" data-testid="dashboard-exam-link">{{ tr('dash.exam.see') }}</a>
+          </div>
+        </div>
+      </div>
+
       <a appReveal="tilt" revealSheen [revealDelay]="200" routerLink="/workspace" data-testid="open-workspace" class="card interactive-card mt-4 block p-5">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p class="flex items-center gap-2 text-lg font-bold text-stone-100">
@@ -153,6 +182,13 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
           {{ tr('dash.openJourney') }} <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" />
         </p>
       </a>
+
+      <p class="mt-4">
+        <a routerLink="/bookmarks" data-testid="dashboard-saved" class="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-gold-300 underline-offset-4 hover:underline">
+          <app-icon name="bookmark" class="h-4 w-4" />
+          {{ tr('dash.savedTopics') }}
+        </a>
+      </p>
 
       <h2 class="mt-12 text-lg font-bold text-stone-100">{{ tr('dash.topicsByGroup') }}</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -226,6 +262,36 @@ export class DashboardComponent {
   protected readonly activityIcons = ACTIVITY_ICONS;
 
   readonly circumference = 2 * Math.PI * 68;
+
+  private readonly account = inject(AccountService);
+  private readonly examApi = inject(ExamApiService);
+  /** The exam status, read once for a signed-in learner. A guest or a failed call leaves it empty, and the card then just markets the exam. */
+  private readonly examStatus = signal<ExamStatus | null>(null);
+  private examRequested = false;
+
+  protected readonly rules = computed(() => this.examStatus()?.rules ?? DEFAULT_RULES);
+  /** The certificate to show: one with distinction if there is one, else the best score. */
+  protected readonly certificate = computed(() => {
+    const held = this.examStatus()?.certificates ?? [];
+    return held.reduce<(typeof held)[number] | null>((best, c) => (!best || (c.distinction && !best.distinction) || (c.distinction === best.distinction && c.percent > best.percent) ? c : best), null);
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.account.ready() && this.account.signedIn() && !this.examRequested) {
+        this.examRequested = true;
+        untracked(() => void this.loadExamStatus());
+      }
+    });
+  }
+
+  private async loadExamStatus(): Promise<void> {
+    try {
+      this.examStatus.set(await this.examApi.status());
+    } catch {
+      // Nothing to show but the pitch, and that is already there.
+    }
+  }
 
   dashOffset(): number {
     return this.circumference * (1 - this.facade.percent() / 100);

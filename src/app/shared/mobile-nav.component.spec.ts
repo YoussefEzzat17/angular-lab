@@ -24,12 +24,25 @@ describe('MobileNavComponent', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('shows Home, Topics, Journey, Dashboard and Saved in that order', async () => {
+  it('shows Home, Topics, Journey, Dashboard and Exam in that order', async () => {
     const { root } = await setup('/');
 
     const labels = Array.from(root.querySelectorAll('a, button')).map((el) => el.getAttribute('aria-label'));
 
-    expect(labels).toEqual(['Home', 'Topics', 'Journey', 'Dashboard', 'Saved']);
+    expect(labels).toEqual(['Home', 'Topics', 'Journey', 'Dashboard', 'Exam']);
+  });
+
+  it('has no Saved tab (Saved topics stay on the Dashboard and the desktop navbar) and links Exam to /exam', async () => {
+    const { root, tab } = await setup('/');
+
+    expect(root.querySelector('a[href="/bookmarks"]')).toBeNull();
+    expect(tab('Exam').getAttribute('href')).toBe('/exam');
+  });
+
+  it('highlights Exam on /exam and on a result page', async () => {
+    expect((await setup('/exam')).active()).toEqual(['Exam']);
+    TestBed.resetTestingModule();
+    expect((await setup('/exam/result/abc')).active()).toEqual(['Exam']);
   });
 
   it('highlights only Home on the home page', async () => {

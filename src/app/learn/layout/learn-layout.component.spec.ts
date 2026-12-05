@@ -21,14 +21,14 @@ describe('LearnLayoutComponent', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('has one mobile bottom bar with Home, Topics, Journey, Dashboard and Saved', () => {
+  it('has one mobile bottom bar with Home, Topics, Journey, Dashboard and Exam', () => {
     const root = setup();
 
     const bars = root.querySelectorAll('nav[aria-label="Main navigation"]');
     const labels = Array.from(bars[0].querySelectorAll('a, button')).map((el) => el.getAttribute('aria-label'));
 
     expect(bars.length).toBe(1);
-    expect(labels).toEqual(['Home', 'Topics', 'Journey', 'Dashboard', 'Saved']);
+    expect(labels).toEqual(['Home', 'Topics', 'Journey', 'Dashboard', 'Exam']);
   });
 
   it('links Journey and Dashboard from the bottom bar, and no longer has a Demo tab', () => {

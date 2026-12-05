@@ -14,6 +14,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { TOPIC_ILLUSTRATIONS } from '../../shared/learning-icons';
 import { TopicIllustrationComponent } from '../../shared/topic-illustration.component';
 import { RevealDirective } from '../../shared/reveal.directive';
+import { DEFAULT_RULES } from '../../exam/exam.models';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -142,9 +143,55 @@ import { RevealDirective } from '../../shared/reveal.directive';
       </div>
     </section>
 
+    <!-- ── Final exam: the goal of the course. Static, so the page is still written as HTML at build time, and the preview is a drawing, not the real certificate. ── -->
+    <section data-testid="home-exam" class="border-t border-gold-400/40 bg-stone-900">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2">
+        <div appReveal>
+          <p class="text-xs font-bold uppercase tracking-widest text-gold-400">{{ tr('exam.eyebrow') }}</p>
+          <h2 class="mt-2 text-3xl font-bold text-stone-100 sm:text-4xl">{{ tr('exam.heading') }}</h2>
+          <p class="mt-3 max-w-xl text-stone-400">{{ tr('exam.sub') }}</p>
+          <ul class="mt-6 space-y-3 text-stone-200" data-testid="home-exam-facts">
+            <li class="flex items-center gap-3">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-500/10 text-gold-400" aria-hidden="true"><app-icon name="help" class="h-4 w-4" /></span>
+              {{ tr('exam.questions', { count: rules.questions }) }}
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-500/10 text-gold-400" aria-hidden="true"><app-icon name="clock" class="h-4 w-4" /></span>
+              {{ 'common.minutes' | t: { count: rules.minutes } }}
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gold-500/10 text-gold-400" aria-hidden="true"><app-icon name="award" class="h-4 w-4" /></span>
+              {{ tr('exam.certificate') }}
+            </li>
+          </ul>
+          <a routerLink="/exam" class="btn-primary mt-8">{{ tr('exam.cta') }}</a>
+        </div>
+
+        <!-- A small drawing of the certificate: ivory paper and a double gold border, like the real one. -->
+        <div appReveal="tilt" revealSheen [revealDelay]="150" class="mx-auto w-full max-w-md" data-testid="home-exam-preview" aria-hidden="true" dir="ltr" lang="en">
+          <div class="relative aspect-[842/595] w-full overflow-hidden bg-[#FBF8F1] text-[#1C1917] shadow-featured motion-safe:-rotate-2">
+            <div class="absolute inset-[3%] border border-[#C9A263]"></div>
+            <div class="absolute inset-[4.6%] border-2 border-[#C9A263]"></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-between px-[11%] py-[9%] text-center">
+              <p class="text-[0.7rem] font-bold tracking-wide sm:text-xs"><span class="text-[#C9A263]">‹</span> Angular Lab <span class="text-[#C9A263]">›</span></p>
+              <div>
+                <p class="font-serif text-lg font-semibold uppercase tracking-[0.35em] sm:text-2xl">Certificate</p>
+                <p class="font-serif text-xs sm:text-sm">of Completion</p>
+              </div>
+              <div class="w-full">
+                <p class="border-b-2 border-[#C9A263] pb-1 font-serif text-xl font-bold sm:text-3xl">{{ tr('exam.sampleName') }}</p>
+              </div>
+              <span class="grid h-10 w-10 place-items-center rounded-full bg-[#C9A263] text-[#1C1917] sm:h-12 sm:w-12"><app-icon name="check" class="h-5 w-5" /></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   `,
 })
 export class HomeComponent {
+  protected readonly rules = DEFAULT_RULES;
   readonly progress = inject(ProgressService);
   protected readonly language = inject(LanguageService);
   protected readonly tr = translator('home', homeEn);
