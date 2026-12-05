@@ -8,6 +8,7 @@ import { LanguageService } from '../core/i18n/language.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { translator } from '../core/i18n/translator';
 import { IconComponent } from '../shared/icon.component';
+import { LogoMarkComponent } from '../shared/logo-mark.component';
 import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { PreviewPaneComponent } from './preview-pane.component';
@@ -25,7 +26,7 @@ import { downloadProject } from './zip';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-workspace-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent, TranslatePipe],
+  imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent, TranslatePipe, LogoMarkComponent],
   host: {
     class: 'theme-dark-scope block',
     '(document:click)': 'closeMoreOutside($event)',
@@ -40,15 +41,13 @@ import { downloadProject } from './zip';
                 class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-stone-700 text-stone-200 transition hover:bg-stone-800">
           <app-icon name="chevron-left" class="h-4 w-4 rtl:-scale-x-100" />
         </button>
-        <!-- The logo stands alone, as in the site's navbar; a rule separates it from the page's name and save state. -->
-        <a routerLink="/" dir="ltr" class="hidden min-h-11 shrink-0 items-center gap-1 rounded-lg px-1 text-base font-bold sm:flex">
-          <span class="text-gold-400">Angular</span><span class="text-stone-100">Lab</span>
+        <!-- One line, read like a path: the logo, then this page, then its save state as a quiet pill. -->
+        <a routerLink="/" [attr.aria-label]="'nav.homeAria' | t" class="hidden min-h-11 shrink-0 items-center rounded-lg px-1 text-base sm:flex">
+          <app-logo-mark />
         </a>
-        <span class="hidden h-8 w-px shrink-0 bg-stone-800 sm:block" aria-hidden="true"></span>
-        <div class="min-w-0 leading-tight">
-          <h1 class="truncate text-sm font-semibold text-stone-100">{{ tr('title') }}</h1>
-          <app-save-status class="mt-0.5 block" />
-        </div>
+        <app-icon name="chevron-right" class="hidden h-4 w-4 shrink-0 text-stone-600 rtl:-scale-x-100 sm:block" aria-hidden="true" />
+        <h1 class="shrink-0 text-sm font-semibold text-stone-100 sm:text-base">{{ tr('title') }}</h1>
+        <app-save-status class="min-w-0" />
 
         <span class="hidden h-6 w-px shrink-0 bg-stone-800 lg:block" aria-hidden="true"></span>
         <nav class="hidden items-center gap-1 lg:flex" [attr.aria-label]="'nav.primaryAria' | t">

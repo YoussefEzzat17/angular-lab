@@ -11,11 +11,12 @@ import { workspaceEn } from './workspace.en';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-save-status',
   template: `
-    <span class="flex min-w-0 items-center gap-1.5 text-xs text-stone-400" aria-live="polite" data-testid="save-state">
-      <!-- A small light, so the line reads as a state, not a link: green when safe, gold while saving or retrying. -->
-      <span class="h-1.5 w-1.5 shrink-0 rounded-full" [class]="settled() ? 'bg-emerald-400' : 'bg-gold-400'" aria-hidden="true"></span>
-      <!-- One line: on a phone it shortens with an ellipsis rather than pushing the header taller. -->
-      <span class="truncate">{{ text() }}</span>
+    <!-- A pill with no hover or pointer: it reports, it is not a button. Below xl the header has no room for the
+         sentence, so only the light shows; the words stay for screen readers and in the tooltip. -->
+    <span class="flex min-w-0 items-center gap-1.5 text-xs text-stone-400 xl:rounded-full xl:border xl:border-stone-800 xl:bg-stone-950/40 xl:px-2.5 xl:py-1"
+          aria-live="polite" data-testid="save-state" [attr.title]="text()">
+      <span class="h-2 w-2 shrink-0 rounded-full xl:h-1.5 xl:w-1.5" [class]="settled() ? 'bg-emerald-400' : 'bg-gold-400'" aria-hidden="true"></span>
+      <span class="sr-only xl:not-sr-only xl:truncate">{{ text() }}</span>
     </span>
   `,
 })
