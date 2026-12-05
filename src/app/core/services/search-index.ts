@@ -41,7 +41,7 @@ export function buildSearchIndex(labels: SearchLabels = englishLabels): SearchIt
         title,
         description,
         kind: 'topic',
-        terms: `${t.title} ${t.description} ${title} ${description}`.toLowerCase(),
+        terms: plain(`${t.title} ${t.description} ${title} ${description}`),
       };
     }),
     ...TOPICS.flatMap((t) =>
@@ -55,16 +55,20 @@ export function buildSearchIndex(labels: SearchLabels = englishLabels): SearchIt
           title,
           description,
           kind: 'section',
-          terms: `${s.title} ${t.title} ${title} ${topicTitle} ${description}`.toLowerCase(),
+          terms: plain(`${s.title} ${t.title} ${title} ${topicTitle} ${description}`),
         };
       }),
     ),
   ];
 }
 
+/** Arabic titles wrap code in direction isolates (U+2066–2069); matching ignores them, so "أساسيات signal" still finds the section. */
+const ISOLATES = /[\u2066-\u2069]/g;
+const plain = (text: string) => text.replace(ISOLATES, '').toLowerCase();
+
 /** Lower is better: a title that starts with the query, then a title that contains it, then a terms match. */
 function score(item: SearchItem, q: string): number {
-  const title = item.title.toLowerCase();
+  const title = plain(item.title);
   if (title.startsWith(q)) return 0;
   if (title.includes(q)) return 1;
   if (item.terms.includes(q)) return 2;
@@ -77,7 +81,7 @@ function score(item: SearchItem, q: string): number {
  * Matches English and the active language (terms carry both).
  */
 export function searchIndex(index: SearchItem[], query: string, limit = MAX_SEARCH_RESULTS): SearchItem[] {
-  const q = query.trim().toLowerCase();
+  const q = plain(query.trim());
   if (!q) {
     return index.filter((item) => item.kind !== 'section');
   }

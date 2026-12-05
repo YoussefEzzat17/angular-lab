@@ -61,9 +61,9 @@ import { QuizLockTipComponent } from './quiz-lock-tip.component';
                 }
                 {{ tr('player.buildIt') }}
                 @if (build.isNew(t.id)) {
-                  <span class="rounded-full bg-gold-500/15 px-1.5 text-[10px] font-semibold text-gold-300">{{ tr('player.new') }}</span>
+                  <span class="rounded-full bg-gold-500/15 px-1.5 text-[11px] font-semibold text-gold-300">{{ tr('player.new') }}</span>
                 } @else if (!build.isBuilt(t.id)) {
-                  <span class="text-[10px] font-normal text-stone-500">{{ tr('player.optional') }}</span>
+                  <span class="text-[11px] font-normal text-stone-500">{{ tr('player.optional') }}</span>
                 }
               </a>
             </li>

@@ -107,9 +107,9 @@ import type { TopicId } from '../../core/models/learning.models';
                               @if (build.isBuilt(topic.id)) {
                                 <span class="sr-only">{{ 'common.doneSuffix' | t }}</span>
                               } @else if (build.isNew(topic.id)) {
-                                <span class="shrink-0 rounded-full bg-gold-500/15 px-1.5 text-[10px] font-semibold text-gold-300" data-testid="sidebar-build-new">{{ 'sidebar.new' | t }}</span>
+                                <span class="shrink-0 rounded-full bg-gold-500/15 px-1.5 text-[11px] font-semibold text-gold-300" data-testid="sidebar-build-new">{{ 'sidebar.new' | t }}</span>
                               } @else {
-                                <span class="shrink-0 text-[10px] text-stone-500">{{ 'sidebar.optional' | t }}</span>
+                                <span class="shrink-0 text-[11px] text-stone-500">{{ 'sidebar.optional' | t }}</span>
                               }
                             </a>
                           </li>

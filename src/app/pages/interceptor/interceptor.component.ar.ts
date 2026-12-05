@@ -365,23 +365,23 @@ Authorization: Bearer {{ tokenPreview() }}</pre>
         <div class="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('built')">
             <p class="text-xs font-bold">المكوّن</p>
-            <p class="mt-1 text-[10px] text-stone-500">{{ ui.builds }}</p>
+            <p class="mt-1 text-[11px] text-stone-500">{{ ui.builds }}</p>
           </div>
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('cloned')">
             <p class="text-xs font-bold">Interceptor</p>
-            <p class="mt-1 text-[10px] text-stone-500">{{ ui.cloneToken }}</p>
+            <p class="mt-1 text-[11px] text-stone-500">{{ ui.cloneToken }}</p>
           </div>
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('sent')">
             <p class="text-xs font-bold">الخادم</p>
-            <p class="mt-1 text-[10px] text-stone-500">{{ ui.receives }}</p>
+            <p class="mt-1 text-[11px] text-stone-500">{{ ui.receives }}</p>
           </div>
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('response')">
             <p class="text-xs font-bold">الخادم</p>
-            <p class="mt-1 text-[10px] text-stone-500" dir="ltr">{{ stage() === 'response' && simulateExpired() ? '401 Unauthorized' : '200 OK' }}</p>
+            <p class="mt-1 text-[11px] text-stone-500" dir="ltr">{{ stage() === 'response' && simulateExpired() ? '401 Unauthorized' : '200 OK' }}</p>
           </div>
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('handled')">
             <p class="text-xs font-bold">Interceptor</p>
-            <p class="mt-1 text-[10px] text-stone-500">{{ simulateExpired() ? ui.handlesError : ui.passesThrough }}</p>
+            <p class="mt-1 text-[11px] text-stone-500">{{ simulateExpired() ? ui.handlesError : ui.passesThrough }}</p>
           </div>
         </div>
 

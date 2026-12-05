@@ -270,23 +270,23 @@ Authorization: Bearer {{ tokenPreview() }}</pre>
         <div class="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('built')">
             <p class="text-xs font-bold">Component</p>
-            <p class="mt-1 text-[10px] text-stone-500">builds request</p>
+            <p class="mt-1 text-[11px] text-stone-500">builds request</p>
           </div>
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('cloned')">
             <p class="text-xs font-bold">Interceptor</p>
-            <p class="mt-1 text-[10px] text-stone-500">clone + add token</p>
+            <p class="mt-1 text-[11px] text-stone-500">clone + add token</p>
           </div>
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('sent')">
             <p class="text-xs font-bold">Backend</p>
-            <p class="mt-1 text-[10px] text-stone-500">receives request</p>
+            <p class="mt-1 text-[11px] text-stone-500">receives request</p>
           </div>
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('response')">
             <p class="text-xs font-bold">Backend</p>
-            <p class="mt-1 text-[10px] text-stone-500">{{ stage() === 'response' && simulateExpired() ? '401 Unauthorized' : '200 OK' }}</p>
+            <p class="mt-1 text-[11px] text-stone-500">{{ stage() === 'response' && simulateExpired() ? '401 Unauthorized' : '200 OK' }}</p>
           </div>
           <div class="rounded-xl border p-3 text-center transition" [class]="nodeClass('handled')">
             <p class="text-xs font-bold">Interceptor</p>
-            <p class="mt-1 text-[10px] text-stone-500">{{ simulateExpired() ? 'handles the error' : 'passes it through' }}</p>
+            <p class="mt-1 text-[11px] text-stone-500">{{ simulateExpired() ? 'handles the error' : 'passes it through' }}</p>
           </div>
         </div>
 

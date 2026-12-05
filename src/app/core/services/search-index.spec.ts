@@ -31,6 +31,17 @@ describe('search index', () => {
     expect(hit?.title).toBe('أدوات المطوّر');
   });
 
+  it('finds an Arabic title whose code is wrapped in direction isolates', () => {
+    const arabic = buildSearchIndex({
+      topicTitle: (_id, english) => english,
+      topicDescription: (_id, english) => english,
+      sectionTitle: (t, s, english) => (t === 'signals' && s === 'basics' ? 'أساسيات ⁦signal()⁩' : english),
+      sectionOf: (topic) => `${topic} · قسم`,
+    });
+    const hit = searchIndex(arabic, 'أساسيات signal').find((i) => i.path === '/learn/signals/basics');
+    expect(hit?.title).toBe('أساسيات ⁦signal()⁩');
+  });
+
   it('shows topics and demo pages, without sections, for an empty query', () => {
     const result = searchIndex(index, '   ');
 

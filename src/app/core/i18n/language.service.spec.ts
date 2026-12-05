@@ -43,6 +43,18 @@ describe('LanguageService', () => {
     expect(service.t('nav.dashboard')).toBe('Dashboard');
   });
 
+  it('isolates code in Arabic titles so computed() and @defer keep their brackets and @ in place', async () => {
+    await service.use('ar');
+    expect(service.sectionTitle('signals', 'computed', 'computed()')).toBe('⁦computed()⁩');
+    expect(service.sectionTitle('signals', 'component-signals', 'input() and output()')).toBe('⁦input()⁩ و⁦output()⁩');
+    expect(service.topicTitle('defer', '@defer Blocks')).toBe('كتل ⁦@defer⁩');
+    expect(service.sectionTitle('getting-started', 'what-is', 'What is Angular?')).toBe('ما هو Angular؟');
+  });
+
+  it('leaves English titles untouched', () => {
+    expect(service.sectionTitle('signals', 'computed', 'computed()')).toBe('computed()');
+  });
+
   it('keeps Arabic after a reload', async () => {
     await service.use('ar');
     TestBed.resetTestingModule();
