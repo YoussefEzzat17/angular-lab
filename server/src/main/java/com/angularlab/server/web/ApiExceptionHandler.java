@@ -1,5 +1,6 @@
 package com.angularlab.server.web;
 
+import com.angularlab.server.exam.ExamException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ApiError> unreadable() {
         return ResponseEntity.badRequest().body(new ApiError("The request body is missing or malformed.", Map.of()));
+    }
+
+    /** An exam rule: `message` is the machine code ("cooldown", "open_attempt", ...) and `fields` carries its extras. */
+    @ExceptionHandler(ExamException.class)
+    ResponseEntity<ApiError> exam(ExamException ex) {
+        return ResponseEntity.status(ex.status()).body(new ApiError(ex.code(), ex.fields()));
     }
 
     @ExceptionHandler(ResponseStatusException.class)

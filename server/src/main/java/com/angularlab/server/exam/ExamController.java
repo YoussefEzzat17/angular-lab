@@ -1,0 +1,39 @@
+package com.angularlab.server.exam;
+
+import com.angularlab.server.auth.AppUserPrincipal;
+import com.angularlab.server.exam.ExamDtos.AttemptView;
+import com.angularlab.server.exam.ExamDtos.StartRequest;
+import jakarta.validation.Valid;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** The learner is always the signed-in one from the session; no URL carries a user id. */
+@RestController
+@RequestMapping("/api/exam")
+public class ExamController {
+
+    private final ExamService exam;
+
+    public ExamController(ExamService exam) {
+        this.exam = exam;
+    }
+
+    @PostMapping("/attempts")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AttemptView start(@AuthenticationPrincipal AppUserPrincipal user, @Valid @RequestBody StartRequest body) {
+        return exam.start(user.id(), body.confirmedName());
+    }
+
+    @GetMapping("/attempts/{id}")
+    public AttemptView attempt(@AuthenticationPrincipal AppUserPrincipal user, @PathVariable UUID id) {
+        return exam.view(user.id(), id);
+    }
+}

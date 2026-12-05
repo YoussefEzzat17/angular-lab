@@ -41,6 +41,24 @@ final class ExamFixtures {
 	}
 
 	/**
+	 * A full bank of `perCell` questions per cell and no attempts. Reuses the rows of an earlier test when they are still
+	 * exactly that, so a class of many tests does not re-insert 400 questions each time.
+	 */
+	static void freshBank(JdbcClient jdbc, int perCell) {
+		int expected = TOPICS_PER_GROUP.size() * DIFFICULTIES.size() * perCell;
+		int total = jdbc.sql("SELECT count(*) FROM exam_questions").query(Integer.class).single();
+		int retired = jdbc.sql("SELECT count(*) FROM exam_questions WHERE retired").query(Integer.class).single();
+		jdbc.sql("DELETE FROM certificates").update();
+		jdbc.sql("DELETE FROM exam_attempt_questions").update();
+		jdbc.sql("DELETE FROM exam_attempts").update();
+		if (total != expected || retired != 0 || jdbc.sql("SELECT count(*) FROM exam_questions WHERE id LIKE 'fx-%'")
+				.query(Integer.class).single() != expected) {
+			jdbc.sql("DELETE FROM exam_questions").update();
+			seedBank(jdbc, perCell);
+		}
+	}
+
+	/**
 	 * Inserts `perCell` questions for every group and difficulty, ids `fx-<group>-<difficulty>-<n>`, topics
 	 * `<group>-t1..tN`. Types rotate single, multi, predict, bug; the correct choice rotates over a to d.
 	 */
@@ -75,7 +93,7 @@ final class ExamFixtures {
 	private static String content(String id, String type) {
 		Map<String, Object> content = new LinkedHashMap<>();
 		if (type.equals("predict") || type.equals("bug")) {
-			content.put("code", "const fixture = '" + id + "';");
+			content.put("code", "const fixture = 1;");
 		}
 		content.put("choices", List.of(LETTERS));
 		content.put("en", language("Fixture question " + id, "Option"));
