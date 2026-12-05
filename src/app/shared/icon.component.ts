@@ -5,7 +5,7 @@ export const ICON_NAMES = [
   'chevron-left', 'chevron-right', 'copy', 'bookmark', 'lock', 'book', 'play', 'list', 'help', 'layers',
   'compass', 'zap', 'database', 'gauge', 'grid', 'map', 'clock', 'home', 'flame', 'message',
   'mail', 'eye', 'eye-off', 'user', 'log-out', 'code', 'file', 'refresh', 'plus', 'trash',
-  'more',
+  'more', 'flag',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
@@ -238,6 +238,11 @@ export type IconName = (typeof ICON_NAMES)[number];
         <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="8" r="4" />
           <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+        </svg>
+      }
+      @case ('flag') {
+        <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 21V4M5 4h12l-2 4 2 4H5" />
         </svg>
       }
       @case ('log-out') {

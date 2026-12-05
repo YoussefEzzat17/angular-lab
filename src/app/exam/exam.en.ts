@@ -87,4 +87,68 @@ export const examEn = {
     issued: 'Issued {{date}}',
     open: 'View certificate',
   },
+  /** One question on the exam screen. */
+  q: {
+    counter: 'Question {{n}} of {{total}}',
+    single: 'Choose one answer',
+    multi: 'Choose all that apply',
+    /** Letters for the choices, comma separated. */
+    letters: 'A,B,C,D,E,F',
+    clear: 'Clear my answer',
+    flag: 'Flag for review',
+    unflag: 'Remove flag',
+    code: 'Code',
+    type: {
+      single: 'Multiple choice',
+      multi: 'Select all',
+      predict: 'Predict the output',
+      bug: 'Find the bug',
+    },
+    save: {
+      saving: 'Saving…',
+      saved: 'Saved',
+      retrying: 'Not saved, retrying',
+    },
+  },
+  /** The exam screen around the question. */
+  take: {
+    timeLeft: 'Time left',
+    tenMinutes: '10 minutes left',
+    oneMinute: 'One minute left',
+    navigator: 'Questions',
+    goTo: 'Go to question {{n}}',
+    answered: 'answered',
+    unanswered: 'not answered',
+    flagged: 'flagged',
+    legend: {
+      answered: 'Answered',
+      open: 'Not answered',
+      flagged: 'Flagged',
+    },
+    previous: 'Previous',
+    next: 'Next',
+    submit: 'Submit',
+    confirm: {
+      title: 'Submit your exam?',
+      body: 'You cannot change your answers after you submit.',
+      allAnswered: 'You answered every question.',
+      unanswered: {
+        one: 'One question has no answer.',
+        other: '{{count}} questions have no answer.',
+      },
+      flagged: {
+        one: 'One question is flagged for review.',
+        other: '{{count}} questions are flagged for review.',
+      },
+      submit: 'Yes, submit',
+      keep: 'Keep working',
+      submitting: 'Submitting…',
+    },
+    timeUp: 'Time is up. Sending your answers…',
+    submitFailed: 'We could not send your answers yet. Check your connection and try again. Your saved answers are safe.',
+    submitAgain: 'Try submitting again',
+    notFound: 'We could not find this exam. It may belong to another account.',
+    back: 'Back to the exam page',
+    signIn: 'Sign in',
+  },
 };

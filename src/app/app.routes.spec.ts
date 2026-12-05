@@ -19,4 +19,11 @@ describe('app routes', () => {
     expect(exam?.title).toBe('Final exam');
     expect(exam?.loadComponent).toBeDefined();
   });
+
+  it('opens the exam being taken as a page of its own, with the attempt id in the path', () => {
+    const attempt = routes.find((r) => r.path === 'exam/attempt/:id');
+    expect(attempt?.title).toBe('Final exam');
+    expect(attempt?.loadComponent).toBeDefined();
+    expect(attempt?.component).toBeUndefined();
+  });
 });

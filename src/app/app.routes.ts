@@ -39,6 +39,13 @@ export const routes: Routes = [
     title: 'Workspace',
   },
 
+  // ── Taking the final exam: full screen, with its own timer, like the workspace. ──
+  {
+    path: 'exam/attempt/:id',
+    loadComponent: () => import('./exam/attempt-page.component').then((m) => m.AttemptPageComponent),
+    title: 'Final exam',
+  },
+
   // ── Home landing page (navbar + footer, no sidebar) ─────────────────────
   {
     path: '',
