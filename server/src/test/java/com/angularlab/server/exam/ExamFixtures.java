@@ -55,10 +55,24 @@ final class ExamFixtures {
 	}
 
 	private static void insert(JdbcClient jdbc, String group, int topics, String difficulty, int n) {
-		String id = "fx-" + group + "-" + difficulty + "-" + n;
 		String type = new String[] {"single", "multi", "predict", "bug"}[(n - 1) % 4];
-		String correct = type.equals("multi") ? "{a,c}" : "{" + LETTERS[n % 4] + "}";
+		insertQuestion(jdbc, "fx-" + group + "-" + difficulty + "-" + n, group + "-t" + (n % topics + 1), group, difficulty,
+				type, type.equals("multi") ? "{a,c}" : "{" + LETTERS[n % 4] + "}", false);
+	}
 
+	/** One generated question. `correct` is a Postgres array literal such as "{a}" or "{a,c}". */
+	static void insertQuestion(JdbcClient jdbc, String id, String topicId, String group, String difficulty, String type,
+			String correct, boolean retired) {
+		jdbc.sql("""
+				INSERT INTO exam_questions (id, topic_id, group_id, section_id, difficulty, type, content, correct, retired)
+				VALUES (:id, :topic, :group, 's1', :difficulty, :type, CAST(:content AS jsonb), CAST(:correct AS text[]), :retired)
+				ON CONFLICT (id) DO NOTHING""")
+				.param("id", id).param("topic", topicId).param("group", group).param("difficulty", difficulty)
+				.param("type", type).param("content", content(id, type)).param("correct", correct)
+				.param("retired", retired).update();
+	}
+
+	private static String content(String id, String type) {
 		Map<String, Object> content = new LinkedHashMap<>();
 		if (type.equals("predict") || type.equals("bug")) {
 			content.put("code", "const fixture = '" + id + "';");
@@ -66,14 +80,27 @@ final class ExamFixtures {
 		content.put("choices", List.of(LETTERS));
 		content.put("en", language("Fixture question " + id, "Option"));
 		content.put("ar", language("سؤال تجريبي " + id, "خيار"));
+		return JSON.writeValueAsString(content);
+	}
 
-		jdbc.sql("""
-				INSERT INTO exam_questions (id, topic_id, group_id, section_id, difficulty, type, content, correct)
-				VALUES (:id, :topic, :group, 's1', :difficulty, :type, CAST(:content AS jsonb), CAST(:correct AS text[]))
-				ON CONFLICT (id) DO NOTHING""")
-				.param("id", id).param("topic", group + "-t" + (n % topics + 1)).param("group", group)
-				.param("difficulty", difficulty).param("type", type)
-				.param("content", JSON.writeValueAsString(content)).param("correct", correct).update();
+	/** An in-memory question for the picker's unit tests (no database). */
+	static BankQuestion bankQuestion(String id, String topicId, String group, String difficulty) {
+		return new BankQuestion(id, topicId, group, "s1", difficulty, "single",
+				JSON.readTree("{\"choices\":[\"a\",\"b\",\"c\",\"d\"]}"), List.of("a"));
+	}
+
+	/** `perCell` in-memory questions per group and difficulty, topics spread round-robin over each group's topics. */
+	static List<BankQuestion> bankInMemory(int perCell) {
+		List<BankQuestion> bank = new java.util.ArrayList<>();
+		TOPICS_PER_GROUP.forEach((group, topics) -> {
+			for (String difficulty : DIFFICULTIES) {
+				for (int n = 1; n <= perCell; n++) {
+					bank.add(bankQuestion("fx-" + group + "-" + difficulty + "-" + n, group + "-t" + (n % topics + 1), group,
+							difficulty));
+				}
+			}
+		});
+		return bank;
 	}
 
 	private static Map<String, Object> language(String prompt, String optionWord) {
