@@ -171,6 +171,15 @@ const UI = {
             فارغ يخفي المشكلة عنك وعن المستخدم. افعل دائمًا شيئًا: استعد، أظهر رسالة، أو مرّر الخطأ للمعالج العام.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="الترتيب وtoSignal" heading="أين يقع التعافي في الأنبوب">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">catchError</code> قبل <code class="text-gold-300" dir="ltr">retry</code> تحوّل الفشل إلى قيمة، فلا ترى <code class="text-gold-300" dir="ltr">retry</code> خطأً. ضع <code class="text-gold-300" dir="ltr">retry</code> أولًا حين تريد محاولات أكثر.</li>
+              <li><code class="text-gold-300" dir="ltr">retry({{ '{' }} count: 2, delay: 1000 {{ '}' }})</code> تنتظر بين المحاولات. و<code class="text-gold-300" dir="ltr">retry(1000)</code> تعني ألف إعادة، لا تأخيرًا.</li>
+              <li><code class="text-gold-300" dir="ltr">toSignal()</code> تخزّن خطأ التيار وتعيد رميه كلما قُرئت الـ signal. تعافَ بـ <code class="text-gold-300" dir="ltr">catchError</code> في الأنبوب قبل <code class="text-gold-300" dir="ltr">toSignal()</code>؛ و<code class="text-gold-300" dir="ltr">initialValue</code> تغطي فقط ما قبل أول انبعاث.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapLocal" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -216,6 +225,19 @@ const UI = {
               [moveUpAria]="ui.moveUp"
               [moveDownAria]="ui.moveDown"
             />
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="التسجيل" heading="استبدل ErrorHandler تحت رمزه">
+            <p class="mt-2 text-sm text-stone-400">
+              يطلب Angular رمز
+              <code class="text-gold-300" dir="ltr">ErrorHandler</code>،
+              فسجّل صنفك بـ
+              <code class="text-gold-300" dir="ltr">{{ '{' }} provide: ErrorHandler, useClass: MyHandler {{ '}' }}</code>.
+              وإدراج الصنف وحده تحت
+              <code class="text-gold-300" dir="ltr">providers</code>
+              يترك معالج Angular نفسه في مكانه.
+            </p>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapGlobal" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
@@ -279,6 +301,32 @@ const UI = {
           >
             نص تقني مثل «HttpErrorResponse 0 Unknown Error» لا يعني شيئًا للمستخدم وقد يسرّب تفاصيل. سجّل الخطأ التقني، وأظهر رسالة ودّية.
           </app-common-mistake>
+
+
+          <app-lesson-card class="mt-5" label="أخطاء resource" heading="افحص status قبل قراءة value()">
+            <p class="mt-2 text-sm text-stone-400">
+              حين يفشل محمّل
+              <code class="text-gold-300" dir="ltr">resource</code>،
+              تكون
+              <code class="text-gold-300" dir="ltr">status()</code>
+              هي
+              <code class="text-gold-300" dir="ltr">'error'</code>
+              وترمى
+              <code class="text-gold-300" dir="ltr">value()</code>،
+              حتى لو نجح تحميل سابق.
+              افحص
+              <code class="text-gold-300" dir="ltr">status()</code>
+              أو
+              <code class="text-gold-300" dir="ltr">hasValue()</code>
+              أو
+              <code class="text-gold-300" dir="ltr">error()</code>
+              أولًا.
+              و<code class="text-gold-300" dir="ltr">HttpErrorResponse</code>
+              بحالة
+              <code class="text-gold-300" dir="ltr">0</code>
+              تعني أن المتصفح لم يحصل على جواب HTTP (انقطاع شبكة، أو CORS محظور)، لا رد 200 فارغ.
+            </p>
+          </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapUi" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
           <app-knowledge-check
@@ -375,17 +423,17 @@ providers: [
   ];
   protected override readonly recapLocal = [
     'try/catch يغطي كودًا يعمل الآن، بما فيه await.',
-    'catchError وretry يغطيان أخطاء داخل Observable.',
+    'ضع retry قبل catchError حين تريد محاولات أكثر؛ وtoSignal تعيد الرمي حتى يتعافى الأنبوب.',
     'لا تلتقط خطأ وتفعل لا شيء.',
   ];
   protected override readonly recapGlobal = [
     'ErrorHandler يستلم كل خطأ غير ملتقط.',
-    'استبدله بصنفك للتسجيل وإخبار المستخدم.',
+    'سجّل بـ { provide: ErrorHandler, useClass } ليجد Angular صنفك.',
     'provideBrowserGlobalErrorListeners() يرسل أخطاء خارج Angular إلى المكان نفسه.',
   ];
   protected override readonly recapUi = [
     'أظهر حالات التحميل والخطأ والبيانات لكل طلب.',
-    'الرسالة الجيدة تقول ماذا حدث، تطمئن، وتعرض خطوة تالية.',
+    'لـ resource فاشل افحص status() قبل value()؛ والحالة 0 تعني بلا جواب HTTP.',
     'استخدم role="alert" حتى تعلن قارئات الشاشة الخطأ.',
   ];
 
