@@ -585,21 +585,25 @@ Run in the bank repo, one PR per batch, by group. Each PR: questions for every t
 mix 40/40/20 by difficulty and about 45/20/20/15 by type (`single`+`multi`/`predict`/`bug`/`refactor`), both languages, `npm run validate` green, `npm run stats` output
 pasted in the PR description. The owner reviews and merges, then runs `npm run import`.
 
-| Batch | Group | Topics | Target |
-|---|---|---|---|
-| 1 | reactivity | 3 | 60 |
-| 2 | fundamentals | 9 | 180 |
-| 3 | forms-navigation | 3 | 60 |
-| 4 | services-data | 5 | 100 |
-| 5 | performance | 4 | 80 |
-| 6 | quality | 5 | 100 |
-| 7 | advanced | 5 | 100 |
+| Batch | Group | Topics | Target | Status (6 Dec 2026) |
+|---|---|---|---|---|
+| 1 | reactivity | 3 | 60 | done, in bank `main` |
+| 2 | fundamentals | 9 | 180 | done, branch `batch/fundamentals` |
+| 3 | forms-navigation | 3 | 60 | done, branch `batch/forms-navigation` |
+| 4 | services-data | 5 | 100 | done, in bank `main` |
+| 5 | performance | 4 | 80 | done, branch `batch/performance` |
+| 6 | quality | 5 | 100 | `accessibility` done (20); animations, error-handling, security, testing to write (80) |
+| 7 | advanced | 5 | 100 | to write: devtools, drag-drop, dynamic-components, i18n, ssr |
+| 8 | signal-forms | 1 | 20 | to write (group `reactivity`, so it goes to `questions/reactivity/signal-forms.json`) |
+
+Bank state: 480 questions. The branches are stacked (`fundamentals` → `forms-navigation` → `performance` → `quality`) and
+unmerged; `batch/quality` holds everything. Merging them into the bank's `main` waits for the owner's "Merge and push bank".
 
 The exam opens on its own (`ready()`) once the bank reaches 350 with every cell covered, which happens during batch 4
 or 5. Writers read the matching lessons in `src/app/learn/...` first and stay within what the course teaches plus
 widely used Angular 22 APIs.
 
-### Task 22a: The "improve the code" type (`refactor`), added 2026-12-06
+### Task 22a: The "improve the code" type (`refactor`), added 2026-12-06 (DONE 2026-12-06: lab commit `ffea695`, bank commit `89d48a6`)
 
 The owner asked for a fifth question form: working code, and the learner chooses the change that improves it most. It
 is still multiple choice with exactly one correct answer. It must land before the launch check (Task 23), so that `V8`

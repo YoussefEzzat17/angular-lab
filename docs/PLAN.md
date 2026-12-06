@@ -253,8 +253,17 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - No "write code" questions in the exam, now or later (owner, 6 Dec 2026): writing code stays in the lesson tasks of the editor.
   - Open to anyone signed in; no lesson-completion condition. Grading, timing and issuing happen only on the server; answers never reach the browser.
   - A formal PDF certificate (name, date, score, verification id, QR code) and a public page `/certificate/<id>`.
-- **Status (6 Dec 2026):** built on `phase-8/exam-certificate` (Tasks 1 to 21). Open: Task 22 (bank at 320 of about 700; the exam opens at 350), Task 22a (the `refactor` type), Task 23 (launch check).
+- **Status (6 Dec 2026):** built on `phase-8/exam-certificate` (local, not pushed): Tasks 1 to 21 and Task 22a (the `refactor` type: bank, server `V8`, frontend) are done. The bank (private repo) holds 480 questions; five of the seven groups are complete, `quality` has only `accessibility` (20 of 100) and `advanced` is empty, so the exam still shows "Coming soon" (it opens only when every group has a question in all three difficulties). Open: Task 22 (about 200 questions: see the table in the plan), Task 23 (launch check). The hand-off prompt for finishing it is `docs/superpowers/plans/2026-12-06-phase-8-finish-prompt.md`.
 - **Done when:** a test user completes the exam and gets a verifiable certificate, and failed attempts get useful feedback without revealing answers.
+- **After the launch (queued, in this order):**
+  1. `LICENSE` ("All rights reserved") and one line in the README, at the merge.
+  2. A professional README with real screenshots (`docs/screenshots` holds the current ones; retake them after the exam UI is final).
+  3. A custom dark "Continue with Google" button (the Google Identity button does not match the dark theme).
+  4. A one-time scan of the git history for secrets, and GitHub secret scanning turned on.
+  5. Refresh `.impeccable/design.json`; settle `.impeccable/config.json` (modified on the branch, never committed).
+  6. Search Console follow-up around 12 Dec 2026.
+  7. Forgot-password, then delete-account (deferred by the owner).
+  8. Phase 9, the lesson assistant (below).
 
 ---
 
