@@ -56,7 +56,8 @@ The exam's question bank lives in a separate private repository, and is loaded i
 ## Final exam and certificate
 
 <div align="center">
-<img src="docs/screenshots/exam.png" alt="The final exam page: confirm the name for the certificate, then the rules" width="70%" />
+<img src="docs/screenshots/exam.png" alt="The final exam page: confirm the name for the certificate, then the rules" width="49%" />
+<img src="docs/screenshots/exam-question.png" alt="A sample question during the exam: predict the output, with the question navigator and the timer" width="49%" />
 </div>
 
 | | |
@@ -70,6 +71,10 @@ The exam's question bank lives in a separate private repository, and is loaded i
 | **Certificate** | Your name, the date, the score, a verification id and a QR code, as a PDF and as a public page at `/certificate/<id>` that anyone can open without an account. It can be added to a LinkedIn profile |
 
 The exam is open to every signed-in learner: no lesson has to be finished first.
+
+<div align="center">
+<img src="docs/screenshots/certificate.png" alt="A certificate of completion with distinction: the name, the score, the date, a verification id and a QR code" width="70%" />
+</div>
 
 ## Accounts and sync
 
