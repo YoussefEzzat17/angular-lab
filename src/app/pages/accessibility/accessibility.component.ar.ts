@@ -165,6 +165,22 @@ const UI = {
             />
           </app-lesson-card>
 
+
+          <app-lesson-card class="mt-5" label="التسميات" heading="يجب ربط label بحقلها">
+            <p class="mt-2 text-sm text-stone-400">
+              يسمّي
+              <code class="text-gold-300" dir="ltr">&lt;label&gt;</code>
+              حقل إدخال عندما يطابق
+              <code class="text-gold-300" dir="ltr">for</code>
+              معرّف
+              <code class="text-gold-300" dir="ltr">id</code>
+              للحقل، أو عندما يغلّف الحقل.
+              الجلوس بجواره، أو مشاركة
+              <code class="text-gold-300" dir="ltr">name</code>،
+              لا يربطهما.
+            </p>
+          </app-lesson-card>
+
           <app-common-mistake
             class="mt-5"
             title="صورة أو زر أيقونة بلا اسم"
@@ -299,6 +315,17 @@ const UI = {
             </app-code-output>
           </app-lesson-card>
 
+
+          <app-lesson-card class="mt-5" label="الربط" heading="كيف يكتب Angular السمات والخصائص">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">role</code> ليست خاصية DOM، فـ <code class="text-gold-300" dir="ltr">[role]</code> تفشل بـ <code class="text-gold-300" dir="ltr">NG0303</code> ولا ترسم شيئًا. اكتب <code class="text-gold-300" dir="ltr">[attr.role]</code>، أو استخدم ربط خصائص <code class="text-gold-300" dir="ltr">aria-*</code> التي يقبلها Angular (مثل <code class="text-gold-300" dir="ltr">[aria-label]</code>).</li>
+              <li><code class="text-gold-300" dir="ltr">[attr.x]="null"</code> (أو <code class="text-gold-300" dir="ltr">undefined</code>) تزيل السمة. القيمة المنطقية <code class="text-gold-300" dir="ltr">false</code> تُكتب نصًا <code class="text-gold-300" dir="ltr">"false"</code>، وهي قيمة حقيقية لـ <code class="text-gold-300" dir="ltr">aria-expanded</code> وما زالت تعطّل عنصر التحكم مع <code class="text-gold-300" dir="ltr">[attr.disabled]</code>.</li>
+              <li><code class="text-gold-300" dir="ltr">[disabled]="false"</code> لا تضيف شيئًا. فضّل ربط الخاصية على <code class="text-gold-300" dir="ltr">[attr.disabled]</code>.</li>
+              <li><code class="text-gold-300" dir="ltr">[alt]="null"</code> تضبط الخاصية، ويحوّلها المتصفح إلى النص <code class="text-gold-300" dir="ltr">"null"</code>. استخدم <code class="text-gold-300" dir="ltr">[attr.alt]</code> حين تريد إزالة السمة، أو مرّر نصًا حقيقيًا.</li>
+            </ul>
+            <pre class="mt-3" [appCode]="attrBindCode" dir="ltr"></pre>
+          </app-lesson-card>
+
           <app-lesson-card class="mt-5" label="قاعدة ARIA" heading="بلا ARIA خير من ARIA سيئة">
             <p class="mt-2 max-w-[60ch] text-sm text-stone-400">
               سمات ARIA تغيّر فقط ما يُقال للبرمجيات المساعدة، لا ما يفعله المتصفح. 
@@ -381,17 +408,17 @@ save() {
   ];
   protected override readonly recapSemantic = [
     'استخدم button للإجراءات، وa للروابط، وh1 إلى h3 للعناوين، وul للقوائم.',
-    'كل عنصر تحكم يحتاج اسمًا: نصًا أو label أو aria-label.',
-    'الصور تحتاج نص alt؛ الزخرفية تحصل على alt="".',
+    'كل عنصر تحكم يحتاج اسمًا: نصًا أو label أو aria-label؛ والـ label تلفّ الحقل أو تطابق for مع id.',
+    'الصور تحتاج نص alt؛ الزخرفية تحصل على alt="". فضّل [attr.alt] عند إزالته.',
   ];
   protected override readonly recapKeyboard = [
     'كل شيء يجب أن يعمل بـ Tab وShift+Tab وEnter وSpace وEscape.',
     'أبقِ حلقة تركيز واضحة؛ لا تحذفها أبدًا.',
-    'استخدم tabindex فقط كـ 0 أو -1، وأضف رابط تخطّي.',
+    'استخدم tabindex فقط كـ 0 أو -1؛ وفضّل [disabled] على [attr.disabled].',
   ];
   protected override readonly recapAria = [
     'LiveAnnouncer يخبر قارئ الشاشة بتغييرات بلا إعادة تحميل الصفحة.',
-    '@angular/aria يعطي سلوكًا قابلًا للوصول لـ accordion وtabs وmenu وغيرها، بلا أنماط.',
+    '[role] تفشل (NG0303)؛ استخدم [attr.role] أو ربط خصائص aria-*. القيمة null تزيل السمة؛ وfalse تكتب "false".',
     'ARIA تغيّر ما يُعلن لا ما يفعله المتصفح: استخدم العناصر الحقيقية أولًا.',
   ];
 

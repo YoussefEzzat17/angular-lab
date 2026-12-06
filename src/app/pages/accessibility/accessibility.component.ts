@@ -110,6 +110,14 @@ import { RecapComponent } from '../../shared/recap.component';
             <app-predict-output [challenge]="elementChallenge" />
           </app-lesson-card>
 
+
+          <app-lesson-card class="mt-5" label="LABELS" heading="A label must be tied to its field">
+            <p class="mt-2 text-sm text-stone-400">
+              A <code class="text-gold-300">&lt;label&gt;</code> names an input when its <code class="text-gold-300">for</code> matches the input's <code class="text-gold-300">id</code>, or when it wraps the input.
+              Sitting next to the field, or sharing a <code class="text-gold-300">name</code>, does not link them.
+            </p>
+          </app-lesson-card>
+
           <app-common-mistake class="mt-5" title="An image or icon button with no name" [wrong]="mistakeNameWrong" [right]="mistakeNameRight">
             A screen reader reads a button by its name. An icon alone has none, so it says just "button". Add text or an <code class="text-gold-300">aria-label</code>. Pictures need
             <code class="text-gold-300">alt</code> text, and purely decorative ones get an empty <code class="text-gold-300">alt=""</code>.
@@ -195,6 +203,17 @@ import { RecapComponent } from '../../shared/recap.component';
                 }
               </div>
             </app-code-output>
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="BINDINGS" heading="How Angular writes attributes and properties">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">role</code> is not a DOM property, so <code class="text-gold-300">[role]</code> fails with <code class="text-gold-300">NG0303</code> and draws nothing. Write <code class="text-gold-300">[attr.role]</code>, or use the <code class="text-gold-300">aria-*</code> property bindings Angular accepts (such as <code class="text-gold-300">[aria-label]</code>).</li>
+              <li><code class="text-gold-300">[attr.x]="null"</code> (or <code class="text-gold-300">undefined</code>) removes the attribute. A boolean <code class="text-gold-300">false</code> is written as the text <code class="text-gold-300">"false"</code>, which is a real value for <code class="text-gold-300">aria-expanded</code> and still disables a control when used with <code class="text-gold-300">[attr.disabled]</code>.</li>
+              <li><code class="text-gold-300">[disabled]="false"</code> adds nothing. Prefer the property binding over <code class="text-gold-300">[attr.disabled]</code>.</li>
+              <li><code class="text-gold-300">[alt]="null"</code> sets the property, and the browser turns it into the text <code class="text-gold-300">"null"</code>. Use <code class="text-gold-300">[attr.alt]</code> when you want to remove the attribute, or pass a real string.</li>
+            </ul>
+            <pre class="mt-3" [appCode]="attrBindCode"></pre>
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="THE RULE OF ARIA" heading="No ARIA is better than bad ARIA">
@@ -284,6 +303,16 @@ save() {
   </div>
 </div>`;
 
+  protected readonly attrBindCode = `<!-- role needs the attr form -->
+<div [attr.role]=\"status\">Saved</div>
+
+<!-- false is the text \"false\"; null removes the attribute -->
+<button [attr.aria-expanded]=\"open()\">Menu</button>
+<button [disabled]=\"busy()\">Save</button>
+
+<!-- [alt]=null becomes alt=\"null\"; [attr.alt]=null removes it -->
+<img [attr.alt]=\"decorative ? null : title\" />`;
+
   protected readonly recapWhy = [
     'Accessibility lets people use your app with a keyboard, a screen reader or low vision.',
     'The browser and assistive software read the structure, not just the pixels.',
@@ -291,17 +320,17 @@ save() {
   ];
   protected readonly recapSemantic = [
     'Use button for actions, a for links, h1 to h3 for headings, ul for lists.',
-    'Every control needs a name: text, a label or aria-label.',
-    'Pictures need alt text; decorative ones get alt="".',
+    'Every control needs a name: text, a label or aria-label; a label wraps its input or matches for to id.',
+    'Pictures need alt text; decorative ones get alt="". Prefer [attr.alt] when removing it.',
   ];
   protected readonly recapKeyboard = [
     'Everything must work with Tab, Shift+Tab, Enter, Space and Escape.',
     'Keep a clear focus ring; never remove it.',
-    'Use tabindex only as 0 or -1, and add a skip link.',
+    'Use tabindex only as 0 or -1; prefer [disabled] over [attr.disabled].',
   ];
   protected readonly recapAria = [
     'LiveAnnouncer tells a screen reader about changes that have no page load.',
-    '@angular/aria gives accessible behaviour for accordion, tabs, menu and more, with no styles.',
+    '[role] fails (NG0303); use [attr.role] or aria-* property bindings. null removes an attr; false writes "false".',
     'ARIA changes what is announced, not what the browser does: use real elements first.',
   ];
 
