@@ -247,11 +247,13 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - Not done: per-country numbers (nothing is collected for them); a visitor who clears their browser data counts as a new person.
 
 ### Phase 8 — Final exam and certificate
-- **Scope:**
-  - A separate exam with multiple-choice, "fix the code" and "write code" tasks.
-  - The unlock condition is agreed before implementation.
-  - Grading happens only on the server, with an isolated runner that has time, memory and network limits. Answers never reach the client, question order is randomised, and code-task certification is deferred if no runner exists.
-  - A PDF certificate with the learner's name, date, verification id and link, issued only after a pass that the server has verified.
+- **Scope** (design: `docs/superpowers/specs/2026-12-05-phase-8-exam-certificate-design.md`; plan: `docs/superpowers/plans/2026-12-05-phase-8-exam-certificate.md`):
+  - A timed exam of 50 questions drawn from a private, server-side bank (target about 700, in Arabic and English). Every question is multiple choice; the form varies: a plain question, "predict the output" of code, "find the bug" in code, and "improve the code" (`refactor`, added 6 Dec 2026). Mix about 45/20/20/15.
+  - Every question is about current Angular 22. Older APIs (`NgModule`, `*ngIf`/`*ngFor`, decorator inputs and outputs) appear only as wrong choices.
+  - No "write code" questions in the exam, now or later (owner, 6 Dec 2026): writing code stays in the lesson tasks of the editor.
+  - Open to anyone signed in; no lesson-completion condition. Grading, timing and issuing happen only on the server; answers never reach the browser.
+  - A formal PDF certificate (name, date, score, verification id, QR code) and a public page `/certificate/<id>`.
+- **Status (6 Dec 2026):** built on `phase-8/exam-certificate` (Tasks 1 to 21). Open: Task 22 (bank at 320 of about 700; the exam opens at 350), Task 22a (the `refactor` type), Task 23 (launch check).
 - **Done when:** a test user completes the exam and gets a verifiable certificate, and failed attempts get useful feedback without revealing answers.
 
 ---
@@ -278,9 +280,20 @@ The order is deliberate: quick wins first, then the backend that the editor depe
 | 6 | `phase-6/arabic-ui` |
 | 7 | `phase-7/analytics` |
 | 8 | `phase-8/exam-certificate` |
+| 9 | `phase-9/lesson-assistant` (proposed) |
 
 Large phases may split into sub-branches such as `phase-3/backend-auth`, each with its own PR into `main`. Commit messages keep the existing Conventional Commits style (`feat:`, `fix:`, `docs:` …).
 
+### Phase 9 — Lesson assistant (proposed, after the Phase 8 launch)
+- **Why:** learners can ask about what they are reading without leaving the site, in Arabic or English. Proposed by the owner on 6 Dec 2026; agreed to come after launch, once Search Console and `/admin` show real traffic.
+- **Scope sketch (to agree before building):**
+  - Starts small: an "Ask about this code" button inside a lesson section, before any general chat.
+  - Answers from the course's own lesson content (retrieval), so it stays on Angular 22 and on what the site teaches.
+  - Signed-in only, with a daily message limit per account; the model key lives only on the server; a small, low-cost model.
+  - Switched off while the account has an open exam attempt (the server refuses), so it cannot help in the exam.
+- **Done when:** measured use justifies widening it, and its cost per active learner is known.
+
 ### Proposed changes (awaiting decision)
 
-- None at the moment.
+- **Search visibility after launch:** the site is indexed and Search Console started collecting data on 4 Dec 2026. Proposed: a custom domain instead of `*.vercel.app`; links from the GitHub README, LinkedIn, dev.to and r/angular; target Arabic queries ("تعلم Angular بالعربي") where competition is low. The exact name "angular lab" is shared with an unrelated studio that owns `angular-lab.com`.
+- **Lifecycle lesson fix:** `src/app/pages/lifecycle/lifecycle.component.ts` says `ngOnChanges` does not run for signal inputs. In Angular 22.2.7 it does (checked in the runtime). Proposed: correct the English and Arabic text.

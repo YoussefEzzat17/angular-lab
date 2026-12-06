@@ -79,6 +79,10 @@ Testcontainers), Google Chrome (for Karma and the E2E tests).
 - Certificate ID: `AL-XXXX-XXXX`, alphabet `0123456789ABCDEFGHJKMNPQRSTVWXYZ` (Crockford, no I L O U), `SecureRandom`.
 - Site URL for links and the QR code: server property `app.site-url=${SITE_URL:https://angular-lab-omega.vercel.app}`;
   frontend `SITE_URL` from `src/app/core/services/page-seo.ts`.
+- Question types: `single`, `multi`, `predict`, `bug`, `refactor` (Task 22a). Every question is multiple choice; there
+  is no `write` type. Bank type mix about 45% `single`/`multi`, 20% `predict`, 20% `bug`, 15% `refactor`.
+- Questions use current Angular 22 APIs only; `NgModule`, `*ngIf`/`*ngFor`, decorator `@Input()`/`@Output()` and
+  `standalone: true` appear only as wrong choices.
 - Branch: `phase-8/exam-certificate` (already created; the design is committed there).
 
 ## Review Focus
@@ -578,7 +582,7 @@ All frontend tasks: `npx ng test --watch=false --browsers=ChromeHeadless`.
 ### Task 22: Bank content, in batches
 
 Run in the bank repo, one PR per batch, by group. Each PR: questions for every topic of the group, about 20 per topic,
-mix 40/40/20 by difficulty and about 60/20/20 by type, both languages, `npm run validate` green, `npm run stats` output
+mix 40/40/20 by difficulty and about 45/20/20/15 by type (`single`+`multi`/`predict`/`bug`/`refactor`), both languages, `npm run validate` green, `npm run stats` output
 pasted in the PR description. The owner reviews and merges, then runs `npm run import`.
 
 | Batch | Group | Topics | Target |
@@ -595,9 +599,46 @@ The exam opens on its own (`ready()`) once the bank reaches 350 with every cell 
 or 5. Writers read the matching lessons in `src/app/learn/...` first and stay within what the course teaches plus
 widely used Angular 22 APIs.
 
+### Task 22a: The "improve the code" type (`refactor`), added 2026-12-06
+
+The owner asked for a fifth question form: working code, and the learner chooses the change that improves it most. It
+is still multiple choice with exactly one correct answer. It must land before the launch check (Task 23), so that `V8`
+deploys with `V7`.
+
+**Files:**
+- Bank repo: `scripts/lib/bank.mjs` (`TYPES`; one correct answer for `refactor`; code required for `refactor`),
+  `scripts/lib/verify.mjs` (`NEEDS_A_CHECK` gains `refactor`), `schema/` (type enum), `test/` (validator cases),
+  `README.md` (type table and the writing guide).
+- Server: create `server/src/main/resources/db/migration/V8__exam_refactor_type.sql`; modify
+  `server/src/test/java/com/angularlab/server/exam/ExamFixtures.java` (rotate five types; `refactor` carries code) and
+  `ExamApiTests.java` (`predict_and_bug_questions_carry_code_and_the_others_do_not` covers `refactor`).
+- Frontend: `src/app/exam/exam.models.ts` (`QuestionType`), `exam.en.ts` (`refactor: 'Improve the code'`), `exam.ar.ts`
+  (`refactor: 'حسِّن الكود'`), `question-card.component.ts` (line numbers for `refactor` as for `bug`) and its spec.
+
+**Interfaces:**
+- Produces: `type = 'refactor'` in Neon, the attempt view and `QuestionType`; `code` present on every `refactor` question.
+
+- [ ] **Step 1: Bank tests first.** In the bank's validator tests: a `refactor` question without `en.code` fails; a
+  `refactor` with two correct choices fails; a valid `refactor` passes; a `refactor` without a check fails coverage. Run
+  `npm test`: the new cases fail.
+- [ ] **Step 2: Bank change.** Add `refactor` to `TYPES`, to the one-correct rule and the code-required rule, and to
+  `NEEDS_A_CHECK`. A `refactor` check runs the original code and the correct choice's version and returns
+  `{ same: true }` when both produce the same output or DOM (the improvement keeps behaviour). Run `npm test`,
+  `npm run validate`, `npm run verify`: all green.
+- [ ] **Step 3: Server test first.** `ExamFixtures` rotates `single, multi, predict, bug, refactor`; the code test expects
+  code on `predict`, `bug` and `refactor`. Run `./mvnw test -Dtest=ExamApiTests`: fails on the CHECK constraint.
+- [ ] **Step 4: `V8__exam_refactor_type.sql`.** Drop the type CHECK on `exam_questions` and add it again with
+  `'refactor'`. Do not edit `V7` (local and test databases have already applied it). Run `./mvnw test`: green.
+- [ ] **Step 5: Frontend test first.** In `question-card.component.spec.ts`, add `['refactor', 'Improve the code']` to
+  the label loop and a case "refactor: shows the code with line numbers, left to right". Run the spec: fails.
+- [ ] **Step 6: Frontend change.** Widen `QuestionType`, add both labels, show line numbers for `bug` and `refactor`.
+  Run `npm test` and `npm run build`: green.
+- [ ] **Step 7: Commit** each repo separately: bank `feat: refactor question type`; lab
+  `feat(exam): improve-the-code question type`.
+
 ### Task 23: Launch check
 
-- [ ] Merge `phase-8/exam-certificate` (owner: "Merge and push"); Render deploys and runs `V7`.
+- [ ] Merge `phase-8/exam-certificate` (owner: "Merge and push"); Render deploys and runs `V7` and `V8`.
 - [ ] `npm run import` from the bank repo; `GET /api/exam/status` → `available: true`.
 - [ ] On the live site with a test account: take the exam, refresh mid-exam, fail once (see study advice and the
   1-day wait), pass with a second test account, open `/certificate/<id>` logged out, download the PDF on desktop and on a

@@ -4,6 +4,10 @@ Status: approved by the owner on 5 December 2026. Branch `phase-8/exam-certifica
 Every decision marked **Owner** was made by the project owner in conversation on 5 December 2026. Decisions marked
 **Proposed** were made by Claude and are open to correction while this document is reviewed.
 
+**Update, 6 December 2026 (Owner):** the exam stays multiple choice only and "write code" is dropped, not deferred; a
+fifth type, "improve the code" (`refactor`), joins the four; the type mix becomes 45/20/20/15; every question is about
+current Angular 22, with older APIs only as wrong choices. Sections 1, 2 (D2, D9), 4.2, 4.3, 4.5, 4.6 and 5.1 carry it.
+
 ---
 
 ## 1. Intent
@@ -22,8 +26,8 @@ only on the server, the browser never sees a correct answer, and anyone can chec
 - Arabic and English for every question, with English technical terms kept in the Arabic text, like the rest of the site.
 
 ### Non-goals (this phase)
-- "Write code" questions. They need an isolated code runner on the server, which the free Render instance cannot host
-  safely. The bank format leaves room for them (section 5.2), but none are built or graded now. **Owner**
+- "Write code" questions, now and later. The certificate exam is multiple choice only; writing code stays in the lesson
+  tasks of the editor, which already run and check the learner's code. (2026-12-06, replaces "deferred".) **Owner**
 - Proctoring (webcam, screen recording, tab-switch detection).
 - An admin page for writing questions. Questions are written as files and reviewed as pull requests (section 4).
 - Exam statistics on `/admin`.
@@ -42,14 +46,14 @@ only on the server, the browser never sees a correct answer, and anyone can chec
 | # | Decision | Source |
 |---|---|---|
 | D1 | A signed-in account is required to **start** the exam (and so to get a certificate). There is no lesson-completion condition: anyone signed in may take it. | Owner (certificate needs login; exam open to all). Starting needs login: Proposed, accepted without objection |
-| D2 | Question types: single choice, multiple choice, "predict the output", "find the bug". "Write code" is deferred. | Owner |
+| D2 | Every question is multiple choice; what changes is the form of the question. Types: single choice, multiple choice, "predict the output", "find the bug", and "improve the code" (`refactor`, added 2026-12-06). "Write code" is dropped from the exam for good. Every question is about current Angular (22): older APIs appear only as wrong choices. | Owner |
 | D3 | A large bank (target about 700 questions) covering all 34 topics, each tagged with a difficulty: medium, hard or very hard. | Owner (target number: Proposed) |
 | D4 | Grading only on the server. The browser receives prompts and choices, never which choice is correct. | Owner |
 | D5 | The result shows immediately after submitting (there is no email service). | Owner |
 | D6 | A failed result shows the score, a per-group breakdown and the topics to study, with links. It never shows correct answers. | Owner |
 | D7 | Retakes: no cap on attempts; after a **failed** attempt the learner waits, and the wait grows with consecutive fails: fails 1 to 3, 1 day; fails 4 and 5, 3 days; fail 6 and later, 7 days. | Owner |
 | D8 | A question the learner has seen is not shown again until the bank runs out of unseen ones; choice order is shuffled every time. | Owner |
-| D9 | 50 questions, 75 minutes, pass at 70%, "with distinction" at 90%. Difficulty mix 40% medium, 40% hard, 20% very hard. Type mix about 60% single or multiple choice, 20% predict the output, 20% find the bug. | Proposed, accepted without objection |
+| D9 | 50 questions, 75 minutes, pass at 70%, "with distinction" at 90%. Difficulty mix 40% medium, 40% hard, 20% very hard. Type mix about 45% single or multiple choice, 20% predict the output, 20% find the bug, 15% improve the code (changed 2026-12-06 from 60/20/20). | Proposed, accepted without objection; type mix updated by the owner |
 | D10 | Questions are written in Arabic and English, code identical in both, English technical terms kept in the Arabic. | Owner |
 | D11 | The bank's source files live in a **separate private GitHub repository** (`angular-lab-exam-bank`). An import script loads them into Neon. The server reads questions only from Neon. `angular-lab` stays public. | Owner |
 | D12 | The timer is owned by the server (a fixed deadline). The browser only displays it, corrected for clock skew. An attempt past its deadline is graded with the answers saved so far. | Owner |
@@ -132,9 +136,12 @@ One JSON file per topic, an array of questions:
 ```
 
 - `id`: `<topicId>-<4 digits>`, stable forever, never reused.
-- `type`: `single`, `multi`, `predict` (choose the output of the code), `bug` (choose the line or the fix that is wrong).
-  `code` is required for `predict` and `bug`; for `bug` the code shows line numbers in the UI and choices name lines or
-  fixes. `write` is reserved for later and rejected by the validator now.
+- `type`: `single`, `multi`, `predict` (choose the output of the code), `bug` (choose the line or the fix that is wrong),
+  `refactor` (the code works; choose the change that improves it most, for example a manual `subscribe` that should be
+  `toSignal`, an `effect` that writes a signal and should be a `computed`, a `@for` with a poor `track`).
+  `code` is required for `predict`, `bug` and `refactor`, and optional for `single` and `multi`; for `bug` and `refactor`
+  the code shows line numbers in the UI. `refactor` has exactly one correct choice, and the improvement must keep what
+  the code does. `write` is not a type and the validator rejects it.
 - `code` is shared: it exists only under `en` and is shown unchanged in both languages.
 - `multi` has 2 or more correct choices and the UI says "choose all that apply". Others have exactly one.
 - 3 to 5 choices.
@@ -145,7 +152,7 @@ One JSON file per topic, an array of questions:
 Fails on: schema errors; duplicate ids; an id that does not start with its `topicId`; an unknown `topicId` or
 `sectionId` (the list of topics and sections is copied into the bank repo as `topics.json` from `angular-lab`'s
 `src/app/core/data/topics.ts`); a correct id not among choices; a choice missing in either language; an empty Arabic
-field; `predict`/`bug` without code; the same choice text twice in one question; and, across the bank, correct answers
+field; `predict`/`bug`/`refactor` without code; the same choice text twice in one question; and, across the bank, correct answers
 that sit on one position letter more than 40% of the time.
 Warns on: a topic with fewer than 12 questions; a group missing a difficulty.
 
@@ -161,7 +168,8 @@ shell environment.
 ### 4.5 Size and mix (D3, D9)
 
 Target about 700 questions, about 20 per topic, in proportion across groups. Across the bank: 40% medium, 40% hard,
-20% very hard; about 60% `single`/`multi`, 20% `predict`, 20% `bug`.
+20% very hard; about 45% `single`/`multi`, 20% `predict`, 20% `bug`, 15% `refactor`. About half of all questions
+show code (`predict`, `bug`, `refactor`, and some `single`).
 **Proposed:** the exam opens once the bank holds at least 350 validated questions with every group and difficulty
 covered (section 6.6), and grows to 700 after launch.
 
@@ -170,7 +178,10 @@ covered (section 6.6), and grows to 700 after launch.
 Questions are written in batches of one group (or about 100 questions) by Claude or Cursor, on a branch of the bank
 repo, as a pull request. The owner reviews and merges, then runs `npm run import`. The README holds the writing guide:
 one unambiguous answer; plausible wrong choices taken from real mistakes; code that compiles under Angular 22 and
-matches the lessons' style (signals, standalone, `@if`/`@for`, `inject()`); "find the bug" code with exactly one bug;
+matches the lessons' style (signals, standalone, `@if`/`@for`, `inject()`); only current Angular 22 APIs, with
+`NgModule`, `*ngIf`/`*ngFor`, `@Input()`/`@Output()` decorators, `standalone: true` and other older forms allowed only as
+wrong choices; "find the bug" code with exactly one bug; "improve the code" code that works, with one clearly best
+improvement that keeps its behaviour;
 no trick questions on trivia; Arabic in clear Modern Standard Arabic (formal, no dialect, like the site) with English terms kept
 (see `angular-lab/docs/arabic-glossary.md`).
 
@@ -185,7 +196,7 @@ CREATE TABLE exam_questions (
     group_id     TEXT NOT NULL,
     section_id   TEXT NOT NULL,
     difficulty   TEXT NOT NULL CHECK (difficulty IN ('medium', 'hard', 'very-hard')),
-    type         TEXT NOT NULL CHECK (type IN ('single', 'multi', 'predict', 'bug')),
+    type         TEXT NOT NULL CHECK (type IN ('single', 'multi', 'predict', 'bug', 'refactor')),  -- 'refactor' via V8
     content      JSONB NOT NULL,          -- { "code"?, "choices": [...ids], "en": {...}, "ar": {...} } without "correct"
     correct      TEXT[] NOT NULL,         -- choice ids
     retired      BOOLEAN NOT NULL DEFAULT false,
