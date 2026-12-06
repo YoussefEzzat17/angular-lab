@@ -114,6 +114,32 @@ interface Row {
             Angular waits for the leave animation to finish. If the class hides the element at once, there is nothing to see. Animate opacity or position, and let Angular remove the element at the end.
           </app-common-mistake>
 
+          <app-lesson-card class="mt-5" label="WHAT ANGULAR WAITS FOR" heading="Exactly when does the element go?">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>On insertion Angular adds the enter class, and removes it again when the animation ends.</li>
+              <li>On removal it adds the leave class and waits for the <em>longest</em> animation on the element. The end of a shorter one is ignored.</li>
+              <li>With nothing to wait for it removes the element on the next frame: a class that animates nothing (such as <code class="text-gold-300">display: none</code>), or an animation that repeats for ever.</li>
+              <li>A child counts too. An element inside the removed part that has <code class="text-gold-300">animate.leave</code> keeps the whole part in the page until its animation ends.</li>
+              <li>On the server both attributes do nothing: no class is added and a removed element goes at once. No platform check is needed.</li>
+            </ul>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="YOUR OWN CODE" heading="A function when a class is not enough">
+            <p class="mt-2 text-sm text-stone-400">
+              With parentheses, <code class="text-gold-300">(animate.leave)</code> calls your function with an event that holds the <code class="text-gold-300">target</code> element and an
+              <code class="text-gold-300">animationComplete()</code> function. Angular removes the element when you call it, or after four seconds if you never do.
+              The Web Animations API fires no <code class="text-gold-300">animationend</code>, so call it from the <code class="text-gold-300">finished</code> promise.
+            </p>
+            <pre class="mt-3" [appCode]="leaveFunctionCode"></pre>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="THE LIST" heading="Track rows by something that belongs to the row">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300">track row.id</code> ties each element to its row, so the element of the deleted row is the one that leaves.
+              With <code class="text-gold-300">track $index</code> the elements are tied to positions: delete the first row and the <em>last</em> element slides away, while the first one just changes its text.
+            </p>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapEnter" />
         </section>
       </ng-template>
@@ -169,7 +195,7 @@ interface Row {
           <app-lesson-card class="mt-5" label="HOW" heading="Keep the change, drop the movement">
             <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Do not remove the feedback. A row should still appear and disappear, just without sliding.</li>
-              <li>Make animations nearly instant (<code class="text-gold-300">1ms</code>) rather than deleting them, so Angular still has an animation to wait for.</li>
+              <li>Make animations nearly instant (<code class="text-gold-300">1ms</code>), or switch them off with <code class="text-gold-300">animation: none</code>. With nothing to wait for, Angular removes the element at once.</li>
               <li>This lesson's own animations follow the setting. Turn on "reduce motion" in your system to see rows change without sliding.</li>
             </ul>
           </app-lesson-card>
@@ -213,6 +239,14 @@ export class AnimationsComponent {
     explanation: 'Angular adds the leave class and waits for the animation to end, so the user sees the exit, and then it removes the element.',
   };
 
+  protected readonly leaveFunctionCode = `<li (animate.leave)="onLeave($event)">{{ row.title }}</li>
+
+onLeave(event: AnimationCallbackEvent) {
+  event.target
+    .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 })
+    .finished.then(() => event.animationComplete());
+}`;
+
   protected readonly enterLeaveCode = `@for (row of rows(); track row.id) {
   <li animate.enter="row-enter" animate.leave="row-leave">{{ row.title }}</li>
 }
@@ -246,6 +280,7 @@ export class AnimationsComponent {
     'Put animate.enter and animate.leave on the element, with the names of your CSS classes.',
     'Angular waits for the leave animation to finish before it removes the element.',
     'No extra module or library is needed.',
+    'It waits for the longest animation, and removes the element at once when there is none, or only an endless one.',
   ];
   protected readonly recapCss = [
     'Use transition for A to B, keyframes for entrances and exits.',
@@ -254,7 +289,7 @@ export class AnimationsComponent {
   ];
   protected readonly recapMotion = [
     'prefers-reduced-motion tells you someone wants less movement.',
-    'Make animations nearly instant rather than removing them.',
+    'Shorten the movement or switch it off; the change itself stays visible.',
     'Avoid endless loops.',
   ];
 
