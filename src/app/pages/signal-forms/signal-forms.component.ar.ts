@@ -203,6 +203,24 @@ const UI = {
             <code class="text-gold-300" dir="ltr">formField</code>.
           </app-common-mistake>
 
+          <app-lesson-card class="mt-5" label="غيّره عبر الـ signal" heading="لا يرى النموذج كائنًا تغيّره في مكانه">
+            <p class="mt-2 text-sm text-stone-400">
+              يراقب النموذج الـ signal. كتابة قيمة في خاصية من الكائن تغيّر الكائن لكنها لا تُخبر الـ signal أبدًا، فيبقى النموذج والصفحة كما كانا.
+              استبدل القيمة بـ
+              <code class="text-gold-300" dir="ltr">set()</code>
+              أو
+              <code class="text-gold-300" dir="ltr">update()</code>،
+              أو اكتب عبر الحقل.
+            </p>
+            <pre class="mt-3" [appCode]="modelChangeCode"></pre>
+            <p class="mt-3 text-sm text-stone-400">
+              استدعِ
+              <code class="text-gold-300" dir="ltr">form()</code>
+              حيث يستطيع Angular الحقن: في field initializer أو في الـ constructor. وفي معالج click يفشل بالخطأ
+              <code class="text-gold-300" dir="ltr">NG0203</code>.
+            </p>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapModel" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -215,7 +233,11 @@ const UI = {
               <code class="text-gold-300" dir="ltr">form()</code>
               دالة. تستقبل
               <em>مسارات</em>
-              حقولك، وتُرفق بها القواعد. كل قاعدة تأخذ رسالة اختيارية.
+              حقولك، وتُرفق بها القواعد. كل قاعدة تأخذ رسالة اختيارية. وبدونها يبقى الخطأ موجودًا لكن قيمة
+              <code class="text-gold-300" dir="ltr">message</code>
+              فيه تكون
+              <code class="text-gold-300" dir="ltr">undefined</code>،
+              فتعرض القائمة التي تطبعها سطرًا فارغًا.
             </p>
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
               <table class="w-full text-start text-sm">
@@ -275,6 +297,71 @@ const UI = {
             <pre class="mt-3" [appCode]="customRuleCode"></pre>
           </app-lesson-card>
 
+          <app-lesson-card class="mt-5" label="جدير بالمعرفة" heading="قواعد تصمت عندما تكون القيمة فارغة">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300" dir="ltr">email()</code>
+              و
+              <code class="text-gold-300" dir="ltr">minLength()</code>
+              تحكمان فقط على قيمة موجودة. الحقل الفارغ يجتاز القاعدتين، فأضف
+              <code class="text-gold-300" dir="ltr">required()</code>
+              عندما يجب ملء الحقل.
+            </p>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="حالة الحقل تعلنها أنت" heading="disabled وreadonly وrequired قواعد، لا attributes">
+            <p class="mt-2 text-sm text-stone-400">
+              تكتب الـ directive
+              <code class="text-gold-300" dir="ltr">[formField]</code>
+              قيم
+              <code class="text-gold-300" dir="ltr">value</code>
+              و
+              <code class="text-gold-300" dir="ltr">disabled</code>
+              و
+              <code class="text-gold-300" dir="ltr">readonly</code>
+              و
+              <code class="text-gold-300" dir="ltr">required</code>
+              في الـ input من حالة الحقل. فلو ضبطتها بنفسك أيضًا لصار شيئان يقرران الخاصية نفسها، ولذلك يرفض الـ compiler ذلك: كل من
+              <code class="text-gold-300" dir="ltr">[disabled]</code>
+              و
+              <code class="text-gold-300" dir="ltr">[readonly]</code>
+              و
+              <code class="text-gold-300" dir="ltr">[value]</code>
+              و
+              <code class="text-gold-300" dir="ltr">[attr.disabled]</code>
+              والـ attributes العادية
+              <code class="text-gold-300" dir="ltr">disabled</code>
+              و
+              <code class="text-gold-300" dir="ltr">required</code>
+              يوقف البناء بالخطأ
+              <code class="text-gold-300" dir="ltr">NG8022</code>
+              على عنصر عليه
+              <code class="text-gold-300" dir="ltr">[formField]</code>.
+              أعلن الحالة كقاعدة بدلًا من ذلك، وتطبّقها الـ directive.
+            </p>
+            <pre class="mt-3" [appCode]="rulesOwnCode"></pre>
+            <p class="mt-3 text-sm text-stone-400">
+              الحقل الذي تعطّله قاعدة يُتخطّى في الـ validation: لا أخطاء له ولا يُحسب ضد النموذج. وعندما تتوقف القاعدة عن تعطيله تعود قواعده الأخرى للعمل.
+            </p>
+          </app-lesson-card>
+
+          <app-common-mistake
+            class="mt-5"
+            title="تعطيل الـ input في الـ template"
+            [wrong]="mistakeDisabledWrong"
+            [right]="mistakeDisabledRight"
+            [eyebrow]="ui.mistakeEyebrow"
+            [avoidLabel]="ui.avoid"
+            [doThisLabel]="ui.doThis"
+            [ariaPrefix]="ui.mistakeAria"
+          >
+            الزر الواقع خارج الحقل يستطيع استخدام
+            <code class="text-gold-300" dir="ltr">[disabled]</code>.
+            أما الـ input الذي عليه
+            <code class="text-gold-300" dir="ltr">[formField]</code>
+            فلا يستطيع: ضع الشرط في قاعدة
+            <code class="text-gold-300" dir="ltr">disabled()</code>.
+          </app-common-mistake>
+
           <app-recap class="mt-5" [items]="recapValidation" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -328,6 +415,39 @@ const UI = {
               true أثناء العمل. أرجع لا شيء للنجاح، أو أخطاء لعرضها على الحقول.
             </p>
             <pre class="mt-3" [appCode]="submitCode"></pre>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="ماذا يفعل submit" heading="أربع قواعد في submit()">
+            <ul class="mt-3 space-y-2 text-sm text-stone-300">
+              <li>عند وجود قاعدة مكسورة لا يشغّل فعلك. يرجع <code class="text-gold-300" dir="ltr">false</code> ويعلّم كل الحقول touched لتظهر الأخطاء.</li>
+              <li>لا تتداخل عمليات الإرسال. أثناء عمل واحدة يرجع أي استدعاء آخر <code class="text-gold-300" dir="ltr">false</code> فورًا ولا يعمل فعله أبدًا.</li>
+              <li>كائن الخطأ الذي يرجعه فعلك يظهر على الحقل الذي يحدده <code class="text-gold-300" dir="ltr">fieldTree</code> فيه. وبدونه يذهب إلى النموذج لا إلى ما تحت الـ input.</li>
+              <li>الخطأ المرمي (throw) يرفض الـ promise ولا يظهر في أي مكان. أرجع كائن خطأ بدلًا منه.</li>
+            </ul>
+            <pre class="mt-3" [appCode]="serverErrorCode"></pre>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="كود أقل" heading="formRoot يحل محل معالج الإرسال">
+            <p class="mt-2 text-sm text-stone-400">
+              على عنصر
+              <code class="text-gold-300" dir="ltr">&lt;form&gt;</code>
+              يضيف
+              <code class="text-gold-300" dir="ltr">[formRoot]</code>
+              الـ attribute
+              <code class="text-gold-300" dir="ltr">novalidate</code>،
+              ويمنع إعادة تحميل الصفحة عند الإرسال، ويشغّل فعل
+              <code class="text-gold-300" dir="ltr">submission</code>
+              الذي أعطيته لـ
+              <code class="text-gold-300" dir="ltr">form()</code>
+              عندما يكون النموذج صالحًا. استورد
+              <code class="text-gold-300" dir="ltr">FormRoot</code>
+              بجانب
+              <code class="text-gold-300" dir="ltr">FormField</code>.
+              وما زال كل input يحتاج
+              <code class="text-gold-300" dir="ltr">[formField]</code>
+              الخاص به.
+            </p>
+            <pre class="mt-3" [appCode]="formRootCode"></pre>
           </app-lesson-card>
 
           <app-common-mistake
@@ -488,16 +608,19 @@ export class SignalFormsArComponent extends SignalFormsComponent {
     'اصنع signal، استدعِ form(model)، اربط كل إدخال بـ [formField].',
     'الكائنات المتداخلة تصبح حقولًا متداخلة.',
     'استورد FormField، وإلا لن يعمل الربط.',
+    'غيّر النموذج بـ set() أو update()، لا بالكتابة داخل الكائن.',
   ];
   protected override readonly recapValidation = [
     'القواعد في دالة تُمرَّر إلى form(): required وemail وminLength وغيرها.',
     'كل قاعدة يمكن أن تحمل رسالة للمستخدم.',
     'validate() تكتب أي قاعدة من عندك.',
+    'disabled وreadonly وrequired قواعد: [disabled] بجانب [formField] يوقف البناء (NG8022).',
   ];
   protected override readonly recapSubmit = [
     'حالة الحقل signals: touched وdirty وvalid وerrors وsubmitting.',
     'أظهر الأخطاء بعد touched() حتى لا يضجّ النموذج الجديد.',
     'submit(form, action) يشغّل فعلك فقط عندما يكون النموذج صالحًا.',
+    'formRoot على عنصر form يحل محل معالج الإرسال.',
   ];
   protected override readonly recapTry = [
     'نموذج واحد، قائمة قواعد واحدة، إرسال واحد.',
