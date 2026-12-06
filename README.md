@@ -2,14 +2,15 @@
 
 # Angular Lab
 
-**A hands-on playground for learning Angular — every core concept as a live, interactive page, not a slide.**
+**Learn Angular by doing: 34 interactive lessons, an in-browser code editor, and a certified final exam, in English and Arabic.**
 
 [**Live demo →**](https://angular-lab-omega.vercel.app/)
 
-![Angular](https://img.shields.io/badge/Angular-20-DD0031?logo=angular&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
-![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
 [![CI](https://github.com/YoussefEzzat17/angular-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/YoussefEzzat17/angular-lab/actions/workflows/ci.yml)
 
 <img src="docs/screenshots/home-dark.png" alt="Angular Lab home page in dark mode" width="49%" />
@@ -21,11 +22,67 @@
 
 ## Overview
 
-Angular Lab teaches Angular through **34 lessons**. Each lesson is split into short sections and closed by a final quiz. Each one explains *why* a concept exists and what problem it solves, shows a small animated diagram of what is actually happening, and gives you a live example you can click, edit and watch update in the browser. Each lesson also ends with a **Build it** task: you write real code in an in-browser editor and grow one personal Task Board project, lesson by lesson.
+Angular Lab teaches modern Angular (version 22: standalone components, signals, the new control flow, signal inputs, no NgModules) through **34 lessons in 7 groups**. Each lesson explains *why* a concept exists, shows it live in a small interactive demo, and ends with a quiz. A learner can then build a real app in the browser, and finish with a **timed final exam that issues a verifiable certificate**.
 
-It is built with modern Angular only: standalone components, signals, the `@if` / `@for` / `@switch` control flow and signal inputs — no NgModules. There is no backend; everything runs in the browser.
+It has three parts:
 
-## Features
+| Part | What it is | Where it runs |
+| --- | --- | --- |
+| **Web app** | Angular 22, prerendered to static HTML, with an English and an Arabic (right-to-left) interface | Vercel |
+| **API** | Spring Boot 4.2 on Java 25: accounts, progress, the code workspace, analytics, the exam and the certificate PDF | Render (Docker) |
+| **Database** | PostgreSQL 18 with Flyway migrations (V1 to V8) | Neon |
+
+The exam's question bank lives in a separate private repository, and is loaded into the database by an import script.
+
+## Learn, build, prove
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <b>📚 Learn</b><br>
+      34 lessons in short sections, each with animated diagrams, predict-the-output and ordering exercises, live visualisers, a glossary of hard words, and a final quiz per topic.
+    </td>
+    <td width="33%" valign="top">
+      <b>🛠️ Build</b><br>
+      A Monaco-based editor with a live preview. Every lesson adds one feature to your own Task Board, with checks, hints and a solution. Your project is saved in your account.
+    </td>
+    <td width="33%" valign="top">
+      <b>🎓 Prove</b><br>
+      A 50-question final exam, graded only on the server, and a PDF certificate with a QR code and a public page anyone can use to check it.
+    </td>
+  </tr>
+</table>
+
+## Final exam and certificate
+
+<div align="center">
+<img src="docs/screenshots/exam.png" alt="The final exam page: confirm the name for the certificate, then the rules" width="70%" />
+</div>
+
+| | |
+| --- | --- |
+| **Format** | 50 questions in 75 minutes. 70% passes, 90% passes with distinction |
+| **Questions** | Drawn at random from a private bank of 680 questions, in English and Arabic, across the 7 course groups. Difficulty mix: 20 medium, 20 hard, 10 very hard |
+| **Five forms, all multiple choice** | A plain question, several correct answers, *predict the output* of code, *find the bug* in code, and *improve the code*. No question asks you to write code |
+| **Always current** | Every question is about Angular 22. Older APIs (`NgModule`, `*ngIf`, decorator inputs) appear only as wrong choices. Each question that shows code was run against the real Angular 22 before it was added |
+| **Fair and safe** | The clock, the grading and the certificate are on the server. The correct answers never reach the browser. Every answer is saved the moment you choose it, so a refresh or a lost connection loses nothing, and closing the page does not stop the clock (leaving the exam asks you first) |
+| **After a fail** | Study advice by topic, then a wait before the next attempt |
+| **Certificate** | Your name, the date, the score, a verification id and a QR code, as a PDF and as a public page at `/certificate/<id>` that anyone can open without an account. It can be added to a LinkedIn profile |
+
+The exam is open to every signed-in learner: no lesson has to be finished first.
+
+## Accounts and sync
+
+- Sign up with an email and password, or continue with Google. The Google sign-in uses Google's ID-token flow, and the button follows the site's dark theme.
+- The session is an `HttpOnly` cookie stored in PostgreSQL, so it survives restarts. State-changing requests are protected with a CSRF token.
+- Progress (sections, quizzes, bookmarks) and the code workspace follow the learner across devices. A guest's progress in the browser is merged into the account on sign-in, and the merge only moves state forward.
+- A small, privacy-minded analytics layer counts visits and learning events (never the address of a referrer, only its name) and feeds an owner-only dashboard. `/privacy` describes exactly what is collected.
+
+## Arabic and English
+
+The whole interface, all 34 lessons, the quizzes and the exam are available in Arabic with a proper right-to-left layout, using logical CSS properties. The language switch is in every page, including the exam. The tests check that the Arabic screens have no untranslated English and no mixed text direction.
+
+## Everything in the course
 
 <table>
   <tr>
@@ -39,7 +96,7 @@ It is built with modern Angular only: standalone components, signals, the `@if` 
     </td>
     <td width="33%" valign="top">
       <b>📈 Progress tracking</b><br>
-      Sections and quiz results saved in <code>localStorage</code>; old-format progress is migrated.
+      Sections and quiz results saved on your device, and in your account when you sign in (a guest's progress is merged in).
     </td>
   </tr>
   <tr>
@@ -59,7 +116,7 @@ It is built with modern Angular only: standalone components, signals, the `@if` 
   <tr>
     <td width="33%" valign="top">
       <b>🧭 Sidebar &amp; mobile nav</b><br>
-      Curriculum in five groups, in a collapsible sidebar (icon rail when collapsed). On phones, a bottom bar: Home, Topics (a bottom sheet), Journey, Dashboard and Saved.
+      Curriculum in seven groups, in a collapsible sidebar (icon rail when collapsed). On phones, a bottom bar: Home, Topics (a bottom sheet), Journey, Dashboard and Saved.
     </td>
     <td width="33%" valign="top">
       <b>🌗 Light &amp; dark themes</b><br>
@@ -91,7 +148,7 @@ It is built with modern Angular only: standalone components, signals, the `@if` 
     </td>
     <td width="33%" valign="top">
       <b>🗺️ Journey map</b><br>
-      Every topic as a stop on a path through five worlds, with "You are here", the XP earned in each topic and the badge wall.
+      Every topic as a stop on a path through seven worlds, with "You are here", the XP earned in each topic and the badge wall.
     </td>
     <td width="33%" valign="top">
       <b>🕑 History</b><br>
@@ -157,7 +214,7 @@ The lessons are grouped, and the order below is the recommended learning path (i
 | | Signal Forms | `/learn/signal-forms` | `form()`, `[formField]`, `required` / `email` / `minLength`, field state and `submit()` (stable in Angular 22) |
 | | RxJS | `/learn/rxjs` | Observables, marble diagrams for `map` / `filter` / `debounceTime` / `take` / `scan`, `switchMap` vs. `mergeMap` vs. `concatMap`, subjects, memory leaks and `takeUntilDestroyed` |
 | **Services & Data** | Dependency Injection | `/learn/di` | `inject()`, `providedIn: 'root'` vs. component `providers`, `InjectionToken` and `useClass` / `useValue` / `useFactory` on a real injector |
-| | Fetch API & HTTP | `/learn/movies` | `HttpClient`, services, a real public API |
+| | Fetch API & HTTP | `/learn/http` | `HttpClient`, services, a real public API |
 | | Resource API | `/learn/resource` | `resource()`, `rxResource()` and `httpResource()`: loading, error and cancelled requests as signals |
 | | HttpInterceptor | `/learn/interceptor` | One checkpoint for every request and response: reorder three real interceptors and read the trace |
 | | Facade Pattern | `/learn/facade` | One simple front door over several services: build one, use it, test it, and when *not* to (live checkout demo with rollback) |
@@ -180,22 +237,36 @@ Each lesson has its own overview at `/learn/<id>`, and its sections at `/learn/<
 
 **Also:** `/dashboard` (progress), `/bookmarks` (Saved Topics), `/guards/members` (guard demo), `/feedback`. The home page is at `/`.
 
+## Architecture
+
+```text
+Browser (Angular 22, prerendered)  ──►  Spring Boot API  ──►  PostgreSQL (Neon)
+        Vercel                              Render                  ▲
+                                                                    │ npm run import
+                              private repo: angular-lab-exam-bank ──┘
+                              680 questions, validators and checks
+```
+
+- **Prerendering.** `npm run build` writes the home page, every lesson overview and every section as HTML, plus a `sitemap.xml`, so pages load fast and search engines can read them. A strict Content Security Policy is added to every page.
+- **One list of topics.** `core/data/topics.ts` drives the sidebar, the navbar, the command palette, the routes, the section lists and progress tracking.
+- **The exam is lazy.** Its code and its translations load only when the learner opens `/exam`, so they never slow the first visit.
+
 ## Tech stack
 
 | | |
 | --- | --- |
-| Framework | Angular 22 — standalone components, signals, signal inputs, new control flow |
-| Language | TypeScript 5.8 |
-| Styling | Tailwind CSS 3 with CSS-variable design tokens (light / dark) |
-| Reactive | RxJS 7.8 and Angular Signals |
-| Email | `@emailjs/browser` |
-| Celebrations | `canvas-confetti`, loaded on demand |
-| Testing | Jasmine + Karma |
-| Hosting | Vercel (auto-deploys every push to `main`) |
+| Web | Angular 22: standalone components, signals, signal inputs, signal forms, new control flow, prerendering (`@angular/ssr`), `@angular/cdk` and `@angular/aria` |
+| Language | TypeScript 6 |
+| Styling | Tailwind CSS 3 with CSS-variable design tokens (light and dark) |
+| Editor | Monaco, served as static files and run in a sandboxed preview |
+| API | Spring Boot 4.2, Java 25, Spring Security, Spring Session (JDBC), Spring Data JPA, Flyway, OpenPDF |
+| Database | PostgreSQL 18 (Neon in production) |
+| Tests | Jasmine and Karma, JUnit with Testcontainers, end-to-end tests in Chrome, Lighthouse CI |
+| Hosting | Vercel (web), Render (API), Neon (database) |
 
 ## Getting started
 
-**Requirements:** Node.js 22+ and npm.
+**Requirements:** Node.js 22+ and npm. For the server also a JDK 25 and Docker.
 
 ```bash
 git clone https://github.com/YoussefEzzat17/angular-lab.git
@@ -204,74 +275,73 @@ npm install
 npm start          # http://localhost:4200
 ```
 
-The app reloads on every save — change a component and watch the concept it teaches update live.
+The web app reloads on every save. To run the API too (accounts, progress, the exam):
+
+```bash
+cd server
+docker compose up -d --wait   # PostgreSQL on 127.0.0.1:5432
+./mvnw spring-boot:run        # API on http://localhost:8080
+```
+
+`proxy.conf.json` sends `/api` from the dev server to the API. The exam stays closed until a question bank has been imported into the database; the server has its own README with every setting.
 
 | Command | What it does |
 | --- | --- |
 | `npm start` | Dev server on `http://localhost:4200` |
-| `npm run build` | Production build into `dist/angular-lab/`. It writes the home page, every lesson overview and every lesson section as HTML, and a `sitemap.xml` of those pages |
-| `npm test` | Unit tests (Karma + Jasmine). Besides unit tests it renders every lesson section and every page and audits them for accessibility |
+| `npm run build` | Production build into `dist/angular-lab/`: every public page as HTML, the sitemap, SEO checks and the Content Security Policy |
+| `npm test` | Unit tests in Karma and Jasmine. They also render every lesson section and every page and audit them for accessibility, and check the Arabic screens |
+| `npm run e2e` | End-to-end tests in Chrome against the production build, served like Vercel (hydration, the editor preview, the language switch, the exam, the security headers) |
+| `./mvnw test` (in `server/`) | API tests against a real PostgreSQL started by Testcontainers |
 
 ### Feedback form (optional)
 
-The feedback page sends mail through EmailJS. Its service ID, template ID and **public** key live in `src/app/core/services/feedback.service.ts`. To use your own account, replace those three values. Never put a private key in client code.
+The feedback page sends mail through EmailJS. Its service ID, template ID and **public** key live in `src/app/core/services/feedback.service.ts`. To use your own account, replace those three values. Never put a private key in the browser.
+
+## Quality
+
+- **Tests everywhere.** Unit tests for the web app, integration tests for the API with a real database, and browser tests for the main flows, including the exam and its clock.
+- **Accessibility is tested, not hoped for.** Every page is audited in the unit tests (names, roles, headings), every control has an accessible name, and `prefers-reduced-motion` is respected.
+- **CI on every pull request.** `.github/workflows/ci.yml` runs the unit tests, a production build, the end-to-end tests, and Lighthouse on the public pages (SEO 100 and accessibility 95 or more are required).
+- **Secrets stay out.** Nothing secret is in the repository; the server reads everything from environment variables, and the exam bank, its answers and the database address are never committed here.
 
 ## Project structure
 
 ```text
 src/app/
-├── core/
-│   ├── data/          topics.ts — single source of truth for every lesson (sections, objectives, level,
-│   │   │              prerequisites, group) and glossary.ts — plain-language word meanings
-│   │   └── quizzes/   one question bank per lesson (checked by quiz-banks.spec.ts)
-│   ├── guards/        members.guard.ts — the guard used by the Route Guards lesson
-│   ├── layout/        site layout for the home and 404 pages (navbar, footer), toast, command palette
-│   ├── models/        learning.models.ts (topics, sections, quizzes, progress), Movie, Product, User
-│   ├── onboarding/    first-visit dialog that asks for an optional name, and the welcome tour
-│   └── services/      progress, quiz, learning.facade, profile, bookmark, sidebar-state,
-│                      progress-migration, theme, toast, watchlist (cart), favorites,
-│                      feedback, movie, product, search palette, search-index, safe-storage,
-│                      gamification (+ gamification-rules: XP, levels, badges), activity-history
-├── learn/             the lesson system
-│   ├── layout/        learn layout with the top navbar and footer
-│   ├── sidebar/       curriculum tree and sidebar parts
-│   ├── player/        topic overview, lesson player, section navigation bar
-│   ├── quiz/          final quiz, quiz result and topic-complete pages
-│   ├── learn.routes.ts   /learn/:topic routes and the lesson page loaders
-│   └── learn.guards.ts   quizUnlockedGuard, which locks the quiz until all sections are done
-├── pages/             one folder per lesson, plus the home, dashboard, journey, history, bookmarks,
-│                      movies (the HTTP lesson), feedback,
-│                      guards/members and not-found pages
-├── shared/            reusable UI: page-header, lesson-card, empty-state, knowledge-check, mobile-nav,
-│                      predict-output, order-steps, term (glossary), topic-illustration, progress-ring,
-│                      flow-arrow, flow-diagram, icon, code-block directive
-├── testing/           a11y-audit.ts — the accessibility checks used by the page specs
-├── directives/        custom attribute directives used in the lessons
-└── pipes/             custom pipes used in the lessons
-docs/                  workshop blueprint and slide deck, README screenshots
+├── core/          topics.ts (the list of lessons), glossary, quiz banks, services (progress, auth and sync,
+│                  analytics, theme, search), layout, onboarding, i18n
+├── learn/         the lesson system: layout, sidebar, player, final quiz, routes
+├── pages/         one folder per lesson, plus home, dashboard, journey, history, bookmarks, feedback, privacy,
+│                  admin and not-found
+├── exam/          the final exam: start page, taking it, result, certificate page, its clock and translations
+├── account/       sign in and sign up (email and Google)
+├── workspace/     the code editor, preview and Build it tasks
+├── shared/        reusable UI: lesson cards, quizzes, widgets, icons, glossary terms
+└── testing/       the accessibility and Arabic-screen audits used by the specs
+server/            Spring Boot API: auth, progress, workspace, analytics, exam (rules, picker, grading,
+                   certificates, PDF) and the Flyway migrations
+e2e/               end-to-end tests
+docs/              plans, designs and README screenshots
 ```
 
-A few design decisions worth knowing:
+To add a lesson:
 
-- **One list of topics.** `core/data/topics.ts` drives the sidebar, the navbar, the command palette, the home page, the section lists, the objectives and progress tracking. The routes and legacy redirects are generated from it. To add a lesson:
-  1. Add a `Topic` entry (id, group, `legacyPath`, `sections`, `objectives`) to `topics.ts`.
-  2. Add its id to the `TopicId` type in `core/models/learning.models.ts`.
-  3. Add its page component to `TOPIC_LOADERS` in `learn/learn.routes.ts`.
-  4. Add a question bank in `core/data/quizzes/` and register it in `QUIZ_BANK_LOADERS` in `core/services/quiz.service.ts`.
-- **Theme tokens, not hard-coded colours.** Colours are CSS variables defined in `src/styles.css` and mapped into Tailwind, so light and dark share the same classes.
-- **Safe persistence.** Progress, saved sections, watchlist, favourites, profile and sidebar state go through `safe-storage.ts`, which never throws if storage is blocked or the saved JSON is corrupt.
+1. Add a `Topic` entry (id, group, `legacyPath`, `sections`, `objectives`) to `topics.ts`.
+2. Add its id to the `TopicId` type in `core/models/learning.models.ts`.
+3. Add its page component to `TOPIC_LOADERS` in `learn/learn.routes.ts`.
+4. Add a question bank in `core/data/quizzes/` and register it in `QUIZ_BANK_LOADERS` in `core/services/quiz.service.ts`.
+
+Colours are CSS variables in `src/styles.css` mapped into Tailwind, so light and dark share the same classes. Everything stored in the browser goes through `safe-storage.ts`, which never throws if storage is blocked or the saved JSON is corrupt.
 
 ## Deployment
 
-Every push to `main` is built and deployed by Vercel using `vercel.json` (SPA rewrites and immutable caching for hashed assets). GitHub Actions (`.github/workflows/ci.yml`) runs the unit tests and a production build on pull requests and on `main`.
+Every push to `main` deploys the web app on Vercel (`vercel.json` holds the rewrites, the security headers and the caching) and the API on Render, which runs the database migrations when it starts. The exam questions are loaded with the import script of the private bank repository.
 
 ## Contributing
 
 1. Create a branch from `main`.
 2. Make your change and run `npm test` and `npm run build`.
 3. Open a pull request describing what changed and why.
-
-`.github/workflows/ci.yml` runs the same unit tests (in headless Chrome) and a production build on every pull request and on pushes to branches other than `main`.
 
 ## Author
 

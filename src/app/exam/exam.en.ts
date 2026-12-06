@@ -145,6 +145,13 @@ export const examEn = {
       keep: 'Keep working',
       submitting: 'Submitting…',
     },
+    leave: {
+      title: 'Leave the exam?',
+      body: 'Your answers are saved, but the clock keeps running on our server while you are away. When the time is over, the exam is submitted for you.',
+      timeLeft: 'Time left:',
+      stay: 'Stay in the exam',
+      go: 'Leave for now',
+    },
     timeUp: 'Time is up. Sending your answers…',
     submitFailed: 'We could not send your answers yet. Check your connection and try again. Your saved answers are safe.',
     submitAgain: 'Try submitting again',
