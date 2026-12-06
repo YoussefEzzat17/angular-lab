@@ -133,6 +133,15 @@ interface Payload {
             If Angular removes something, first ask why. Often the right fix is to stop using raw HTML (show text, or build the elements in the template), not to switch the protection off.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="THE RIGHT KIND" heading="Resource URLs and SafeValue in text">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>A bound <code class="text-gold-300">iframe</code> <code class="text-gold-300">src</code> is a resource URL. Angular refuses any value that is not marked with <code class="text-gold-300">bypassSecurityTrustResourceUrl()</code>, even a plain <code class="text-gold-300">https</code> address (<code class="text-gold-300">NG0904</code>). A URL bypass is the wrong kind.</li>
+              <li>Interpolating a bypassed value prints a message that starts with <code class="text-gold-300">SafeValue must use [property]=binding</code>, not the markup. Use a property binding such as <code class="text-gold-300">[innerHTML]</code>.</li>
+              <li>Binding an event attribute from a string (<code class="text-gold-300">[attr.onclick]</code>) is refused at compile time. Write a template listener such as <code class="text-gold-300">(click)</code>.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapBypass" />
         </section>
       </ng-template>
@@ -168,6 +177,14 @@ interface Payload {
 
           <app-lesson-card class="mt-5" variant="highlight" label="PREDICT" heading="Is this safe?">
             <app-predict-output [challenge]="bypassChallenge" />
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="HTTP" heading="Tokens, origins and XSRF">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>An interceptor that sets <code class="text-gold-300">Authorization</code> on every request must check the URL first, or the token leaks to other origins.</li>
+              <li>Angular's XSRF support reads the cookie <code class="text-gold-300">XSRF-TOKEN</code> and sets the header <code class="text-gold-300">X-XSRF-TOKEN</code> on same-origin requests that change data (not GET or HEAD, and not other origins). Rename them with <code class="text-gold-300">withXsrfConfiguration()</code> when your server uses other names.</li>
+            </ul>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapPractices" />
@@ -260,13 +277,13 @@ safe = this.sanitizer.bypassSecurityTrustHtml(comment);
     'Angular defuses javascript: links by adding unsafe: in front.',
   ];
   protected readonly recapBypass = [
-    'bypassSecurityTrust* tells Angular to skip its checks.',
-    'Use it only on text you wrote, never on anything a user can influence.',
+    'bypassSecurityTrust* tells Angular to skip its checks; use the right kind (resource URL for iframe src).',
+    'Use it only on text you wrote; interpolate a SafeValue and you get a warning string.',
     'If Angular removes something, change your approach before you switch the protection off.',
   ];
   protected readonly recapPractices = [
     'Angular guards the page; the server must guard the data.',
-    'Check permissions and validate input on the server every time.',
+    'Send Authorization only to your own API; XSRF defaults are XSRF-TOKEN and X-XSRF-TOKEN.',
     'Keep tokens, packages and headers under control.',
   ];
 
