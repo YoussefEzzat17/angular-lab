@@ -95,12 +95,12 @@ class ExamApiTests extends ExamIntegrationTest {
 	}
 
 	@Test
-	void predict_and_bug_questions_carry_code_and_the_others_do_not() throws Exception {
+	void predict_bug_and_refactor_questions_carry_code_and_the_others_do_not() throws Exception {
 		Reply reply = start(signedIn());
 		List<String> types = reply.json("$.questions[*].type");
 		List<Object> codes = reply.json("$.questions[*].code");
 		for (int i = 0; i < types.size(); i++) {
-			boolean withCode = types.get(i).equals("predict") || types.get(i).equals("bug");
+			boolean withCode = List.of("predict", "bug", "refactor").contains(types.get(i));
 			assertEquals(withCode, codes.get(i) != null, "question " + i + " is " + types.get(i));
 		}
 		List<Boolean> multi = reply.json("$.questions[*].multi");

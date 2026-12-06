@@ -97,6 +97,7 @@ export const examAr: Translations<typeof examEn> = {
       multi: 'اختيار متعدد الإجابات',
       predict: 'توقّع المخرجات',
       bug: 'اعثر على الخطأ',
+      refactor: 'حسِّن الكود',
     },
     save: {
       saving: 'جارٍ الحفظ…',

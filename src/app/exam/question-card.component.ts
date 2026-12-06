@@ -33,7 +33,7 @@ import type { QuestionView } from './exam.models';
         <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800 bg-stone-950 p-3 font-mono text-sm leading-6 text-stone-200" dir="ltr" lang="en" role="group" [attr.aria-label]="tr('q.code')" data-testid="question-code">
           @for (line of lines(); track $index) {
             <span class="flex">
-              @if (question().type === 'bug') {
+              @if (question().type === 'bug' || question().type === 'refactor') {
                 <span class="w-8 shrink-0 select-none pe-3 text-end text-stone-500" data-testid="question-line-number">{{ $index + 1 }}</span>
               }
               <span class="whitespace-pre">{{ line }}</span>

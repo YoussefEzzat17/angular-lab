@@ -44,7 +44,7 @@ describe('QuestionCardComponent', () => {
   });
 
   it('says what kind of question it is for each type', () => {
-    for (const [type, label] of [['predict', 'Predict the output'], ['bug', 'Find the bug'], ['multi', 'Select all']] as const) {
+    for (const [type, label] of [['predict', 'Predict the output'], ['bug', 'Find the bug'], ['refactor', 'Improve the code'], ['multi', 'Select all']] as const) {
       create(fakeQuestion(0, { type }));
       expect(q('question-type')!.textContent).withContext(type).toContain(label);
     }
@@ -95,6 +95,13 @@ describe('QuestionCardComponent', () => {
     const numbers = Array.from(code.querySelectorAll('[data-testid="question-line-number"]')).map((n) => n.textContent!.trim());
     expect(numbers).toEqual(['1', '2', '3']);
     expect(code.textContent).toContain('console.log(a + b);');
+  });
+
+  it('refactor: shows the code with line numbers, like bug', () => {
+    create(fakeQuestion(0, { type: 'refactor', code: 'const a = 1;\nconsole.log(a);' }));
+    const code = q('question-code')!;
+    const numbers = Array.from(code.querySelectorAll('[data-testid="question-line-number"]')).map((n) => n.textContent!.trim());
+    expect(numbers).toEqual(['1', '2']);
   });
 
   it('shows code for a predict question too, and none when there is no code', () => {

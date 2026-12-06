@@ -103,6 +103,7 @@ export const examEn = {
       multi: 'Select all',
       predict: 'Predict the output',
       bug: 'Find the bug',
+      refactor: 'Improve the code',
     },
     save: {
       saving: 'Saving…',

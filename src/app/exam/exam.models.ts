@@ -10,7 +10,7 @@ export interface LocalizedView {
   choices: string[];
 }
 
-export type QuestionType = 'single' | 'multi' | 'predict' | 'bug';
+export type QuestionType = 'single' | 'multi' | 'predict' | 'bug' | 'refactor';
 
 /** `code` is shared by both languages and is null for a question without any. */
 export interface QuestionView {

@@ -60,7 +60,7 @@ final class ExamFixtures {
 
 	/**
 	 * Inserts `perCell` questions for every group and difficulty, ids `fx-<group>-<difficulty>-<n>`, topics
-	 * `<group>-t1..tN`. Types rotate single, multi, predict, bug; the correct choice rotates over a to d.
+	 * `<group>-t1..tN`. Types rotate single, multi, predict, bug, refactor; the correct choice rotates over a to d.
 	 */
 	static void seedBank(JdbcClient jdbc, int perCell) {
 		for (Map.Entry<String, Integer> group : TOPICS_PER_GROUP.entrySet()) {
@@ -73,7 +73,7 @@ final class ExamFixtures {
 	}
 
 	private static void insert(JdbcClient jdbc, String group, int topics, String difficulty, int n) {
-		String type = new String[] {"single", "multi", "predict", "bug"}[(n - 1) % 4];
+		String type = new String[] {"single", "multi", "predict", "bug", "refactor"}[(n - 1) % 5];
 		insertQuestion(jdbc, "fx-" + group + "-" + difficulty + "-" + n, group + "-t" + (n % topics + 1), group, difficulty,
 				type, type.equals("multi") ? "{a,c}" : "{" + LETTERS[n % 4] + "}", false);
 	}
@@ -92,7 +92,7 @@ final class ExamFixtures {
 
 	private static String content(String id, String type) {
 		Map<String, Object> content = new LinkedHashMap<>();
-		if (type.equals("predict") || type.equals("bug")) {
+		if (type.equals("predict") || type.equals("bug") || type.equals("refactor")) {
 			content.put("code", "const fixture = 1;");
 		}
 		content.put("choices", List.of(LETTERS));
