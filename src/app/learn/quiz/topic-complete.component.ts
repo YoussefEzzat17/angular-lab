@@ -58,6 +58,13 @@ import { quizEn } from './quiz.en';
           </a>
         </div>
 
+        @if (lastOfGroup()) {
+          <p class="mt-8 text-sm text-stone-300" data-testid="complete-exam">
+            {{ tr('examReady') }}
+            <a routerLink="/exam" class="font-semibold text-gold-300 underline-offset-4 hover:underline">{{ tr('examLink') }}</a>
+          </p>
+        }
+
         <app-feedback-prompt />
       </section>
     }
@@ -84,6 +91,12 @@ export class TopicCompleteComponent {
     if (!t) return null;
     const idx = TOPICS.findIndex((x) => x.id === t.id);
     return idx >= 0 && idx < TOPICS.length - 1 ? TOPICS[idx + 1] : null;
+  });
+
+  /** The last topic of its group: a good moment to mention the final exam, once, and not after every topic. */
+  protected readonly lastOfGroup = computed(() => {
+    const t = this.topic();
+    return t ? TOPICS.filter((x) => x.group === t.group).at(-1)?.id === t.id : false;
   });
 
   protected readonly bestScore = computed(() => {

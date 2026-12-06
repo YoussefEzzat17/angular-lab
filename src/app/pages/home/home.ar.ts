@@ -43,6 +43,15 @@ export const homeAr: Translations<typeof homeEn> = {
     sub: 'من الـ data binding إلى الأداء — كل درس يبني على الذي قبله.',
     completed: '، مكتمل',
   },
+  exam: {
+    eyebrow: 'الامتحان النهائي',
+    heading: 'اختم الكورس بشهادة يمكنك مشاركتها',
+    sub: 'أثبت ما تعلمته في الكورس كله. إن نجحت في الامتحان فستحصل على شهادة لها صفحة موثّقة وملف PDF خاصان بها.',
+    questions: { zero: 'لا أسئلة', one: 'سؤال واحد', two: 'سؤالان', few: '{{count}} أسئلة', many: '{{count}} سؤالًا', other: '{{count}} سؤال' },
+    certificate: 'شهادة موثّقة يمكنك مشاركتها',
+    cta: 'اطّلع على الامتحان',
+    sampleName: 'Your Name',
+  },
   notFound: {
     title: 'هذه الصفحة غير موجودة',
     body: 'ربما الرابط قديم أو كُتب بشكل خاطئ.',

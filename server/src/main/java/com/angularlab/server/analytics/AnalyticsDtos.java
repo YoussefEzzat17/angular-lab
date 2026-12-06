@@ -13,8 +13,12 @@ import java.util.UUID;
 
 public final class AnalyticsDtos {
 
-    /** Every kind of event the app records. Anything else is refused, so the table only ever holds these. */
-    public static final String TYPES = "visit|topic_started|section_completed|quiz_passed|quiz_failed|editor_run|build_done";
+    /**
+     * Every kind of event the app records. Anything else is refused, so the table only ever holds these. The three exam
+     * events always carry the topic id "final-exam" (the column cannot be empty); the lesson funnels ignore them.
+     */
+    public static final String TYPES = "visit|topic_started|section_completed|quiz_passed|quiz_failed|editor_run|build_done"
+            + "|exam_started|exam_submitted|certificate_viewed";
     static final int EVENTS_PER_BATCH = 20;
 
     private AnalyticsDtos() {

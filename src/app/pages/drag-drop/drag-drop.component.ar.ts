@@ -133,6 +133,15 @@ const UI = {
             الـ CDK يعرض العنصر حيث هبط، لكن قائمتك ما زالت بالترتيب القديم، فإعادة الرسم التالية تعيده. حدّث المصفوفة دائمًا في معالج الإفلات.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="عطّل وانسخ" heading="أوقف سحبًا، أو انسخ بدل النقل">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">cdkDragDisabled</code> على عنصر توقف التقاطه. و<code class="text-gold-300" dir="ltr">cdkDropListDisabled</code> توقف قائمة كاملة. والأسماء الأخرى غير موجودة.</li>
+              <li><code class="text-gold-300" dir="ltr">copyArrayItem()</code> تضع العنصر في المصفوفة الهدف وتترك الأصل. استخدمها حين يجب أن يكرّر الإفلات لا أن ينقل.</li>
+              <li><code class="text-gold-300" dir="ltr">moveItemInArray()</code> تضبط الفهارس داخل حدود المصفوفة، فالفهرس بعد النهاية يصبح آخر موضع.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapList" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -154,6 +163,17 @@ const UI = {
               }
             </div>
             <pre class="mt-4" [appCode]="boardCode" dir="ltr"></pre>
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="اربط" heading="مجموعة، أو سمِّ القوائم">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300" dir="ltr">cdkDropListGroup</code>
+              تربط كل قائمة داخلها بالأخرى، فلا تحتاج
+              <code class="text-gold-300" dir="ltr">cdkDropListConnectedTo</code>
+              على كل واحدة. ومجموعة حول بعض القوائم فقط تترك الخارجة بلا ربط.
+              ومعالجك ما زال ينقل البيانات؛ والمجموعة تقرّر فقط أين يجوز الهبوط.
+            </p>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapLists" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
@@ -251,13 +271,14 @@ export class DragDropArComponent extends DragDropComponent {
     'حدث الإفلات يعطي الموضع القديم والجديد.',
   ];
   protected override readonly recapList = [
-    'حدّث مصفوفتك في (cdkDropListDropped) بـ moveItemInArray.',
-    'cdkDragHandle يحصر السحب بمقبض صغير.',
+    'حدّث مصفوفتك في (cdkDropListDropped) بـ moveItemInArray (والفهارس تُضبط).',
+    'cdkDragHandle يحصر السحب بمقبض صغير؛ وcdkDragDisabled توقف عنصرًا.',
+    'copyArrayItem تكرّر؛ وmoveItemInArray وtransferArrayItem تنقلان.',
     'صمّم cdk-drag-preview وcdk-drag-placeholder ليطابقا تصميمك.',
   ];
   protected override readonly recapLists = [
-    'cdkDropListGroup يربط القوائم داخله.',
-    'استخدم transferArrayItem لنقل عنصر إلى قائمة أخرى.',
+    'cdkDropListGroup يربط القوائم داخله (أو استخدم cdkDropListConnectedTo يدويًا).',
+    'استخدم transferArrayItem عبر القوائم؛ وmoveItemInArray تعيد ترتيب مصفوفة واحدة فقط.',
     'أعطِ كل قائمة بياناتها بـ cdkDropListData.',
   ];
   protected override readonly recapA11y = [

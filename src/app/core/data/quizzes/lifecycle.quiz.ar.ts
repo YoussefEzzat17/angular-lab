@@ -78,7 +78,7 @@ export const LIFECYCLE_QUIZ_AR: ArabicQuizBank = {
         { id: "c", text: "ngOnChanges" },
         { id: "d", text: "إعادة تحميل الصفحة" },
       ],
-      explanation: "computed() أو effect() يتفاعلان مع مدخلات signal. ngOnChanges ما زال يعمل للمدخلات الكلاسيكية.",
+      explanation: "computed() أو effect() يتفاعلان مع مدخلات signal. ngOnChanges أيضًا ما زال يعمل، للمدخلات الكلاسيكية ومدخلات signal.",
     },
     {
       prompt: "لقيمة تُحسب من مدخل، ما الأنسب؟",
@@ -91,12 +91,12 @@ export const LIFECYCLE_QUIZ_AR: ArabicQuizBank = {
       explanation: "القيم المشتقة مكانها computed(). effect() للتأثيرات الجانبية مثل التسجيل أو الحفظ.",
     },
     {
-      prompt: "ngOnChanges يعمل لمدخلات signal المُنشأة بـ input().",
+      prompt: "ngOnChanges ما زال يعمل لمدخلات signal المُنشأة بـ input().",
       choices: [
         { id: "true", text: "صحيح" },
         { id: "false", text: "خطأ" },
       ],
-      explanation: "ngOnChanges لـ @Input بالمزيّن. مع مدخلات signal استخدم computed() أو effect().",
+      explanation: "يعمل مع @Input المزيّن ومع مدخلات signal. الكود الجديد يفضّل computed() أو effect() لأنهما يقرآن المدخل مباشرة.",
     },
     {
       prompt: "تعرض ابنًا بـ @if. ماذا يحدث للابن عندما يصبح الشرط خاطئًا؟",

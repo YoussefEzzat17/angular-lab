@@ -164,7 +164,14 @@ const UI = {
             <pre class="mt-3" [appCode]="consoleCode" dir="ltr"></pre>
             <p class="mt-3 max-w-[60ch] text-sm text-stone-400">
               هذه المساعدات تُزال من بنايات الإنتاج. لا تعتمد عليها في كود تشحنه.
+              ولا يوجد
+              <code class="text-gold-300" dir="ltr">ng.profiler</code>:
+              فالـ Profiler في تبويب امتداد DevTools.
             </p>
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">getComponent</code> تحتاج عنصر المضيف للمكوّن. عنصر <code class="text-gold-300" dir="ltr">&lt;span&gt;</code> عادي داخل قالب يعيد <code class="text-gold-300" dir="ltr">null</code>؛ استخدم <code class="text-gold-300" dir="ltr">getOwningComponent</code> له.</li>
+              <li>عرض OnPush لا يتجدّد حين تسند حقلًا من وحدة التحكم. استدعِ <code class="text-gold-300" dir="ltr">ng.applyChanges($0)</code> بعدها.</li>
+            </ul>
           </app-lesson-card>
 
           <app-common-mistake class="mt-5" title="تحليل بناء إنتاج" [wrong]="mistakeProdWrong" [right]="mistakeProdRight" [eyebrow]="ui.mistakeEyebrow" [avoidLabel]="ui.avoid" [doThisLabel]="ui.doThis" [ariaPrefix]="ui.mistakeAria">
@@ -255,7 +262,7 @@ const UI = {
             <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>مفهوم واحد لكل ملف، وأبقِ الملفات صغيرة.</li>
               <li>جمّع حسب الميزة (<code class="text-gold-300" dir="ltr">cart/</code>، <code class="text-gold-300" dir="ltr">checkout/</code>)، لا حسب النوع (<code class="text-gold-300" dir="ltr">components/</code>، <code class="text-gold-300" dir="ltr">services/</code>).</li>
-              <li>ضع ما يستخدمه القالب فقط كـ <code class="text-gold-300" dir="ltr">protected</code>، وعلّم المدخلات والمخرجات والاستعلامات <code class="text-gold-300" dir="ltr">readonly</code>.</li>
+              <li>ضع ما يستخدمه القالب فقط كـ <code class="text-gold-300" dir="ltr">protected</code>، وعلّم المدخلات والمخرجات والاستعلامات <code class="text-gold-300" dir="ltr">readonly</code>. وما زال المترجم يسمح بـ <code class="text-gold-300" dir="ltr">private</code> في القوالب؛ فـ <code class="text-gold-300" dir="ltr">protected</code> عادة دليل الأسلوب لا قاعدة بناء.</li>
               <li>استخدم <code class="text-gold-300" dir="ltr">inject()</code> بدل معاملات المنشئ، وكائن <code class="text-gold-300" dir="ltr">host</code> بدل <code class="text-gold-300" dir="ltr">&#64;HostBinding</code> و<code class="text-gold-300" dir="ltr">&#64;HostListener</code>.</li>
               <li>سمِّ المعالج بما يفعل (<code class="text-gold-300" dir="ltr">saveUser()</code>)، لا بالحدث (<code class="text-gold-300" dir="ltr">onClick()</code>).</li>
               <li>تجنّب <code class="text-gold-300" dir="ltr">any</code>. أعطِ الأشياء نوعًا حقيقيًا.</li>
@@ -339,8 +346,9 @@ export class DevtoolsArComponent extends DevtoolsComponent {
     'كلاهما يوفّر الوقت: أقل تخمينًا وأقل فكًا للأساليب.',
   ];
   protected override readonly recapDevtools = [
-    'Angular DevTools يضيف تبويب Angular بلوحة Components وProfiler.',
+    'Angular DevTools يضيف تبويب Angular بلوحة Components وProfiler (ولا يوجد ng.profiler).',
     'يعمل على بنايات التطوير، فاستخدم ng serve.',
+    'ng.getComponent تحتاج المضيف؛ وgetOwningComponent تصعد؛ وapplyChanges تجدّد OnPush بعد تعديل من وحدة التحكم.',
     'مساعدات ng في وحدة التحكم مثل ng.getComponent($0) للتطوير فقط.',
   ];
   protected override readonly recapStyle = [
@@ -351,7 +359,7 @@ export class DevtoolsArComponent extends DevtoolsComponent {
   protected override readonly recapNaming = [
     'إصدارات CLI الأحدث تولّد أسماء قصيرة مثل user-card.ts وUserCard.',
     'الأسماء الأقدم بلحقة Component ما زالت صالحة؛ ابقَ متسقًا في المشروع.',
-    'جمّع حسب الميزة، أبقِ الملفات صغيرة، وعلّم أعضاء القالب فقط protected.',
+    'جمّع حسب الميزة، أبقِ الملفات صغيرة؛ وفضّل protected لأعضاء القالب فقط (وprivate ما زالت تُبنى).',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [

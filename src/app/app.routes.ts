@@ -39,6 +39,13 @@ export const routes: Routes = [
     title: 'Workspace',
   },
 
+  // ── Taking the final exam: full screen, with its own timer, like the workspace. ──
+  {
+    path: 'exam/attempt/:id',
+    loadComponent: () => import('./exam/attempt-page.component').then((m) => m.AttemptPageComponent),
+    title: 'Final exam',
+  },
+
   // ── Home landing page (navbar + footer, no sidebar) ─────────────────────
   {
     path: '',
@@ -47,6 +54,8 @@ export const routes: Routes = [
       // Loaded on demand: the home page is written as HTML at build time, so it does not have to be in the first download.
       { path: '', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent), title: 'Angular Lab' },
       { path: 'admin', loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent), title: 'Analytics', data: { savePrompt: false } },
+      // Public and open to anyone: this is the page a certificate's QR code and LinkedIn entry lead to.
+      { path: 'certificate/:id', loadComponent: () => import('./exam/certificate-page.component').then((m) => m.CertificatePageComponent), title: 'Certificate', data: { savePrompt: false } },
       { path: 'privacy', loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent), title: 'Privacy policy', data: { savePrompt: false } },
     ],
   },
@@ -59,6 +68,8 @@ export const routes: Routes = [
       { path: 'dashboard',    loadComponent: () => import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),            title: 'Dashboard' },
       { path: 'journey',      loadComponent: () => import('./pages/journey/journey.component').then((m) => m.JourneyComponent),                  title: 'My Journey' },
       { path: 'history',      loadComponent: () => import('./pages/history/history.component').then((m) => m.HistoryComponent),                  title: 'History' },
+      { path: 'exam',         loadComponent: () => import('./exam/exam-page.component').then((m) => m.ExamPageComponent),                    title: 'Final exam' },
+      { path: 'exam/result/:id', loadComponent: () => import('./exam/result-page.component').then((m) => m.ResultPageComponent),     title: 'Exam result' },
       { path: 'bookmarks',    loadComponent: () => import('./pages/bookmarks/bookmarks.component').then((m) => m.BookmarksComponent),            title: 'My Bookmarks' },
       { path: 'learn',        loadChildren: () => import('./learn/learn.routes').then((m) => m.LEARN_ROUTES) },
       { path: 'feedback',     loadComponent: () => import('./pages/feedback/feedback.component').then((m) => m.FeedbackComponent),              title: 'Feedback', data: { savePrompt: false } },

@@ -5,7 +5,18 @@ import { ProgressMilestone, ProgressService } from '../services/progress.service
 import { readStored, writeStored } from '../services/safe-storage';
 import { DeviceClass, campaignSource, deviceClass, referrerSite } from './visit-info';
 
-export type AnalyticsEventType = 'visit' | 'topic_started' | 'section_completed' | 'quiz_passed' | 'quiz_failed' | 'editor_run' | 'build_done';
+export type AnalyticsEventType =
+  | 'visit'
+  | 'topic_started'
+  | 'section_completed'
+  | 'quiz_passed'
+  | 'quiz_failed'
+  | 'editor_run'
+  | 'build_done'
+  /** The three exam events always use the topic id 'final-exam'. */
+  | 'exam_started'
+  | 'exam_submitted'
+  | 'certificate_viewed';
 
 export interface AnalyticsEvent {
   type: AnalyticsEventType;

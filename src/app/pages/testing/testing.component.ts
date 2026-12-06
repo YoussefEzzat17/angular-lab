@@ -98,6 +98,14 @@ interface TestResult {
             </p>
           </app-lesson-card>
 
+
+          <app-lesson-card class="mt-5" label="HOOKS AND MATCHERS" heading="beforeEach, toBe and shared state">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">beforeEach()</code> runs before every test in its group and in nested groups; <code class="text-gold-300">afterEach()</code> runs after. Put a fresh object there so tests do not share state.</li>
+              <li><code class="text-gold-300">toBe</code> uses <code class="text-gold-300">===</code>. Separate objects, or <code class="text-gold-300">0.1 + 0.2</code>, need <code class="text-gold-300">toEqual</code>. Jasmine even suggests that in the failure message.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapAnatomy" />
         </section>
       </ng-template>
@@ -123,6 +131,15 @@ interface TestResult {
           <app-common-mistake class="mt-5" title="Forgetting detectChanges()" [wrong]="mistakeDetectWrong" [right]="mistakeDetectRight">
             Clicking a button changes the data, but the HTML only updates after Angular runs a check. Without <code class="text-gold-300">fixture.detectChanges()</code> the test reads the old page and fails.
           </app-common-mistake>
+
+
+          <app-lesson-card class="mt-5" label="ANGULAR 22 TESTBED" heading="Zoneless updates, signal inputs, spies">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>A zoneless <code class="text-gold-300">TestBed</code> updates the page by itself, so <code class="text-gold-300">await fixture.whenStable()</code> is often enough after a click. <code class="text-gold-300">detectChanges()</code> still forces a render at once. Turning auto-detect off with <code class="text-gold-300">autoDetectChanges(false)</code> throws. Animations are off by default in tests.</li>
+              <li>A signal input is read-only from outside: assign with <code class="text-gold-300">fixture.componentRef.setInput('name', value)</code>. Assigning to the property is a type error and breaks the template at run time.</li>
+              <li><code class="text-gold-300">jasmine.createSpyObj('Svc', {{ '{' }} load: value {{ '}' }})</code> builds a fake whose methods are spies with return values. A bare <code class="text-gold-300">spyOn</code> returns <code class="text-gold-300">undefined</code> until you add <code class="text-gold-300">and.returnValue</code>.</li>
+            </ul>
+          </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapComponent" />
         </section>
@@ -171,6 +188,14 @@ interface TestResult {
           <app-common-mistake class="mt-5" title="Testing the inside instead of the result" [wrong]="mistakeInsideWrong" [right]="mistakeInsideRight">
             A test that knows how the code works breaks every time you tidy it, even when nothing is wrong. Check what the user would see or what the function returns.
           </app-common-mistake>
+
+
+          <app-lesson-card class="mt-5" label="FOCUS AND ASYNC" heading="fit, xit and waiting for promises">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">fit()</code> focuses a test: when one exists, Jasmine runs only the focused tests. <code class="text-gold-300">xit()</code> skips a test. Leaving a <code class="text-gold-300">fit</code> in makes the suite look green while most tests never run.</li>
+              <li>A test that calls <code class="text-gold-300">.then(expect...)</code> without <code class="text-gold-300">await</code> can finish before the promise runs, so a wrong value never fails. Make the test <code class="text-gold-300">async</code> and await the value.</li>
+            </ul>
+          </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapRunner" />
           <app-knowledge-check [items]="checkItems" />
@@ -279,18 +304,21 @@ expect(fixture.nativeElement.textContent).toContain('1');`;
   ];
   protected readonly recapAnatomy = [
     'Every test has three parts: arrange, act, assert.',
-    'describe groups tests, it is one test, expect checks the result.',
+    'beforeEach keeps tests independent; toBe is ===, toEqual compares values.',
     'ng test runs them, with Jasmine or Vitest, using the same words.',
+    'describe groups tests, it is one test, expect checks the result.',
   ];
   protected readonly recapComponent = [
-    'TestBed.createComponent gives you a fixture for the component.',
+    'TestBed.createComponent gives you a fixture; whenStable often updates a zoneless page.',
+    'Set signal inputs with componentRef.setInput(); assign breaks them.',
+    'Use fakes, createSpyObj and HttpTestingController so tests never hit a real server.',
     'Call fixture.detectChanges() after every change before you read the page.',
-    'Use fakes and HttpTestingController so tests never hit a real server.',
   ];
   protected readonly recapRunner = [
     'A failing test shows what was expected and what was received.',
-    'Fix the code, not the test, unless the test itself is wrong.',
+    'Await promises in async tests; fit runs only the focused specs.',
     'Run tests often: small changes make failures easy to find.',
+    'Fix the code, not the test, unless the test itself is wrong.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

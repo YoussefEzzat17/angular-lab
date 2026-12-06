@@ -178,7 +178,7 @@ import { ChangeDemoComponent, LifecycleLog, LifecycleProbeComponent, MeasureDemo
           <app-lesson-card class="mt-5" label="THE OLDER WAY" heading="ngOnChanges">
             <p class="mt-2 text-sm text-stone-400">
               Existing code uses <code class="text-gold-300">ngOnChanges(changes)</code>, which Angular calls before <code class="text-gold-300">ngOnInit</code> and again whenever a decorator <code class="text-gold-300">&#64;Input</code> changes.
-              It does not run for signal inputs, so new code uses <code class="text-gold-300">computed()</code> and <code class="text-gold-300">effect()</code> instead.
+              It also runs for signal inputs, with the change in <code class="text-gold-300">changes</code>. But <code class="text-gold-300">computed()</code> and <code class="text-gold-300">effect()</code> read the input directly and need no hook, so new code prefers them.
             </p>
             <pre class="mt-3" [appCode]="onChangesCode"></pre>
           </app-lesson-card>
@@ -340,7 +340,7 @@ export class LifecycleComponent {
   protected readonly recapChanges = [
     'computed() works out a value that follows an input.',
     'effect() is for side effects, such as logging or saving.',
-    'ngOnChanges is the older way and does not run for signal inputs.',
+    'ngOnChanges is the older way. It still runs for signal inputs, but new code prefers computed() and effect().',
   ];
   protected readonly recapTry = [
     'Each time @if brings a component back it is a brand new instance.',

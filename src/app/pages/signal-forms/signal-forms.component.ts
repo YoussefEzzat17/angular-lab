@@ -135,6 +135,18 @@ const INPUT =
             Without it Angular reports that it cannot bind to <code class="text-gold-300">formField</code>.
           </app-common-mistake>
 
+          <app-lesson-card class="mt-5" label="CHANGE IT THROUGH THE SIGNAL" heading="The form cannot see an object you change in place">
+            <p class="mt-2 text-sm text-stone-400">
+              The form watches the signal. Writing to a property of the object changes the object but never tells the signal, so the form and the page stay as they were.
+              Replace the value with <code class="text-gold-300">set()</code> or <code class="text-gold-300">update()</code>, or write through the field.
+            </p>
+            <pre class="mt-3" [appCode]="modelChangeCode"></pre>
+            <p class="mt-3 text-sm text-stone-400">
+              Call <code class="text-gold-300">form()</code> where Angular can inject: a field initializer or the constructor. In a click handler it fails with
+              <code class="text-gold-300">NG0203</code>.
+            </p>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapModel" />
         </section>
       </ng-template>
@@ -145,7 +157,8 @@ const INPUT =
           <app-lesson-card class="mt-10" label="THE RULES" heading="Declare every rule in one place">
             <p class="mt-2 text-sm text-stone-400">
               The second argument to <code class="text-gold-300">form()</code> is a function. It receives the <em>paths</em> of your fields, and you attach rules to them.
-              Every rule takes an optional message.
+              Every rule takes an optional message. Without one the error still exists, but its <code class="text-gold-300">message</code> is <code class="text-gold-300">undefined</code>,
+              so a list that prints it shows an empty line.
             </p>
             <div class="mt-4 overflow-x-auto rounded-xl border border-stone-800">
               <table class="w-full text-start text-sm">
@@ -196,6 +209,33 @@ const INPUT =
             <pre class="mt-3" [appCode]="customRuleCode"></pre>
           </app-lesson-card>
 
+          <app-lesson-card class="mt-5" label="WORTH KNOWING" heading="Rules that stay quiet on an empty value">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300">email()</code> and <code class="text-gold-300">minLength()</code> only judge a value that is there. An empty field passes both,
+              so add <code class="text-gold-300">required()</code> when the field must be filled.
+            </p>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="THE FIELD STATE IS YOURS TO DECLARE" heading="disabled, readonly and required are rules, not attributes">
+            <p class="mt-2 text-sm text-stone-400">
+              The <code class="text-gold-300">[formField]</code> directive writes the <code class="text-gold-300">value</code>, <code class="text-gold-300">disabled</code>,
+              <code class="text-gold-300">readonly</code> and <code class="text-gold-300">required</code> of the input from the field's state. If you set them yourself as well, two things would decide the same
+              property, so the compiler refuses: <code class="text-gold-300">[disabled]</code>, <code class="text-gold-300">[readonly]</code>, <code class="text-gold-300">[value]</code>,
+              <code class="text-gold-300">[attr.disabled]</code>, and the plain attributes <code class="text-gold-300">disabled</code> and <code class="text-gold-300">required</code>
+              all stop the build with <code class="text-gold-300">NG8022</code> on an element that has <code class="text-gold-300">[formField]</code>.
+              Declare the state as a rule instead, and the directive applies it.
+            </p>
+            <pre class="mt-3" [appCode]="rulesOwnCode"></pre>
+            <p class="mt-3 text-sm text-stone-400">
+              A field that a rule disables is skipped by validation: it has no errors and does not count against the form. When the rule stops disabling it, its other rules apply again.
+            </p>
+          </app-lesson-card>
+
+          <app-common-mistake class="mt-5" title="Disabling the input in the template" [wrong]="mistakeDisabledWrong" [right]="mistakeDisabledRight">
+            A button that sits outside the field can still use <code class="text-gold-300">[disabled]</code>. The input that has <code class="text-gold-300">[formField]</code> cannot:
+            put the condition in a <code class="text-gold-300">disabled()</code> rule.
+          </app-common-mistake>
+
           <app-recap class="mt-5" [items]="recapValidation" />
         </section>
       </ng-template>
@@ -240,6 +280,25 @@ const INPUT =
               Return nothing for success, or errors to show on the fields.
             </p>
             <pre class="mt-3" [appCode]="submitCode"></pre>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="WHAT SUBMIT DOES" heading="Four rules of submit()">
+            <ul class="mt-3 space-y-2 text-sm text-stone-300">
+              <li>With a broken rule it does not run your action. It returns <code class="text-gold-300">false</code> and marks every field as touched, so the errors can show.</li>
+              <li>Submits do not overlap. While one is running, another call returns <code class="text-gold-300">false</code> at once and its action never runs.</li>
+              <li>An error object that your action returns is shown on the field named by its <code class="text-gold-300">fieldTree</code>. Without one, it goes to the form, not under the input.</li>
+              <li>A thrown error rejects the promise and shows nowhere. Return an error object instead.</li>
+            </ul>
+            <pre class="mt-3" [appCode]="serverErrorCode"></pre>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="LESS CODE" heading="formRoot replaces the submit handler">
+            <p class="mt-2 text-sm text-stone-400">
+              On the <code class="text-gold-300">&lt;form&gt;</code> element, <code class="text-gold-300">[formRoot]</code> adds <code class="text-gold-300">novalidate</code>, stops the page reload on submit,
+              and runs the <code class="text-gold-300">submission</code> action you gave to <code class="text-gold-300">form()</code> when the form is valid. Import <code class="text-gold-300">FormRoot</code>
+              next to <code class="text-gold-300">FormField</code>. Each input still needs its own <code class="text-gold-300">[formField]</code>.
+            </p>
+            <pre class="mt-3" [appCode]="formRootCode"></pre>
           </app-lesson-card>
 
           <app-common-mistake class="mt-5" title="Reading the value before the user is done" [wrong]="mistakeSubmitWrong" [right]="mistakeSubmitRight">
@@ -445,6 +504,47 @@ profileForm = form(this.profile);
   <li>{{ error.message }}</li>
 }`;
 
+  protected readonly modelChangeCode = `// the signal never hears about this
+this.model().name = 'Grace';
+
+// these do
+this.model.update((m) => ({ ...m, name: 'Grace' }));
+this.form.name().value.set('Grace');`;
+
+  protected readonly rulesOwnCode = `form(this.model, (path) => {
+  required(path.email, { message: 'Enter your email' });
+  disabled(path.email, () => this.busy());
+  readonly(path.nickname, () => this.locked());
+});
+
+<input [formField]="form.email" />`;
+
+  protected readonly mistakeDisabledWrong = `<input [formField]="form.email" [disabled]="busy()" />
+// NG8022: Binding to '[disabled]' is not allowed
+// on nodes using the '[formField]' directive`;
+
+  protected readonly mistakeDisabledRight = `form(this.model, (path) => {
+  disabled(path.email, () => this.busy());
+});
+
+<input [formField]="form.email" />`;
+
+  protected readonly serverErrorCode = `await submit(this.form, async () => {
+  const taken = await this.api.isTaken(this.model().email);
+  return taken
+    ? { fieldTree: this.form.email, kind: 'server', message: 'Already taken' }
+    : undefined;
+});`;
+
+  protected readonly formRootCode = `form = form(this.model, (path) => required(path.email), {
+  submission: { action: async () => { await this.api.create(this.model()); } },
+});
+
+<form [formRoot]="form">
+  <input [formField]="form.email" />
+  <button>Create account</button>
+</form>`;
+
   protected readonly customRuleCode: string = `validate(path.terms, ({ value }) =>
   value() ? undefined : { kind: 'terms', message: 'You must accept the terms' });`;
 
@@ -481,16 +581,19 @@ profileForm = form(this.profile);
     'Make a signal, call form(model), bind each input with [formField].',
     'Nested objects become nested fields.',
     'Import FormField, or the binding will not work.',
+    'Change the model with set() or update(), never by writing into the object.',
   ];
   protected readonly recapValidation: string[] = [
     'Rules go in a function passed to form(): required, email, minLength and more.',
     'Each rule can carry a message for the user.',
     'validate() writes any rule of your own.',
+    'disabled, readonly and required are rules: [disabled] next to [formField] stops the build (NG8022).',
   ];
   protected readonly recapSubmit: string[] = [
     'Field state is signals: touched, dirty, valid, errors, submitting.',
     'Show errors after touched() so a fresh form is not noisy.',
     'submit(form, action) runs your action only when the form is valid.',
+    'formRoot on the form element replaces the submit handler.',
   ];
   protected readonly recapTry: string[] = [
     'One model, one list of rules, one submit.',

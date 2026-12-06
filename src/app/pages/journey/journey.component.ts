@@ -92,6 +92,26 @@ import { progressEn } from '../progress.en';
         </div>
       }
 
+      <!-- The last milestone: after the last world, the exam on the whole course. -->
+      <ol class="relative mt-10 border-s-2 border-stone-800 ps-6">
+        <li class="relative">
+          <span class="absolute -start-[2.15rem] top-4 grid h-6 w-6 place-items-center rounded-full border-2 border-gold-400 bg-stone-950 text-gold-300" aria-hidden="true">
+            <app-icon name="award" class="h-3.5 w-3.5" />
+          </span>
+          <a
+            routerLink="/exam"
+            data-testid="journey-exam"
+            class="flex items-center gap-3 rounded-2xl border border-gold-400/50 bg-gold-950/20 p-4 shadow-featured transition hover:bg-gold-950/40"
+          >
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold text-stone-100">{{ tr('journey.exam.title') }}</span>
+              <span class="block text-xs text-stone-400">{{ tr('journey.exam.body') }}</span>
+            </span>
+            <span class="shrink-0 rounded-full bg-gold-500/15 px-2.5 py-1 text-xs font-bold text-gold-300">{{ tr('journey.exam.open') }}</span>
+          </a>
+        </li>
+      </ol>
+
       <!-- Badges -->
       <div class="mt-12">
         <div class="flex items-baseline justify-between gap-3">

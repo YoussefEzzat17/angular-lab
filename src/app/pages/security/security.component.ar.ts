@@ -214,6 +214,15 @@ const UI = {
             إن أزال Angular شيئًا، اسأل أولًا لماذا. غالبًا الإصلاح الصحيح هو التوقّف عن HTML الخام (اعرض نصًا، أو ابنِ العناصر في الـ template)، لا تعطيل الحماية.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="النوع الصحيح" heading="عناوين الموارد وSafeValue في النص">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>ربط <code class="text-gold-300" dir="ltr">src</code> لـ <code class="text-gold-300" dir="ltr">iframe</code> عنوان مورد. يرفض Angular أي قيمة غير معلَّمة بـ <code class="text-gold-300" dir="ltr">bypassSecurityTrustResourceUrl()</code>، حتى عنوان <code class="text-gold-300" dir="ltr">https</code> عادي (<code class="text-gold-300" dir="ltr">NG0904</code>). وتجاوز URL نوع خاطئ.</li>
+              <li>استيفاء قيمة متجاوَزة يطبع رسالة تبدأ بـ <code class="text-gold-300" dir="ltr">SafeValue must use [property]=binding</code>، لا الـ markup. استخدم ربط خاصية مثل <code class="text-gold-300" dir="ltr">[innerHTML]</code>.</li>
+              <li>ربط سمة حدث من نص (<code class="text-gold-300" dir="ltr">[attr.onclick]</code>) مرفوض عند الترجمة. اكتب مستمع قالب مثل <code class="text-gold-300" dir="ltr">(click)</code>.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapBypass" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -269,6 +278,14 @@ const UI = {
               [notQuiteLabel]="ui.notQuite"
               [pickFirst]="ui.pickFirst"
             />
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="HTTP" heading="الرموز والأصول وXSRF">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>المعترض الذي يضبط <code class="text-gold-300" dir="ltr">Authorization</code> على كل طلب يجب أن يفحص عنوان URL أولًا، وإلا يتسرب الرمز إلى أصول أخرى.</li>
+              <li>دعم XSRF في Angular يقرأ الكوكي <code class="text-gold-300" dir="ltr">XSRF-TOKEN</code> ويضبط الترويسة <code class="text-gold-300" dir="ltr">X-XSRF-TOKEN</code> على طلبات نفس الأصل التي تغيّر البيانات (لا GET أو HEAD، ولا الأصول الأخرى). أعد تسميتهما بـ <code class="text-gold-300" dir="ltr">withXsrfConfiguration()</code> حين يستخدم خادمك أسماء أخرى.</li>
+            </ul>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapPractices" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
@@ -354,14 +371,16 @@ safe = this.sanitizer.bypassSecurityTrustHtml(note);
     'Angular يعطّل روابط javascript: بإضافة unsafe: في الأمام.',
   ];
   protected override readonly recapBypass = [
-    'bypassSecurityTrust* تخبر Angular بتخطّي فحوصاته.',
-    'استخدمها فقط على نص كتبته، لا على أي شيء يمكن لمستخدم التأثير عليه.',
+    'bypassSecurityTrust* تخبر Angular بتخطّي فحوصاته؛ استخدم النوع الصحيح (resource URL لـ iframe src).',
+    'استخدمها فقط على نص كتبته؛ واستيفاء SafeValue يعطي رسالة تحذير.',
     'إن أزال Angular شيئًا، غيّر نهجك قبل تعطيل الحماية.',
+    'استخدمها فقط على نص كتبته، لا على أي شيء يمكن لمستخدم التأثير عليه.',
   ];
   protected override readonly recapPractices = [
     'Angular يحرس الصفحة؛ الخادم يجب أن يحرس البيانات.',
-    'افحص الصلاحيات وتحقّق من الإدخال على الخادم في كل مرة.',
+    'أرسل Authorization إلى واجهتك فقط؛ وافتراضيات XSRF هي XSRF-TOKEN وX-XSRF-TOKEN.',
     'أبقِ الرموز والحزم والرؤوس تحت السيطرة.',
+    'افحص الصلاحيات وتحقّق من الإدخال على الخادم في كل مرة.',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [

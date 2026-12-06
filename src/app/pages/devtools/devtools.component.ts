@@ -124,7 +124,12 @@ interface Candidate {
             <pre class="mt-3" [appCode]="consoleCode"></pre>
             <p class="mt-3 max-w-[60ch] text-sm text-stone-400">
               These helpers are removed from production builds. Do not rely on them in code you ship.
+              There is no <code class="text-gold-300">ng.profiler</code>: the Profiler lives in the DevTools extension tab.
             </p>
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">getComponent</code> needs the host element of the component. A plain <code class="text-gold-300">&lt;span&gt;</code> inside a template returns <code class="text-gold-300">null</code>; use <code class="text-gold-300">getOwningComponent</code> for that.</li>
+              <li>An OnPush view does not refresh when you assign a field from the console. Call <code class="text-gold-300">ng.applyChanges($0)</code> afterwards.</li>
+            </ul>
           </app-lesson-card>
 
           <app-common-mistake class="mt-5" title="Profiling a production build" [wrong]="mistakeProdWrong" [right]="mistakeProdRight">
@@ -213,7 +218,7 @@ interface Candidate {
             <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>One concept per file, and keep files small.</li>
               <li>Group by feature (<code class="text-gold-300">cart/</code>, <code class="text-gold-300">checkout/</code>), not by type (<code class="text-gold-300">components/</code>, <code class="text-gold-300">services/</code>).</li>
-              <li>Put things used only by the template as <code class="text-gold-300">protected</code>, and mark inputs, outputs and queries <code class="text-gold-300">readonly</code>.</li>
+              <li>Put things used only by the template as <code class="text-gold-300">protected</code>, and mark inputs, outputs and queries <code class="text-gold-300">readonly</code>. The compiler still allows <code class="text-gold-300">private</code> in templates; <code class="text-gold-300">protected</code> is the style-guide habit, not a build rule.</li>
               <li>Use <code class="text-gold-300">inject()</code> instead of constructor parameters, and the <code class="text-gold-300">host</code> object instead of <code class="text-gold-300">&#64;HostBinding</code> and <code class="text-gold-300">&#64;HostListener</code>.</li>
               <li>Name a handler for what it does (<code class="text-gold-300">saveUser()</code>), not for the event (<code class="text-gold-300">onClick()</code>).</li>
               <li>Avoid <code class="text-gold-300">any</code>. Give things a real type.</li>
@@ -300,9 +305,10 @@ export class UserCard {
   }
 }`;
 
-  protected readonly consoleCode = `ng.getComponent($0)          // the component instance of the selected element
-ng.getOwningComponent($0)    // the component whose template contains it
-ng.applyChanges($0)          // run a check on that component after you edit a value`;
+  protected readonly consoleCode = `ng.getComponent($0)          // the component hosted by this element (null on a plain span)
+ng.getOwningComponent($0)    // the component whose template contains the element
+ng.getDirectives($0)         // directives on the element (not the component itself)
+ng.applyChanges($0)          // run change detection after you edit a value in the console`;
 
   protected readonly mistakeProdWrong = `ng build        # then open the site and profile it`;
   protected readonly mistakeProdRight = `ng serve        # development build: components, data and timings are visible`;
@@ -345,8 +351,9 @@ ng.applyChanges($0)          // run a check on that component after you edit a v
     'Both save time: fewer guesses and less decoding.',
   ];
   protected readonly recapDevtools = [
-    'Angular DevTools adds an Angular tab with a Components panel and a Profiler.',
+    'Angular DevTools adds an Angular tab with a Components panel and a Profiler (there is no ng.profiler).',
     'It works on development builds, so use ng serve.',
+    'ng.getComponent needs the host; getOwningComponent walks up; applyChanges refreshes OnPush after a console edit.',
     'The ng helpers in the console, such as ng.getComponent($0), are development only.',
   ];
   protected readonly recapStyle = [
@@ -357,7 +364,7 @@ ng.applyChanges($0)          // run a check on that component after you edit a v
   protected readonly recapNaming = [
     'Newer CLI versions generate short names such as user-card.ts and UserCard.',
     'Older names with the Component suffix are still valid; stay consistent in a project.',
-    'Group by feature, keep files small, mark template-only members protected.',
+    'Group by feature, keep files small; prefer protected for template-only members (private still builds).',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

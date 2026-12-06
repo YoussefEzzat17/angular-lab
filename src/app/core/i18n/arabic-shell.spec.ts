@@ -40,7 +40,7 @@ describe('Arabic interface: the shell', () => {
     const el = await render(MobileNavComponent);
 
     expect(el.querySelector('nav')!.getAttribute('aria-label')).toBe('التنقل الرئيسي');
-    expect(Array.from(el.querySelectorAll('a, button')).map((a) => a.getAttribute('aria-label'))).toEqual(['الرئيسية', 'الدروس', 'رحلتك', 'لوحة التقدم', 'المحفوظة']);
+    expect(Array.from(el.querySelectorAll('a, button')).map((a) => a.getAttribute('aria-label'))).toEqual(['الرئيسية', 'الدروس', 'رحلتك', 'لوحة التقدم', 'الامتحان']);
     expectClean(el);
   });
 

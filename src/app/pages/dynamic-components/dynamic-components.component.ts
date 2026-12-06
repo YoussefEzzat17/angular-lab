@@ -91,6 +91,14 @@ interface WidgetChoice {
             The outlet needs the component <em>class</em> itself, not a string. Keep a map from your own names to classes, such as <code class="text-gold-300">&#123; chart: ChartWidget &#125;</code>, and look the class up.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="INJECTOR AND BINDINGS" heading="Pass an injector, and keep inputs in step">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">ngComponentOutletInjector</code> is the parent injector of the created component. Tokens provided there are found; putting them in the inputs object does nothing for DI.</li>
+              <li>The outlet keeps the same instance when the class stays the same and only the inputs change. A new class destroys the old instance first. Outputs are not bound through the outlet.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapOutlet" />
         </section>
       </ng-template>
@@ -124,6 +132,15 @@ interface WidgetChoice {
           <app-common-mistake class="mt-5" title="Forgetting to destroy what you created" [wrong]="mistakeLeakWrong" [right]="mistakeLeakRight">
             A component made in code is not removed with the template. Call <code class="text-gold-300">destroy()</code> (or clear the container) when you are done, or it keeps working in the background.
           </app-common-mistake>
+
+
+          <app-lesson-card class="mt-5" label="SETINPUT AND CLEAR" heading="Mark OnPush, bind, and tear down">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">setInput()</code> goes through Angular and refreshes an OnPush view. A plain assignment to <code class="text-gold-300">instance</code> does not. A name that is not an input logs <code class="text-gold-300">NG0303</code> and does not set the field.</li>
+              <li><code class="text-gold-300">inputBinding(name, signal)</code> keeps the input in step with the signal on every check. Passing a fixed value once does not.</li>
+              <li><code class="text-gold-300">clear()</code> destroys every view in the container. <code class="text-gold-300">detach()</code> takes one out without destroying it. A component made with the standalone <code class="text-gold-300">createComponent()</code> is not destroyed with the page; call <code class="text-gold-300">destroy()</code> yourself.</li>
+            </ul>
+          </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapCreate" />
         </section>
@@ -256,14 +273,14 @@ this.destroyRef.onDestroy(() => ref.destroy());`;
     'You hold the component class in a variable, and show it in an outlet.',
   ];
   protected readonly recapOutlet = [
-    'ngComponentOutlet shows the component class you give it.',
-    'ngComponentOutletInputs passes values to its inputs.',
-    'Pass the class, never a string.',
+    'ngComponentOutlet shows the component class you give it; null draws nothing.',
+    'ngComponentOutletInputs passes values; ngComponentOutletInjector sets the parent injector.',
+    'Pass the class, never a string. Same class keeps the instance; a new class replaces it.',
   ];
   protected readonly recapCreate = [
-    'ViewContainerRef.createComponent builds a component in code.',
-    'The ComponentRef has setInput() and destroy().',
-    'Destroy what you create when you are done.',
+    'ViewContainerRef.createComponent builds a component in code; clear() destroys every view.',
+    'setInput() refreshes OnPush; a plain assignment does not. inputBinding() follows a signal.',
+    'Destroy what you create; standalone createComponent() is not tied to the page.',
   ];
   protected readonly recapWhen = [
     'For a small fixed set, use @if or @switch.',

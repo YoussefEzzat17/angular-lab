@@ -150,6 +150,41 @@ const UI = {
             Angular ينتظر انتهاء حركة الخروج. إن أخفت الفئة العنصر فورًا، لا شيء يُرى. حرّك الشفافية أو الموضع، ودع Angular يزيل العنصر في النهاية.
           </app-common-mistake>
 
+          <app-lesson-card class="mt-5" label="ما ينتظره Angular" heading="متى بالضبط يخرج العنصر؟">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>عند الإدراج يضيف Angular فئة الدخول، ويزيلها عند انتهاء الحركة.</li>
+              <li>وعند الإزالة يضيف فئة الخروج وينتظر <em>أطول</em> حركة على العنصر. أما انتهاء حركة أقصر منها فيُتجاهل.</li>
+              <li>وعندما لا يجد ما ينتظره يزيل العنصر في الإطار التالي: فئة لا تحرّك شيئًا (مثل <code class="text-gold-300" dir="ltr">display: none</code>)، أو حركة تتكرر إلى ما لا نهاية.</li>
+              <li>والأبناء يُحسبون أيضًا. العنصر داخل الجزء المُزال الذي عليه <code class="text-gold-300" dir="ltr">animate.leave</code> يُبقي الجزء كله في الصفحة حتى تنتهي حركته.</li>
+              <li>وعلى الـ server لا يفعل الـ attributes شيئًا: لا تُضاف فئة، ويخرج العنصر المُزال فورًا. ولا حاجة إلى فحص المنصة.</li>
+            </ul>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="كودك أنت" heading="دالة عندما لا تكفي الفئة">
+            <p class="mt-2 text-sm text-stone-400">
+              مع الأقواس يستدعي
+              <code class="text-gold-300" dir="ltr">(animate.leave)</code>
+              دالتك بحدث فيه العنصر
+              <code class="text-gold-300" dir="ltr">target</code>
+              ودالة
+              <code class="text-gold-300" dir="ltr">animationComplete()</code>.
+              يزيل Angular العنصر عندما تستدعيها، أو بعد أربع ثوانٍ إن لم تفعل. ولا يُطلق الـ Web Animations API الحدث
+              <code class="text-gold-300" dir="ltr">animationend</code>،
+              فاستدعِها من الـ promise المسمى
+              <code class="text-gold-300" dir="ltr">finished</code>.
+            </p>
+            <pre class="mt-3" [appCode]="leaveFunctionCode"></pre>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="القائمة" heading="تتبّع الصفوف بشيء يخص الصف نفسه">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300" dir="ltr">track row.id</code>
+              يربط كل عنصر بصفه، فيكون عنصر الصف المحذوف هو الذي يخرج. أما مع
+              <code class="text-gold-300" dir="ltr">track $index</code>
+              فتُربط العناصر بالمواضع: احذف الصف الأول فينزلق العنصر <em>الأخير</em> بعيدًا، بينما يتغيّر نص الأول فقط.
+            </p>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapEnter" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -212,7 +247,7 @@ const UI = {
           <app-lesson-card class="mt-5" label="كيف" heading="أبقِ التغيير، أسقط الحركة">
             <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>لا تزل التغذية الراجعة. يجب أن يظهر الصف ويختفي، دون انزلاق فقط.</li>
-              <li>اجعل الحركات شبه فورية (<code class="text-gold-300" dir="ltr">1ms</code>) بدل حذفها، ليبقى لدى Angular حركة ينتظرها.</li>
+              <li>اجعل الحركات شبه فورية (<code class="text-gold-300" dir="ltr">1ms</code>)، أو أوقفها بـ <code class="text-gold-300" dir="ltr">animation: none</code>. وعندما لا يجد Angular ما ينتظره يزيل العنصر فورًا.</li>
               <li>حركات هذا الدرس تتبع الإعداد. فعّل «تقليل الحركة» في نظامك لترى الصفوف تتغيّر دون انزلاق.</li>
             </ul>
           </app-lesson-card>
@@ -268,6 +303,7 @@ export class AnimationsArComponent extends AnimationsComponent {
     'ضع animate.enter وanimate.leave على العنصر بأسماء فئات CSS.',
     'Angular ينتظر انتهاء حركة الخروج قبل إزالة العنصر.',
     'لا حاجة لوحدة أو مكتبة إضافية.',
+    'ينتظر أطول حركة، ويزيل العنصر فورًا عندما لا توجد حركة أو توجد حركة لا نهائية فقط.',
   ];
   protected override readonly recapCss = [
     'استخدم transition من أ إلى ب، وkeyframes للدخول والخروج.',
@@ -276,7 +312,7 @@ export class AnimationsArComponent extends AnimationsComponent {
   ];
   protected override readonly recapMotion = [
     'prefers-reduced-motion يخبرك أن أحدًا يريد حركة أقل.',
-    'اجعل الحركات شبه فورية بدل حذفها.',
+    'قصّر الحركة أو أوقفها؛ فالتغيير نفسه يبقى ظاهرًا.',
     'تجنّب الحلقات اللانهائية.',
   ];
 

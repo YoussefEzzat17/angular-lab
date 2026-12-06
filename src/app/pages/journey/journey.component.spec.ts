@@ -59,4 +59,17 @@ describe('JourneyComponent', () => {
     expect(root.querySelector('[data-testid="badge-graduate"]')?.getAttribute('data-earned')).toBe('false');
     expect(text('badge-count')).toBe('1 of 8 earned');
   });
+
+  it('ends the path with the final exam as the last milestone, linking to /exam', () => {
+    const { root } = setup();
+    const exam = root.querySelector<HTMLAnchorElement>('[data-testid="journey-exam"]')!;
+    const lastTopic = Array.from(root.querySelectorAll('[data-testid^="journey-node-"]')).pop()!;
+    const firstBadge = root.querySelector('[data-testid^="badge-"]')!;
+
+    expect(exam.tagName).toBe('A');
+    expect(exam.getAttribute('href')).toBe('/exam');
+    expect(exam.textContent).toContain('Final exam');
+    expect(lastTopic.compareDocumentPosition(exam) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(exam.compareDocumentPosition(firstBadge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

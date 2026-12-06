@@ -104,6 +104,15 @@ class DemoErrorHandler {
             An empty <code class="text-gold-300">catch</code> hides the problem from you and the user. Always do something: recover, show a message, or pass the error on to the global handler.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="ORDER AND TOSIGNAL" heading="Where recovery sits in the pipe">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">catchError</code> before <code class="text-gold-300">retry</code> turns the failure into a value, so <code class="text-gold-300">retry</code> never sees an error. Put <code class="text-gold-300">retry</code> first when you want more attempts.</li>
+              <li><code class="text-gold-300">retry({{ '{' }} count: 2, delay: 1000 {{ '}' }})</code> waits between attempts. <code class="text-gold-300">retry(1000)</code> means a thousand retries, not a delay.</li>
+              <li><code class="text-gold-300">toSignal()</code> stores a stream error and rethrows it whenever the signal is read. Recover with <code class="text-gold-300">catchError</code> in the pipe before <code class="text-gold-300">toSignal()</code>; <code class="text-gold-300">initialValue</code> only covers the time before the first emission.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapLocal" />
         </section>
       </ng-template>
@@ -139,6 +148,15 @@ class DemoErrorHandler {
               [steps]="globalSteps"
               explanation="Nothing catches the error near the click, so Angular catches it, gives it to the ErrorHandler, and the rest of the page keeps running."
             />
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="REGISTER" heading="Replace ErrorHandler under its token">
+            <p class="mt-2 text-sm text-stone-400">
+              Angular asks for the <code class="text-gold-300">ErrorHandler</code> token, so register your class with
+              <code class="text-gold-300">{{ '{' }} provide: ErrorHandler, useClass: MyHandler {{ '}' }}</code>.
+              Listing the class alone under <code class="text-gold-300">providers</code> leaves Angular's own handler in place.
+            </p>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapGlobal" />
@@ -187,6 +205,15 @@ class DemoErrorHandler {
           <app-common-mistake class="mt-5" title="Showing the raw error to the user" [wrong]="mistakeRawWrong" [right]="mistakeRawRight">
             Technical text such as "HttpErrorResponse 0 Unknown Error" means nothing to a user and can leak details. Log the technical error, show a friendly message.
           </app-common-mistake>
+
+
+          <app-lesson-card class="mt-5" label="RESOURCE ERRORS" heading="Check status before you read value()">
+            <p class="mt-2 text-sm text-stone-400">
+              When a <code class="text-gold-300">resource</code> loader fails, <code class="text-gold-300">status()</code> is <code class="text-gold-300">'error'</code> and <code class="text-gold-300">value()</code> throws, even if an earlier load had succeeded.
+              Check <code class="text-gold-300">status()</code>, <code class="text-gold-300">hasValue()</code> or <code class="text-gold-300">error()</code> first.
+              An <code class="text-gold-300">HttpErrorResponse</code> with status <code class="text-gold-300">0</code> means the browser got no HTTP answer (network drop, blocked CORS), not an empty 200.
+            </p>
+          </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapUi" />
           <app-knowledge-check [items]="checkItems" />
@@ -336,18 +363,19 @@ providers: [
   ];
   protected readonly recapLocal = [
     'try/catch covers code that runs now, including await.',
-    'catchError and retry cover errors inside an Observable.',
+    'Put retry before catchError when you want more attempts; toSignal rethrows until the pipe recovers.',
     'Never catch an error and do nothing.',
   ];
   protected readonly recapGlobal = [
     'ErrorHandler receives every uncaught error.',
-    'Replace it with your own class to log and to tell the user.',
+    'Register with { provide: ErrorHandler, useClass } so Angular finds your class.',
     'provideBrowserGlobalErrorListeners() sends errors outside Angular to the same place.',
   ];
   protected readonly recapUi = [
     'Show loading, error and data states for every request.',
-    'A good message says what happened, reassures, and offers a next step.',
+    'For a failed resource, check status() before value(); status 0 means no HTTP answer.',
     'Use role="alert" so screen readers announce the error.',
+    'A good message says what happened, reassures, and offers a next step.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

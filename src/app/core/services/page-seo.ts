@@ -14,6 +14,7 @@ const CLIENT_PAGE_DESCRIPTIONS: Record<string, string> = {
   '/journey': `The learning path through all ${TOPICS.length} lessons, with what you have finished and what comes next.`,
   '/history': 'Everything you did in Angular Lab, newest first.',
   '/bookmarks': 'The lesson sections you saved for later.',
+  '/exam': 'The Angular Lab final exam: 50 timed questions, and a certificate you can share when you pass.',
   '/workspace': 'Write Angular code in your browser and watch it run, in a project that grows with every lesson.',
   '/login': 'Sign in to keep your progress and code, and pick up on any device.',
   '/register': 'Create an account to save your progress and code, and pick up on any device.',

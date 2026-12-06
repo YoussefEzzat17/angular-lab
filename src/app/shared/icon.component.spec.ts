@@ -4,7 +4,7 @@ import { IconComponent, IconName } from './icon.component';
 
 const ICONS: IconName[] = [
   'download', 'search', 'sun', 'moon', 'chevron-down', 'menu', 'close', 'check', 'alert', 'info',
-  'chevron-left', 'chevron-right', 'copy', 'bookmark', 'lock', 'book', 'play', 'list', 'help', 'layers', 'compass', 'zap', 'database', 'gauge', 'grid', 'map', 'clock', 'home', 'flame',
+  'chevron-left', 'chevron-right', 'copy', 'bookmark', 'lock', 'book', 'play', 'list', 'help', 'layers', 'compass', 'zap', 'database', 'gauge', 'grid', 'map', 'clock', 'home', 'flame', 'flag', 'award',
 ];
 
 describe('IconComponent', () => {

@@ -1,21 +1,28 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { TOPIC_GROUPS, TOPICS, topicMinutes } from '../../core/data/topics';
 import { ProgressService } from '../../core/services/progress.service';
+import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from '../../testing/arabic';
+import { auditArabicScreen } from '../../testing/arabic-audit';
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
   function setup(seed?: (progress: ProgressService) => void) {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     seed?.(TestBed.inject(ProgressService));
     const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
 
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    resetLanguage();
+  });
 
   it('shows the level and time on every topic card', () => {
     const root = setup();
@@ -50,5 +57,65 @@ describe('HomeComponent', () => {
       expect(button.className).toContain('w-full');
       expect(button.className).toContain('sm:w-auto');
     }
+  });
+
+  describe('the final exam section', () => {
+    const exam = (root: HTMLElement) => root.querySelector<HTMLElement>('section[data-testid="home-exam"]');
+
+    it('comes after the curriculum, as the last section of the page', () => {
+      const root = setup();
+      const sections = Array.from(root.querySelectorAll(':scope > section'));
+      const curriculum = sections.find((s) => s.querySelector('article[aria-labelledby^="group-"]'))!;
+
+      expect(exam(root)).not.toBeNull();
+      expect(sections.indexOf(exam(root)!)).toBe(sections.indexOf(curriculum) + 1);
+    });
+
+    it('says what the exam gives: the heading, three facts and a way in', () => {
+      const root = setup();
+      const section = exam(root)!;
+
+      expect(section.querySelector('h2')!.textContent).toContain('Finish with a certificate you can share');
+      const facts = section.querySelector('[data-testid="home-exam-facts"]')!.textContent!;
+      expect(facts).toContain('50 questions');
+      expect(facts).toContain('75 min');
+      expect(facts).toMatch(/shareable.*certificate|certificate.*shareable/i);
+      const link = section.querySelector<HTMLAnchorElement>('a[href="/exam"]')!;
+      expect(link.textContent).toContain('See the exam');
+      expect(link.className).toContain('btn-primary');
+    });
+
+    it('shows a small certificate with a sample name, and the preview is not read out', () => {
+      const section = exam(setup())!;
+      const preview = section.querySelector('[data-testid="home-exam-preview"]')!;
+
+      expect(preview.textContent).toContain('Your Name');
+      expect(preview.getAttribute('aria-hidden')).toBe('true');
+      expect(preview.getAttribute('dir')).toBe('ltr');
+    });
+
+    it('is static: the home page asks the server for nothing', () => {
+      setup();
+
+      TestBed.inject(HttpTestingController).expectNone(() => true);
+    });
+
+    it('is written in Arabic when the interface is Arabic, with the certificate sample left in English', async () => {
+      TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+      await useArabic();
+      const fixture = TestBed.createComponent(HomeComponent);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const section = exam(root)!;
+
+      expect(section.querySelector('h2')!.textContent).toContain('اختم الكورس بشهادة يمكنك مشاركتها');
+      expect(section.querySelector('a[href="/exam"]')!.textContent).toContain('اطّلع على الامتحان');
+      const shown = visibleText(root);
+      expect(RAW_KEY.test(shown)).withContext(shown).toBeFalse();
+      expect(physicalClasses(root)).toEqual([]);
+      const audit = auditArabicScreen(section);
+      expect(audit.englishRuns).withContext(audit.englishRuns.join(' | ')).toEqual([]);
+      expect(audit.directionMix).toEqual([]);
+    });
   });
 });

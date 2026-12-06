@@ -12,7 +12,7 @@ import { SidebarStateService } from '../core/services/sidebar-state.service';
 const ACTIVE = 'flex flex-1 flex-col items-center justify-center gap-1 rounded-xl text-gold-400';
 const IDLE = 'flex flex-1 flex-col items-center justify-center gap-1 rounded-xl text-stone-400 transition hover:text-stone-200';
 
-/** The bottom bar on phones: Home, Topics (opens the sheet), Journey, Dashboard and Saved. Shared by both layouts. */
+/** The bottom bar on phones: Home, Topics (opens the sheet), Journey, Dashboard and the final Exam. Saved topics are one tap away on the Dashboard. Shared by both layouts. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-mobile-nav',
@@ -47,9 +47,9 @@ const IDLE = 'flex flex-1 flex-col items-center justify-center gap-1 rounded-xl 
           <span class="text-xs font-semibold">{{ 'nav.dashboard' | t }}</span>
         </a>
 
-        <a routerLink="/bookmarks" appNavOrigin="/bookmarks" [class]="cls(isActive('/bookmarks'))" [attr.aria-current]="isActive('/bookmarks') ? 'page' : null" [attr.aria-label]="'mobileNav.saved' | t">
-          <app-icon name="bookmark" class="h-6 w-6" />
-          <span class="text-xs font-semibold">{{ 'mobileNav.saved' | t }}</span>
+        <a routerLink="/exam" appNavOrigin="/exam" [class]="cls(isActive('/exam'))" [attr.aria-current]="isActive('/exam') ? 'page' : null" [attr.aria-label]="'mobileNav.exam' | t">
+          <app-icon name="award" class="h-6 w-6" />
+          <span class="text-xs font-semibold">{{ 'mobileNav.exam' | t }}</span>
         </a>
       </div>
     </nav>

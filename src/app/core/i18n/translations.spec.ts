@@ -20,6 +20,8 @@ import { lessonAr } from '../../learn/player/lesson.ar';
 import { lessonEn } from '../../learn/player/lesson.en';
 import { onboardingAr } from '../onboarding/onboarding.ar';
 import { onboardingEn } from '../onboarding/onboarding.en';
+import { examAr } from '../../exam/exam.ar';
+import { examEn } from '../../exam/exam.en';
 import { workspaceAr } from '../../workspace/workspace.ar';
 import { workspaceEn } from '../../workspace/workspace.en';
 import { ar, arData } from './ar';
@@ -39,6 +41,7 @@ const PAIRS: [string, Dict, Dict][] = [
   ['quiz', quizEn, quizAr],
   ['workspace', workspaceEn, workspaceAr],
   ['admin', adminEn, adminAr],
+  ['exam', examEn, examAr],
 ];
 
 const isPlural = (v: unknown): v is Plural => typeof v === 'object' && v !== null && typeof (v as Plural).other === 'string';

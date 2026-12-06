@@ -28,7 +28,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         </a>
       </div>
 
-      <!-- The three places people go every day. Saved topics and feedback sit in the More menu. -->
+      <!-- The places people go every day, and the final exam. Saved topics and feedback sit in the More menu. -->
       <nav class="hidden items-center gap-1 lg:flex" [attr.aria-label]="'nav.primaryAria' | t">
         <a routerLink="/journey" appNavOrigin="/journey" routerLinkActive="bg-gold-500/10 text-gold-300"
            class="flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
@@ -47,6 +47,13 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
            [attr.aria-label]="'nav.dashboard' | t">
           <app-icon name="gauge" class="h-4 w-4 shrink-0" />
           {{ 'nav.dashboard' | t }}
+        </a>
+        <!-- The one highlighted link: the final exam is the goal of the course, so it should be easy to find from anywhere. -->
+        <a routerLink="/exam" appNavOrigin="/exam" routerLinkActive="bg-gold-500/25"
+           class="nav-exam flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-gold-400/60 bg-gold-500/10 px-3 text-sm font-semibold text-gold-300 transition hover:bg-gold-500/20"
+           [attr.aria-label]="'nav.exam' | t">
+          <app-icon name="award" class="h-4 w-4 shrink-0" />
+          {{ 'nav.exam' | t }}
         </a>
       </nav>
 

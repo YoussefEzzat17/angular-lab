@@ -62,6 +62,15 @@ export const progressAr: Translations<typeof progressEn> = {
     topicsCompletedSr: ' دروس مكتملة',
     recent: 'آخر نشاط',
     viewHistory: 'عرض السجل كاملًا',
+    exam: {
+      title: 'الامتحان النهائي',
+      pitch: 'امتحان من {{questions}} سؤالًا في {{minutes}} دقيقة. اجتزه لتنال شهادة يمكنك مشاركتها.',
+      earned: 'حصلت على الشهادة',
+      earnedBody: 'نجحت في الامتحان النهائي. شهادتك جاهزة للمشاركة.',
+      see: 'اطّلع على الامتحان',
+      viewCertificate: 'اعرض شهادتك',
+    },
+    savedTopics: 'الدروس المحفوظة',
   },
   journey: {
     title: 'من وافد جديد إلى ساحر Angular',
@@ -95,6 +104,11 @@ export const progressAr: Translations<typeof progressEn> = {
     completed: 'مكتمل',
     inProgress: 'قيد التعلم',
     notStarted: 'لم يبدأ',
+    exam: {
+      title: 'الامتحان النهائي',
+      body: 'الخطوة الأخيرة: امتحان على الكورس كله، وشهادة يمكنك مشاركتها إن نجحت.',
+      open: 'اطّلع على الامتحان',
+    },
   },
   history: {
     back: '→ ارجع إلى لوحة التقدم',

@@ -16,6 +16,7 @@ export const en = {
     searchTopics: 'Search topics…',
     journey: 'Journey',
     dashboard: 'Dashboard',
+    exam: 'Final exam',
     workspace: 'Workspace',
     savedTopics: 'Saved Topics',
     feedback: 'Feedback',
@@ -48,7 +49,7 @@ export const en = {
     aria: 'Main navigation',
     home: 'Home',
     topics: 'Topics',
-    saved: 'Saved',
+    exam: 'Exam',
   },
   search: {
     placeholder: 'Search topics… (e.g. signals, forms, interceptor)',

@@ -27,6 +27,15 @@ export const homeEn = {
     completed: ', completed',
     groupMeta: { one: '1 topic', other: '{{count}} topics' },
   },
+  exam: {
+    eyebrow: 'Final exam',
+    heading: 'Finish with a certificate you can share',
+    sub: 'Show what you have learned across the whole course. Pass the exam and you get a certificate with its own verified page and PDF.',
+    questions: { one: '{{count}} question', other: '{{count}} questions' },
+    certificate: 'A shareable, verified certificate',
+    cta: 'See the exam',
+    sampleName: 'Your Name',
+  },
   notFound: {
     title: 'This page drifted away.',
     body: 'The link may be old, or the page may not exist.',

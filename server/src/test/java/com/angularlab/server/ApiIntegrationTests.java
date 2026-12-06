@@ -9,10 +9,8 @@ import static org.mockito.Mockito.when;
 import com.angularlab.server.analytics.AnalyticsService;
 import com.angularlab.server.auth.GoogleIdTokenVerifier;
 import com.angularlab.server.auth.GoogleIdTokenVerifier.GoogleIdentity;
+import com.angularlab.server.TestBrowser.Reply;
 import com.angularlab.server.auth.GoogleIdTokenVerifier.InvalidGoogleToken;
-import com.jayway.jsonpath.JsonPath;
-import java.net.CookieManager;
-import java.net.CookiePolicy;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -38,7 +36,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 		"app.rate-limit.event-batches-per-ip=1000", "app.admin.emails=Admin@Example.com"})
 class ApiIntegrationTests {
 
-	private static final String PASSWORD = "correct-horse-9";
+	private static final String PASSWORD = TestBrowser.PASSWORD;
 
 	@LocalServerPort
 	int port;
@@ -64,65 +62,15 @@ class ApiIntegrationTests {
 		});
 	}
 
-	record Reply(int status, String body) {
-		<T> T json(String path) {
-			return JsonPath.read(body, path);
-		}
-	}
-
-	/** One browser: its own cookies, and the CSRF token it reads from the XSRF-TOKEN cookie. */
-	final class Browser {
-		private final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
-		private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
-
-		Reply send(String method, String path, String body, boolean withCsrf) throws Exception {
-			HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-					.header("Content-Type", "application/json");
-			if (withCsrf) {
-				request.header("X-XSRF-TOKEN", csrfToken());
-			}
-			request.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
-			HttpResponse<String> response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
-			return new Reply(response.statusCode(), response.body());
-		}
-
-		Reply get(String path) throws Exception {
-			return send("GET", path, null, false);
-		}
-
-		Reply write(String method, String path, String body) throws Exception {
-			return send(method, path, body, true);
-		}
-
-		String csrfToken() throws Exception {
-			if (cookie("XSRF-TOKEN") == null) {
-				send("GET", "/api/auth/csrf", null, false);
-			}
-			return cookie("XSRF-TOKEN");
-		}
-
-		String cookie(String name) {
-			return cookies.getCookieStore().getCookies().stream()
-					.filter(c -> c.getName().equals(name)).map(c -> c.getValue()).findFirst().orElse(null);
-		}
-
-		Reply register(String email) throws Exception {
-			return write("POST", "/api/auth/register",
-					"{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"displayName\":\"Test\"}");
-		}
-
-		Reply google(String sub, String email, boolean verified) throws Exception {
-			return write("POST", "/api/auth/google",
-					"{\"credential\":\"" + sub + "|" + email + "|" + verified + "|Google Name\"}");
-		}
-
-		Reply login(String email, String password) throws Exception {
-			return write("POST", "/api/auth/login", "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}");
+	/** One browser talking to this test's server. */
+	final class Browser extends TestBrowser {
+		Browser() {
+			super(port);
 		}
 	}
 
 	private static String uniqueEmail() {
-		return "user-" + UUID.randomUUID() + "@example.com";
+		return TestBrowser.uniqueEmail();
 	}
 
 	private Browser registeredBrowser() throws Exception {
@@ -627,6 +575,21 @@ class ApiIntegrationTests {
 		String[] many = new String[21];
 		java.util.Arrays.fill(many, event("topic_started", "binding", null));
 		assertEquals(400, browser.write("POST", "/api/events", batch(visitor, many)).status());
+	}
+
+	@Test
+	void examEventsAreAcceptedAgainstTheFinalExamTopic() throws Exception {
+		Browser browser = new Browser();
+		String visitor = UUID.randomUUID().toString();
+		assertEquals(204, browser.write("POST", "/api/events", batch(visitor,
+				event("exam_started", "final-exam", null),
+				event("exam_submitted", "final-exam", null),
+				event("certificate_viewed", "final-exam", null))).status());
+		assertEquals(3, (int) jdbc.sql("SELECT count(*) FROM analytics_events WHERE visitor_id = :v AND topic_id = 'final-exam'")
+				.param("v", UUID.fromString(visitor)).query(Integer.class).single());
+		// An exam event, like any lesson event, has to name its topic.
+		assertEquals(400, browser.write("POST", "/api/events",
+				batch(visitor, "{\"type\":\"exam_started\"}")).status());
 	}
 
 	@Test

@@ -38,4 +38,6 @@ export const quizAr: Translations<typeof quizEn> = {
   allDone: 'أنهيت كل الدروس!',
   backHome: 'ارجع إلى الرئيسية',
   reviewTopic: 'راجع الدرس',
+  examReady: 'هل أنت مستعد للامتحان النهائي؟',
+  examLink: 'اطّلع على الامتحان',
 };

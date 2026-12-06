@@ -96,6 +96,15 @@ import { RecapComponent } from '../../shared/recap.component';
             The CDK shows the item where it lands, but your list still holds the old order, so the next redraw puts it back. Always update the array in the drop handler.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="DISABLE AND COPY" heading="Stop a drag, or copy instead of move">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">cdkDragDisabled</code> on an item stops that item from being picked up. <code class="text-gold-300">cdkDropListDisabled</code> stops a whole list. The other names do not exist.</li>
+              <li><code class="text-gold-300">copyArrayItem()</code> puts the item into the target array and leaves the original where it was. Use it when a drop should duplicate, not move.</li>
+              <li><code class="text-gold-300">moveItemInArray()</code> clamps indexes to the array bounds, so an index past the end becomes the last position.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapList" />
         </section>
       </ng-template>
@@ -118,6 +127,15 @@ import { RecapComponent } from '../../shared/recap.component';
               }
             </div>
             <pre class="mt-4" [appCode]="boardCode"></pre>
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="CONNECT" heading="A group, or name the lists">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300">cdkDropListGroup</code> connects every list inside it to the others, so you do not need
+              <code class="text-gold-300">cdkDropListConnectedTo</code> on each one. A group around only some of the lists leaves the ones outside unconnected.
+              Your handler still moves the data; the group only decides where a drag may land.
+            </p>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapLists" />
@@ -271,13 +289,14 @@ drop(e: CdkDragDrop<string[]>) { moveItemInArray(this.items, e.previousIndex, e.
     'The drop event gives the old and new positions.',
   ];
   protected readonly recapList = [
-    'Update your array in (cdkDropListDropped) with moveItemInArray.',
-    'cdkDragHandle limits dragging to a small grip.',
+    'Update your array in (cdkDropListDropped) with moveItemInArray (indexes are clamped).',
+    'cdkDragHandle limits dragging to a small grip; cdkDragDisabled stops one item.',
+    'copyArrayItem duplicates; moveItemInArray and transferArrayItem move.',
     'Style cdk-drag-preview and cdk-drag-placeholder to match your design.',
   ];
   protected readonly recapLists = [
-    'cdkDropListGroup connects the lists inside it.',
-    'Use transferArrayItem to move an item to another list.',
+    'cdkDropListGroup connects the lists inside it (or use cdkDropListConnectedTo by hand).',
+    'Use transferArrayItem across lists; moveItemInArray only reorders one array.',
     'Give each list its own data with cdkDropListData.',
   ];
   protected readonly recapA11y = [

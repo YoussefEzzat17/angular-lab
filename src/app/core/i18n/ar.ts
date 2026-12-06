@@ -14,6 +14,7 @@ export const ar: Translations<typeof en> = {
     searchTopics: 'ابحث في الدروس…',
     journey: 'رحلتك',
     dashboard: 'لوحة التقدم',
+    exam: 'الامتحان النهائي',
     workspace: 'مساحة العمل',
     savedTopics: 'الدروس المحفوظة',
     feedback: 'رأيك',
@@ -45,7 +46,7 @@ export const ar: Translations<typeof en> = {
     aria: 'التنقل الرئيسي',
     home: 'الرئيسية',
     topics: 'الدروس',
-    saved: 'المحفوظة',
+    exam: 'الامتحان',
   },
   search: {
     placeholder: 'ابحث في الدروس… (مثل signals أو forms أو interceptor)',
