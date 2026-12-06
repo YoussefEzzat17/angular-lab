@@ -153,6 +153,14 @@ const DEMO_NAMES_AR = [
             </p>
           </app-lesson-card>
 
+
+          <app-lesson-card class="mt-5" label="الخطافات والمطابقات" heading="beforeEach وtoBe والحالة المشتركة">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">beforeEach()</code> تعمل قبل كل اختبار في مجموعتها والمجموعات الداخلية؛ و<code class="text-gold-300" dir="ltr">afterEach()</code> بعدها. ضع كائنًا جديدًا هناك كي لا تتشارك الاختبارات الحالة.</li>
+              <li><code class="text-gold-300" dir="ltr">toBe</code> تستخدم <code class="text-gold-300" dir="ltr">===</code>. والكائنات المنفصلة، أو <code class="text-gold-300" dir="ltr">0.1 + 0.2</code>، تحتاج <code class="text-gold-300" dir="ltr">toEqual</code>. وJasmine تقترح ذلك في رسالة الفشل.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapAnatomy" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -193,6 +201,15 @@ const DEMO_NAMES_AR = [
             <code class="text-gold-300" dir="ltr">fixture.detectChanges()</code>
             يقرأ الاختبار الصفحة القديمة ويفشل.
           </app-common-mistake>
+
+
+          <app-lesson-card class="mt-5" label="TestBed في Angular 22" heading="تحديث بلا zone ومدخلات signal والـ spies">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>يحدّث <code class="text-gold-300" dir="ltr">TestBed</code> بلا zone الصفحة بنفسه، فغالبًا يكفي <code class="text-gold-300" dir="ltr">await fixture.whenStable()</code> بعد نقرة. و<code class="text-gold-300" dir="ltr">detectChanges()</code> ما زالت تفرض رسمًا فورًا. وإيقاف الكشف التلقائي بـ <code class="text-gold-300" dir="ltr">autoDetectChanges(false)</code> يرمي خطأً. والحركات متوقفة افتراضيًا في الاختبارات.</li>
+              <li>مدخل signal للقراءة فقط من الخارج: عيّنه بـ <code class="text-gold-300" dir="ltr">fixture.componentRef.setInput('name', value)</code>. والإسناد إلى الخاصية خطأ نوعي ويكسر القالب في وقت التشغيل.</li>
+              <li><code class="text-gold-300" dir="ltr">jasmine.createSpyObj('Svc', {{ '{' }} load: value {{ '}' }})</code> تبني وهمًا دواله spies بقيم إرجاع. و<code class="text-gold-300" dir="ltr">spyOn</code> العارية تعيد <code class="text-gold-300" dir="ltr">undefined</code> حتى تضيف <code class="text-gold-300" dir="ltr">and.returnValue</code>.</li>
+            </ul>
+          </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapComponent" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
@@ -256,6 +273,14 @@ const DEMO_NAMES_AR = [
           >
             اختبار يعرف كيف يعمل الكود ينكسر كلما رتّبته، حتى حين لا شيء خاطئ. افحص ما سيراه المستخدم أو ما تعيده الدالة.
           </app-common-mistake>
+
+
+          <app-lesson-card class="mt-5" label="التركيز وغير المتزامن" heading="fit وxit وانتظار الـ promises">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">fit()</code> تركّز اختبارًا: وحين يوجد واحد يشغّل Jasmine الاختبارات المركّزة فقط. و<code class="text-gold-300" dir="ltr">xit()</code> تتخطّى اختبارًا. وترك <code class="text-gold-300" dir="ltr">fit</code> يجعل المجموعة تبدو ناجحة بينما معظم الاختبارات لا تعمل.</li>
+              <li>اختبار يستدعي <code class="text-gold-300" dir="ltr">.then(expect...)</code> بلا <code class="text-gold-300" dir="ltr">await</code> قد ينتهي قبل أن يعمل الـ promise، فلا تفشل قيمة خاطئة. اجعل الاختبار <code class="text-gold-300" dir="ltr">async</code> وانتظر القيمة.</li>
+            </ul>
+          </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapRunner" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
           <app-knowledge-check
@@ -321,17 +346,17 @@ export class TestingArComponent extends TestingComponent {
   ];
   protected override readonly recapAnatomy = [
     'كل اختبار له ثلاثة أجزاء: رتّب، نفّذ، أكّد.',
-    'describe يجمع، it اختبار واحد، expect يفحص النتيجة.',
+    'beforeEach تبقي الاختبارات مستقلة؛ وtoBe هي ===، وtoEqual تقارن القيم.',
     'ng test يشغّلها، مع Jasmine أو Vitest، بنفس الكلمات.',
   ];
   protected override readonly recapComponent = [
-    'TestBed.createComponent يعطيك fixture للـ component.',
-    'استدعِ fixture.detectChanges() بعد كل تغيير قبل قراءة الصفحة.',
-    'استخدم وهميات وHttpTestingController حتى لا تلمس الاختبارات خادمًا حقيقيًا.',
+    'TestBed.createComponent يعطيك fixture؛ وwhenStable غالبًا تحدّث صفحة بلا zone.',
+    'عيّن مدخلات signal بـ componentRef.setInput()؛ والإسناد يكسرها.',
+    'استخدم وهميات وcreateSpyObj وHttpTestingController حتى لا تلمس الاختبارات خادمًا حقيقيًا.',
   ];
   protected override readonly recapRunner = [
     'الاختبار الفاشل يعرض المتوقع والمستلَم.',
-    'أصلِح الكود لا الاختبار، إلا إن كان الاختبار نفسه خاطئًا.',
+    'انتظر الـ promises في اختبارات async؛ وfit تشغّل المواصفات المركّزة فقط.',
     'شغّل الاختبارات كثيرًا: التغييرات الصغيرة تجعل الفشل سهل الاكتشاف.',
   ];
 
