@@ -113,6 +113,22 @@ interface Mode {
             <pre class="mt-3" [appCode]="hydrationCode"></pre>
           </app-lesson-card>
 
+
+          <app-lesson-card class="mt-5" label="TRANSFER CACHE" heading="Reuse the server's HTTP answers">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300">provideClientHydration()</code> already caches the server's <code class="text-gold-300">HttpClient</code> GET (and HEAD) responses in the page and replays them in the browser, so you do not need a hand-written <code class="text-gold-300">TransferState</code> for that.
+              <code class="text-gold-300">withNoHttpTransferCache()</code> switches that off and every request is sent again. POST is not cached unless you pass <code class="text-gold-300">withHttpTransferCacheOptions({{ '{' }} includePostRequests: true {{ '}' }})</code>.
+            </p>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="INCREMENTAL" heading="Hydrate a block when it is needed">
+            <p class="mt-2 text-sm text-stone-400">
+              With incremental hydration, <code class="text-gold-300">&#64;defer (hydrate on viewport)</code> still puts the block's content in the server HTML, and the browser hydrates it later.
+              A plain <code class="text-gold-300">on viewport</code> trigger never runs on the server, so the server renders only the <code class="text-gold-300">&#64;placeholder</code>.
+              <code class="text-gold-300">ngSkipHydration</code> on a host tells the browser not to reuse that component's DOM; the server still renders it.
+            </p>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapModes" />
         </section>
       </ng-template>
@@ -153,6 +169,14 @@ interface Mode {
             The constructor runs on the server too, where <code class="text-gold-300">window</code> does not exist. Move the work to <code class="text-gold-300">afterNextRender()</code>.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="AFTER RENDER" heading="afterNextRender and afterRenderEffect">
+            <p class="mt-2 text-sm text-stone-400">
+              The server runs the constructor and lifecycle hooks such as <code class="text-gold-300">ngOnInit()</code>. It never runs <code class="text-gold-300">afterNextRender()</code> callbacks, and it never runs <code class="text-gold-300">&#64;defer</code> triggers.
+              An <code class="text-gold-300">effect()</code> still runs on the server. <code class="text-gold-300">afterRenderEffect()</code> runs only in the browser, after rendering, and again when the signals it reads change.
+            </p>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapBrowser" />
         </section>
       </ng-template>
@@ -174,6 +198,14 @@ interface Mode {
 
           <app-lesson-card class="mt-5" variant="highlight" label="PREDICT" heading="Which mode fits this page?">
             <app-predict-output [challenge]="routeChallenge" />
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="PARAMS" heading="Prerender a route with parameters">
+            <p class="mt-2 text-sm text-stone-400">
+              A parameterized <code class="text-gold-300">Prerender</code> route needs <code class="text-gold-300">getPrerenderParams()</code> so the build knows which pages to make.
+              Its <code class="text-gold-300">fallback</code> defaults to <code class="text-gold-300">PrerenderFallback.Server</code> for params that were not listed.
+            </p>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapRoutes" />
@@ -317,17 +349,17 @@ node dist/my-app/server/server.mjs`;
   ];
   protected readonly recapModes = [
     'Client: simplest to host. Server: fresh per request. Prerender: built once, fastest.',
-    'Content appears sooner with SSR and prerendering; interactivity still waits for hydration.',
-    'withEventReplay() keeps clicks made before hydration finished.',
+    'provideClientHydration() caches GET responses; withNoHttpTransferCache() turns that off.',
+    'hydrate on viewport keeps server HTML; plain on viewport leaves the placeholder.',
   ];
   protected readonly recapBrowser = [
     'The first render runs in Node.js, where there is no window or localStorage.',
-    'Use inject(DOCUMENT), afterNextRender or isPlatformBrowser.',
+    'afterNextRender and afterRenderEffect skip the server; effect() does not.',
     'Never touch window in a constructor.',
   ];
   protected readonly recapRoutes = [
     'Choose a render mode per route: Prerender, Server or Client.',
-    'Pages that are the same for everyone are best prerendered.',
+    'Parameterized Prerender routes need getPrerenderParams(); fallback defaults to Server.',
     'ng add @angular/ssr sets everything up.',
   ];
 

@@ -143,6 +143,36 @@ const UI = {
             <pre class="mt-3" [appCode]="hydrationCode" dir="ltr"></pre>
           </app-lesson-card>
 
+
+          <app-lesson-card class="mt-5" label="ذاكرة النقل" heading="أعد استخدام إجابات HTTP من الخادم">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300" dir="ltr">provideClientHydration()</code>
+              تخزّن أصلًا إجابات
+              <code class="text-gold-300" dir="ltr">HttpClient</code>
+              من نوع GET (وHEAD) في الصفحة وتعيدها في المتصفح، فلا تحتاج
+              <code class="text-gold-300" dir="ltr">TransferState</code>
+              يدويًا لذلك.
+              و<code class="text-gold-300" dir="ltr">withNoHttpTransferCache()</code>
+              توقف ذلك فيُرسل كل طلب من جديد. وPOST لا يُخزَّن ما لم تمرّر
+              <code class="text-gold-300" dir="ltr">withHttpTransferCacheOptions({{ '{' }} includePostRequests: true {{ '}' }})</code>.
+            </p>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="تدريجي" heading="رطّب جزءًا عند الحاجة">
+            <p class="mt-2 text-sm text-stone-400">
+              مع الترطيب التدريجي،
+              <code class="text-gold-300" dir="ltr">&#64;defer (hydrate on viewport)</code>
+              ما زال يضع محتوى الجزء في HTML الخادم، ويرطّبه المتصفح لاحقًا.
+              أما
+              <code class="text-gold-300" dir="ltr">on viewport</code>
+              العادي فلا يعمل على الخادم، فيرسم الخادم
+              <code class="text-gold-300" dir="ltr">&#64;placeholder</code>
+              فقط.
+              و<code class="text-gold-300" dir="ltr">ngSkipHydration</code>
+              على المضيف تخبر المتصفح ألا يعيد استخدام DOM ذلك المكوّن؛ والخادم ما زال يرسمه.
+            </p>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapModes" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -188,6 +218,23 @@ const UI = {
             <code class="text-gold-300" dir="ltr">afterNextRender()</code>.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="بعد الرسم" heading="afterNextRender وafterRenderEffect">
+            <p class="mt-2 text-sm text-stone-400">
+              يشغّل الخادم الـ constructor وخطافات دورة الحياة مثل
+              <code class="text-gold-300" dir="ltr">ngOnInit()</code>.
+              ولا يشغّل دوال الرجوع في
+              <code class="text-gold-300" dir="ltr">afterNextRender()</code>،
+              ولا مشغّلات
+              <code class="text-gold-300" dir="ltr">&#64;defer</code>.
+              أما
+              <code class="text-gold-300" dir="ltr">effect()</code>
+              فما زالت تعمل على الخادم.
+              و<code class="text-gold-300" dir="ltr">afterRenderEffect()</code>
+              تعمل في المتصفح فقط بعد الرسم، ثم مرة أخرى حين تتغيّر الـ signals التي تقرأها.
+            </p>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapBrowser" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -220,6 +267,21 @@ const UI = {
               [notQuiteLabel]="ui.notQuite"
               [pickFirst]="ui.pickFirst"
             />
+          </app-lesson-card>
+
+
+          <app-lesson-card class="mt-5" label="المعاملات" heading="جهّز مسبقًا مسارًا بمعاملات">
+            <p class="mt-2 text-sm text-stone-400">
+              مسار
+              <code class="text-gold-300" dir="ltr">Prerender</code>
+              بمعاملات يحتاج
+              <code class="text-gold-300" dir="ltr">getPrerenderParams()</code>
+              ليعرف البناء أي صفحات يصنع.
+              و<code class="text-gold-300" dir="ltr">fallback</code>
+              فيه يكون افتراضيًا
+              <code class="text-gold-300" dir="ltr">PrerenderFallback.Server</code>
+              للمعاملات غير المدرجة.
+            </p>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapRoutes" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
@@ -345,17 +407,17 @@ export class SsrArComponent extends SsrComponent {
   ];
   protected override readonly recapModes = [
     'عميل: الأبسط استضافة. خادم: طازج لكل طلب. تجهيز مسبق: يُبنى مرة، الأسرع.',
-    'المحتوى يظهر أسرع مع SSR والتجهيز؛ التفاعل ما زال ينتظر الترطيب.',
-    'withEventReplay() يحفظ النقرات قبل اكتمال الترطيب.',
+    'provideClientHydration() تخزّن إجابات GET؛ وwithNoHttpTransferCache() توقف ذلك.',
+    'hydrate on viewport تبقي HTML الخادم؛ وon viewport العادي تترك الـ placeholder.',
   ];
   protected override readonly recapBrowser = [
     'الرسم الأول يعمل في Node.js، بلا window أو localStorage.',
-    'استخدم inject(DOCUMENT) أو afterNextRender أو isPlatformBrowser.',
+    'afterNextRender وafterRenderEffect تتخطّيان الخادم؛ وeffect() لا تفعل.',
     'لا تلمس window في منشئ.',
   ];
   protected override readonly recapRoutes = [
     'اختر وضع رسم لكل مسار: Prerender أو Server أو Client.',
-    'الصفحات الواحدة للجميع تُجهَّز مسبقًا بأفضل شكل.',
+    'مسارات Prerender ذات المعاملات تحتاج getPrerenderParams()؛ والـ fallback Server افتراضيًا.',
     'ng add @angular/ssr يضبط كل شيء.',
   ];
 
