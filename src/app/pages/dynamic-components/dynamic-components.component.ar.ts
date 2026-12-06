@@ -132,6 +132,14 @@ const UI = {
             وابحث عن الصنف.
           </app-common-mistake>
 
+
+          <app-lesson-card class="mt-5" label="الحقن والربط" heading="مرّر injector، وأبقِ المدخلات متزامنة">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">ngComponentOutletInjector</code> هو injector الأب للمكوّن المنشأ. الرموز الموفَّرة هناك تُوجد؛ ووضعها في كائن المدخلات لا يفيد الحقن.</li>
+              <li>يبقي المخرج النسخة نفسها حين يبقى الصنف كما هو وتتغيّر المدخلات فقط. وصنف جديد يدمّر النسخة القديمة أولًا. والمخرجات لا تُربط عبر المخرج.</li>
+            </ul>
+          </app-lesson-card>
+
           <app-recap class="mt-5" [items]="recapOutlet" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
       </ng-template>
@@ -173,6 +181,15 @@ const UI = {
             <code class="text-gold-300" dir="ltr">destroy()</code>
             (أو امسح الحاوية) عند الانتهاء، وإلا يستمر في الخلفية.
           </app-common-mistake>
+
+
+          <app-lesson-card class="mt-5" label="setInput والمسح" heading="علّم OnPush، اربط، وانهِ">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">setInput()</code> تمر عبر Angular وتجدّد عرض OnPush. والإسناد العادي إلى <code class="text-gold-300" dir="ltr">instance</code> لا يفعل. واسم ليس مدخلًا يسجّل <code class="text-gold-300" dir="ltr">NG0303</code> ولا يضبط الحقل.</li>
+              <li><code class="text-gold-300" dir="ltr">inputBinding(name, signal)</code> تبقي المدخل متزامنًا مع الـ signal في كل فحص. وتمرير قيمة ثابتة مرة لا يكفي.</li>
+              <li><code class="text-gold-300" dir="ltr">clear()</code> تدمّر كل عرض في الحاوية. و<code class="text-gold-300" dir="ltr">detach()</code> تخرج واحدًا دون تدميره. ومكوّن أُنشئ بـ <code class="text-gold-300" dir="ltr">createComponent()</code> المستقلة لا يُدمَّر مع الصفحة؛ استدعِ <code class="text-gold-300" dir="ltr">destroy()</code> بنفسك.</li>
+            </ul>
+          </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapCreate" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
         </section>
@@ -282,14 +299,14 @@ export class DynamicComponentsArComponent extends DynamicComponentsComponent {
     'تحمل صنف المكوّن في متغيّر وتعرضه في مخرج.',
   ];
   protected override readonly recapOutlet = [
-    'ngComponentOutlet يعرض صنف المكوّن الذي تعطيه.',
-    'ngComponentOutletInputs يمرّر قيمًا لمدخلاته.',
-    'مرّر الصنف، لا سلسلة نصية أبدًا.',
+    'ngComponentOutlet يعرض صنف المكوّن الذي تعطيه؛ وnull لا ترسم شيئًا.',
+    'ngComponentOutletInputs تمرّر القيم؛ وngComponentOutletInjector تضبط injector الأب.',
+    'مرّر الصنف، لا سلسلة نصية. الصنف نفسه يبقي النسخة؛ وصنف جديد يستبدلها.',
   ];
   protected override readonly recapCreate = [
-    'ViewContainerRef.createComponent يبني مكوّنًا في الكود.',
-    'ComponentRef يملك setInput() وdestroy().',
-    'دمّر ما تنشئه عند الانتهاء.',
+    'ViewContainerRef.createComponent يبني مكوّنًا في الكود؛ وclear() تدمّر كل عرض.',
+    'setInput() تجدّد OnPush؛ والإسناد العادي لا يفعل. وinputBinding() تتبع signal.',
+    'دمّر ما تنشئه؛ وcreateComponent() المستقلة غير مربوطة بالصفحة.',
   ];
   protected override readonly recapWhen = [
     'لمجموعة صغيرة ثابتة استخدم @if أو @switch.',
