@@ -35,9 +35,9 @@ const RED_UNDER_MS = 60_000;
   template: `
     <div class="flex h-dvh min-h-0 flex-col bg-stone-950 text-stone-100">
       <header class="flex items-center gap-2 border-b border-stone-800 bg-stone-900 px-3 py-2 sm:gap-3 sm:px-4">
-        <a routerLink="/" [attr.aria-label]="'nav.homeAria' | t" class="hidden min-h-11 shrink-0 items-center rounded-lg px-1 text-base sm:flex">
+        <button type="button" (click)="goHome()" data-testid="attempt-home" [attr.aria-label]="'nav.homeAria' | t" class="hidden min-h-11 shrink-0 items-center rounded-lg px-1 text-base sm:flex">
           <app-logo-mark />
-        </a>
+        </button>
         <app-icon name="chevron-right" class="hidden h-4 w-4 shrink-0 text-stone-600 rtl:-scale-x-100 sm:block" />
         <h1 class="shrink-0 text-sm font-semibold text-stone-100 sm:text-base">{{ tr('examTitle') }}</h1>
 
@@ -176,6 +176,28 @@ const RED_UNDER_MS = 60_000;
             }
           </div>
         </div>
+      } @else if (leaving()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm" data-testid="attempt-leave">
+          <div
+            role="alertdialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-body"
+            cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="closeLeave()"
+            class="w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8"
+          >
+            <h2 id="leave-title" class="text-xl font-bold text-stone-100">{{ tr('take.leave.title') }}</h2>
+            <div id="leave-body" class="mt-3 space-y-3 text-sm leading-relaxed text-stone-300">
+              <p>{{ tr('take.leave.body') }}</p>
+              <p class="flex items-center gap-2 font-semibold text-stone-100" data-testid="leave-time">
+                <app-icon name="clock" class="h-4 w-4 text-gold-300" />
+                <span>{{ tr('take.leave.timeLeft') }}</span>
+                <bdi dir="ltr" class="font-mono tabular-nums">{{ clockText() }}</bdi>
+              </p>
+            </div>
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button type="button" class="btn-secondary min-h-11" (click)="leave()" data-testid="leave-go">{{ tr('take.leave.go') }}</button>
+              <button type="button" cdkFocusInitial class="btn-primary min-h-11" (click)="closeLeave()" data-testid="leave-stay">{{ tr('take.leave.stay') }}</button>
+            </div>
+          </div>
+        </div>
       } @else if (confirming()) {
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm" data-testid="attempt-confirm">
           <div
@@ -229,6 +251,8 @@ export class AttemptPageComponent {
   protected readonly slow = signal(false);
 
   protected readonly confirming = signal(false);
+  /** The learner asked to leave the page for the site while the clock is running. */
+  protected readonly leaving = signal(false);
   protected readonly submitting = signal(false);
   protected readonly submitError = signal(false);
 
@@ -336,6 +360,21 @@ export class AttemptPageComponent {
     const parts = [this.tr('take.goTo', { n: position + 1 }), this.tr(this.isAnswered(position) ? 'take.answered' : 'take.unanswered')];
     if (this.store.flagged().has(position)) parts.push(this.tr('take.flagged'));
     return parts.join(', ');
+  }
+
+  /** The logo goes home, but not silently while the exam is running: the clock does not stop, so the learner is asked first. */
+  protected goHome(): void {
+    if (this.phase() === 'ready' && !this.timeUp()) this.leaving.set(true);
+    else void this.router.navigateByUrl('/');
+  }
+
+  protected closeLeave(): void {
+    this.leaving.set(false);
+  }
+
+  protected leave(): void {
+    this.leaving.set(false);
+    void this.router.navigateByUrl('/');
   }
 
   protected closeConfirm(): void {

@@ -291,13 +291,16 @@ export class AccountPageComponent {
       const slot = this.googleSlot()?.nativeElement;
       const locale = this.language.lang();
       if (!google || !slot) return;
-      // The outline style: the filled ones set the logo in an oversized white disc that outweighs the text.
+      // Google's own dark theme, so the button matches the page and stays within Google's branding rules (no hand-made copy of it).
+      // Google fixes the button at 40px, so a 4px frame in the button's own colour (#202124, the dark grey Google fills it with) gives the logo room (48px in all) and a thin ring keeps the edge visible
+      // against the dark card; the 8px it adds is taken off the width.
       // Google fills the button in a moment later, so a draw that is replaced must not land: each draw gets its own box.
       const box = slot.ownerDocument.createElement('div');
+      box.className = 'rounded-full bg-[#202124] p-1 ring-1 ring-stone-600';
       slot.replaceChildren(box);
       google.renderButton(box, {
-        theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center',
-        width: Math.min(Math.max(slot.clientWidth, 200), 400), locale,
+        theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center',
+        width: Math.min(Math.max(slot.clientWidth - 8, 200), 400), locale,
       });
     });
 

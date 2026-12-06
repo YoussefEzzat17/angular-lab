@@ -408,7 +408,7 @@ export class SsrArComponent extends SsrComponent {
   protected override readonly recapModes = [
     'عميل: الأبسط استضافة. خادم: طازج لكل طلب. تجهيز مسبق: يُبنى مرة، الأسرع.',
     'provideClientHydration() تخزّن إجابات GET؛ وwithNoHttpTransferCache() توقف ذلك.',
-    'hydrate on viewport تبقي HTML الخادم؛ وon viewport العادي تترك الـ placeholder.',
+    'المشغّل viewport مع hydrate يُبقي HTML الخادم؛ والمشغّل viewport وحده يترك الـ placeholder.',
     'المحتوى يظهر أسرع مع SSR والتجهيز؛ التفاعل ما زال ينتظر الترطيب.',
     'withEventReplay() يحفظ النقرات قبل اكتمال الترطيب.',
   ];

@@ -168,7 +168,9 @@ const UI = {
               <code class="text-gold-300" dir="ltr">target</code>
               ودالة
               <code class="text-gold-300" dir="ltr">animationComplete()</code>.
-              يزيل Angular العنصر عندما تستدعيها، أو بعد أربع ثوانٍ إن لم تفعل. ولا يُطلق الـ Web Animations API الحدث
+              يزيل Angular العنصر عندما تستدعيها، أو بعد أربع ثوانٍ إن لم تفعل. ولا يُطلق الاستدعاء
+              <code class="text-gold-300" dir="ltr">element.animate()</code>
+              الحدث
               <code class="text-gold-300" dir="ltr">animationend</code>،
               فاستدعِها من الـ promise المسمى
               <code class="text-gold-300" dir="ltr">finished</code>.

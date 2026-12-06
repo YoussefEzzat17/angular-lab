@@ -323,6 +323,57 @@ describe('AttemptPageComponent', () => {
     });
   });
 
+  describe('leaving for the site', () => {
+    it('the logo asks first and shows the time left, because the clock keeps running', async () => {
+      await create(fakeAttempt(3, { minutes: 30 }));
+      const go = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+      q<HTMLButtonElement>('attempt-home')!.click();
+      await settle();
+      expect(q('attempt-leave')).not.toBeNull();
+      expect(q('leave-time')!.textContent).toContain('30:00');
+      expect(text()).toContain('the clock keeps running');
+      expect(go).not.toHaveBeenCalled();
+    });
+
+    it('"Stay in the exam" and Escape close the question and the exam goes on', async () => {
+      await create();
+      const go = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+      q<HTMLButtonElement>('attempt-home')!.click();
+      await settle();
+      q<HTMLButtonElement>('leave-stay')!.click();
+      await settle();
+      expect(q('attempt-leave')).toBeNull();
+      q<HTMLButtonElement>('attempt-home')!.click();
+      await settle();
+      q('attempt-leave')!.querySelector('[role="alertdialog"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await settle();
+      expect(q('attempt-leave')).toBeNull();
+      expect(go).not.toHaveBeenCalled();
+    });
+
+    it('"Leave for now" goes to the home page and does not submit', async () => {
+      await create();
+      const go = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+      q<HTMLButtonElement>('attempt-home')!.click();
+      await settle();
+      q<HTMLButtonElement>('leave-go')!.click();
+      await settle();
+      expect(go).toHaveBeenCalledOnceWith('/');
+      expect(api.submit).not.toHaveBeenCalled();
+    });
+
+    it('is said in Arabic with no raw keys', async () => {
+      await create();
+      await useArabic();
+      TestBed.inject(LanguageService);
+      q<HTMLButtonElement>('attempt-home')!.click();
+      await settle();
+      expect(text()).toContain('هل تريد مغادرة الامتحان؟');
+      expect(text()).toContain('الوقت المتبقي');
+      expect(RAW_KEY.test(visibleText(el))).toBeFalse();
+    });
+  });
+
   describe('when the attempt cannot be opened', () => {
     it('an attempt that is already graded goes straight to its result', async () => {
       await create(new ExamApiError(409, 'graded', { attemptId: 'attempt-9' }));
