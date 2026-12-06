@@ -277,6 +277,10 @@ Every push to `main` is built and deployed by Vercel using `vercel.json` (SPA re
 
 Built by **Youssef Ezzat** — [Portfolio](https://youssef-ezzat.vercel.app/) · [GitHub @YoussefEzzat17](https://github.com/YoussefEzzat17).
 
+## License
+
+All rights reserved. See [LICENSE](LICENSE).
+
 ## Resources
 
 - [Angular documentation](https://angular.dev)
