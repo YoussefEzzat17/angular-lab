@@ -295,5 +295,5 @@ Large phases may split into sub-branches such as `phase-3/backend-auth`, each wi
 
 ### Proposed changes (awaiting decision)
 
-- **Search visibility after launch:** the site is indexed and Search Console started collecting data on 4 Dec 2026. Proposed: a custom domain instead of `*.vercel.app`; links from the GitHub README, LinkedIn, dev.to and r/angular; target Arabic queries ("تعلم Angular بالعربي") where competition is low. The exact name "angular lab" is shared with an unrelated studio that owns `angular-lab.com`.
-- **Lifecycle lesson fix:** `src/app/pages/lifecycle/lifecycle.component.ts` says `ngOnChanges` does not run for signal inputs. In Angular 22.2.7 it does (checked in the runtime). Proposed: correct the English and Arabic text.
+- **Custom domain (decided 6 Dec 2026, owner):** stay on the Vercel domain for now; buy a domain once there are real users. Meanwhile, visibility comes from links (GitHub README, LinkedIn, dev.to, r/angular) and Arabic queries ("تعلم Angular بالعربي") where competition is low. The exact name "angular lab" is shared with an unrelated studio that owns `angular-lab.com`.
+- **Lifecycle lesson fix (done 6 Dec 2026):** the lesson card, the recap and quiz question `lifecycle-10` said `ngOnChanges` does not run for signal inputs, in English and Arabic. In Angular 22.2.7 it does (checked in the runtime). The text now says it still runs and that new code prefers `computed()` and `effect()`; `lifecycle-10` now has the answer True.

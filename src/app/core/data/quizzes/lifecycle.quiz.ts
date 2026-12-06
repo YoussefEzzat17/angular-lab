@@ -111,7 +111,7 @@ export const LIFECYCLE_QUIZ: QuizBank = {
         { id: 'd', text: 'Reloading the page' },
       ],
       correct: ['a', 'b', 'c'],
-      explanation: 'A computed() or effect() reacts to signal inputs. ngOnChanges still works for classic inputs.',
+      explanation: 'A computed() or effect() reacts to signal inputs. ngOnChanges also still works, for classic and signal inputs.',
       sectionId: 'changes',
     },
     {
@@ -131,13 +131,13 @@ export const LIFECYCLE_QUIZ: QuizBank = {
     {
       id: 'lifecycle-10',
       type: 'true-false',
-      prompt: 'ngOnChanges runs for signal inputs created with input().',
+      prompt: 'ngOnChanges still runs for signal inputs created with input().',
       choices: [
         { id: 'true', text: 'True' },
         { id: 'false', text: 'False' },
       ],
-      correct: ['false'],
-      explanation: 'ngOnChanges is for decorator @Input. With signal inputs use computed() or effect().',
+      correct: ['true'],
+      explanation: 'It runs for decorator @Input and for signal inputs. New code prefers computed() or effect(), which read the input directly.',
       sectionId: 'changes',
     },
     {

@@ -288,11 +288,13 @@ const UI = {
               ومرة أخرى كلما تغيّر
               <code class="text-gold-300" dir="ltr">&#64;Input</code>
               مزيّن بالـ decorator.
-              لا يعمل مع signal inputs، فالكود الجديد يستخدم
+              ويعمل أيضًا مع signal inputs، ويصل التغيير في
+              <code class="text-gold-300" dir="ltr">changes</code>.
+              لكن
               <code class="text-gold-300" dir="ltr">computed()</code>
               و
               <code class="text-gold-300" dir="ltr">effect()</code>
-              بدلًا منه.
+              يقرآن المدخل مباشرة دون hook، لذلك يفضّلهما الكود الجديد.
             </p>
             <pre class="mt-3" [appCode]="onChangesCode"></pre>
           </app-lesson-card>
@@ -412,7 +414,7 @@ export class LifecycleArComponent extends LifecycleComponent {
   protected override readonly recapChanges = [
     'computed() يحسب قيمة تتبع inputًا.',
     'effect() للآثار الجانبية، مثل التسجيل أو الحفظ.',
-    'ngOnChanges الطريقة الأقدم ولا يعمل مع signal inputs.',
+    'ngOnChanges الطريقة الأقدم. ما زال يعمل مع signal inputs، لكن الكود الجديد يفضّل computed() و effect().',
   ];
   protected override readonly recapTry = [
     'كل مرة يعيد @if الـ component فهو نسخة جديدة تمامًا.',
