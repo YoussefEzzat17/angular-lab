@@ -397,11 +397,13 @@ const dir = getLocaleDirection(locale); // 'rtl' or 'ltr'`;
     'Mark text with i18n in templates and $localize in code.',
     'ng extract-i18n collects it; ng build --localize builds one app per language.',
     'The language is fixed per build; LOCALE_ID at runtime does not switch translated text.',
+    'Keep whole sentences in one message, with placeholders.',
   ];
   protected readonly recapDirection = [
     'Set dir and lang for languages that read right to left.',
     'getLocaleDirection() reads rtl or ltr from registered locale data.',
     'Write CSS with start and end, not left and right.',
+    'Flip arrows, but not logos or clocks.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

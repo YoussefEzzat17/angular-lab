@@ -435,6 +435,7 @@ providers: [
     'أظهر حالات التحميل والخطأ والبيانات لكل طلب.',
     'لـ resource فاشل افحص status() قبل value()؛ والحالة 0 تعني بلا جواب HTTP.',
     'استخدم role="alert" حتى تعلن قارئات الشاشة الخطأ.',
+    'الرسالة الجيدة تقول ماذا حدث، تطمئن، وتعرض خطوة تالية.',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [

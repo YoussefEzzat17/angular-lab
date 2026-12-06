@@ -274,6 +274,7 @@ export class DragDropArComponent extends DragDropComponent {
     'حدّث مصفوفتك في (cdkDropListDropped) بـ moveItemInArray (والفهارس تُضبط).',
     'cdkDragHandle يحصر السحب بمقبض صغير؛ وcdkDragDisabled توقف عنصرًا.',
     'copyArrayItem تكرّر؛ وmoveItemInArray وtransferArrayItem تنقلان.',
+    'صمّم cdk-drag-preview وcdk-drag-placeholder ليطابقا تصميمك.',
   ];
   protected override readonly recapLists = [
     'cdkDropListGroup يربط القوائم داخله (أو استخدم cdkDropListConnectedTo يدويًا).',

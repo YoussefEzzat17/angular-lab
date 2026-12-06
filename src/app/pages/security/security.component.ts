@@ -280,11 +280,13 @@ safe = this.sanitizer.bypassSecurityTrustHtml(comment);
     'bypassSecurityTrust* tells Angular to skip its checks; use the right kind (resource URL for iframe src).',
     'Use it only on text you wrote; interpolate a SafeValue and you get a warning string.',
     'If Angular removes something, change your approach before you switch the protection off.',
+    'Use it only on text you wrote, never on anything a user can influence.',
   ];
   protected readonly recapPractices = [
     'Angular guards the page; the server must guard the data.',
     'Send Authorization only to your own API; XSRF defaults are XSRF-TOKEN and X-XSRF-TOKEN.',
     'Keep tokens, packages and headers under control.',
+    'Check permissions and validate input on the server every time.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

@@ -292,6 +292,7 @@ drop(e: CdkDragDrop<string[]>) { moveItemInArray(this.items, e.previousIndex, e.
     'Update your array in (cdkDropListDropped) with moveItemInArray (indexes are clamped).',
     'cdkDragHandle limits dragging to a small grip; cdkDragDisabled stops one item.',
     'copyArrayItem duplicates; moveItemInArray and transferArrayItem move.',
+    'Style cdk-drag-preview and cdk-drag-placeholder to match your design.',
   ];
   protected readonly recapLists = [
     'cdkDropListGroup connects the lists inside it (or use cdkDropListConnectedTo by hand).',

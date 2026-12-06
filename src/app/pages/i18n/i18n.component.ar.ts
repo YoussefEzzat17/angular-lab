@@ -428,11 +428,13 @@ export class I18nArComponent extends I18nComponent {
     'علّم النص بـ i18n في القوالب و$localize في الكود.',
     'ng extract-i18n يجمعه؛ ng build --localize يبني تطبيقًا لكل لغة.',
     'اللغة ثابتة لكل بناء؛ وLOCALE_ID في وقت التشغيل لا يبدّل النص المترجم.',
+    'أبقِ الجمل كاملة في رسالة واحدة مع عناصر نائبة.',
   ];
   protected override readonly recapDirection = [
     'اضبط dir وlang للغات التي تُقرأ من اليمين لليسار.',
     'getLocaleDirection() تقرأ rtl أو ltr من بيانات اللغة المسجّلة.',
     'اكتب CSS بـ start وend، لا left وright.',
+    'اقلب الأسهم، لا الشعارات أو الساعات.',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [

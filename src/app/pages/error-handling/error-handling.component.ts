@@ -375,6 +375,7 @@ providers: [
     'Show loading, error and data states for every request.',
     'For a failed resource, check status() before value(); status 0 means no HTTP answer.',
     'Use role="alert" so screen readers announce the error.',
+    'A good message says what happened, reassures, and offers a next step.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

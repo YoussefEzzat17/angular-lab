@@ -349,6 +349,7 @@ export class DevtoolsArComponent extends DevtoolsComponent {
     'Angular DevTools يضيف تبويب Angular بلوحة Components وProfiler (ولا يوجد ng.profiler).',
     'يعمل على بنايات التطوير، فاستخدم ng serve.',
     'ng.getComponent تحتاج المضيف؛ وgetOwningComponent تصعد؛ وapplyChanges تجدّد OnPush بعد تعديل من وحدة التحكم.',
+    'مساعدات ng في وحدة التحكم مثل ng.getComponent($0) للتطوير فقط.',
   ];
   protected override readonly recapStyle = [
     'استخدم محدّدات kebab-case ببادئة، وinput() وoutput()، وinject()، وأنواعًا حقيقية.',

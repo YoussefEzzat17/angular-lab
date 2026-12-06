@@ -327,11 +327,13 @@ save() {
     'Everything must work with Tab, Shift+Tab, Enter, Space and Escape.',
     'Keep a clear focus ring; never remove it.',
     'Use tabindex only as 0 or -1; prefer [disabled] over [attr.disabled].',
+    'Use tabindex only as 0 or -1, and add a skip link.',
   ];
   protected readonly recapAria = [
     'LiveAnnouncer tells a screen reader about changes that have no page load.',
     '[role] fails (NG0303); use [attr.role] or aria-* property bindings. null removes an attr; false writes "false".',
     'ARIA changes what is announced, not what the browser does: use real elements first.',
+    '@angular/aria gives accessible behaviour for accordion, tabs, menu and more, with no styles.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

@@ -354,6 +354,7 @@ ng.applyChanges($0)          // run change detection after you edit a value in t
     'Angular DevTools adds an Angular tab with a Components panel and a Profiler (there is no ng.profiler).',
     'It works on development builds, so use ng serve.',
     'ng.getComponent needs the host; getOwningComponent walks up; applyChanges refreshes OnPush after a console edit.',
+    'The ng helpers in the console, such as ng.getComponent($0), are development only.',
   ];
   protected readonly recapStyle = [
     'Use kebab-case selectors with a prefix, input() and output(), inject(), and real types.',

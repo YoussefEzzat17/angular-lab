@@ -351,16 +351,20 @@ node dist/my-app/server/server.mjs`;
     'Client: simplest to host. Server: fresh per request. Prerender: built once, fastest.',
     'provideClientHydration() caches GET responses; withNoHttpTransferCache() turns that off.',
     'hydrate on viewport keeps server HTML; plain on viewport leaves the placeholder.',
+    'Content appears sooner with SSR and prerendering; interactivity still waits for hydration.',
+    'withEventReplay() keeps clicks made before hydration finished.',
   ];
   protected readonly recapBrowser = [
     'The first render runs in Node.js, where there is no window or localStorage.',
     'afterNextRender and afterRenderEffect skip the server; effect() does not.',
     'Never touch window in a constructor.',
+    'Use inject(DOCUMENT), afterNextRender or isPlatformBrowser.',
   ];
   protected readonly recapRoutes = [
     'Choose a render mode per route: Prerender, Server or Client.',
     'Parameterized Prerender routes need getPrerenderParams(); fallback defaults to Server.',
     'ng add @angular/ssr sets everything up.',
+    'Pages that are the same for everyone are best prerendered.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

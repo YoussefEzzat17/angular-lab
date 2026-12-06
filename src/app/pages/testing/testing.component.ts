@@ -306,16 +306,19 @@ expect(fixture.nativeElement.textContent).toContain('1');`;
     'Every test has three parts: arrange, act, assert.',
     'beforeEach keeps tests independent; toBe is ===, toEqual compares values.',
     'ng test runs them, with Jasmine or Vitest, using the same words.',
+    'describe groups tests, it is one test, expect checks the result.',
   ];
   protected readonly recapComponent = [
     'TestBed.createComponent gives you a fixture; whenStable often updates a zoneless page.',
     'Set signal inputs with componentRef.setInput(); assign breaks them.',
     'Use fakes, createSpyObj and HttpTestingController so tests never hit a real server.',
+    'Call fixture.detectChanges() after every change before you read the page.',
   ];
   protected readonly recapRunner = [
     'A failing test shows what was expected and what was received.',
     'Await promises in async tests; fit runs only the focused specs.',
     'Run tests often: small changes make failures easy to find.',
+    'Fix the code, not the test, unless the test itself is wrong.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [

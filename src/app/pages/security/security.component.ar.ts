@@ -374,11 +374,13 @@ safe = this.sanitizer.bypassSecurityTrustHtml(note);
     'bypassSecurityTrust* تخبر Angular بتخطّي فحوصاته؛ استخدم النوع الصحيح (resource URL لـ iframe src).',
     'استخدمها فقط على نص كتبته؛ واستيفاء SafeValue يعطي رسالة تحذير.',
     'إن أزال Angular شيئًا، غيّر نهجك قبل تعطيل الحماية.',
+    'استخدمها فقط على نص كتبته، لا على أي شيء يمكن لمستخدم التأثير عليه.',
   ];
   protected override readonly recapPractices = [
     'Angular يحرس الصفحة؛ الخادم يجب أن يحرس البيانات.',
     'أرسل Authorization إلى واجهتك فقط؛ وافتراضيات XSRF هي XSRF-TOKEN وX-XSRF-TOKEN.',
     'أبقِ الرموز والحزم والرؤوس تحت السيطرة.',
+    'افحص الصلاحيات وتحقّق من الإدخال على الخادم في كل مرة.',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [

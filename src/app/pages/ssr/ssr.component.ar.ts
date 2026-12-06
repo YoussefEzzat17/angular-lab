@@ -409,16 +409,20 @@ export class SsrArComponent extends SsrComponent {
     'عميل: الأبسط استضافة. خادم: طازج لكل طلب. تجهيز مسبق: يُبنى مرة، الأسرع.',
     'provideClientHydration() تخزّن إجابات GET؛ وwithNoHttpTransferCache() توقف ذلك.',
     'hydrate on viewport تبقي HTML الخادم؛ وon viewport العادي تترك الـ placeholder.',
+    'المحتوى يظهر أسرع مع SSR والتجهيز؛ التفاعل ما زال ينتظر الترطيب.',
+    'withEventReplay() يحفظ النقرات قبل اكتمال الترطيب.',
   ];
   protected override readonly recapBrowser = [
     'الرسم الأول يعمل في Node.js، بلا window أو localStorage.',
     'afterNextRender وafterRenderEffect تتخطّيان الخادم؛ وeffect() لا تفعل.',
     'لا تلمس window في منشئ.',
+    'استخدم inject(DOCUMENT) أو afterNextRender أو isPlatformBrowser.',
   ];
   protected override readonly recapRoutes = [
     'اختر وضع رسم لكل مسار: Prerender أو Server أو Client.',
     'مسارات Prerender ذات المعاملات تحتاج getPrerenderParams()؛ والـ fallback Server افتراضيًا.',
     'ng add @angular/ssr يضبط كل شيء.',
+    'الصفحات الواحدة للجميع تُجهَّز مسبقًا بأفضل شكل.',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [

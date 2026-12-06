@@ -348,16 +348,19 @@ export class TestingArComponent extends TestingComponent {
     'كل اختبار له ثلاثة أجزاء: رتّب، نفّذ، أكّد.',
     'beforeEach تبقي الاختبارات مستقلة؛ وtoBe هي ===، وtoEqual تقارن القيم.',
     'ng test يشغّلها، مع Jasmine أو Vitest، بنفس الكلمات.',
+    'describe يجمع، it اختبار واحد، expect يفحص النتيجة.',
   ];
   protected override readonly recapComponent = [
     'TestBed.createComponent يعطيك fixture؛ وwhenStable غالبًا تحدّث صفحة بلا zone.',
     'عيّن مدخلات signal بـ componentRef.setInput()؛ والإسناد يكسرها.',
     'استخدم وهميات وcreateSpyObj وHttpTestingController حتى لا تلمس الاختبارات خادمًا حقيقيًا.',
+    'استدعِ fixture.detectChanges() بعد كل تغيير قبل قراءة الصفحة.',
   ];
   protected override readonly recapRunner = [
     'الاختبار الفاشل يعرض المتوقع والمستلَم.',
     'انتظر الـ promises في اختبارات async؛ وfit تشغّل المواصفات المركّزة فقط.',
     'شغّل الاختبارات كثيرًا: التغييرات الصغيرة تجعل الفشل سهل الاكتشاف.',
+    'أصلِح الكود لا الاختبار، إلا إن كان الاختبار نفسه خاطئًا.',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [

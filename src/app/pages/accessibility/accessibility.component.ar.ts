@@ -415,11 +415,13 @@ save() {
     'كل شيء يجب أن يعمل بـ Tab وShift+Tab وEnter وSpace وEscape.',
     'أبقِ حلقة تركيز واضحة؛ لا تحذفها أبدًا.',
     'استخدم tabindex فقط كـ 0 أو -1؛ وفضّل [disabled] على [attr.disabled].',
+    'استخدم tabindex فقط كـ 0 أو -1، وأضف رابط تخطّي.',
   ];
   protected override readonly recapAria = [
     'LiveAnnouncer يخبر قارئ الشاشة بتغييرات بلا إعادة تحميل الصفحة.',
     '[role] تفشل (NG0303)؛ استخدم [attr.role] أو ربط خصائص aria-*. القيمة null تزيل السمة؛ وfalse تكتب "false".',
     'ARIA تغيّر ما يُعلن لا ما يفعله المتصفح: استخدم العناصر الحقيقية أولًا.',
+    '@angular/aria يعطي سلوكًا قابلًا للوصول لـ accordion وtabs وmenu وغيرها، بلا أنماط.',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [
