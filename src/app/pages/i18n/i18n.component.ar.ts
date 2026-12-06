@@ -147,15 +147,44 @@ const UI = {
 
           <app-lesson-card class="mt-5" label="الإعداد" heading="سجّل لغة محلية قبل استخدامها">
             <p class="mt-2 text-sm text-stone-400">
-              Angular يشحن الإنجليزية الأمريكية فقط. اللغات الأخرى ملفات منفصلة ليبقى تطبيقك صغيرًا. سجّل كل واحدة تستخدمها، ومرّر رمزها للأنبوب.
-              لتغيير الافتراضي للتطبيق كله، وفّر
+              Angular يشحن الإنجليزية الأمريكية فقط. اللغات الأخرى ملفات منفصلة ليبقى تطبيقك صغيرًا. سجّل كل واحدة تستخدمها بـ
+              <code class="text-gold-300" dir="ltr">registerLocaleData()</code>،
+              ومرّر رمزها للأنبوب. رموز المناطق تعود إلى اللغة المسجّلة: مع تسجيل
+              <code class="text-gold-300" dir="ltr">de</code>
+              تستخدم
+              <code class="text-gold-300" dir="ltr">de-DE</code>
+              بيانات
+              <code class="text-gold-300" dir="ltr">de</code>،
+              ودوال المساعدة مثل
+              <code class="text-gold-300" dir="ltr">formatNumber()</code>
+              تقرأ من المخزن نفسه.
+            </p>
+            <p class="mt-2 text-sm text-stone-400">
+              تسجيل لغة لا يغيّر الافتراضي: تبقى الأنابيب على
+              <code class="text-gold-300" dir="ltr">en-US</code>
+              ما لم تمرّر لغة أو توفّر
               <code class="text-gold-300" dir="ltr">LOCALE_ID</code>.
+              توفير
+              <code class="text-gold-300" dir="ltr">LOCALE_ID</code>
+              يسمّي اللغة الافتراضية للأنابيب و
+              <code class="text-gold-300" dir="ltr">ngPlural</code>؛
+              ولا يحمّل بيانات اللغة (غيابها يرمي
+              <code class="text-gold-300" dir="ltr">NG0701</code>)،
+              ولا يترجم شيئًا، ولا يمسّ
+              <code class="text-gold-300" dir="ltr">dir</code>.
             </p>
             <pre class="mt-3" [appCode]="registerCode" dir="ltr"></pre>
           </app-lesson-card>
 
+          <app-lesson-card class="mt-5" label="ترتيب الوسائط" heading="أبقِ اللغة المحلية في خاناتها">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300" dir="ltr">date</code> يأخذ <code class="text-gold-300" dir="ltr">format : timezone : locale</code>. تمرير <code class="text-gold-300" dir="ltr">'de'</code> ثانيًا يعامله كمنطقة زمنية ويتجاهله، فتخطَّ المنطقة الزمنية بـ <code class="text-gold-300" dir="ltr">undefined</code> (<code class="text-gold-300" dir="ltr">date: 'fullDate' : undefined : 'de'</code>).</li>
+              <li><code class="text-gold-300" dir="ltr">currency</code> يأخذ <code class="text-gold-300" dir="ltr">code : display : digits : locale</code>: الوسيط الأول رمز العملة واللغة رابعًا (<code class="text-gold-300" dir="ltr">currency: 'EUR' : 'symbol' : '1.2-2' : 'de'</code>).</li>
+            </ul>
+          </app-lesson-card>
+
           <app-common-mistake class="mt-5" title="نسيان registerLocaleData" [wrong]="mistakeRegisterWrong" [right]="mistakeRegisterRight" [eyebrow]="ui.mistakeEyebrow" [avoidLabel]="ui.avoid" [doThisLabel]="ui.doThis" [ariaPrefix]="ui.mistakeAria">
-            إن لم تُسجَّل اللغة المحلية، يرمي الأنبوب خطأ ("Missing locale data") بدل التخمين. سجّل اللغة أولًا.
+            إن لم تُسجَّل اللغة المحلية، يرمي الأنبوب خطأ (<code class="text-gold-300" dir="ltr">NG0701</code>: "Missing locale data") بدل التخمين. سجّل اللغة أولًا.
           </app-common-mistake>
 
           <app-recap class="mt-5" [items]="recapFormats" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
@@ -191,6 +220,19 @@ const UI = {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="لغات أخرى" heading="الفئات تتغيّر مع اللغة">
+            <p class="mt-2 text-sm text-stone-400">
+              يفحص
+              <code class="text-gold-300" dir="ltr">ngPlural</code>
+              المطابقات الدقيقة (<code class="text-gold-300" dir="ltr">=0</code>، <code class="text-gold-300" dir="ltr">=1</code>) أولًا، ثم يسأل قواعد الجمع في
+              <code class="text-gold-300" dir="ltr">LOCALE_ID</code>
+              عن الفئة (<code class="text-gold-300" dir="ltr">zero</code>، <code class="text-gold-300" dir="ltr">one</code>، <code class="text-gold-300" dir="ltr">two</code>، <code class="text-gold-300" dir="ltr">few</code>، <code class="text-gold-300" dir="ltr">many</code>، <code class="text-gold-300" dir="ltr">other</code>).
+              ففي العربية (<code class="text-gold-300" dir="ltr">0</code> هي <code class="text-gold-300" dir="ltr">zero</code>، و<code class="text-gold-300" dir="ltr">1</code> هي <code class="text-gold-300" dir="ltr">one</code>، و<code class="text-gold-300" dir="ltr">2</code> هي <code class="text-gold-300" dir="ltr">two</code>، و<code class="text-gold-300" dir="ltr">3</code>–<code class="text-gold-300" dir="ltr">10</code> هي <code class="text-gold-300" dir="ltr">few</code>، و<code class="text-gold-300" dir="ltr">11</code>–<code class="text-gold-300" dir="ltr">99</code> هي <code class="text-gold-300" dir="ltr">many</code>، و<code class="text-gold-300" dir="ltr">100</code> هي <code class="text-gold-300" dir="ltr">other</code>) يختار العدد
+              <code class="text-gold-300" dir="ltr">5</code>
+              الفئة
+              <code class="text-gold-300" dir="ltr">few</code>
+              بينما يختار في الإنجليزية
+              <code class="text-gold-300" dir="ltr">other</code>.
+            </p>
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
               <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
@@ -203,6 +245,20 @@ const UI = {
                 </tbody>
               </table>
             </div>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="الأنبوب" heading="i18nPlural لسطر واحد">
+            <p class="mt-2 text-sm text-stone-400">
+              للأعداد القصيرة داخل السطر، يقرأ أنبوب
+              <code class="text-gold-300" dir="ltr">i18nPlural</code>
+              كائن خريطة بدل كتل القالب.
+            </p>
+            <pre class="mt-3" [appCode]="i18nPluralCode" dir="ltr"></pre>
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>الأعداد الدقيقة في الخريطة يجب أن تبدأ بـ <code class="text-gold-300" dir="ltr">=</code> (<code class="text-gold-300" dir="ltr">'=0'</code>، <code class="text-gold-300" dir="ltr">'=1'</code>). أما <code class="text-gold-300" dir="ltr">'0'</code> أو <code class="text-gold-300" dir="ltr">'1'</code> العاديتان فلا تطابقان أبدًا وتسقطان إلى <code class="text-gold-300" dir="ltr">other</code>.</li>
+              <li>مفتاح <code class="text-gold-300" dir="ltr">other</code> مطلوب: بدونه يرمي الأنبوب <code class="text-gold-300" dir="ltr">NG02308</code>.</li>
+              <li>اكتب <code class="text-gold-300" dir="ltr">#</code> حيث يجب أن يظهر العدد؛ وصيغة الاستيفاء داخل نصوص الخريطة تُطبع حرفيًا ولا تُقيَّم.</li>
+            </ul>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapPlurals" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
@@ -246,6 +302,11 @@ const UI = {
               و
               <em>وصفًا</em>
               قصيرين ليعرف المترجمون السياق.
+              الترجمات المضمّنة ثابتة لكل بناء:
+              <code class="text-gold-300" dir="ltr">ng extract-i18n</code>
+              يجمع النص فقط (ولا يترجم)، وتغيير
+              <code class="text-gold-300" dir="ltr">LOCALE_ID</code>
+              في وقت التشغيل يغيّر الأنابيب والجمع فقط، لا نص القالب المترجم.
               إن وجب تبديل اللغة بلا إعادة بناء، مكتبة وقت تشغيل مثل Transloco بديل شائع؛ الطريقة المضمّنة الأبسط والأسرع حين يكفي بناء لكل لغة.
             </p>
           </app-lesson-card>
@@ -290,10 +351,12 @@ const UI = {
           <app-lesson-card class="mt-5" label="قواعد" heading="فكّر start وend، لا left وright">
             <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>اضبط <code class="text-gold-300" dir="ltr">dir="rtl"</code> و<code class="text-gold-300" dir="ltr">lang</code> على الصفحة (أو الجزء) الذي يحتاجه.</li>
+              <li>استخدم <code class="text-gold-300" dir="ltr">getLocaleDirection(locale)</code> من <code class="text-gold-300" dir="ltr">&#64;angular/common</code> لقراءة <code class="text-gold-300" dir="ltr">'rtl'</code> أو <code class="text-gold-300" dir="ltr">'ltr'</code> من بيانات اللغة المسجّلة بدل فحص رموز اللغات يدويًا.</li>
               <li>استخدم CSS منطقيًا: <code class="text-gold-300" dir="ltr">margin-inline-start</code>، <code class="text-gold-300" dir="ltr">padding-inline-end</code>، <code class="text-gold-300" dir="ltr">text-align: start</code>. في Tailwind: <code class="text-gold-300" dir="ltr">ms-*</code>، <code class="text-gold-300" dir="ltr">pe-*</code>، <code class="text-gold-300" dir="ltr">text-start</code>.</li>
               <li>اقلب الأيقونات التي تُظهر اتجاهًا (أسهم)، لا التي لا تفعل (ساعة، شعار).</li>
               <li>الأرقام والكود يبقيان من اليسار لليمين داخل جملة عربية؛ المتصفح يتولّى ذلك.</li>
             </ul>
+            <pre class="mt-3" [appCode]="localeDirCode" dir="ltr"></pre>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapDirection" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
@@ -353,23 +416,23 @@ export class I18nArComponent extends I18nComponent {
   ];
   protected override readonly recapFormats = [
     'Angular يشحن الإنجليزية الأمريكية فقط؛ سجّل غيرها بـ registerLocaleData.',
-    'الأنابيب تأخذ اللغة المحلية كآخر وسيط.',
-    'LOCALE_ID يضبط الافتراضي للتطبيق كله.',
+    'الأنابيب تأخذ اللغة المحلية كآخر وسيط؛ وdate وcurrency لهما خانات قبله.',
+    'LOCALE_ID يسمّي الافتراضي؛ ولا يحمّل بيانات ولا يترجم ولا يمسّ dir.',
   ];
   protected override readonly recapPlurals = [
-    'ngPlural يعرض النص الذي يطابق عددًا.',
-    'استخدم =0 و=1 لأعداد دقيقة وother للباقي.',
+    'ngPlural يعرض النص الذي يطابق عددًا؛ والحالات الدقيقة تفوز على الفئات.',
+    'i18nPlural يحتاج مفاتيح مثل =0 و=1 مع other مطلوب؛ و# يقوم مقام العدد.',
     'اللغات لها فئات جمع مختلفة، فلا تلصق الجمل معًا.',
   ];
   protected override readonly recapTranslate = [
     'علّم النص بـ i18n في القوالب و$localize في الكود.',
     'ng extract-i18n يجمعه؛ ng build --localize يبني تطبيقًا لكل لغة.',
-    'أبقِ الجمل كاملة في رسالة واحدة مع عناصر نائبة.',
+    'اللغة ثابتة لكل بناء؛ وLOCALE_ID في وقت التشغيل لا يبدّل النص المترجم.',
   ];
   protected override readonly recapDirection = [
     'اضبط dir وlang للغات التي تُقرأ من اليمين لليسار.',
+    'getLocaleDirection() تقرأ rtl أو ltr من بيانات اللغة المسجّلة.',
     'اكتب CSS بـ start وend، لا left وright.',
-    'اقلب الأسهم، لا الشعارات أو الساعات.',
   ];
 
   protected override readonly checkItems: KnowledgeCheckItem[] = [

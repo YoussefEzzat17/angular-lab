@@ -107,14 +107,28 @@ interface LocaleChoice {
 
           <app-lesson-card class="mt-5" label="SETUP" heading="Register a locale before you use it">
             <p class="mt-2 text-sm text-stone-400">
-              Angular ships only American English. Other locales are separate files so your app stays small. Register each one you use, and pass its code to the pipe.
-              To change the default for the whole app, provide <code class="text-gold-300">LOCALE_ID</code>.
+              Angular ships only American English. Other locales are separate files so your app stays small. Register each one you use with
+              <code class="text-gold-300">registerLocaleData()</code>, and pass its code to the pipe. Region codes fall back when the language is registered: with
+              <code class="text-gold-300">de</code> registered, <code class="text-gold-300">de-DE</code> uses the <code class="text-gold-300">de</code> data, and helper functions such as
+              <code class="text-gold-300">formatNumber()</code> share the same store.
+            </p>
+            <p class="mt-2 text-sm text-stone-400">
+              Registering a locale does not change the default: pipes stay on <code class="text-gold-300">en-US</code> unless you pass a locale or provide
+              <code class="text-gold-300">LOCALE_ID</code>. Providing <code class="text-gold-300">LOCALE_ID</code> names the default locale for pipes and
+              <code class="text-gold-300">ngPlural</code>; it loads no locale data (missing data throws <code class="text-gold-300">NG0701</code>), translates nothing, and leaves <code class="text-gold-300">dir</code> unchanged.
             </p>
             <pre class="mt-3" [appCode]="registerCode"></pre>
           </app-lesson-card>
 
+          <app-lesson-card class="mt-5" label="ARGUMENT ORDER" heading="Keep the locale in its slot">
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li><code class="text-gold-300">date</code> takes <code class="text-gold-300">format : timezone : locale</code>. Passing <code class="text-gold-300">'de'</code> second treats it as a timezone and ignores it, so skip the timezone with <code class="text-gold-300">undefined</code> (<code class="text-gold-300">date: 'fullDate' : undefined : 'de'</code>).</li>
+              <li><code class="text-gold-300">currency</code> takes <code class="text-gold-300">code : display : digits : locale</code>: the first argument is the currency code and the locale comes fourth (<code class="text-gold-300">currency: 'EUR' : 'symbol' : '1.2-2' : 'de'</code>).</li>
+            </ul>
+          </app-lesson-card>
+
           <app-common-mistake class="mt-5" title="Forgetting registerLocaleData" [wrong]="mistakeRegisterWrong" [right]="mistakeRegisterRight">
-            If a locale is not registered, the pipe throws an error ("Missing locale data") instead of guessing. Register the locale first.
+            If a locale is not registered, the pipe throws an error (<code class="text-gold-300">NG0701</code>: "Missing locale data") instead of guessing. Register the locale first.
           </app-common-mistake>
 
           <app-recap class="mt-5" [items]="recapFormats" />
@@ -149,6 +163,9 @@ interface LocaleChoice {
           </app-lesson-card>
 
           <app-lesson-card class="mt-5" label="OTHER LANGUAGES" heading="The categories change with the language">
+            <p class="mt-2 text-sm text-stone-400">
+              <code class="text-gold-300">ngPlural</code> checks exact matches (<code class="text-gold-300">=0</code>, <code class="text-gold-300">=1</code>) first, then asks the plural rules of <code class="text-gold-300">LOCALE_ID</code> for the category (<code class="text-gold-300">zero</code>, <code class="text-gold-300">one</code>, <code class="text-gold-300">two</code>, <code class="text-gold-300">few</code>, <code class="text-gold-300">many</code>, <code class="text-gold-300">other</code>). So in Arabic (<code class="text-gold-300">0</code> is <code class="text-gold-300">zero</code>, <code class="text-gold-300">1</code> is <code class="text-gold-300">one</code>, <code class="text-gold-300">2</code> is <code class="text-gold-300">two</code>, <code class="text-gold-300">3</code>–<code class="text-gold-300">10</code> are <code class="text-gold-300">few</code>, <code class="text-gold-300">11</code>–<code class="text-gold-300">99</code> are <code class="text-gold-300">many</code>, <code class="text-gold-300">100</code> is <code class="text-gold-300">other</code>), <code class="text-gold-300">5</code> picks <code class="text-gold-300">few</code> while in English it picks <code class="text-gold-300">other</code>.
+            </p>
             <div class="mt-3 overflow-x-auto rounded-xl border border-stone-800">
               <table class="w-full text-start text-sm">
                 <thead class="bg-stone-800 text-stone-300">
@@ -161,6 +178,18 @@ interface LocaleChoice {
                 </tbody>
               </table>
             </div>
+          </app-lesson-card>
+
+          <app-lesson-card class="mt-5" label="THE PIPE" heading="i18nPlural for a single line">
+            <p class="mt-2 text-sm text-stone-400">
+              For short inline counts, the <code class="text-gold-300">i18nPlural</code> pipe reads a map object instead of template blocks.
+            </p>
+            <pre class="mt-3" [appCode]="i18nPluralCode"></pre>
+            <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
+              <li>Exact numbers in the map must start with <code class="text-gold-300">=</code> (<code class="text-gold-300">'=0'</code>, <code class="text-gold-300">'=1'</code>). Plain <code class="text-gold-300">'0'</code> or <code class="text-gold-300">'1'</code> never matches and falls through to <code class="text-gold-300">other</code>.</li>
+              <li>The <code class="text-gold-300">other</code> key is required: without it, the pipe throws <code class="text-gold-300">NG02308</code>.</li>
+              <li>Write <code class="text-gold-300">#</code> where the number should appear; interpolation syntax inside map strings is printed literally, not evaluated.</li>
+            </ul>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapPlurals" />
@@ -189,6 +218,7 @@ interface LocaleChoice {
             <pre class="mt-3" [appCode]="localizeCode"></pre>
             <p class="mt-3 max-w-[60ch] text-sm text-stone-400">
               <code class="text-gold-300">i18n</code> marks text in templates; <code class="text-gold-300">$localize</code> marks text in TypeScript. Add a short <em>meaning</em> and <em>description</em> so translators know the context.
+              Built-in translations are fixed per build: <code class="text-gold-300">ng extract-i18n</code> only collects text (it does not translate), and changing <code class="text-gold-300">LOCALE_ID</code> at runtime only changes pipes and plurals, not translated template text.
               If you must switch language without rebuilding, a runtime library such as Transloco is a common alternative; the built-in way is simplest and fastest when a build per language is acceptable.
             </p>
           </app-lesson-card>
@@ -228,10 +258,12 @@ interface LocaleChoice {
           <app-lesson-card class="mt-5" label="RULES" heading="Think start and end, not left and right">
             <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Set <code class="text-gold-300">dir="rtl"</code> and <code class="text-gold-300">lang</code> on the page (or the part) that needs it.</li>
+              <li>Use <code class="text-gold-300">getLocaleDirection(locale)</code> from <code class="text-gold-300">&#64;angular/common</code> to read <code class="text-gold-300">'rtl'</code> or <code class="text-gold-300">'ltr'</code> from registered locale data instead of checking language codes by hand.</li>
               <li>Use logical CSS: <code class="text-gold-300">margin-inline-start</code>, <code class="text-gold-300">padding-inline-end</code>, <code class="text-gold-300">text-align: start</code>. In Tailwind: <code class="text-gold-300">ms-*</code>, <code class="text-gold-300">pe-*</code>, <code class="text-gold-300">text-start</code>.</li>
               <li>Flip icons that show a direction (arrows), but not ones that do not (a clock, a logo).</li>
               <li>Numbers and code stay left to right inside an Arabic sentence; the browser handles it.</li>
             </ul>
+            <pre class="mt-3" [appCode]="localeDirCode"></pre>
           </app-lesson-card>
 
           <app-recap class="mt-5" [items]="recapDirection" />
@@ -318,6 +350,18 @@ ng build --localize`;
 
   protected readonly localizeCode = `const greeting = $localize\`:greeting shown after login:Hello, \${name}!\`;`;
 
+  protected readonly i18nPluralCode = `messages = {
+  '=0': 'No messages',
+  '=1': 'One message',
+  other: '# messages',
+};
+
+{{ count | i18nPlural: messages }}`;
+
+  protected readonly localeDirCode = `import { getLocaleDirection } from '@angular/common';
+
+const dir = getLocaleDirection(locale); // 'rtl' or 'ltr'`;
+
   protected readonly mistakeGlueWrong = `<p><span i18n>You have</span> {{ n }} <span i18n>messages</span></p>`;
   protected readonly mistakeGlueRight = `<p i18n>You have {{ n }} messages</p>`;
 
@@ -341,23 +385,23 @@ ng build --localize`;
   ];
   protected readonly recapFormats = [
     'Angular ships American English only; register other locales with registerLocaleData.',
-    'Pipes take the locale as their last argument.',
-    'LOCALE_ID sets the default for the whole app.',
+    'Pipes take the locale as their last argument; date and currency have slots before it.',
+    'LOCALE_ID names the default; it loads no data, translates nothing and leaves dir alone.',
   ];
   protected readonly recapPlurals = [
-    'ngPlural shows the text that matches a number.',
-    'Use =0 and =1 for exact numbers and other for the rest.',
+    'ngPlural shows the text that matches a number; exact cases win over categories.',
+    'i18nPlural needs keys like =0 and =1, plus a required other; # stands for the number.',
     'Languages have different plural categories, so never glue sentences together.',
   ];
   protected readonly recapTranslate = [
     'Mark text with i18n in templates and $localize in code.',
     'ng extract-i18n collects it; ng build --localize builds one app per language.',
-    'Keep whole sentences in one message, with placeholders.',
+    'The language is fixed per build; LOCALE_ID at runtime does not switch translated text.',
   ];
   protected readonly recapDirection = [
     'Set dir and lang for languages that read right to left.',
+    'getLocaleDirection() reads rtl or ltr from registered locale data.',
     'Write CSS with start and end, not left and right.',
-    'Flip arrows, but not logos or clocks.',
   ];
 
   protected readonly checkItems: KnowledgeCheckItem[] = [
