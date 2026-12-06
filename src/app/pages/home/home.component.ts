@@ -22,8 +22,10 @@ import { DEFAULT_RULES } from '../../exam/exam.models';
   imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe, RevealDirective],
   template: `
     <!-- ── Hero ───────────────────────────────────────────────────────── -->
-    <section class="border-b border-stone-800 bg-stone-950">
-      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+    <!-- The hero and the strip fill the first screen on wide screens (the header is h-14), so the strip ends at the bottom edge -->
+    <div class="lg:flex lg:min-h-[calc(100dvh-3.5rem)] lg:flex-col">
+    <section class="border-b border-stone-800 bg-stone-950 lg:flex lg:flex-1 lg:items-center">
+      <div class="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
         <div class="grid items-center gap-12 lg:grid-cols-2">
 
           <!-- Left: copy -->
@@ -85,6 +87,7 @@ import { DEFAULT_RULES } from '../../exam/exam.models';
         }
       </ul>
     </section>
+    </div>
 
     <!-- ── Curriculum: one chapter per group. Its title stays in view on wide screens while its topics scroll past. ── -->
     <section class="bg-stone-950">
