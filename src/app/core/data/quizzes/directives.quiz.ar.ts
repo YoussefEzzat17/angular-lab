@@ -3,14 +3,14 @@ import type { ArabicQuizBank } from './arabic-quizzes';
 export const DIRECTIVES_QUIZ_AR: ArabicQuizBank = {
   questions: [
     {
-      prompt: "ماذا يفعل *ngIf عندما يكون شرطه خاطئًا؟",
+      prompt: "عندما يكون شرط @if خاطئًا، ماذا يحدث للمحتوى داخل الكتلة؟",
       choices: [
         { id: "a", text: "يخفي العنصر بـ display: none" },
         { id: "b", text: "يزيل العنصر من DOM" },
         { id: "c", text: "يعطّل العنصر" },
         { id: "d", text: "ينقل العنصر إلى نهاية أبيه" },
       ],
-      explanation: "الـ directive البنيوي يضيف أو يزيل عنصر المضيف من DOM. display: none يبقي العنصر في DOM، وهي تقنية مختلفة.",
+      explanation: "@if يضيف محتواه إلى DOM أو يزيله. display: none يبقي العنصر في DOM، وهي تقنية مختلفة.",
     },
     {
       prompt: "أي كتلة تحكّم مدمجة تكرّر template لكل عنصر في قائمة؟",
@@ -83,12 +83,12 @@ export const DIRECTIVES_QUIZ_AR: ArabicQuizBank = {
       explanation: "ngClass يأخذ كائن أسماء أصناف وشروط، أو نصًا. ngStyle يضبط أنماطًا مضمّنة، وngSwitch يختار template واحدًا من عدة.",
     },
     {
-      prompt: "*ngSwitchCase يجب وضعه داخل عنصر مربوط بـ [ngSwitch].",
+      prompt: "@switch يقارن قيمته بكل @case بمساواة صارمة (===).",
       choices: [
         { id: "true", text: "صحيح" },
         { id: "false", text: "خطأ" },
       ],
-      explanation: "ngSwitchCase وngSwitchDefault لهما معنى فقط داخل العنصر الذي يملك تعبير [ngSwitch].",
+      explanation: "@switch يعرض أول @case قيمته === تعبير الـ switch، أو @default إن لم يطابق شيء. لا يوجد تحويل للأنواع، فالرقم 1 لا يطابق النص \"1\".",
     },
     {
       prompt: "في عرض NumbersOnly، ما الذي يمنع ظهور حرف في حقل الإدخال؟",

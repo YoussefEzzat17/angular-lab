@@ -193,7 +193,6 @@ import { LessonSectionDirective } from '../../learn/player/lesson-section.direct
           <ul class="mt-4 space-y-2 text-sm text-stone-300">
             <li><code class="text-gold-300">[ngClass]</code> — adds or removes CSS classes from an object or string.</li>
             <li><code class="text-gold-300">[ngStyle]</code> — sets inline styles from an object.</li>
-            <li><code class="text-gold-300">*ngSwitchCase</code> / <code class="text-gold-300">*ngSwitchDefault</code> — render one of several templates.</li>
           </ul>
           <pre class="mt-4 overflow-x-auto rounded-xl bg-stone-950 p-4 text-xs text-gold-200">&lt;p [ngClass]="&#123; 'text-rose-400': isLate &#125;"&gt;Due today&lt;/p&gt;</pre>
         </app-lesson-card>
@@ -392,7 +391,7 @@ export class HighlightDirective {
   readonly checkItems: KnowledgeCheckItem[] = [
     {
       question: "What's the key difference between a structural and an attribute directive?",
-      answer: 'Structural directives (*ngIf, *ngFor, @if, @for) add or remove elements from the DOM; attribute directives (ngClass, appHighlight) change an existing element without adding or removing it.',
+      answer: 'Structural directives and control-flow blocks (@if, @for) add or remove elements from the DOM; attribute directives (ngClass, appHighlight) change an existing element without adding or removing it.',
     },
     {
       question: 'Why does appNumbersOnly need to handle the paste event separately from keydown?',

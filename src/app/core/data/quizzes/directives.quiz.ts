@@ -2,12 +2,12 @@ import type { QuizBank } from '../../../core/models/learning.models';
 
 export const DIRECTIVES_QUIZ: QuizBank = {
   topicId: 'directives',
-  version: 2,
+  version: 3,
   questions: [
     {
       id: 'directives-01',
       type: 'single',
-      prompt: 'What does *ngIf do when its condition is false?',
+      prompt: 'When an @if condition is false, what happens to the content inside the block?',
       choices: [
         { id: 'a', text: 'Hides the element with display: none' },
         { id: 'b', text: 'Removes the element from the DOM' },
@@ -15,7 +15,7 @@ export const DIRECTIVES_QUIZ: QuizBank = {
         { id: 'd', text: 'Moves the element to the end of its parent' },
       ],
       correct: ['b'],
-      explanation: 'A structural directive adds or removes the host element from the DOM. display: none would keep the element in the DOM, which is a different technique.',
+      explanation: '@if adds or removes its content from the DOM. display: none would keep the element in the DOM, which is a different technique.',
       sectionId: 'structural',
     },
     {
@@ -89,11 +89,11 @@ export const DIRECTIVES_QUIZ: QuizBank = {
     {
       id: 'directives-09',
       type: 'true-false',
-      prompt: '*ngSwitchCase must be placed inside an element that has [ngSwitch] bound.',
+      prompt: '@switch compares its value with each @case using strict equality (===).',
       choices: [{ id: 'true', text: 'True' }, { id: 'false', text: 'False' }],
       correct: ['true'],
-      explanation: 'ngSwitchCase and ngSwitchDefault are only meaningful inside the element that owns the [ngSwitch] expression.',
-      sectionId: 'built-in',
+      explanation: '@switch renders the first @case whose value is === to the switch expression, or @default when none matches. There is no type conversion, so the number 1 does not match the string "1".',
+      sectionId: 'structural',
     },
     {
       id: 'directives-10',
