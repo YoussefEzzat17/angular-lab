@@ -4,7 +4,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
 import { LanguageService } from '../i18n/language.service';
-import { SITE_URL, seoForUrl } from './page-seo';
+import { SITE_IMAGE, SITE_URL, seoForUrl } from './page-seo';
 
 export { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME } from './page-seo';
 
@@ -31,6 +31,10 @@ export class AppTitleStrategy extends TitleStrategy {
     this.meta.updateTag({ property: 'og:url', content: address });
     this.meta.updateTag({ name: 'twitter:title', content: seo.title });
     this.meta.updateTag({ name: 'twitter:description', content: seo.description });
+    const image = SITE_URL + (seo.image ?? SITE_IMAGE);
+    this.meta.updateTag({ property: 'og:image', content: image });
+    this.meta.updateTag({ property: 'og:image:alt', content: seo.title });
+    this.meta.updateTag({ name: 'twitter:image', content: image });
     this.setCanonical(seo.index ? address : null);
     this.setAlternates(seo.alternates);
     this.setJsonLd(seo.jsonLd);

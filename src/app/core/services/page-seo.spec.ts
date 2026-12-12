@@ -117,4 +117,11 @@ describe('seoForUrl', () => {
       expect(seoForUrl('/ar/learn/nope', undefined, arabic).index).toBeFalse();
     });
   });
+
+  it('gives a lesson page its own preview image in its language, and every other page the site image', () => {
+    expect(seoForUrl('/learn/signals/intro').image).toBe('/og/signals.jpg');
+    expect(seoForUrl('/ar/learn/signals', undefined, { topicTitle: (_i, e) => e, sectionTitle: (_t, _s, e) => e, topicDescription: (_i, e) => e }).image).toBe('/og/ar/signals.jpg');
+    expect(seoForUrl('/').image).toBe('/og-image.png');
+    expect(seoForUrl('/dashboard').image).toBe('/og-image.png');
+  });
 });

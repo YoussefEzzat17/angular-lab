@@ -2,7 +2,10 @@
 // description that no other page has, a canonical link to its own address, "index" robots, structured data that
 // matches the kind of page, and no leftovers from the
 // first-visit dialog. Runs after the sitemap (npm "postbuild").
-import { pagePaths, readPage, site } from './dist-pages.mjs';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { dist, pagePaths, readPage, site } from './dist-pages.mjs';
 
 const problems = [];
 const titles = new Map();
@@ -29,6 +32,8 @@ for (const path of pagePaths()) {
   if (attr(html, /<link rel="canonical" href="([^"]+)"/) !== site + path) fail('canonical link is missing or points elsewhere');
   if (attr(html, /<meta name="robots" content="([^"]+)"/) !== 'index, follow') fail('robots is not "index, follow"');
   if (!attr(html, /<meta property="og:title" content="([^"]+)"/)) fail('no og:title');
+  const image = attr(html, /<meta property="og:image" content="([^"]+)"/);
+  if (!image?.startsWith(site) || !existsSync(join(dist, image.slice(site.length)))) fail(`og:image ${image} is not a file of the build`);
   const jsonLd = /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
   if (!jsonLd) fail('no structured data');
   else {

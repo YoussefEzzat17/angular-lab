@@ -42,6 +42,8 @@ export interface PageSeo {
   index: boolean;
   /** Structured data (schema.org) for the page: what it is, and where it sits in the site. Empty for pages that are not indexed. */
   jsonLd: object[];
+  /** The link-preview image's path: the lesson's own for lesson pages, the site's for everything else. */
+  image?: string;
   /** For pages with an English and an Arabic version: both addresses, for the hreflang links. */
   alternates?: { en: string; ar: string };
 }
@@ -71,9 +73,18 @@ export function pagePath(url: string): string {
  */
 export function seoForUrl(url: string, pageTitle?: string, arabic?: ArabicText): PageSeo {
   const path = pagePath(url);
-  if (isArabicPath(path) && arabic) return arabicSeo(path, arabic);
-  const seo = englishSeo(path, pageTitle);
+  if (isArabicPath(path) && arabic) return { ...arabicSeo(path, arabic), image: previewImage(path) };
+  const seo = { ...englishSeo(path, pageTitle), image: previewImage(path) };
   return seo.index ? { ...seo, alternates: { en: path, ar: twinPath(path, 'ar') } } : seo;
+}
+
+export const SITE_IMAGE = '/og-image.png';
+
+/** Each lesson has a preview image per language in public/og (made by scripts/make-og-images.mjs). */
+function previewImage(path: string): string {
+  const topicId = /^\/learn\/([a-z0-9-]+)(\/|$)/.exec(withoutArabic(path))?.[1];
+  if (!topicId || !TOPICS.some((t) => t.id === topicId)) return SITE_IMAGE;
+  return isArabicPath(path) ? `/og/ar/${topicId}.jpg` : `/og/${topicId}.jpg`;
 }
 
 /** The Arabic twin of a public page: Arabic title, description and structured data, at its /ar address. */
