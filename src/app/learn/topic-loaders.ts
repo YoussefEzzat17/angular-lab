@@ -41,4 +41,5 @@ export const TOPIC_LOADERS: Record<TopicId, () => Promise<Type<unknown>>> = {
   i18n: () => import('../pages/i18n/i18n.component').then((m) => m.I18nComponent),
   ssr: () => import('../pages/ssr/ssr.component').then((m) => m.SsrComponent),
   devtools: () => import('../pages/devtools/devtools.component').then((m) => m.DevtoolsComponent),
+  deploy: () => import('../pages/deploy/deploy.component').then((m) => m.DeployComponent),
 };

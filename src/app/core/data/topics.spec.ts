@@ -19,8 +19,9 @@ describe('topics data', () => {
     for (const topic of TOPICS) {
       const sectionIds = topic.sections.map((s) => s.id);
       expect(new Set(sectionIds).size).withContext(topic.id).toBe(sectionIds.length);
-      expect(sectionIds).not.toContain('quiz');
-      expect(sectionIds).not.toContain('complete');
+      // These three are routes of their own under /learn/<topic>/ (see learn.routes.ts); a section with one of these
+      // ids could never be reached, because the route is matched first.
+      for (const reserved of ['quiz', 'complete', 'build']) expect(sectionIds).withContext(`${topic.id}: ${reserved}`).not.toContain(reserved);
     }
   });
 

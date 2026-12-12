@@ -44,6 +44,7 @@ export const QUIZ_BANK_LOADERS: Record<TopicId, () => Promise<QuizBank>> = {
   'i18n':             () => import('../data/quizzes/i18n.quiz').then((m) => m.I18N_QUIZ),
   'ssr':              () => import('../data/quizzes/ssr.quiz').then((m) => m.SSR_QUIZ),
   'devtools':         () => import('../data/quizzes/devtools.quiz').then((m) => m.DEVTOOLS_QUIZ),
+  'deploy':           () => import('../data/quizzes/deploy.quiz').then((m) => m.DEPLOY_QUIZ),
 };
 
 /** Overlay Arabic prompt/choices/explanation onto the English bank (ids, type, correct, code stay). */

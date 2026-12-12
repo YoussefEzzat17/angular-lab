@@ -500,6 +500,21 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
       'أصلح الخطأ في pricing.ts: يجب أن يخصم withDiscount نسبة من الإجمالي',
     ],
   },
+  deploy: {
+    title: 'أبقِ الإعدادات خارج الكود',
+    intro:
+      'تعرض البطاقة أدناه إلى أين يرسل التطبيق طلباته، وعنوان التطوير مكتوب داخل الكود. هذا يعمل على جهازك ويتعطل يوم تنشر. انقل القيم إلى ملفي environment واقرأها من هناك. يستخدم ng build الملف environment.ts، ويستخدم ng serve الملف environment.development.ts؛ والمعاينة لا تستطيع تبديل الملفات عنك فتستورد environment.ts. غيّر هذا الاستيراد إلى ./environment.development لترى القيم الأخرى.',
+    hint:
+      'كل ملف environment يصدّر كائنًا واحدًا: export const environment = { production: true, apiUrl: "/api" }; وملف التطوير فيه production: false و apiUrl: "http://localhost:3000/api". في المكوّن استورد { environment } from "./environment" واجعله متاحًا للقالب، مثلًا apiUrl = environment.apiUrl; و mode = environment.production ? "production" : "development";. فلا يبقى في ملف المكوّن عنوان خاص به.',
+    checks: [
+      'في environment.ts، اضبط production: true وعنوان apiUrl ليس localhost، مثل "/api"',
+      'في environment.development.ts، اضبط production: false وعنوان apiUrl على localhost',
+      'في api-status.ts، استورد environment من ./environment',
+      'اقرأ environment.apiUrl بدل العنوان المكتوب في الكود',
+      'اعرض الوضع من environment.production',
+      'احذف عنوان localhost المكتوب من api-status.ts',
+    ],
+  },
 };
 
 export function hasArabicTask(topicId: TopicId): boolean {

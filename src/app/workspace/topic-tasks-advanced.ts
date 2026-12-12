@@ -510,4 +510,71 @@ describe('TaskCard', () => {
 `,
     },
   },
+
+  deploy: {
+    topicId: 'deploy',
+    title: 'Keep the settings out of the code',
+    intro: 'The card below shows where the app sends its requests, and it has the development address written into the code. That works on your machine and breaks the day you deploy. Move the values into the two environment files, and read them from there. ng build uses environment.ts and ng serve uses environment.development.ts; the preview cannot swap files for you, so it imports environment.ts. Change that import to ./environment.development to see the other values.',
+    files: ['api-status.ts', 'environment.ts', 'environment.development.ts'],
+    checkpoint: {
+      ...BASE,
+      'app.ts': SHOW_IN_APP('app-api-status', 'ApiStatus', 'api-status'),
+      'environment.ts': `// The values for a production build (ng build).
+export const environment = {};
+`,
+      'environment.development.ts': `// The values for ng serve, on your own machine.
+export const environment = {};
+`,
+      'api-status.ts': `import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-api-status',
+  template: \`
+    <div class="card">API address: {{ apiUrl }}</div>
+    <div class="card">Mode: {{ mode }}</div>
+  \`,
+})
+export class ApiStatus {
+  apiUrl = 'http://localhost:3000/api';
+  mode = 'development';
+}
+`,
+    },
+    checks: [
+      { label: 'In environment.ts, set production: true and an apiUrl that is not localhost, such as "/api"', passes: (f) => has(f, 'environment.ts', /production\s*:\s*true/) && has(f, 'environment.ts', /apiUrl\s*:\s*['"`](?!https?:\/\/localhost)[^'"`]+['"`]/) },
+      { label: 'In environment.development.ts, set production: false and an apiUrl on localhost', passes: (f) => has(f, 'environment.development.ts', /production\s*:\s*false/) && has(f, 'environment.development.ts', /apiUrl\s*:\s*['"`]https?:\/\/localhost/) },
+      { label: 'In api-status.ts, import environment from ./environment', passes: (f) => has(f, 'api-status.ts', /import\s*\{\s*environment\s*\}\s*from\s*['"]\.\/environment(\.development)?['"]/) },
+      { label: 'Read environment.apiUrl instead of the address written in the code', passes: (f) => has(f, 'api-status.ts', /environment\.apiUrl/) },
+      { label: 'Show the mode from environment.production', passes: (f) => has(f, 'api-status.ts', /environment\.production/) },
+      { label: 'Remove the hard-coded localhost address from api-status.ts', passes: (f) => !has(f, 'api-status.ts', /localhost/) },
+    ],
+    hint: 'Each environment file exports one object: export const environment = { production: true, apiUrl: "/api" }; and the development file has production: false and apiUrl: "http://localhost:3000/api". In the component, import { environment } from "./environment" and expose it, for example apiUrl = environment.apiUrl; and mode = environment.production ? "production" : "development";. The component file then has no address of its own.',
+    solution: {
+      'environment.ts': `export const environment = {
+  production: true,
+  apiUrl: '/api',
+};
+`,
+      'environment.development.ts': `export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api',
+};
+`,
+      'api-status.ts': `import { Component } from '@angular/core';
+import { environment } from './environment';
+
+@Component({
+  selector: 'app-api-status',
+  template: \`
+    <div class="card">API address: {{ apiUrl }}</div>
+    <div class="card">Mode: {{ mode }}</div>
+  \`,
+})
+export class ApiStatus {
+  apiUrl = environment.apiUrl;
+  mode = environment.production ? 'production' : 'development';
+}
+`,
+    },
+  },
 };

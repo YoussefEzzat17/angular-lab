@@ -368,4 +368,14 @@ export const arTopics: Record<TopicId, ArabicTopic> = {
       'naming': "التسمية والبنية",
     },
   },
+  'deploy': {
+    title: "البناء والنشر",
+    description: "حوّل تطبيقك إلى ملفات، وضعها على مستضيف، وأبقِ المسارات والإعدادات تعمل هناك.",
+    sections: {
+      'why': "من جهازك إلى الإنترنت",
+      'output': "ماذا ينتج ng build",
+      'host': "الاستضافة والتحديث",
+      'config': "الإعدادات والأسرار",
+    },
+  },
 };
