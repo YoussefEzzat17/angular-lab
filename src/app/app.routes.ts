@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { membersGuard } from './core/guards/members.guard';
 import { SiteLayoutComponent } from './core/layout/site-layout.component';
 import { TOPICS } from './core/data/topics';
+import { arabicGuard } from './core/i18n/arabic-routes';
 
 export const routes: Routes = [
   // ── Legacy redirects: /binding → /learn/binding, etc. ───────────────────
@@ -77,6 +78,24 @@ export const routes: Routes = [
       { path: 'learn',        loadChildren: () => import('./learn/learn.routes').then((m) => m.LEARN_ROUTES) },
       { path: 'feedback',     loadComponent: () => import('./pages/feedback/feedback.component').then((m) => m.FeedbackComponent),              title: 'Feedback', data: { savePrompt: false } },
       { path: 'guards/members', canActivate: [membersGuard], loadComponent: () => import('./pages/guards/members.component').then((m) => m.MembersComponent), title: 'Members Area', data: { savePrompt: false } },
+    ],
+  },
+
+  // ── Arabic twins of the public pages: /ar and /ar/learn/... (written as Arabic HTML at build time) ──
+  {
+    path: 'ar',
+    canActivate: [arabicGuard],
+    children: [
+      {
+        path: '',
+        component: SiteLayoutComponent,
+        children: [{ path: '', pathMatch: 'full', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent), title: 'Angular Lab' }],
+      },
+      {
+        path: '',
+        loadComponent: () => import('./learn/layout/learn-layout.component').then((m) => m.LearnLayoutComponent),
+        children: [{ path: 'learn', loadChildren: () => import('./learn/learn.routes').then((m) => m.LEARN_ROUTES) }],
+      },
     ],
   },
 

@@ -84,4 +84,37 @@ describe('seoForUrl', () => {
     expect(descriptions.every((d) => d !== SITE_DESCRIPTION)).toBeTrue();
     expect(new Set(descriptions).size).toBe(paths.length);
   });
+
+  describe('Arabic twins', () => {
+    const arabic = {
+      topicTitle: (_id: string, english: string) => `ع ${english}`,
+      sectionTitle: (_t: string, _s: string, english: string) => `ق ${english}`,
+      topicDescription: (_id: string, english: string) => `و ${english}`,
+    };
+
+    it('an English public page links to itself and its /ar twin', () => {
+      expect(seoForUrl('/learn/signals').alternates).toEqual({ en: '/learn/signals', ar: '/ar/learn/signals' });
+      expect(seoForUrl('/').alternates).toEqual({ en: '/', ar: '/ar' });
+      expect(seoForUrl('/dashboard').alternates).toBeUndefined();
+    });
+
+    it('an /ar page gets Arabic text, its own address and Arabic structured data', () => {
+      const seo = seoForUrl('/ar/learn/signals', undefined, arabic);
+      expect(seo.title).toContain('ع Signals');
+      expect(seo.path).toBe('/ar/learn/signals');
+      expect(seo.index).toBeTrue();
+      expect(seo.jsonLd[0]).toEqual(jasmine.objectContaining({ '@type': 'Course', inLanguage: 'ar', url: `${SITE_URL}/ar/learn/signals` }));
+      expect(seo.alternates).toEqual({ en: '/learn/signals', ar: '/ar/learn/signals' });
+    });
+
+    it('an /ar section names its section and lesson in Arabic', () => {
+      const section = seoForUrl('/ar/learn/signals/' + TOPICS.find((t) => t.id === 'signals')!.sections[0].id, undefined, arabic);
+      expect(section.title).toMatch(/^ق .*: ع Signals في Angular/);
+      expect(section.jsonLd[0]).toEqual(jasmine.objectContaining({ '@type': 'LearningResource', inLanguage: 'ar' }));
+    });
+
+    it('an unknown /ar address is not indexed', () => {
+      expect(seoForUrl('/ar/learn/nope', undefined, arabic).index).toBeFalse();
+    });
+  });
 });

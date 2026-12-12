@@ -34,7 +34,8 @@ for (const path of pagePaths()) {
   else {
     try {
       const types = JSON.parse(jsonLd).map((d) => d['@type']);
-      const depth = path === '/' ? 0 : path.split('/').length - 2; // 0 home, 1 lesson, 2 section
+      const english = path === '/ar' ? '/' : path.startsWith('/ar/') ? path.slice(3) : path;
+      const depth = english === '/' ? 0 : english.split('/').length - 2; // 0 home, 1 lesson, 2 section
       const expected = [['WebSite'], ['Course', 'BreadcrumbList'], ['LearningResource', 'BreadcrumbList']][depth];
       if (JSON.stringify(types) !== JSON.stringify(expected)) fail(`structured data is ${types}, expected ${expected}`);
       if (!jsonLd.includes(`"url":"${site}${path === '/' ? '/' : path}"`)) fail('structured data does not name the page address');
@@ -43,6 +44,12 @@ for (const path of pagePaths()) {
     }
   }
   if (html.includes('onboarding-title')) fail('the first-visit dialog was written into the page');
+  // Arabic twins are written in Arabic, right to left; every public page links to both of its versions.
+  const isArabic = path === '/ar' || path.startsWith('/ar/');
+  if (isArabic && !/<html[^>]*\blang="ar"[^>]*\bdir="rtl"|<html[^>]*\bdir="rtl"[^>]*\blang="ar"/.test(html)) fail('an Arabic page is not lang="ar" dir="rtl"');
+  for (const lang of ['en', 'ar', 'x-default']) {
+    if (!new RegExp(`<link rel="alternate" hreflang="${lang}" href="${site}`).test(html)) fail(`no hreflang="${lang}" link`);
+  }
 }
 
 if (problems.length) {

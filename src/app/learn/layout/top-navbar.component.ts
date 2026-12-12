@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { LearningFacade } from '../../core/services/learning.facade';
 import { SearchPaletteService } from '../../core/services/search-palette.service';
@@ -9,6 +9,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { LogoMarkComponent } from '../../shared/logo-mark.component';
 import { NavOriginDirective } from '../../shared/nav-origin';
 import { LanguageService } from '../../core/i18n/language.service';
+import { hasArabicTwin, twinPath } from '../../core/i18n/arabic-routes';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
@@ -99,7 +100,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
           <button
             type="button"
             data-testid="language-switch"
-            (click)="language.toggle()"
+            (click)="switchLanguage()"
             class="flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-xs sm:min-w-[5.75rem] font-semibold text-stone-300 transition hover:bg-stone-800 hover:text-gold-300"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" class="shrink-0">
@@ -127,4 +128,16 @@ export class TopNavbarComponent {
   readonly theme = inject(ThemeService);
   readonly language = inject(LanguageService);
   readonly searchPalette = inject(SearchPaletteService);
+  private readonly router = inject(Router);
+
+  /**
+   * A public page moves to its twin in the other language (/learn/x ↔ /ar/learn/x), so the address always matches the
+   * text and can be shared. Other pages have one address and only switch the text.
+   */
+  async switchLanguage(): Promise<void> {
+    const next = this.language.lang() === 'ar' ? 'en' : 'ar';
+    const [path, rest = ''] = this.router.url.split(/(?=[?#])/);
+    await this.language.use(next);
+    if (hasArabicTwin(path)) await this.router.navigateByUrl(twinPath(path, next) + rest, { replaceUrl: true });
+  }
 }

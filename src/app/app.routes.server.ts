@@ -14,17 +14,23 @@ import { TOPICS } from './core/data/topics';
  * The app's routes give every lesson its own literal path (see learn.routes.ts), so these do too. A single
  * 'learn/:topic/:section' entry would be written once for every lesson with every section id of every lesson.
  */
-export const serverRoutes: ServerRoute[] = [
-  { path: '', renderMode: RenderMode.Prerender },
-  ...TOPICS.flatMap((topic): ServerRoute[] => [
-    { path: `learn/${topic.id}`, renderMode: RenderMode.Prerender },
+const lessonRoutes = (prefix: string): ServerRoute[] =>
+  TOPICS.flatMap((topic): ServerRoute[] => [
+    { path: `${prefix}learn/${topic.id}`, renderMode: RenderMode.Prerender },
     // Listed before ':section' so these three are never taken for a section id. They show this learner's own state.
-    ...['build', 'quiz', 'complete'].map((page): ServerRoute => ({ path: `learn/${topic.id}/${page}`, renderMode: RenderMode.Client })),
+    ...['build', 'quiz', 'complete'].map((page): ServerRoute => ({ path: `${prefix}learn/${topic.id}/${page}`, renderMode: RenderMode.Client })),
     {
-      path: `learn/${topic.id}/:section`,
+      path: `${prefix}learn/${topic.id}/:section`,
       renderMode: RenderMode.Prerender,
       getPrerenderParams: async () => topic.sections.map((section) => ({ section: section.id })),
     },
-  ]),
+  ]);
+
+/** The public pages twice: in English, and in Arabic under /ar (see core/i18n/arabic-routes.ts). */
+export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Prerender },
+  ...lessonRoutes(''),
+  { path: 'ar', renderMode: RenderMode.Prerender },
+  ...lessonRoutes('ar/'),
   { path: '**', renderMode: RenderMode.Client },
 ];
