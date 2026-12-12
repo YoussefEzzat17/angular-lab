@@ -2,13 +2,10 @@ import type { Translations } from '../i18n/types';
 import type { onboardingEn } from './onboarding.en';
 
 export const onboardingAr: Translations<typeof onboardingEn> = {
-  welcomeTitle: 'أهلًا بك في Angular Lab',
-  welcomeBody: 'ساحة عملية لتعلّم Angular — درس تفاعلي في كل مرة.',
-  nameLabel: 'ماذا نناديك؟',
-  optional: '(اختياري)',
-  namePlaceholder: 'اسمك',
-  start: 'ابدأ التعلّم ←',
-  skip: 'تخطَّ الآن',
+  offerTitle: 'جديد هنا؟',
+  offerBody: 'جولة في 30 ثانية تشرح كيف تعمل الدروس.',
+  offerYes: 'خذ الجولة',
+  offerNo: 'لا، شكرًا',
   tourProgress: 'جولة سريعة · {{step}} من {{total}}',
   skipTour: 'تخطَّ الجولة',
   back: 'رجوع',

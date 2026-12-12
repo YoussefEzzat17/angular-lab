@@ -12,6 +12,7 @@ import { CLOCK } from '../../core/services/clock';
 import { GamificationService } from '../../core/services/gamification.service';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
+import { ReviewService } from '../../core/review/review.service';
 import { topicTitleOf } from '../../core/services/activity-history';
 import { BuildProgressService } from '../../workspace/build-progress.service';
 import { TOPIC_STATUS_LABELS, TopicStatusIconComponent } from '../../learn/sidebar/topic-status-icon.component';
@@ -56,6 +57,9 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
 
             @if (facade.streak() > 0) {
               <p class="mt-3 flex items-center gap-1.5 text-sm font-semibold text-gold-300"><app-icon name="flame" class="h-4 w-4" />{{ tr('dash.streak', { count: facade.streak() }) }}</p>
+              @if (facade.graceUsed()) {
+                <p class="mt-1 text-xs text-stone-400" data-testid="streak-grace"><span aria-hidden="true">❄️ </span>{{ tr('dash.graceUsed') }}</p>
+              }
             }
 
             <!-- Progress bar -->
@@ -71,6 +75,18 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
               </div>
               <p class="mt-1 text-xs text-stone-500">{{ tr('dash.percentComplete', { percent: facade.percent() }) }}</p>
             </div>
+
+            <!-- Today's review: questions from finished quizzes, spaced over days -->
+            @if (reviews.dueCount() > 0) {
+              <div class="mt-6 rounded-2xl border border-gold-400/30 bg-gold-400/5 p-4" data-testid="review-card">
+                <p class="flex items-center gap-2 font-semibold text-stone-100"><app-icon name="refresh" class="h-4 w-4 text-gold-300" />{{ tr('review.title') }}</p>
+                <p class="mt-1 text-sm text-stone-400">{{ tr('review.cardBody', { count: reviews.dueCount(), minutes: reviewMinutes() }) }}</p>
+                <!-- One .btn-primary per view: the lesson button below keeps it. -->
+                <a routerLink="/review" class="btn-secondary mt-3">{{ tr('review.cardStart') }}</a>
+              </div>
+            } @else if (reviews.nextDue()) {
+              <p class="mt-6 text-sm text-stone-500" data-testid="review-next">{{ tr('review.nothingDue') }} {{ tr('review.nextOn', { date: nextReviewDay() }) }}</p>
+            }
 
             <!-- CTA -->
             <div class="mt-7 flex flex-wrap gap-3">
@@ -255,6 +271,16 @@ export class DashboardComponent {
   protected readonly tr = translator('progress', progressEn);
   private readonly progress = inject(ProgressService);
   private readonly clock = inject(CLOCK);
+  protected readonly reviews = inject(ReviewService);
+  /** About 20 seconds a question, rounded up to whole minutes. */
+  protected readonly reviewMinutes = computed(() => Math.max(1, Math.ceil(this.reviews.dueCount() / 3)));
+  protected readonly nextReviewDay = computed(() => {
+    const day = this.reviews.nextDue();
+    if (!day) return '';
+    const [y, m, d] = day.split('-').map(Number);
+    return new Intl.DateTimeFormat(this.language.lang() === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+      .format(new Date(y, m - 1, d));
+  });
 
   protected readonly groupIcons = GROUP_ICONS;
   protected readonly statusLabels = TOPIC_STATUS_LABELS;

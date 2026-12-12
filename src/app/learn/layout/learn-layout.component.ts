@@ -1,11 +1,9 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, PLATFORM_ID, computed, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, pairwise, startWith } from 'rxjs';
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
-import { ProfileService } from '../../core/services/profile.service';
-import { OnboardingDialogComponent } from '../../core/onboarding/onboarding-dialog.component';
 import { SaveProgressBannerComponent } from '../../core/auth/save-progress-banner.component';
 import { TourComponent } from '../../core/onboarding/tour.component';
 import { MobileNavComponent } from '../../shared/mobile-nav.component';
@@ -38,12 +36,9 @@ export function scrollPageKey(url: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-learn-layout',
   standalone: true,
-  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, OnboardingDialogComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, DataTextPipe, RouteEmergeDirective],
+  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, DataTextPipe, RouteEmergeDirective],
   template: `
-    @if (showOnboarding()) {
-      <app-onboarding-dialog (closed)="onOnboardingClosed()" />
-    }
-
+    <!-- First visit: no dialog in the way. The tour is only offered, in a small card. -->
     <app-tour />
 
     <!-- relative: the sr-only labels deep in the scrolling column are absolutely positioned. Without a positioned ancestor
@@ -150,10 +145,6 @@ export function scrollPageKey(url: string): string {
 })
 export class LearnLayoutComponent {
   readonly sidebarState = inject(SidebarStateService);
-  private readonly profile = inject(ProfileService);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  /** Only in the browser: the HTML written at build time is the same for everyone, and nobody has met this learner yet. */
-  readonly showOnboarding = computed(() => this.browser && !this.profile.onboardingDone());
   protected readonly facade = inject(LearningFacade);
   protected readonly groupIcons = GROUP_ICONS;
   protected readonly tr = translator('learn', learnEn);
@@ -197,8 +188,6 @@ export class LearnLayoutComponent {
     if (!this.sidebarState.expandedGroups().has(groupId)) this.sidebarState.toggleGroup(groupId);
     this.sidebarState.toggleCollapsed();
   }
-
-  onOnboardingClosed(): void {}
 
   skipToContent(event: Event): void {
     event.preventDefault();

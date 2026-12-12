@@ -1,3 +1,4 @@
+import type { ReviewItem } from '../review/review-schedule';
 import type { ActivityEntry, Bookmark, ProgressStateV2, QuizAttempt, TopicId, TopicProgress } from '../models/learning.models';
 
 /** The server accepts topic and section ids shaped like this (see ProgressDtos.ID on the server). */
@@ -41,18 +42,32 @@ export interface BookmarkDto {
 export interface MergeRequest {
   topics: Record<string, TopicProgressDto>;
   bookmarks: BookmarkDto[];
+  activeDays: string[];
+  reviews: ReviewItem[];
 }
 
 export interface Snapshot {
   topics: Record<string, TopicProgressDto>;
   bookmarks: BookmarkDto[];
+  /** Missing from a server that predates the review queue. */
+  activeDays?: string[];
+  reviews?: ReviewItem[];
 }
+
+const MAX_ACTIVE_DAYS = 400;
+const MAX_REVIEWS = 1000;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * What this browser knows, in the server's shape. Anything the server would reject (an id from an old version of the
  * app, say) is left out here, because one bad entry would otherwise make the whole upload fail every time.
  */
-export function toMergeRequest(state: ProgressStateV2, bookmarks: readonly Bookmark[]): MergeRequest {
+export function toMergeRequest(
+  state: ProgressStateV2,
+  bookmarks: readonly Bookmark[],
+  activeDays: readonly string[] = [],
+  reviews: readonly ReviewItem[] = [],
+): MergeRequest {
   const topics: Record<string, TopicProgressDto> = {};
   for (const [topicId, t] of Object.entries(state.topics)) {
     if (!t || !SERVER_ID.test(topicId)) continue;
@@ -85,11 +100,18 @@ export function toMergeRequest(state: ProgressStateV2, bookmarks: readonly Bookm
       .filter((b) => SERVER_ID.test(b.topicId) && SERVER_ID.test(b.sectionId))
       .slice(0, MAX_BOOKMARKS)
       .map((b) => ({ topicId: b.topicId, sectionId: b.sectionId, at: b.at })),
+    activeDays: activeDays.filter((day) => DAY.test(day)).slice(-MAX_ACTIVE_DAYS),
+    reviews: reviews.filter((r) => SERVER_ID.test(r.questionId) && SERVER_ID.test(r.topicId)).slice(0, MAX_REVIEWS),
   };
 }
 
 /** The server's answer, back in the shape the app keeps. The server is the source of truth once signed in. */
-export function fromSnapshot(snapshot: Snapshot): { topics: Partial<Record<TopicId, TopicProgress>>; bookmarks: Bookmark[] } {
+export function fromSnapshot(snapshot: Snapshot): {
+  topics: Partial<Record<TopicId, TopicProgress>>;
+  bookmarks: Bookmark[];
+  activeDays: string[];
+  reviews: ReviewItem[];
+} {
   const topics: Partial<Record<TopicId, TopicProgress>> = {};
   for (const [topicId, t] of Object.entries(snapshot.topics ?? {})) {
     topics[topicId as TopicId] = {
@@ -104,7 +126,7 @@ export function fromSnapshot(snapshot: Snapshot): { topics: Partial<Record<Topic
     };
   }
   const bookmarks = (snapshot.bookmarks ?? []).map((b) => ({ topicId: b.topicId as TopicId, sectionId: b.sectionId, at: b.at }));
-  return { topics, bookmarks };
+  return { topics, bookmarks, activeDays: snapshot.activeDays ?? [], reviews: snapshot.reviews ?? [] };
 }
 
 function toAttempt(a: AttemptDto): QuizAttempt {

@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { SIGNALS_QUIZ } from '../../core/data/quizzes/signals.quiz';
+import { ReviewService } from '../../core/review/review.service';
+import { CLOCK } from '../../core/services/clock';
+import { ProfileService } from '../../core/services/profile.service';
+import { ReviewPageComponent } from './review-page.component';
+
+describe('ReviewPageComponent', () => {
+  const now = new Date(2026, 11, 12, 9, 0);
+
+  async function open() {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: CLOCK, useValue: { now: () => now } }] });
+    const fixture = TestBed.createComponent(ReviewPageComponent);
+    fixture.detectChanges();
+    await fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+    return { fixture, root: fixture.nativeElement as HTMLElement };
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem('angular-lab:reviews-seeded', 'true');
+  });
+  afterEach(() => localStorage.clear());
+
+  it('says when nothing is due', async () => {
+    const { root } = await open();
+    expect(root.querySelector('[data-testid=review-empty]')!.textContent).toContain('All caught up');
+  });
+
+  it('checks an answer, explains it, moves the question on and counts the day', async () => {
+    const question = SIGNALS_QUIZ.questions.find((q) => q.type === 'single')!;
+    localStorage.setItem('angular-lab:reviews', JSON.stringify([
+      { questionId: question.id, topicId: 'signals', level: 0, due: '2026-12-12', updatedAt: now.toISOString() },
+      { questionId: 'signals-not-a-question', topicId: 'signals', level: 0, due: '2026-12-12', updatedAt: now.toISOString() },
+    ]));
+    const { fixture, root } = await open();
+
+    expect(root.querySelector('[data-testid=review-progress]')!.textContent).toContain('Question 1 of 1');
+    const right = [...root.querySelectorAll<HTMLInputElement>('input')].find((input) => input.value === question.correct[0])!;
+    right.click();
+    fixture.detectChanges();
+    [...root.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Check')!.click();
+    fixture.detectChanges();
+
+    expect(root.querySelector('[data-testid=review-feedback]')!.textContent).toContain('Right.');
+    const reviews = TestBed.inject(ReviewService);
+    expect(reviews.items().find((i) => i.questionId === question.id)!.level).toBe(1);
+    expect(reviews.items().some((i) => i.questionId === 'signals-not-a-question')).toBeFalse();
+    expect(TestBed.inject(ProfileService).streak()).toBe(1);
+  });
+});

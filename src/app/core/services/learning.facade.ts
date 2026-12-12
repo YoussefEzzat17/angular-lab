@@ -19,6 +19,7 @@ export class LearningFacade {
   readonly name = this.profile.name;
   readonly initials = this.profile.initials;
   readonly streak = this.profile.streak;
+  readonly graceUsed = this.profile.graceUsed;
   readonly onboardingDone = this.profile.onboardingDone;
 
   // ── Progress passthrough ─────────────────────────────────────────────────

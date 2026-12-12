@@ -8,6 +8,7 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { translator } from '../../core/i18n/translator';
 import { ProgressService } from '../../core/services/progress.service';
+import { ReviewService } from '../../core/review/review.service';
 import { homeEn } from './home.en';
 import { SignalNetworkComponent } from './signal-network.component';
 import { IconComponent } from '../../shared/icon.component';
@@ -42,13 +43,20 @@ import { DEFAULT_RULES } from '../../exam/exam.models';
             <div class="mt-8 flex flex-wrap gap-3">
               <a [routerLink]="continuePath()"
                  class="w-full rounded-xl bg-gold-solid px-6 py-3 text-center font-semibold text-white shadow-lg shadow-gold-500/20 transition hover:bg-gold-solid-hover sm:w-auto">
-                {{ tr(progress.completedCount() === 0 ? 'hero.start' : 'hero.continue') }}
+                {{ tr(isNew() ? 'hero.start' : 'hero.continue') }}
               </a>
-              <a routerLink="/dashboard"
+              <!-- A new learner can check what they already know; a returning one goes to their progress. -->
+              <a [routerLink]="isNew() ? '/placement' : '/dashboard'"
                  class="w-full rounded-xl border border-stone-700 px-6 py-3 text-center font-semibold text-stone-300 transition hover:bg-stone-800 sm:w-auto">
-                {{ tr('hero.dashboard') }}
+                {{ tr(isNew() ? 'hero.placement' : 'hero.dashboard') }}
               </a>
             </div>
+
+            @if (reviews.dueCount() > 0) {
+              <a routerLink="/review" class="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-300 hover:underline" data-testid="home-review">
+                <app-icon name="refresh" class="h-4 w-4" />{{ tr('hero.review', { count: reviews.dueCount() }) }}
+              </a>
+            }
 
             @if (progress.completedCount() > 0) {
               <div class="mt-8 max-w-sm">
@@ -196,6 +204,7 @@ import { DEFAULT_RULES } from '../../exam/exam.models';
 export class HomeComponent {
   protected readonly rules = DEFAULT_RULES;
   readonly progress = inject(ProgressService);
+  protected readonly reviews = inject(ReviewService);
   protected readonly language = inject(LanguageService);
   protected readonly tr = translator('home', homeEn);
   readonly topics = TOPICS;
@@ -215,7 +224,13 @@ export class HomeComponent {
     return topics.reduce((total, topic) => total + topicMinutes(topic), 0);
   }
 
+  /** Nothing opened yet: "Start here" goes straight into the first section, with no overview in between. */
+  protected isNew(): boolean {
+    return Object.keys(this.progress.snapshot().topics).length === 0;
+  }
+
   continuePath(): string {
+    if (this.isNew()) return `${this.topics[0].path}/${this.topics[0].sections[0].id}`;
     const firstIncomplete = this.topics.find((t) => !this.progress.isCompleted(t.path));
     return firstIncomplete ? firstIncomplete.path : '/dashboard';
   }

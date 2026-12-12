@@ -1,0 +1,138 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { hasArabicQuiz } from '../../core/data/quizzes/arabic-quizzes';
+import { GROUPED_TOPICS } from '../../core/data/topics';
+import { LanguageService } from '../../core/i18n/language.service';
+import { translator } from '../../core/i18n/translator';
+import type { QuizQuestion, TopicId } from '../../core/models/learning.models';
+import { QuizService } from '../../core/services/quiz.service';
+import { QuizQuestionComponent } from '../../learn/quiz/quiz-question.component';
+import { progressEn } from '../progress.en';
+
+/** One question per lesson group, from the lesson quizzes, in the order the groups are taught. */
+export const PLACEMENT_QUESTIONS: Record<string, { topicId: TopicId; questionId: string }> = {
+  'fundamentals': { topicId: 'binding', questionId: 'binding-02' },
+  'forms-navigation': { topicId: 'routing', questionId: 'routing-03' },
+  'reactivity': { topicId: 'signals', questionId: 'signals-03' },
+  'services-data': { topicId: 'di', questionId: 'di-03' },
+  'performance': { topicId: 'change-detection', questionId: 'change-detection-02' },
+  'quality': { topicId: 'testing', questionId: 'testing-04' },
+  'advanced': { topicId: 'ssr', questionId: 'ssr-04' },
+};
+
+interface Card {
+  groupId: string;
+  topicId: TopicId;
+  question: QuizQuestion;
+}
+
+/**
+ * An optional check of what a newcomer already knows. It only suggests where to start: nothing is marked done, so
+ * the lessons, quizzes and certificate stay exactly as they are.
+ */
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-placement-page',
+  imports: [RouterLink, QuizQuestionComponent],
+  template: `
+    <section class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <h1 class="text-3xl font-bold text-stone-100">{{ tr('placement.title') }}</h1>
+      <p class="mt-2 text-stone-400">{{ tr('placement.intro', { count: cards().length || groups.length }) }}</p>
+
+      @if (cards().length === 0) {
+        <p class="mt-6 text-stone-400" role="status">{{ tr('review.loading') }}</p>
+      } @else if (!finished()) {
+        @let card = cards()[index()];
+        <p class="mt-6 text-sm text-stone-400" data-testid="placement-progress">{{ tr('review.progress', { current: index() + 1, total: cards().length }) }}</p>
+        <app-quiz-question class="mt-4 block" [question]="card.question" [arabicContent]="arabic(card.topicId)"
+                           [answer]="answers()[card.question.id] ?? []" (answerChange)="setAnswer(card.question.id, $event)" />
+        <div class="mt-6 flex justify-between gap-3">
+          <button type="button" class="btn-ghost" (click)="skip()">{{ tr('placement.dontKnow') }}</button>
+          <button type="button" class="btn-primary" [disabled]="!(answers()[card.question.id]?.length)" (click)="next()">
+            {{ tr(index() + 1 < cards().length ? 'review.next' : 'review.finish') }}
+          </button>
+        </div>
+      } @else {
+        <div class="card mt-8" data-testid="placement-result">
+          <h2 class="text-xl font-semibold text-stone-100">{{ tr('placement.resultTitle') }}</h2>
+          <ul class="mt-4 space-y-2">
+            @for (row of results(); track row.id) {
+              <li class="flex items-center gap-2 text-stone-300">
+                <span aria-hidden="true">{{ row.known ? '✅' : '📘' }}</span>
+                <span class="font-semibold text-stone-100">{{ row.title }}</span>
+                <span class="text-sm text-stone-500">{{ tr(row.known ? 'placement.known' : 'placement.toLearn') }}</span>
+              </li>
+            }
+          </ul>
+          @if (suggestion(); as start) {
+            <p class="mt-6 text-stone-300">{{ tr('placement.suggest', { group: start.groupTitle }) }}</p>
+            <a [routerLink]="start.path" class="btn-primary mt-4">{{ tr('placement.startThere') }}</a>
+          } @else {
+            <p class="mt-6 text-stone-300">{{ tr('placement.allKnown') }}</p>
+            <a routerLink="/exam" class="btn-primary mt-4">{{ tr('placement.toExam') }}</a>
+          }
+          <p class="mt-4 text-sm text-stone-500">{{ tr('placement.nothingMarked') }}</p>
+        </div>
+      }
+    </section>
+  `,
+})
+export class PlacementPageComponent implements OnInit {
+  private readonly quiz = inject(QuizService);
+  private readonly language = inject(LanguageService);
+  protected readonly tr = translator('progress', progressEn);
+  protected readonly groups = GROUPED_TOPICS;
+
+  protected readonly cards = signal<Card[]>([]);
+  protected readonly index = signal(0);
+  protected readonly answers = signal<Record<string, string[]>>({});
+  protected readonly finished = signal(false);
+
+  /** Each group, and whether its question was answered right. */
+  protected readonly results = computed(() =>
+    this.cards().map((card) => {
+      const group = this.groups.find((g) => g.id === card.groupId)!;
+      const known = this.quiz.grade([card.question], { [card.question.id]: this.answers()[card.question.id] ?? [] }, card.topicId, 0).correctIds.length === 1;
+      return { id: card.groupId, title: this.language.data('groups', group.id, group.title), known };
+    }),
+  );
+
+  /** The first group missed, opened at its first lesson. */
+  protected readonly suggestion = computed(() => {
+    const missed = this.results().find((row) => !row.known);
+    if (!missed) return null;
+    const group = this.groups.find((g) => g.id === missed.id)!;
+    return { groupTitle: missed.title, path: group.topics[0].path };
+  });
+
+  async ngOnInit(): Promise<void> {
+    const cards: Card[] = [];
+    for (const group of this.groups) {
+      const pick = PLACEMENT_QUESTIONS[group.id];
+      if (!pick) continue;
+      const question = (await this.quiz.load(pick.topicId)).questions.find((q) => q.id === pick.questionId);
+      if (question) cards.push({ groupId: group.id, topicId: pick.topicId, question });
+    }
+    this.cards.set(cards);
+  }
+
+  protected setAnswer(questionId: string, choices: string[]): void {
+    this.answers.update((all) => ({ ...all, [questionId]: choices }));
+  }
+
+  /** "I don't know" counts as not known, which is the honest answer for a newcomer. */
+  protected skip(): void {
+    this.setAnswer(this.cards()[this.index()].question.id, []);
+    this.next();
+  }
+
+  protected next(): void {
+    if (this.index() + 1 >= this.cards().length) this.finished.set(true);
+    else this.index.update((i) => i + 1);
+  }
+
+  protected arabic(topicId: TopicId): boolean {
+    return this.language.lang() === 'ar' && hasArabicQuiz(topicId);
+  }
+}
