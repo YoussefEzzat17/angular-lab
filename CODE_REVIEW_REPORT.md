@@ -2,6 +2,8 @@
 
 Scope: `src/app/` (286 `.ts` files, about 38k lines). No source files were modified; no build or test commands were run. Line numbers refer to the files as they were during the review.
 
+> **Triage, 12 Dec 2026:** every item now has a status line, checked against the code on that day.
+
 ## Review coverage (read this first)
 
 - **Read in full:**
@@ -33,6 +35,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 ## High
 
 ### H1. Movies page gets stuck on "loading" when the request fails
+- **Status (12 Dec 2026):** fixed. `pages/movies/movies.component.ts` ends loading on error and uses `takeUntilDestroyed`.
 - **File:** `src/app/pages/movies/movies.component.ts:320-330` (template at ~182-186)
 - **Issue:**
   - `isLoading` is reset only in `complete:`. An Observable that errors never calls `complete`, so `isLoading` stays `true`.
@@ -50,6 +53,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** have `patch` report whether it changed anything, and add the activity only when the section was newly completed.
 
 ### H3. Quiz can hang forever and has no error handling
+- **Status (12 Dec 2026):** fixed. `quiz.component.ts` catches load errors, shows an error phase and a retry button.
 - **File:** `src/app/learn/quiz/quiz.component.ts:109-121`
 - **Issue:**
   - `startQuiz()` awaits `quizService.load()` (a dynamic `import()`) with no `try/catch`.
@@ -70,6 +74,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 ## Medium
 
 ### M1. Persisted state is trusted without validation (crash on corrupt or old data)
+- **Status (12 Dec 2026):** open (mostly fixed). Progress, profile, bookmarks, migration and gamification validate stored data; `sidebar-state.service.ts` still trusts `readStored<boolean>`.
 - **Files:**
   - `core/services/progress.service.ts:150-158`: only `version === 2` is checked, then the value is cast to `ProgressStateV2`. A stored `{version:2}` without `topics` or `activity` makes `Object.values(undefined)` and `.slice` throw at service construction, which breaks the whole app because `App` injects `GamificationService`.
   - `core/services/profile.service.ts:16-18`: `readStored<ProfileData>(...)` is not merged with `DEFAULT_PROFILE`. A partial object leaves `activeDays` undefined, so `computeStreak` throws.
@@ -80,6 +85,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** add runtime validators (a small guard function or schema) and fall back to defaults. Merge stored data over defaults.
 
 ### M2. Side effects inside signal updater functions
+- **Status (12 Dec 2026):** fixed. Storage writes happen after `update()`; the only leftover is in `toggleManualComplete`, which nothing calls.
 - **Files:**
   - `progress.service.ts:132-148`: `writeStored` runs inside `state.update`
   - `bookmark.service.ts:19-35`: same pattern
@@ -89,11 +95,13 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** compute the new value, `set` it, and persist from a single `effect` (or after `set`). Make `addedDates` part of the signal state, for example a `signal<Record<number,string>>`.
 
 ### M3. Two sequential state writes, two persistence writes per action
+- **Status (12 Dec 2026):** open. `completeSection` still calls `patch` and then `addActivity` (two updates, two writes).
 - **File:** `progress.service.ts:90-97, 112-124`
 - **Issue:** `completeSection` and `recordQuizAttempt` call `patch` and then `addActivity`, each doing a `state.update` and a full JSON `localStorage` write.
 - **Fix:** do a single combined update.
 
 ### M4. Streak/"yesterday" calculation ignores the injected clock and DST
+- **Status (12 Dec 2026):** fixed. `core/services/clock.ts` works out yesterday with calendar arithmetic on the `today` string.
 - **File:** `core/services/clock.ts:19-37`
 - **Issue:**
   - `computeStreak` uses `Date.now() - 86400000` instead of the `CLOCK` token or the `today` argument.
@@ -103,6 +111,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** derive yesterday from the `today` string using calendar arithmetic, for example `new Date(y, m-1, d-1)`. Compare day keys numerically with UTC date math.
 
 ### M5. Gamification inconsistencies
+- **Status (12 Dec 2026):** fixed. XP and badges share one rule in `gamification-rules.ts`; a spec keeps banks at 10 or more questions.
 - **File:** `core/services/gamification-rules.ts:75-87, 102-111`
 - **Issue:**
   - `topicXp` requires `completedVia === 'quiz'` for the perfect bonus, but the "perfectionist" badge (`perfectQuizzes`) counts any `bestScore >= draw`.
@@ -111,6 +120,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** compare against `attempt.total`, and define one "perfect" predicate used by both XP and badges. Do not clear `completedVia` when the completion came from a quiz.
 
 ### M6. Celebration state lost when storage is unavailable
+- **Status (12 Dec 2026):** fixed. `gamification.service.ts` keeps an in-memory copy when storage is unavailable.
 - **File:** `core/services/gamification.service.ts:66-95`
 - **Issue:**
   - `readStored` returns `null` when storage is blocked, so every effect run takes the "first run" branch, writes nothing, and never celebrates.
@@ -118,11 +128,13 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** keep the celebrated set in an in-memory signal as well as storage.
 
 ### M7. Timer not tracked or cleared in `ToastService.dismiss`
+- **Status (12 Dec 2026):** fixed. `toast.service.ts` stores the timer handles in `leavingTimers`.
 - **File:** `core/services/toast.service.ts:61`
 - **Issue:** the removal `setTimeout` is never stored, so it fires after the service or test teardown. Specs need fake timers to avoid cross-test leaks.
 - **Fix:** track the handle, or use a `DestroyRef`/`animationend` approach. The `TOAST_LEAVE_MS` comment says it must be kept in step with a CSS animation, which is fragile coupling.
 
 ### M8. Hard-coded third-party credentials/IDs and no abuse protection
+- **Status (12 Dec 2026):** open. The EmailJS IDs are public client IDs; the feedback cooldown is still client-side only.
 - **File:** `core/services/feedback.service.ts:3-5`
 - **Issue:**
   - The EmailJS service ID, template ID and public key are committed in source. The public key is designed to be public, but the IDs let anyone send mail through the account.
@@ -131,6 +143,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** move the IDs to environment config and enable EmailJS domain allow-listing and rate limits. Consider a server proxy with CAPTCHA.
 
 ### M9. `MovieService`: URL hard-coded, ID not encoded
+- **Status (12 Dec 2026):** fixed. `movie.service.ts` encodes the id; the base URL is still a constant.
 - **File:** `core/services/movie.service.ts:10-20`
 - **Issue:**
   - The API URL is hard-coded (no environment config).
@@ -140,6 +153,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** use `encodeURIComponent(id)` and inject the base URL via an `InjectionToken`.
 
 ### M10. Duplicate/dead directive with the same selector and class name
+- **Status (12 Dec 2026):** fixed. Only `numbers-only.directive.ts` remains.
 - **Files:** `src/app/directives/number-only.directive.ts` and `src/app/directives/numbers-only.directive.ts`
 - **Issue:**
   - Both declare `NumbersOnlyDirective` with selector `[appNumbersOnly]`.
@@ -149,6 +163,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** delete `number-only.directive.ts`.
 
 ### M11. Unrouted/dead pipe, with no tests
+- **Status (12 Dec 2026):** open. `pipes/stock-status.pipe.ts` is unused and has no spec.
 - **File:** `src/app/pipes/stock-status.pipe.ts`
 - **Issue:**
   - `StockStatusPipe` is not imported anywhere outside its own file.
@@ -158,6 +173,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** delete it, or format it, use `stock <= 0`, and add a spec.
 
 ### M12. Missing spec files for logic-bearing code
+- **Status (12 Dec 2026):** open. Still no specs for `profile.service`, `theme.service`, `feedback.service`, `safe-storage`, the quiz components and `highlight.directive`.
 87 non-data files have no `.spec.ts`. The ones that matter most:
 - **Routing and guards:** `learn/learn.guards.ts` (redirect logic including the empty-sections case), `learn/learn.routes.ts`, `app.routes.ts`
 - **Services:** `profile.service.ts` (initials, active-day recording, 400-day cap), `favorites.service.ts`, `theme.service.ts`, `feedback.service.ts`, `safe-storage.ts`, `demo-auth.service.ts`
@@ -174,6 +190,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** add the missing specs, starting with the guards, `ProfileService`, `QuizComponent` and `safe-storage`.
 
 ### M13. Unvalidated `:section` route parameter
+- **Status (12 Dec 2026):** fixed. The lesson player corrects an unknown section with `replaceUrl`; an unknown address now gets a real 404 from Vercel too.
 - **File:** `learn/learn.routes.ts:65-69`, `learn/player/lesson-player.component.ts:182-192`
 - **Issue:**
   - `:section` matches any string. For topics rendered by `LessonPlayerComponent`, an unknown section silently falls back to the last visited or first section while the URL keeps the bad value. That produces non-canonical URLs, wrong breadcrumb and tab state, and the previous section being "visited".
@@ -181,6 +198,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** add a `canMatch`/`canActivate` that redirects unknown section ids to the overview or the first section. Use a `matcher` or `ResolveFn`.
 
 ### M14. `any` and loose typing in the route table
+- **Status (12 Dec 2026):** fixed. `topic-loaders.ts` is typed `() => Promise<Type<unknown>>`.
 - **File:** `learn/learn.routes.ts:9, 67`
 - **Issue:**
   - `TOPIC_LOADERS` is typed `Record<TopicId, () => Promise<unknown>>`, which is then cast with `as () => Promise<any>`.
@@ -188,6 +206,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** type it as `() => Promise<Type<unknown>>` (`Type` from `@angular/core`), which removes both casts.
 
 ### M15. Duplicate loader maps keyed by topic
+- **Status (12 Dec 2026):** open. Topic loaders, quiz banks and their Arabic maps are still separate maps.
 - **Files:** `learn/learn.routes.ts:9-44` (`TOPIC_LOADERS`) and `core/services/quiz.service.ts:5-40` (`QUIZ_BANK_LOADERS`)
 - **Issue:** both are hand-maintained 33-entry maps, so adding a topic means editing at least three places (`topics.ts`, both maps) with only a type check to catch omissions.
 - **Fix:** attach `loadComponent` and `loadQuiz` to the topic definition, or generate both from one registry.
@@ -197,6 +216,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 ## Low
 
 ### L1. `LessonPlayerComponent` uses plain arrow functions as derived state
+- **Status (12 Dec 2026):** fixed. The lesson player's derived state is `computed()`.
 - **File:** `learn/player/lesson-player.component.ts:176-214`
 - **Issue:**
   - `topicMeta`, `activeSectionId`, `navItems` and the rest are arrow functions rather than `computed()`.
@@ -205,16 +225,19 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** convert them to `computed()`.
 
 ### L2. Unhandled router navigation promises
+- **Status (12 Dec 2026):** open (minor). `search-palette.component.ts` still ignores the `navigateByUrl` promise.
 - **Files:** `lesson-player.component.ts:248, 254, 259`, `quiz.component.ts:138`, `search-palette.component.ts:112`
 - **Issue:** `router.navigate(...)` and `navigateByUrl(...)` promises are not awaited or handled.
 - **Fix:** `void`-mark them, or handle a rejected or false result.
 
 ### L3. Selector string built without escaping
+- **Status (12 Dec 2026):** fixed. The selector uses `CSS.escape`.
 - **File:** `lesson-player.component.ts:286`
 - **Issue:** `querySelector(`[data-section-tab="${id}"]`)` interpolates the section id unescaped. The ids come from static data today, so this is safe now but fragile.
 - **Fix:** use `CSS.escape`.
 
 ### L4. Direct `window`/`document`/`navigator` access
+- **Status (12 Dec 2026):** fixed. Browser globals go through `DOCUMENT` or `typeof` guards; `theme.service.ts` still writes `localStorage` directly.
 - **Files:**
   - `lesson-player.component.ts:270` (`window.matchMedia`)
   - `navbar.component.ts:312-322` (`window.innerWidth`, `document.body.style.overflow` in an effect)
@@ -226,12 +249,14 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** inject `DOCUMENT` and `PLATFORM_ID`, and route all storage through `safe-storage`.
 
 ### L5. `NavbarComponent` manual subscription and `ngOnDestroy`
+- **Status (12 Dec 2026):** obsolete. The navbar component no longer exists.
 - **File:** `core/layout/navbar.component.ts:261-263, 323-326`
 - **Issue:** it stores a `Subscription` and unsubscribes by hand. The sibling `topics-sheet.component.ts:125-127` already uses `takeUntilDestroyed`.
 - **Fix:** use `takeUntilDestroyed(inject(DestroyRef))`. Also, three body-level `@HostListener('document:click')` handlers re-run change detection on every click, so consider the `host` metadata field and the `outsideClick` approach.
 - **Related:** `FeedbackComponent` keeps `ngOnDestroy` plus an `Interval` handle. A `DestroyRef` callback would be tidier.
 
 ### L6. Decorator-based `@HostListener`, `@Input` in teaching samples, and inconsistent style
+- **Status (12 Dec 2026):** open. `highlight.directive.ts`, `numbers-only.directive.ts` and `flow-diagram.component.ts` still use `@HostListener` / `@Input()`.
 - **Files:** `directives/*`, `navbar`, `search-palette`, `topics-sheet`
 - **Issue:**
   - The codebase otherwise uses signals (`input()`, `output()`), so `@HostListener` is inconsistent. Prefer the `host: {}` metadata.
@@ -240,10 +265,12 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** use `ElementRef<HTMLElement>`, `readonly`, and `host`.
 
 ### L7. Magic colours and styling in a directive
+- **Status (12 Dec 2026):** open. `highlight.directive.ts` sets `#7c3aed` directly, ignoring the theme.
 - **File:** `directives/highlight.directive.ts:11`
 - **Issue:** a hard-coded `#7c3aed` is set by direct DOM style mutation. It should be a CSS class or a themeable CSS variable, since the app has light and dark themes.
 
 ### L8. Misleading names
+- **Status (12 Dec 2026):** open (partly). `bookmark.service.ts` `all` and the facade's pass-throughs remain.
 - **Files:**
   - `core/services/cart.service.ts`: `CartService` is a watchlist (`WATCHLIST_KEY`), and its `Product`/stock logic is cart vocabulary
   - `bookmark.service.ts:11`: `all = computed(() => this.items())` is a pointless wrapper over `items`
@@ -251,10 +278,12 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** rename `CartService` to `WatchlistService`, and expose `items.asReadonly()`.
 
 ### L9. Formatting/readability
+- **Status (12 Dec 2026):** open (minor). `stock-status.pipe.ts` is one line; `highlight.directive.ts` has no trailing newline.
 - **Files:** `core/services/product.service.ts` (two-line minified file), `pipes/stock-status.pipe.ts` (single line), `movie.service.ts` (stray blank lines), `directives/*.ts` (no trailing newline, a stray `// numbers-only.directive.ts` header)
 - **Fix:** run Prettier (a config check in CI would catch these).
 
 ### L10. Product data imported from outside `app/`
+- **Status (12 Dec 2026):** obsolete. The product demo and its data were removed.
 - **File:** `core/services/product.service.ts:1` imports `../../../assets/products`
 - **Issue:** a TypeScript data file lives in `assets/`, and a TS data file is bundled rather than served. It also depends on external Unsplash image URLs with no `NgOptimizedImage` `priority`/`loader` control from here.
 - **Fix:** move the data into `app/core/data/`.
@@ -266,6 +295,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** add a fallback ID generator.
 
 ### L12. Edge cases in `QuizService`
+- **Status (12 Dec 2026):** open (partly). `quiz.service.ts` divides by `total` without a zero guard; history shows `score/QUIZ_RULES.draw`.
 - **File:** `core/services/quiz.service.ts:49-81`
 - **Issue:**
   - `grade` divides by `drawn.length`, so `total === 0` gives `NaN >= passRatio` which is `false` (harmless but silent).
@@ -274,20 +304,24 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** extract one `shuffle(arr, random)` helper and assert bank size at load time.
 
 ### L13. Quiz answers and answer keys ship in the client bundle
+- **Status (12 Dec 2026):** open by design. Quiz answers ship to the browser; the final exam is graded on the server.
 - **File:** `core/data/quizzes/*.ts`
 - **Issue:** the correct answers are inspectable, and quizzes can be retaken without limit. That is acceptable for a self-study app but it means quiz XP and badges are trivially gameable. State this deliberately, or do not present XP as meaningful.
 
 ### L14. `ProgressService.load()` writes during construction
+- **Status (12 Dec 2026):** fixed. `progress-migration.ts` removes the old keys after migrating.
 - **File:** `progress.service.ts:155-158`
 - **Issue:** when no v2 data exists, it runs the migration and immediately writes the result in a property initialiser. The legacy keys are never removed, so the migration re-runs and re-seeds every time the v2 key is missing. For example, after `reset()` clears state and the user clears only the v2 key.
 - **Fix:** delete or mark the legacy keys after a successful migration.
 
 ### L15. `ProfileService` module-level default timestamp
+- **Status (12 Dec 2026):** fixed. `profile.service.ts` uses a `makeDefaultProfile()` factory.
 - **File:** `profile.service.ts:8-11`
 - **Issue:** `DEFAULT_PROFILE.createdAt = new Date().toISOString()` is evaluated once at module load, and the array and object are shared by reference. It is not currently mutated, but `activeDays: []` is a shared reference.
 - **Fix:** make it a factory function.
 
 ### L16. `app.config.ts` choices
+- **Status (12 Dec 2026):** open (partly). Zoneless and a lazy Home are done; no `withInMemoryScrolling` or preloading yet.
 - **File:** `app.config.ts`
 - **Issue:**
   - `provideZoneChangeDetection({ eventCoalescing: true })` keeps zone.js (`zone.js ~0.15`) in a signals-first v22 app where the lessons teach zoneless and OnPush. Confirm it is intentional.
@@ -296,10 +330,12 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** document or change these choices.
 
 ### L17. `console.*` left in non-demo code
+- **Status (12 Dec 2026):** fixed. The feedback `console.error` is gone; `workspace/code-editor.component.ts` has a new one.
 - **Files:** `pages/feedback/feedback.component.ts:197` (`console.error`). The `console.log` calls in `signals-playground.component.ts:144,405` and `lifecycle.component.ts:302,308` look like deliberate lesson demos, but they do run in production.
 - **Fix:** route app errors through an `ErrorHandler`/logger service, and confirm the demo logs are intended.
 
 ### L18. `CodeBlockDirective` hardening notes (no vulnerability found)
+- **Status (12 Dec 2026):** open. `code-block.directive.ts` still assigns `innerHTML`, with no hostile-input test.
 - **File:** `shared/code-block.directive.ts:62-63, 180, 301-309`
 - **Issue:**
   - `pre.innerHTML = highlight(...)` is safe today because `highlight()` HTML-escapes `&`, `<` and `>` before inserting spans, and all `[appCode]` sources are static or quiz data.
@@ -309,6 +345,7 @@ None found. There is no exploitable XSS, and there are no secrets beyond the pub
 - **Fix:** add the escaping test, and build the DOM nodes (or use `textContent` and SVG nodes) instead of `innerHTML`.
 
 ### L19. Unvalidated `routerLink`/dynamic path data
+- **Status (12 Dec 2026):** open (low). `activity-history.ts` builds links from stored ids without a check; a bad one lands on the 404 page.
 - **File:** `core/services/activity-history.ts:73-76`
 - **Issue:** `activityLink` builds a path from stored `topicId`/`sectionId` values that come from `localStorage`, which is user-editable. It only produces a router link (no code execution), but a tampered ID leads to the 404 page, or to the issue in M13.
 

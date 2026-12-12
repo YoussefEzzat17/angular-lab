@@ -23,13 +23,15 @@ Every concept is a live, poke-able example rather than a slide or a page of pros
 - Self-paced: home page → lesson overview → short sections (concept / try-it / reference) → final quiz, which unlocks once every section is done.
 - Lessons follow a recommended path in seven groups: Fundamentals, Forms & Navigation, Reactivity, Services & Data, Performance, Quality & Safety, Going Further. Next / Previous follow that path.
 - Supporting surfaces: dashboard (streak, level, XP, progress), journey map, history, saved sections, command palette (⌘/Ctrl+K), glossary tooltips, first-visit onboarding and tour.
-- A small movie-and-series demo app shows several concepts working together in one real feature.
+- Every lesson has an optional "Build it" task in an in-browser editor, and the tasks add up to one project in the learner's workspace.
+- A timed final exam (multiple choice, graded on the server) gives a verifiable certificate to signed-in learners.
 - Used on desktop and phone (bottom navigation and a topic sheet on mobile).
 
 ## Capabilities and Constraints
 
 - Angular 22 only: standalone components, signals, signal inputs, `@if` / `@for` / `@switch`. No NgModules, no legacy patterns taught.
-- No backend, ever. Everything runs client-side on Vercel; persistence is `localStorage` through `safe-storage.ts`. The feedback form uses EmailJS with only the public key.
+- The site is prerendered and served from Vercel. A small Spring Boot API in `server/` (Render, Postgres on Neon) handles accounts (email and Google), progress sync, the workspace, analytics events and the exam. Guests keep their progress in `localStorage` through `safe-storage.ts`. The feedback form uses EmailJS with only the public key.
+- Change detection is zoneless (`provideZonelessChangeDetection()`); `zone.js` is loaded only for the Karma tests.
 - `core/data/topics.ts` is the single source of truth for lessons, sections, objectives, levels, prerequisites and groups.
 - Quizzes: 6 random questions from a bank of 10–15, 75% to pass, best score kept.
 - Gamification: 10 XP per section, 50 for passing a quiz, 25 more for full marks; 7 levels and 8 badges.

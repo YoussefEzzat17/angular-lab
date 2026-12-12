@@ -31,6 +31,8 @@ const SUMMARY: AnalyticsSummary = {
   sources: [{ name: 'linkedin.com', visitors: 20 }, { name: 'direct', visitors: 10 }],
   devices: [{ name: 'mobile', visitors: 25 }, { name: 'desktop', visitors: 15 }],
   languages: [{ name: 'ar', visitors: 30 }, { name: 'en', visitors: 10 }],
+  retention: { cohort: 8, returned: 2 },
+  exam: { started: 5, submitted: 4, passed: 3 },
 };
 
 describe('AdminComponent', () => {
@@ -61,6 +63,30 @@ describe('AdminComponent', () => {
     expect(el.textContent).toContain('Ran code in the workspace: 7');
     expect(el.querySelector('[data-testid=admin-daily]')!.textContent).toContain('Visitors per day');
     expect(el.querySelector('[data-testid=admin-popular]')!.textContent).toContain('Data Binding');
+  });
+
+  it('shows how many learners came back within a week and the exam pass rate', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush(SUMMARY);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).querySelector('[data-testid=admin-outcomes]')!.textContent!;
+    expect(text).toContain('25%');
+    expect(text).toContain('2 of 8 learners');
+    expect(text).toContain('75%');
+    expect(text).toContain('5 started, 4 finished, 3 passed');
+  });
+
+  it('says a week is too short to judge returns when nobody was first seen 8 or more days ago', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush({ ...SUMMARY, retention: { cohort: 0, returned: 0 } });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid=admin-outcomes]')!.textContent).toContain('Pick a longer period');
   });
 
   it('shows who started learning, and where visitors come from, on which devices and in which language', async () => {

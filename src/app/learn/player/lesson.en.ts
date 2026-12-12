@@ -3,6 +3,8 @@ export const lessonEn = {
   overview: {
     breadcrumb: 'Breadcrumb',
     meta: { other: '~{{minutes}} min · {{count}} sections' },
+    version: 'Angular 22',
+    versionLabel: 'Written for Angular 22. See what changed',
     beforeYouStart: 'Before you start',
     prerequisitesDone: 'You have finished the topics this one builds on.',
     prerequisitesTodo: 'This topic builds on these. Finishing them first makes it easier (you can still start now).',

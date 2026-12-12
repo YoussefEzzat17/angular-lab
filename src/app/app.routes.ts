@@ -57,6 +57,7 @@ export const routes: Routes = [
       // Public and open to anyone: this is the page a certificate's QR code and LinkedIn entry lead to.
       { path: 'certificate/:id', loadComponent: () => import('./exam/certificate-page.component').then((m) => m.CertificatePageComponent), title: 'Certificate', data: { savePrompt: false } },
       { path: 'privacy', loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent), title: 'Privacy policy', data: { savePrompt: false } },
+      { path: 'whats-new', loadComponent: () => import('./pages/whats-new/whats-new.component').then((m) => m.WhatsNewComponent), title: "What's new", data: { savePrompt: false } },
     ],
   },
 

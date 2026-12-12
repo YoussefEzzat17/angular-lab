@@ -19,6 +19,13 @@ export const adminEn = {
     signedInShare: '{{percent}}% of {{total}} visitors',
     visitors: { one: '1 visitor', other: '{{count}} visitors' },
   },
+  outcome: {
+    returned: 'Came back within a week',
+    returnedNote: '{{returned}} of {{cohort}} learners first seen 8 or more days ago',
+    returnedTooSoon: 'Needs learners first seen 8 or more days ago. Pick a longer period.',
+    exam: 'Final exam pass rate',
+    examNote: '{{started}} started, {{submitted}} finished, {{passed}} passed',
+  },
   empty: {
     title: 'No activity in this period yet',
     body: 'Counting started when this page shipped. Each event is recorded the first time it happens in a browser, so lessons you opened before then are not counted again.',

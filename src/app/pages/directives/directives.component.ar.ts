@@ -330,12 +330,6 @@ const UI = {
               <ul class="mt-4 space-y-2 text-sm text-stone-300">
                 <li><code class="text-gold-300" dir="ltr">[ngClass]</code> — يضيف أو يحذف فئات CSS من كائن أو سلسلة.</li>
                 <li><code class="text-gold-300" dir="ltr">[ngStyle]</code> — يضبط تنسيقات مضمَّنة من كائن.</li>
-                <li>
-                  <code class="text-gold-300" dir="ltr">*ngSwitchCase</code>
-                  /
-                  <code class="text-gold-300" dir="ltr">*ngSwitchDefault</code>
-                  — يعرض واحدًا من عدة قوالب.
-                </li>
               </ul>
               <pre class="mt-4 overflow-x-auto rounded-xl bg-stone-950 p-4 text-xs text-gold-200" dir="ltr">&lt;p [ngClass]="&#123; 'text-rose-400': isLate &#125;"&gt;Due today&lt;/p&gt;</pre>
             </app-lesson-card>
@@ -541,7 +535,7 @@ export class DirectivesArComponent extends DirectivesComponent {
     {
       question: 'ما الفرق الجوهري بين توجيهة هيكلية وتوجيهة سمة؟',
       answer:
-        'التوجيهات الهيكلية (*ngIf و*ngFor و@if و@for) تضيف عناصر إلى الـ DOM أو تحذفها؛ وتوجيهات السمة (ngClass وappHighlight) تغيّر عنصرًا موجودًا من غير إضافته أو حذفه.',
+        'التوجيهات الهيكلية وكتل التحكم (@if و@for) تضيف عناصر إلى الـ DOM أو تحذفها؛ وتوجيهات السمة (ngClass وappHighlight) تغيّر عنصرًا موجودًا من غير إضافته أو حذفه.',
     },
     {
       question: 'لماذا تحتاج appNumbersOnly معالجة حدث اللصق بشكل منفصل عن keydown؟',

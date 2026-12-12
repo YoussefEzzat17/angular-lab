@@ -40,5 +40,8 @@ export const homeEn = {
     title: 'This page drifted away.',
     body: 'The link may be old, or the page may not exist.',
     home: 'Take me home',
+    continue: 'Continue learning',
+    search: 'Search lessons',
+    suggested: 'Lessons you might be looking for',
   },
 };

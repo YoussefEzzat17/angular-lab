@@ -98,6 +98,16 @@ const PLOT_H = 200;
                 }
               </dl>
 
+              <dl class="mt-3 grid gap-3 sm:grid-cols-2" data-testid="admin-outcomes">
+                @for (outcome of outcomes(); track outcome.label) {
+                  <div class="rounded-2xl border border-stone-800 bg-stone-900 p-5">
+                    <dt class="text-sm text-stone-400">{{ outcome.label }}</dt>
+                    <dd class="mt-2 text-3xl font-semibold text-stone-100">{{ outcome.value }}</dd>
+                    <dd class="mt-1 text-xs text-stone-500">{{ outcome.note }}</dd>
+                  </div>
+                }
+              </dl>
+
               @if (empty()) {
                 <div class="mt-6 rounded-2xl border border-dashed border-stone-700 p-8 text-center" data-testid="admin-empty">
                   <p class="text-lg font-semibold text-stone-200">{{ tr('empty.title') }}</p>
@@ -327,6 +337,27 @@ export class AdminComponent {
       { label: this.tr('kpi.month'), value: s.visitorsMonth, note: '' },
       { label: this.tr('kpi.learners'), value: s.learnersInRange, note: this.tr('kpi.learnersShare', { percent: this.percentOf(s.learnersInRange, s.visitorsInRange), total: s.visitorsInRange }) },
       { label: this.tr('kpi.signedIn'), value: s.signedInInRange, note: this.tr('kpi.signedInShare', { percent: share, total: s.visitorsInRange }) },
+    ];
+  });
+
+  /** Whether learners come back, and how the final exam goes: the two numbers the learning changes are judged by. */
+  protected readonly outcomes = computed(() => {
+    const s = this.summary();
+    if (!s) return [];
+    // An API that predates these fields (Vercel can deploy before Render) shows dashes instead of failing.
+    const { cohort, returned } = s.retention ?? { cohort: 0, returned: 0 };
+    const { started, submitted, passed } = s.exam ?? { started: 0, submitted: 0, passed: 0 };
+    return [
+      {
+        label: this.tr('outcome.returned'),
+        value: cohort ? `${this.percentOf(returned, cohort)}%` : '–',
+        note: cohort ? this.tr('outcome.returnedNote', { returned, cohort }) : this.tr('outcome.returnedTooSoon'),
+      },
+      {
+        label: this.tr('outcome.exam'),
+        value: submitted ? `${this.percentOf(passed, submitted)}%` : '–',
+        note: this.tr('outcome.examNote', { started, submitted, passed }),
+      },
     ];
   });
 

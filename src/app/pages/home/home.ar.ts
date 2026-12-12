@@ -56,5 +56,8 @@ export const homeAr: Translations<typeof homeEn> = {
     title: 'هذه الصفحة غير موجودة',
     body: 'ربما الرابط قديم أو كُتب بشكل خاطئ.',
     home: 'الذهاب إلى الرئيسية',
+    continue: 'أكمل التعلّم',
+    search: 'ابحث في الدروس',
+    suggested: 'دروس قد تبحث عنها',
   },
 };
