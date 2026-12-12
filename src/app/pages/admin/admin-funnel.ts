@@ -49,6 +49,10 @@ export interface AnalyticsSummary {
   retention?: { cohort: number; returned: number };
   /** Final exam attempts started in the period. */
   exam?: { started: number; submitted: number; passed: number };
+  /** Exam questions right for fewer than 20% or more than 95% of at least 5 learners. */
+  examQuestions?: { questionId: string; topicId: string; difficulty: string; seen: number; right: number }[];
+  /** Errors from learners' browsers, most frequent first. */
+  errors?: { message: string; count: number; lastPath: string | null; lastAt: string }[];
 }
 
 /** One step of a lesson. `label` is the English name; the page shows its translation by `kind` and `id`. */

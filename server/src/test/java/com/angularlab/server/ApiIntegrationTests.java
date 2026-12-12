@@ -556,6 +556,49 @@ class ApiIntegrationTests {
 	}
 
 	@Test
+	@SuppressWarnings("unchecked")
+	void browserErrorsAreGroupedByMessageOnTheAdminPageAndBadPathsAreRefused() throws Exception {
+		String message = "TypeError: x is undefined " + UUID.randomUUID();
+		Browser guest = new Browser();
+		String report = "{\"message\":\"" + message + "\",\"path\":\"/learn/signals/intro\",\"stack\":\"at f (main.js:1:2)\"}";
+		assertEquals(204, guest.write("POST", "/api/errors", report).status());
+		assertEquals(204, guest.write("POST", "/api/errors", report).status());
+		assertEquals(400, guest.write("POST", "/api/errors", "{\"message\":\"x\",\"path\":\"https://evil.test/?email=a@b\"}").status());
+
+		java.util.List<java.util.Map<String, Object>> found = adminBrowser().get("/api/admin/analytics?days=7")
+				.json("$.errors[?(@.message == '" + message + "')]");
+		assertEquals(2, ((Number) found.get(0).get("count")).intValue());
+		assertEquals("/learn/signals/intro", found.get(0).get("lastPath"));
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void anExamQuestionThatEveryoneGetsWrongIsListedForReview() throws Exception {
+		registeredBrowser();
+		UUID user = jdbc.sql("SELECT id FROM users LIMIT 1").query(UUID.class).single();
+		String question = "qa-" + UUID.randomUUID().toString().substring(0, 8);
+		jdbc.sql("""
+				INSERT INTO exam_questions (id, topic_id, group_id, section_id, difficulty, type, content, correct)
+				VALUES (:id, 'signals', 'reactivity', 's1', 'hard', 'single', '{"choices":["a","b"]}'::jsonb, '{a}')""")
+				.param("id", question).update();
+		for (int i = 0; i < 5; i++) {
+			UUID attempt = jdbc.sql("""
+					INSERT INTO exam_attempts (user_id, holder_name, deadline, submitted_at, status, total)
+					VALUES (:u, 'Test', now(), now(), 'graded', 50) RETURNING id""")
+					.param("u", user).query(UUID.class).single();
+			jdbc.sql("""
+					INSERT INTO exam_attempt_questions (attempt_id, position, question_id, choice_order, is_correct)
+					VALUES (:a, 0, :q, '{a,b}', false)""")
+					.param("a", attempt).param("q", question).update();
+		}
+
+		java.util.List<java.util.Map<String, Object>> found = adminBrowser().get("/api/admin/analytics?days=7")
+				.json("$.examQuestions[?(@.questionId == '" + question + "')]");
+		assertEquals(5, ((Number) found.get(0).get("seen")).intValue());
+		assertEquals(0, ((Number) found.get(0).get("right")).intValue());
+	}
+
+	@Test
 	void badVisitFieldsAndLessonEventsWithoutALessonAreRejected() throws Exception {
 		Browser browser = new Browser();
 		String visitor = UUID.randomUUID().toString();

@@ -80,10 +80,27 @@ public final class AnalyticsDtos {
     public record ExamStats(long started, long submitted, long passed) {
     }
 
+    /**
+     * An exam question that most learners get right or most get wrong, once enough have answered it: worth reading
+     * again, since it may be too easy, too hard or unclear.
+     */
+    public record ExamQuestionStats(String questionId, String topicId, String difficulty, long seen, long right) {
+    }
+
+    /** One error message from learners' browsers: how often, when last, and on which page it was last seen. */
+    public record ErrorStats(String message, long count, String lastPath, java.time.Instant lastAt) {
+    }
+
+    /** What a browser reports when the app throws. The path has no query string, so it cannot carry anything personal. */
+    public record ErrorReport(@NotBlank @Size(max = 300) String message,
+                              @Pattern(regexp = "/[A-Za-z0-9/_.-]{0,200}") String path,
+                              @Size(max = 2000) String stack) {
+    }
+
     /** Every count is of people (a signed-in account is one person on all of its browsers), except the exam's attempts. */
     public record Summary(int days, long visitorsToday, long visitorsWeek, long visitorsMonth, long visitorsInRange,
                           long learnersInRange, long signedInInRange, List<DayStats> daily, List<TopicStats> topics,
                           List<Bucket> sources, List<Bucket> devices, List<Bucket> languages, Retention retention,
-                          ExamStats exam) {
+                          ExamStats exam, List<ExamQuestionStats> examQuestions, List<ErrorStats> errors) {
     }
 }

@@ -33,6 +33,8 @@ const SUMMARY: AnalyticsSummary = {
   languages: [{ name: 'ar', visitors: 30 }, { name: 'en', visitors: 10 }],
   retention: { cohort: 8, returned: 2 },
   exam: { started: 5, submitted: 4, passed: 3 },
+  examQuestions: [{ questionId: 'qa-signals-07', topicId: 'signals', difficulty: 'hard', seen: 10, right: 1 }],
+  errors: [{ message: 'TypeError: x is undefined', count: 3, lastPath: '/learn/signals/intro', lastAt: '2026-12-12T09:00:00Z' }],
 };
 
 describe('AdminComponent', () => {
@@ -77,6 +79,18 @@ describe('AdminComponent', () => {
     expect(text).toContain('2 of 8 learners');
     expect(text).toContain('75%');
     expect(text).toContain('5 started, 4 finished, 3 passed');
+  });
+
+  it('lists exam questions worth reading again and errors from browsers', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush(SUMMARY);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid=admin-exam-questions]')!.textContent).toContain('10% · 1/10');
+    expect(el.querySelector('[data-testid=admin-errors]')!.textContent).toContain('3 times, last on /learn/signals/intro');
   });
 
   it('says a week is too short to judge returns when nobody was first seen 8 or more days ago', async () => {
