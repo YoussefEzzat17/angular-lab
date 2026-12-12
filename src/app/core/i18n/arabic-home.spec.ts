@@ -47,12 +47,14 @@ describe('Arabic interface: home and not-found pages', () => {
     expect(auditAccessibility(root).length).toBe(englishFindings);
   });
 
-  it('not-found: Arabic heading, text and button', async () => {
+  it('not-found: Arabic heading, actions and suggested lessons', async () => {
     await useArabic();
     const root = render(NotFoundComponent);
 
     expect(root.querySelector('h1')!.textContent).toBe('هذه الصفحة غير موجودة');
-    expect(root.querySelector('button')!.textContent).toBe('الذهاب إلى الرئيسية');
+    expect(root.querySelector('button')!.textContent).toBe('ابحث في الدروس');
+    expect(visibleText(root)).toContain('الذهاب إلى الرئيسية');
+    expect(visibleText(root)).toContain('دروس قد تبحث عنها');
     expect(RAW_KEY.test(visibleText(root))).toBeFalse();
     expect(auditAccessibility(root)).toEqual([]);
   });
