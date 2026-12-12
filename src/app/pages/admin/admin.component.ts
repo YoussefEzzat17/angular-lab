@@ -344,8 +344,9 @@ export class AdminComponent {
   protected readonly outcomes = computed(() => {
     const s = this.summary();
     if (!s) return [];
-    const { cohort, returned } = s.retention;
-    const { started, submitted, passed } = s.exam;
+    // An API that predates these fields (Vercel can deploy before Render) shows dashes instead of failing.
+    const { cohort, returned } = s.retention ?? { cohort: 0, returned: 0 };
+    const { started, submitted, passed } = s.exam ?? { started: 0, submitted: 0, passed: 0 };
     return [
       {
         label: this.tr('outcome.returned'),

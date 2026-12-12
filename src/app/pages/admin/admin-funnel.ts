@@ -46,9 +46,9 @@ export interface AnalyticsSummary {
   devices: Bucket[];
   languages: Bucket[];
   /** Learners first seen at least 8 days ago in the period, and how many came back on another day within a week. */
-  retention: { cohort: number; returned: number };
+  retention?: { cohort: number; returned: number };
   /** Final exam attempts started in the period. */
-  exam: { started: number; submitted: number; passed: number };
+  exam?: { started: number; submitted: number; passed: number };
 }
 
 /** One step of a lesson. `label` is the English name; the page shows its translation by `kind` and `id`. */
