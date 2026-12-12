@@ -231,6 +231,38 @@ class ApiIntegrationTests {
 	}
 
 	@Test
+	void streakDaysAndReviewItemsFollowTheAccountAndTheNewerReviewWins() throws Exception {
+		Browser phone = registeredBrowser();
+		String first = """
+				{"topics":{},"bookmarks":[],"activeDays":["2026-12-01","2026-12-02"],
+				 "reviews":[{"questionId":"signals-03","topicId":"signals","level":1,"due":"2026-12-05","updatedAt":"2026-12-02T10:00:00Z"}]}""";
+		String later = """
+				{"activeDays":["2026-12-02","2026-12-05"],
+				 "reviews":[{"questionId":"signals-03","topicId":"signals","level":2,"due":"2026-12-12","updatedAt":"2026-12-05T10:00:00Z"}]}""";
+		String stale = """
+				{"reviews":[{"questionId":"signals-03","topicId":"signals","level":0,"due":"2026-12-03","updatedAt":"2026-12-02T12:00:00Z"}]}""";
+		assertEquals(200, phone.write("POST", "/api/progress/merge", first).status());
+		assertEquals(200, phone.write("POST", "/api/progress/merge", later).status());
+		Reply merged = phone.write("POST", "/api/progress/merge", stale);
+
+		assertEquals(java.util.List.of("2026-12-01", "2026-12-02", "2026-12-05"), merged.json("$.activeDays"));
+		assertEquals(2, (int) merged.json("$.reviews[0].level"));
+		assertEquals("2026-12-12", merged.json("$.reviews[0].due"));
+
+		assertEquals(204, phone.write("DELETE", "/api/progress", null).status());
+		Reply cleared = phone.get("/api/progress");
+		assertEquals(0, ((java.util.List<?>) cleared.json("$.activeDays")).size());
+		assertEquals(0, ((java.util.List<?>) cleared.json("$.reviews")).size());
+	}
+
+	@Test
+	void aReviewItemWithAnImpossibleLevelIsRejected() throws Exception {
+		Browser browser = registeredBrowser();
+		assertEquals(400, browser.write("POST", "/api/progress/merge", """
+				{"reviews":[{"questionId":"signals-03","topicId":"signals","level":9,"due":"2026-12-05","updatedAt":"2026-12-02T10:00:00Z"}]}""").status());
+	}
+
+	@Test
 	void malformedIdsAreRejected() throws Exception {
 		Browser browser = registeredBrowser();
 		assertEquals(400, browser.write("PUT", "/api/progress/topics/HTTP/sections/intro", null).status());

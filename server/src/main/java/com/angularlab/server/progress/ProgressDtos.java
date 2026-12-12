@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -50,11 +51,25 @@ public final class ProgressDtos {
                               @NotNull Instant at) {
     }
 
-    public record MergeRequest(
-            @Size(max = 100) Map<@Pattern(regexp = ID) String, @Valid TopicProgressDto> topics,
-            @Size(max = 500) List<@Valid BookmarkDto> bookmarks) {
+    /** One quiz question in the learner's review queue. Level 4 is mastered; `due` is the learner's own calendar day. */
+    public record ReviewItemDto(@NotBlank @Pattern(regexp = ID) String questionId,
+                                @NotBlank @Pattern(regexp = ID) String topicId,
+                                @Min(0) @Max(4) int level,
+                                @NotNull LocalDate due,
+                                @NotNull Instant updatedAt) {
     }
 
-    public record Snapshot(Map<String, TopicProgressDto> topics, List<BookmarkDto> bookmarks) {
+    public static final int MAX_ACTIVE_DAYS = 400;
+
+    /** `activeDays` and `reviews` are optional, so a browser that predates them can still merge. */
+    public record MergeRequest(
+            @Size(max = 100) Map<@Pattern(regexp = ID) String, @Valid TopicProgressDto> topics,
+            @Size(max = 500) List<@Valid BookmarkDto> bookmarks,
+            @Size(max = MAX_ACTIVE_DAYS) List<@NotNull LocalDate> activeDays,
+            @Size(max = 1000) List<@Valid ReviewItemDto> reviews) {
+    }
+
+    public record Snapshot(Map<String, TopicProgressDto> topics, List<BookmarkDto> bookmarks, List<LocalDate> activeDays,
+                           List<ReviewItemDto> reviews) {
     }
 }

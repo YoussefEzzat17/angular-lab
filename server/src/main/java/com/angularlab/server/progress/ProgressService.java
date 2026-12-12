@@ -3,10 +3,12 @@ package com.angularlab.server.progress;
 import com.angularlab.server.progress.ProgressDtos.BookmarkDto;
 import com.angularlab.server.progress.ProgressDtos.MergeRequest;
 import com.angularlab.server.progress.ProgressDtos.QuizAttemptDto;
+import com.angularlab.server.progress.ProgressDtos.ReviewItemDto;
 import com.angularlab.server.progress.ProgressDtos.Snapshot;
 import com.angularlab.server.progress.ProgressDtos.TopicProgressDto;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -85,7 +87,18 @@ public class ProgressService {
                 .param("u", userId)
                 .query((rs, n) -> new BookmarkDto(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant()))
                 .list();
-        return new Snapshot(topics, bookmarks);
+        List<LocalDate> days = jdbc.sql("""
+                        SELECT day FROM (SELECT day FROM active_days WHERE user_id = :u ORDER BY day DESC LIMIT :limit) d
+                        ORDER BY day""")
+                .param("u", userId).param("limit", ProgressDtos.MAX_ACTIVE_DAYS)
+                .query((rs, n) -> rs.getDate(1).toLocalDate()).list();
+        List<ReviewItemDto> reviews = jdbc.sql(
+                        "SELECT question_id, topic_id, level, due_on, updated_at FROM review_items WHERE user_id = :u ORDER BY question_id")
+                .param("u", userId)
+                .query((rs, n) -> new ReviewItemDto(rs.getString(1), rs.getString(2), rs.getInt(3),
+                        rs.getDate(4).toLocalDate(), rs.getTimestamp(5).toInstant()))
+                .list();
+        return new Snapshot(topics, bookmarks, days, reviews);
     }
 
     /** Folds local data into the account. Used on first login and as the recovery path after a failed save. */
@@ -97,7 +110,28 @@ public class ProgressService {
         if (request.bookmarks() != null) {
             request.bookmarks().forEach(b -> addBookmark(userId, b.topicId(), b.sectionId(), b.at()));
         }
+        if (request.activeDays() != null) {
+            request.activeDays().forEach(day -> jdbc.sql("INSERT INTO active_days (user_id, day) VALUES (:u, :d) ON CONFLICT DO NOTHING")
+                    .param("u", userId).param("d", day).update());
+        }
+        if (request.reviews() != null) {
+            request.reviews().forEach(r -> saveReview(userId, r));
+        }
         return snapshot(userId);
+    }
+
+    /** The newer write wins, so an old browser merging late cannot undo a review done on another device. */
+    private void saveReview(UUID userId, ReviewItemDto r) {
+        jdbc.sql("""
+                        INSERT INTO review_items (user_id, question_id, topic_id, level, due_on, updated_at)
+                        VALUES (:u, :q, :t, :level, :due, :at)
+                        ON CONFLICT (user_id, question_id) DO UPDATE SET
+                            topic_id = EXCLUDED.topic_id, level = EXCLUDED.level, due_on = EXCLUDED.due_on,
+                            updated_at = EXCLUDED.updated_at
+                        WHERE EXCLUDED.updated_at > review_items.updated_at""")
+                .param("u", userId).param("q", r.questionId()).param("t", r.topicId()).param("level", r.level())
+                .param("due", r.due()).param("at", ts(r.updatedAt()))
+                .update();
     }
 
     @Transactional
@@ -164,10 +198,10 @@ public class ProgressService {
                 .param("u", userId).param("t", topicId).param("s", sectionId).update();
     }
 
-    /** Wipes this user's progress and bookmarks (the app's "reset progress"). The account itself stays. */
+    /** Wipes this user's progress, bookmarks, streak days and review queue (the app's "reset progress"). The account stays. */
     @Transactional
     public void reset(UUID userId) {
-        for (String table : List.of("section_completions", "quiz_attempts", "bookmarks", "topic_progress")) {
+        for (String table : List.of("section_completions", "quiz_attempts", "bookmarks", "topic_progress", "active_days", "review_items")) {
             jdbc.sql("DELETE FROM " + table + " WHERE user_id = :u").param("u", userId).update();
         }
     }
