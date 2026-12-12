@@ -3,7 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
-import { SITE_URL, seoForUrl } from './page-seo';
+import { LanguageService } from '../i18n/language.service';
+import { SITE_IMAGE, SITE_URL, seoForUrl } from './page-seo';
 
 export { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME } from './page-seo';
 
@@ -16,9 +17,10 @@ export class AppTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
+  private readonly language = inject(LanguageService);
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
-    const seo = seoForUrl(snapshot.url, this.buildTitle(snapshot));
+    const seo = seoForUrl(snapshot.url, this.buildTitle(snapshot), this.language);
     const address = SITE_URL + (seo.path === '/' ? '/' : seo.path);
 
     this.title.setTitle(seo.title);
@@ -29,8 +31,28 @@ export class AppTitleStrategy extends TitleStrategy {
     this.meta.updateTag({ property: 'og:url', content: address });
     this.meta.updateTag({ name: 'twitter:title', content: seo.title });
     this.meta.updateTag({ name: 'twitter:description', content: seo.description });
+    const image = SITE_URL + (seo.image ?? SITE_IMAGE);
+    this.meta.updateTag({ property: 'og:image', content: image });
+    this.meta.updateTag({ property: 'og:image:alt', content: seo.title });
+    this.meta.updateTag({ name: 'twitter:image', content: image });
     this.setCanonical(seo.index ? address : null);
+    this.setAlternates(seo.alternates);
     this.setJsonLd(seo.jsonLd);
+  }
+
+  /** hreflang links between a page's English and Arabic versions; English is also the default for other languages. */
+  private setAlternates(alternates: { en: string; ar: string } | undefined): void {
+    const head = this.document.head;
+    head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => link.remove());
+    if (!alternates) return;
+    const url = (path: string) => SITE_URL + (path === '/' ? '/' : path);
+    for (const [hreflang, path] of [['en', alternates.en], ['ar', alternates.ar], ['x-default', alternates.en]]) {
+      const link = this.document.createElement('link');
+      link.setAttribute('rel', 'alternate');
+      link.setAttribute('hreflang', hreflang);
+      link.setAttribute('href', url(path));
+      head.appendChild(link);
+    }
   }
 
   /** One script holds the page's structured data. It is replaced on every navigation, and removed for pages with none. */

@@ -1,4 +1,6 @@
 import { LEVEL_LABEL, TOPICS, type Topic } from '../data/topics';
+import { ARABIC_PREFIX, isArabicPath, twinPath, withoutArabic } from '../i18n/arabic-routes';
+import type { TopicId } from '../models/learning.models';
 
 /** The public address of the site. Canonical links, link previews and the sitemap all name pages under it. */
 export const SITE_URL = 'https://angular-lab-omega.vercel.app';
@@ -21,6 +23,16 @@ const CLIENT_PAGE_DESCRIPTIONS: Record<string, string> = {
   '/feedback': 'Tell us what worked and what did not in Angular Lab.',
 };
 
+/** The Arabic text of a page's topic and section, read from the loaded Arabic bundle (LanguageService has this shape). */
+export interface ArabicText {
+  topicTitle(id: TopicId, english: string): string;
+  sectionTitle(topicId: TopicId, sectionId: string, english: string): string;
+  topicDescription(id: TopicId, english: string): string;
+}
+
+export const HOME_TITLE_AR = `${SITE_NAME} | تعلّم Angular بدروس تفاعلية`;
+export const SITE_DESCRIPTION_AR = `Angular Lab ساحة عملية لتعلّم Angular بالعربية: ${TOPICS.length} درسًا تفاعليًا عن الـ Signals وRxJS والنماذج والتوجيه وHTTP وغيرها.`;
+
 export interface PageSeo {
   title: string;
   description: string;
@@ -30,6 +42,10 @@ export interface PageSeo {
   index: boolean;
   /** Structured data (schema.org) for the page: what it is, and where it sits in the site. Empty for pages that are not indexed. */
   jsonLd: object[];
+  /** The link-preview image's path: the lesson's own for lesson pages, the site's for everything else. */
+  image?: string;
+  /** For pages with an English and an Arabic version: both addresses, for the hreflang links. */
+  alternates?: { en: string; ar: string };
 }
 
 /** "Signals" becomes "Signals in Angular"; a title that already says Angular ("Angular Forms") is left alone. */
@@ -55,9 +71,80 @@ export function pagePath(url: string): string {
  * overview and each lesson section: the same for everybody, and written as HTML when the site is built.
  * `pageTitle` is the title the route declares, used for everything else.
  */
-export function seoForUrl(url: string, pageTitle?: string): PageSeo {
+export function seoForUrl(url: string, pageTitle?: string, arabic?: ArabicText): PageSeo {
   const path = pagePath(url);
+  if (isArabicPath(path) && arabic) return { ...arabicSeo(path, arabic), image: previewImage(path) };
+  const seo = { ...englishSeo(path, pageTitle), image: previewImage(path) };
+  return seo.index ? { ...seo, alternates: { en: path, ar: twinPath(path, 'ar') } } : seo;
+}
 
+export const SITE_IMAGE = '/og-image.png';
+
+/** Each lesson has a preview image per language in public/og (made by scripts/make-og-images.mjs). */
+function previewImage(path: string): string {
+  const topicId = /^\/learn\/([a-z0-9-]+)(\/|$)/.exec(withoutArabic(path))?.[1];
+  if (!topicId || !TOPICS.some((t) => t.id === topicId)) return SITE_IMAGE;
+  return isArabicPath(path) ? `/og/ar/${topicId}.jpg` : `/og/${topicId}.jpg`;
+}
+
+/** The Arabic twin of a public page: Arabic title, description and structured data, at its /ar address. */
+function arabicSeo(path: string, arabic: ArabicText): PageSeo {
+  const english = withoutArabic(path);
+  const alternates = { en: english, ar: path };
+  const base = englishSeo(english);
+  if (!base.index) return { ...base, path, index: false, jsonLd: [] };
+
+  if (english === '/') {
+    const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + ARABIC_PREFIX, description: SITE_DESCRIPTION_AR, inLanguage: 'ar', publisher: PUBLISHER };
+    return { title: HOME_TITLE_AR, description: SITE_DESCRIPTION_AR, path, index: true, jsonLd: [site], alternates };
+  }
+
+  const [, , topicId, sectionId] = english.split('/');
+  const topic = TOPICS.find((t) => t.id === topicId)!;
+  // The Arabic data wraps Latin runs in direction isolates for the page; titles and snippets do not need them.
+  const plain = (text: string) => text.replace(/[\u2066-\u2069]/g, '');
+  const topicTitle = plain(arabic.topicTitle(topic.id, topic.title));
+  const topicDescription = plain(arabic.topicDescription(topic.id, topic.description));
+  const topicPath = ARABIC_PREFIX + topic.path;
+  const home = { name: SITE_NAME, path: ARABIC_PREFIX };
+
+  if (!sectionId) {
+    return {
+      title: `${topicTitle} في Angular: درس تفاعلي | ${SITE_NAME}`,
+      description: `${topicDescription} درس Angular تفاعلي مجاني: ${topic.sections.length} أقسام قصيرة بأمثلة حية، ثم اختبار ومهمة عملية.`,
+      path,
+      index: true,
+      alternates,
+      jsonLd: [
+        { ...(base.jsonLd[0] as object), name: topicTitle, description: topicDescription, url: SITE_URL + topicPath, inLanguage: 'ar' },
+        breadcrumbs(home, { name: topicTitle, path: topicPath }),
+      ],
+    };
+  }
+
+  const section = topic.sections.find((s) => s.id === sectionId)!;
+  const sectionTitle = plain(arabic.sectionTitle(topic.id, section.id, section.title));
+  return {
+    title: `${sectionTitle}: ${topicTitle} في Angular | ${SITE_NAME}`,
+    description: `${sectionTitle}، جزء من درس ${topicTitle}. ${topicDescription}`,
+    path,
+    index: true,
+    alternates,
+    jsonLd: [
+      {
+        ...(base.jsonLd[0] as object),
+        name: sectionTitle,
+        description: `${sectionTitle}، جزء من درس ${topicTitle}. ${topicDescription}`,
+        url: SITE_URL + path,
+        inLanguage: 'ar',
+        isPartOf: { '@type': 'Course', name: topicTitle, url: SITE_URL + topicPath },
+      },
+      breadcrumbs(home, { name: topicTitle, path: topicPath }, { name: sectionTitle, path }),
+    ],
+  };
+}
+
+function englishSeo(path: string, pageTitle?: string): PageSeo {
   if (path === '/') {
     const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/', description: SITE_DESCRIPTION, inLanguage: 'en', publisher: PUBLISHER };
     return { title: HOME_TITLE, description: SITE_DESCRIPTION, path, index: true, jsonLd: [site] };

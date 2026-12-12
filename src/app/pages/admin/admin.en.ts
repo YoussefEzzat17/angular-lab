@@ -81,4 +81,18 @@ export const adminEn = {
     ofOpened: '{{percent}}% of those who opened it',
   },
   workspace: { one: 'Ran code in the workspace: 1 visitor.', other: 'Ran code in the workspace: {{count}} visitors.' },
+  examQuestions: {
+    title: 'Exam questions to read again',
+    sub: 'Right for fewer than 20% or more than 95% of at least 5 learners: maybe too hard, unclear, or too easy.',
+    question: 'Question',
+    difficulty: 'Difficulty',
+    right: 'Right',
+    none: 'No question stands out yet.',
+  },
+  errors: {
+    title: "Errors in learners' browsers",
+    sub: 'The message and the page, nothing about the person. The most frequent first.',
+    meta: { one: 'Once, last on {{path}}', other: '{{count}} times, last on {{path}}' },
+    none: 'No errors reported in this period.',
+  },
 };

@@ -300,6 +300,52 @@ const PLOT_H = 200;
               <p class="mt-6 text-sm text-stone-400">{{ tr('workspace', { count: workspaceRuns() }) }}</p>
             </div>
           }
+
+          <div class="mt-6 grid gap-4 lg:grid-cols-2">
+            <article class="rounded-2xl border border-stone-800 bg-stone-900 p-5 sm:p-6" data-testid="admin-exam-questions">
+              <h2 class="text-lg font-semibold text-stone-100">{{ tr('examQuestions.title') }}</h2>
+              <p class="mt-1 text-sm text-stone-400">{{ tr('examQuestions.sub') }}</p>
+              @if (examQuestions().length) {
+                <table class="mt-4 w-full text-sm">
+                  <thead><tr class="text-start text-xs text-stone-500">
+                    <th class="py-1 text-start font-medium">{{ tr('examQuestions.question') }}</th>
+                    <th class="py-1 text-start font-medium">{{ tr('examQuestions.difficulty') }}</th>
+                    <th class="py-1 text-end font-medium">{{ tr('examQuestions.right') }}</th>
+                  </tr></thead>
+                  <tbody>
+                    @for (q of examQuestions(); track q.questionId) {
+                      <tr class="border-t border-stone-800">
+                        <td class="py-2"><bdi dir="ltr" class="font-mono text-xs text-stone-200">{{ q.questionId }}</bdi></td>
+                        <td class="py-2 text-stone-400">{{ q.difficulty }}</td>
+                        <td class="py-2 text-end" [class]="q.right / q.seen < 0.5 ? 'text-rose-300' : 'text-emerald-300'">
+                          <bdi dir="ltr">{{ percentOf(q.right, q.seen) }}% · {{ q.right }}/{{ q.seen }}</bdi>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else {
+                <p class="mt-4 text-sm text-stone-500">{{ tr('examQuestions.none') }}</p>
+              }
+            </article>
+
+            <article class="rounded-2xl border border-stone-800 bg-stone-900 p-5 sm:p-6" data-testid="admin-errors">
+              <h2 class="text-lg font-semibold text-stone-100">{{ tr('errors.title') }}</h2>
+              <p class="mt-1 text-sm text-stone-400">{{ tr('errors.sub') }}</p>
+              @if (errors().length) {
+                <ul class="mt-4 space-y-3">
+                  @for (e of errors(); track e.message) {
+                    <li class="border-t border-stone-800 pt-3 first:border-0 first:pt-0">
+                      <p class="break-words font-mono text-xs text-rose-200" dir="ltr">{{ e.message }}</p>
+                      <p class="mt-1 text-xs text-stone-500">{{ tr('errors.meta', { count: e.count, path: e.lastPath ?? '—' }) }}</p>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="mt-4 text-sm text-stone-500">{{ tr('errors.none') }}</p>
+              }
+            </article>
+          </div>
         }
       }
     </section>
@@ -339,6 +385,9 @@ export class AdminComponent {
       { label: this.tr('kpi.signedIn'), value: s.signedInInRange, note: this.tr('kpi.signedInShare', { percent: share, total: s.visitorsInRange }) },
     ];
   });
+
+  protected readonly examQuestions = computed(() => this.summary()?.examQuestions ?? []);
+  protected readonly errors = computed(() => this.summary()?.errors ?? []);
 
   /** Whether learners come back, and how the final exam goes: the two numbers the learning changes are judged by. */
   protected readonly outcomes = computed(() => {

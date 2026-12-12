@@ -1,5 +1,6 @@
 package com.angularlab.server.analytics;
 
+import com.angularlab.server.analytics.AnalyticsDtos.ErrorReport;
 import com.angularlab.server.analytics.AnalyticsDtos.EventBatch;
 import com.angularlab.server.analytics.AnalyticsDtos.Summary;
 import com.angularlab.server.auth.AppUserPrincipal;
@@ -29,16 +30,19 @@ public class AnalyticsController {
     private final AuthRateLimiter limiter;
     private final int batchesPerVisitor;
     private final int batchesPerIp;
+    private final int errorsPerIp;
     private final Set<String> adminEmails;
 
     public AnalyticsController(AnalyticsService analytics, AuthRateLimiter limiter,
                                @Value("${app.rate-limit.event-batches-per-visitor:60}") int batchesPerVisitor,
                                @Value("${app.rate-limit.event-batches-per-ip:300}") int batchesPerIp,
+                               @Value("${app.rate-limit.errors-per-ip:30}") int errorsPerIp,
                                @Value("${app.admin.emails:}") String adminEmails) {
         this.analytics = analytics;
         this.limiter = limiter;
         this.batchesPerVisitor = batchesPerVisitor;
         this.batchesPerIp = batchesPerIp;
+        this.errorsPerIp = errorsPerIp;
         this.adminEmails = Arrays.stream(adminEmails.split(","))
                 .map(e -> e.trim().toLowerCase(Locale.ROOT)).filter(e -> !e.isEmpty()).collect(Collectors.toUnmodifiableSet());
     }
@@ -58,6 +62,16 @@ public class AnalyticsController {
         limiter.record(visitorKey);
         limiter.record(ipKey);
         analytics.record(body.visitorId(), user == null ? null : user.id(), body.events());
+    }
+
+    /** Open to guests, like the events, and limited per address so a loop of errors cannot fill the table. */
+    @PostMapping("/api/errors")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void recordError(@Valid @RequestBody ErrorReport body, HttpServletRequest request) {
+        String ipKey = "errors-ip:" + clientIp(request);
+        refuseIfLimited(ipKey, errorsPerIp);
+        limiter.record(ipKey);
+        analytics.recordError(body);
     }
 
     /** For the accounts listed in ADMIN_EMAILS only. Anyone else gets 404, so the page does not reveal it exists. */

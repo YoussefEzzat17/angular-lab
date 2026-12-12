@@ -7,6 +7,7 @@ import { ProgressService } from './progress.service';
 import { ProfileService } from './profile.service';
 import { BookmarkService } from './bookmark.service';
 import type { TopicId } from '../models/learning.models';
+import { withoutArabic } from '../i18n/arabic-routes';
 
 @Injectable({ providedIn: 'root' })
 export class LearningFacade {
@@ -59,9 +60,10 @@ export class LearningFacade {
   readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects),
+      // An Arabic twin (/ar/learn/...) is the same page, so the layouts read it without the prefix.
+      map((e) => withoutArabic(e.urlAfterRedirects)),
     ),
-    { initialValue: this.router.url },
+    { initialValue: withoutArabic(this.router.url) },
   );
 
   // ── Actions ──────────────────────────────────────────────────────────────

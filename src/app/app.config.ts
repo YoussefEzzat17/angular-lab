@@ -1,6 +1,6 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { ApplicationConfig, Injector, PLATFORM_ID, afterNextRender, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, Injector, PLATFORM_ID, afterNextRender, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 
@@ -12,10 +12,13 @@ import { LanguageService } from './core/i18n/language.service';
 import { AppTitleStrategy } from './core/services/app-title-strategy';
 import { WorkspaceSyncService } from './workspace/workspace-sync.service';
 import { RevealVisit } from './shared/reveal-visit';
+import { ReportingErrorHandler } from './core/errors/reporting-error-handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Errors still reach the console, and a few per page also reach /api/errors for the admin page.
+    { provide: ErrorHandler, useClass: ReportingErrorHandler },
     provideZonelessChangeDetection(),
     // Same-origin /api calls carry the session cookie, and HttpClient echoes the XSRF-TOKEN cookie back as X-XSRF-TOKEN.
     provideHttpClient(withXhr()),

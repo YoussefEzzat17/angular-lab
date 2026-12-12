@@ -46,6 +46,7 @@ describe('ReviewPageComponent', () => {
     fixture.detectChanges();
 
     expect(root.querySelector('[data-testid=review-feedback]')!.textContent).toContain('Right.');
+    expect(root.querySelector('[data-right]')!.textContent).toContain('Right answer');
     const reviews = TestBed.inject(ReviewService);
     expect(reviews.items().find((i) => i.questionId === question.id)!.level).toBe(1);
     expect(reviews.items().some((i) => i.questionId === 'signals-not-a-question')).toBeFalse();

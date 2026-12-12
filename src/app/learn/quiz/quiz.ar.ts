@@ -11,6 +11,7 @@ export const quizAr: Translations<typeof quizEn> = {
   next: 'التالي',
   submit: 'أرسل الاختبار',
   selectAll: 'اختر كل ما ينطبق',
+  rightAnswer: 'الإجابة الصحيحة',
   selectOne: 'اختر واحدًا',
   correctAria: {
     zero: '{{score}} من {{total}} صحيحة',

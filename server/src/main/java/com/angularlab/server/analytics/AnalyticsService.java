@@ -2,6 +2,9 @@ package com.angularlab.server.analytics;
 
 import com.angularlab.server.analytics.AnalyticsDtos.Bucket;
 import com.angularlab.server.analytics.AnalyticsDtos.DayStats;
+import com.angularlab.server.analytics.AnalyticsDtos.ErrorReport;
+import com.angularlab.server.analytics.AnalyticsDtos.ErrorStats;
+import com.angularlab.server.analytics.AnalyticsDtos.ExamQuestionStats;
 import com.angularlab.server.analytics.AnalyticsDtos.EventDto;
 import com.angularlab.server.analytics.AnalyticsDtos.ExamStats;
 import com.angularlab.server.analytics.AnalyticsDtos.Path;
@@ -85,7 +88,47 @@ public class AnalyticsService {
                 buckets("COALESCE(source, 'direct')", "type = 'visit'", days, 8),
                 buckets("device", "type = 'visit' AND device IS NOT NULL", days, 3),
                 buckets("lang", "type = 'visit' AND lang IS NOT NULL", days, 2),
-                retention(days), exam(days));
+                retention(days), exam(days), examQuestions(days), errors(days));
+    }
+
+    /** At least this many graded answers before a question's rate means anything. */
+    static final int MIN_ANSWERS = 5;
+
+    /** Questions right for fewer than 20% or more than 95% of learners, hardest first. */
+    private List<ExamQuestionStats> examQuestions(int days) {
+        return jdbc.sql("""
+                        SELECT q.question_id, eq.topic_id, eq.difficulty, count(*) AS seen,
+                               count(*) FILTER (WHERE q.is_correct) AS right_count
+                        FROM exam_attempt_questions q
+                        JOIN exam_attempts a ON a.id = q.attempt_id
+                        JOIN exam_questions eq ON eq.id = q.question_id
+                        WHERE a.status = 'graded' AND a.started_at > now() - make_interval(days => :d)
+                        GROUP BY q.question_id, eq.topic_id, eq.difficulty
+                        HAVING count(*) >= :min
+                           AND (count(*) FILTER (WHERE q.is_correct) < 0.2 * count(*)
+                                OR count(*) FILTER (WHERE q.is_correct) > 0.95 * count(*))
+                        ORDER BY count(*) FILTER (WHERE q.is_correct)::float / count(*), q.question_id
+                        LIMIT 20""")
+                .param("d", days).param("min", MIN_ANSWERS)
+                .query((rs, n) -> new ExamQuestionStats(rs.getString(1), rs.getString(2), rs.getString(3), rs.getLong(4), rs.getLong(5)))
+                .list();
+    }
+
+    private List<ErrorStats> errors(int days) {
+        return jdbc.sql("""
+                        SELECT message, count(*), (array_agg(path ORDER BY created_at DESC))[1], max(created_at)
+                        FROM client_errors WHERE created_at > now() - make_interval(days => :d)
+                        GROUP BY message ORDER BY count(*) DESC, max(created_at) DESC LIMIT 10""")
+                .param("d", days)
+                .query((rs, n) -> new ErrorStats(rs.getString(1), rs.getLong(2), rs.getString(3), rs.getTimestamp(4).toInstant()))
+                .list();
+    }
+
+    @Transactional
+    public void recordError(ErrorReport report) {
+        jdbc.sql("INSERT INTO client_errors (message, path, stack) VALUES (:m, :p, :s)")
+                .param("m", report.message()).param("p", report.path()).param("s", report.stack())
+                .update();
     }
 
     /** Days count in UTC, like the daily chart. Any event on a later day counts as coming back, a plain visit too. */
@@ -174,6 +217,8 @@ public class AnalyticsService {
     @Transactional
     public int deleteExpired() {
         int deleted = jdbc.sql("DELETE FROM analytics_events WHERE created_at < now() - make_interval(days => :d)")
+                .param("d", retentionDays).update();
+        deleted += jdbc.sql("DELETE FROM client_errors WHERE created_at < now() - make_interval(days => :d)")
                 .param("d", retentionDays).update();
         if (deleted > 0) {
             log.info("Deleted {} analytics events older than {} days", deleted, retentionDays);

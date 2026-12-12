@@ -31,14 +31,19 @@ import { quizEn } from './quiz.en';
           <label
             appReveal [revealDelay]="120" [revealStagger]="60" [revealDuration]="0.45"
             class="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-stone-800 p-4 transition hover:border-gold-400/50 hover:bg-stone-800 has-[:focus-visible]:border-gold-400"
-            [class.border-gold-400]="isSelected(choice.id)"
-            [class.bg-gold-500/10]="isSelected(choice.id)"
+            [class.border-gold-400]="isSelected(choice.id) && !isRevealedRight(choice.id)"
+            [class.bg-gold-500/10]="isSelected(choice.id) && !isRevealedRight(choice.id)"
+            [class.border-emerald-400]="isRevealedRight(choice.id)"
+            [class.bg-emerald-500/10]="isRevealedRight(choice.id)"
+            [class.pointer-events-none]="reveal() !== null"
+            [attr.data-right]="isRevealedRight(choice.id) || null"
           >
             @if (question().type === 'multi') {
               <input
                 type="checkbox"
                 [value]="choice.id"
                 [checked]="isSelected(choice.id)"
+                [disabled]="reveal() !== null"
                 (change)="toggleMulti(choice.id)"
                 class="h-4 w-4 rounded accent-gold-500"
               />
@@ -48,6 +53,7 @@ import { quizEn } from './quiz.en';
                 [name]="'q-' + question().id"
                 [value]="choice.id"
                 [checked]="isSelected(choice.id)"
+                [disabled]="reveal() !== null"
                 (change)="selectSingle(choice.id)"
                 class="h-4 w-4 accent-gold-500"
               />
@@ -57,6 +63,9 @@ import { quizEn } from './quiz.en';
               [attr.lang]="arabicContent() ? null : 'en'"
               [attr.dir]="arabicContent() ? null : 'ltr'"
             >{{ choice.text }}</span>
+            @if (isRevealedRight(choice.id)) {
+              <span class="ms-auto shrink-0 text-xs font-semibold text-emerald-300">{{ tr('rightAnswer') }}</span>
+            }
           </label>
         }
       </fieldset>
@@ -71,6 +80,10 @@ export class QuizQuestionComponent {
   readonly arabicContent = input(false);
   readonly answer = input<string[]>([]);
   readonly answerChange = output<string[]>();
+  /** The right choice ids, shown in green once the answer has been checked; null while the learner is answering. */
+  readonly reveal = input<readonly string[] | null>(null);
+
+  isRevealedRight(choiceId: string): boolean { return this.reveal()?.includes(choiceId) ?? false; }
 
   isSelected(choiceId: string): boolean { return (this.answer() ?? []).includes(choiceId); }
 
