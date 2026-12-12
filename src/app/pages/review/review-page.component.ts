@@ -67,7 +67,8 @@ function shuffled<T>(items: readonly T[]): T[] {
           @let card = current();
           <p class="mt-2 text-sm text-stone-400" data-testid="review-progress">{{ tr('review.progress', { current: index() + 1, total: cards().length }) }}</p>
           <app-quiz-question class="mt-6 block" [question]="card.question" [arabicContent]="arabic(card.topicId)"
-                             [answer]="answer()" (answerChange)="phase() === 'answering' && answer.set($event)" />
+                             [answer]="answer()" [reveal]="phase() === 'checked' ? card.question.correct : null"
+                             (answerChange)="phase() === 'answering' && answer.set($event)" />
 
           @if (phase() === 'checked') {
             <div class="mt-4 rounded-2xl border p-5" role="status" data-testid="review-feedback"

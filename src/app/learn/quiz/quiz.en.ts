@@ -10,6 +10,7 @@ export const quizEn = {
   submit: 'Submit quiz',
   selectAll: 'Select all that apply',
   selectOne: 'Select one',
+  rightAnswer: 'Right answer',
   correctAria: { other: '{{score}} of {{total}} correct' },
   passed: 'Passed!',
   keepGoing: 'Keep going — you can do it!',
