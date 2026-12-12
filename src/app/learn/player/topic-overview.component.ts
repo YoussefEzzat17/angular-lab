@@ -42,6 +42,8 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
         <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-stone-400">
           <span class="rounded-full border border-stone-700 px-3 py-1 text-xs font-semibold text-stone-300" data-testid="topic-level">{{ levelLabel[t.level] | data: 'levels' : t.level }}</span>
           <span>{{ tr('overview.meta', { minutes: totalMinutes(), count: t.sections.length }) }}</span>
+          <a routerLink="/whats-new" data-testid="topic-version" [attr.aria-label]="tr('overview.versionLabel')" [title]="tr('overview.versionLabel')"
+             class="rounded-full border border-gold-400/40 px-3 py-1 text-xs font-semibold text-gold-300 transition hover:bg-gold-400/10">{{ tr('overview.version') }}</a>
         </p>
         <!-- Before you start -->
         @if (prerequisites().length) {

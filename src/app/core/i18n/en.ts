@@ -84,6 +84,11 @@ export const en = {
     tagline: 'A hands-on playground for learning Angular.',
     madeBy: 'Made by',
     privacy: 'Privacy',
+    whatsNew: "What's new",
+  },
+  whatsNew: {
+    title: "What's new",
+    intro: 'Every lesson is written for Angular 22. This page lists what changed on the site, newest first.',
   },
   feedback: {
     prompt: 'Found something unclear or wrong in this lesson?',

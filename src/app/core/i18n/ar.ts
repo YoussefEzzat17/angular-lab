@@ -81,6 +81,11 @@ export const ar: Translations<typeof en> = {
     tagline: 'ساحة عملية لتعلّم Angular.',
     madeBy: 'من إعداد',
     privacy: 'الخصوصية',
+    whatsNew: 'ما الجديد',
+  },
+  whatsNew: {
+    title: 'ما الجديد',
+    intro: 'كل الدروس مكتوبة لـ Angular 22. هنا ما تغيّر في الموقع، الأحدث أولًا.',
   },
   feedback: {
     prompt: 'وجدت شيئًا غير واضح أو خاطئ في هذا الدرس؟',

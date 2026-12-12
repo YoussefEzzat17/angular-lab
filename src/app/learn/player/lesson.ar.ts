@@ -12,6 +12,8 @@ export const lessonAr: Translations<typeof lessonEn> = {
       many: 'حوالي {{minutes}} دقيقة · {{count}} قسمًا',
       other: 'حوالي {{minutes}} دقيقة · {{count}} قسم',
     },
+    version: 'Angular 22',
+    versionLabel: 'مكتوب لـ Angular 22. اعرف ما الجديد',
     beforeYouStart: 'قبل أن تبدأ',
     prerequisitesDone: 'أنهيت الدروس التي يعتمد عليها هذا الدرس.',
     prerequisitesTodo: 'هذا الدرس يعتمد على هذه الدروس. إنهاؤها أولًا يجعله أسهل (ويمكنك البدء الآن).',
