@@ -1,10 +1,12 @@
 # Angular Lab — Architecture and Phased Plan
 
-Shared reference for the phased improvement of Angular Lab. Part 1 records the app as it is today (inspected on 26 Nov 2026, branch `main` at `0aba8e4`). Part 2 is the eight-phase plan. Part 3 is the working agreement.
+Shared reference for the phased improvement of Angular Lab. Part 1 records the app as it was on 26 Nov 2026 (branch `main` at `0aba8e4`); it is a snapshot, so see "Changed since this snapshot" below it. Part 2 is the eight-phase plan. Part 3 is the working agreement.
 
 ---
 
 ## Part 1 — Current architecture
+
+> **Changed since this snapshot (12 Dec 2026):** change detection is zoneless (`provideZonelessChangeDetection()` in `app.config.ts`; `zone.js` stays only as a Karma test polyfill). There is now a backend: the Spring Boot API in `server/` on Render with Postgres on Neon (accounts, progress sync, workspace, analytics, exam). The tables below are kept as they were.
 
 ### Versions and dependencies
 
@@ -102,7 +104,7 @@ A section is marked done only when the learner presses Next or Quiz in the playe
 4. **Silent quiz redirect.** `quizUnlockedGuard` redirects without telling the learner why. (Phase 2.)
 5. **SEO plumbing: addressed in Phase 5 (below).** Pages are prerendered, titles and descriptions are per page, and the sitemap is generated from the build.
 6. **Quiz answers in the bundle.** This is acceptable for self-study, but it matters for Phase 8: the final exam must be graded on the server.
-7. **zone.js is still on** in a signals-first Angular 22 app whose lessons teach zoneless/OnPush. This looks like a deliberate choice, but it is undocumented.
+7. ~~**zone.js is still on**~~ Fixed: the app is zoneless; `zone.js` is only a Karma test polyfill.
 8. **Hard-coded EmailJS IDs** in `feedback.service.ts`. Still there after Phase 3. They are public client IDs, so this is tidiness, not a leak.
 9. **Demo app removed.** The movie demo (`/products`, `/favorites`, `/watchlist`) was not tied to any lesson, and the Build it tasks now cover what it showed. Its old links redirect to the home page.
 10. **Tailwind 3.4.** Tailwind 4 exists. An upgrade is out of scope for every phase unless decided separately.

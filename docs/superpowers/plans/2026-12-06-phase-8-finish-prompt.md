@@ -94,7 +94,7 @@ done", with the numbers).
    not rewrite history without the owner.
 5. Refresh `.impeccable/design.json`.
 6. Search Console follow-up around 12 Dec 2026 (indexing and the sitemap).
-7. Forgot-password, then delete-account (deferred by the owner; plan each with the owner first).
+7. Delete-account (deferred by the owner; plan it with the owner first). Forgot-password was dropped by the owner on 6 Dec 2026.
 8. Phase 9, the lesson assistant: only the proposal in `docs/PLAN.md`; agree the scope before building.
 
 ## 5. Rules
