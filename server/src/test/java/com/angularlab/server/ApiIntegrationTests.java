@@ -497,6 +497,32 @@ class ApiIntegrationTests {
 		org.junit.jupiter.api.Assertions.assertTrue(bucket(adminBrowser(), "sources", "direct") >= 1);
 	}
 
+	private long[] retention(Browser admin) throws Exception {
+		Reply summary = admin.get("/api/admin/analytics?days=30");
+		return new long[] { ((Number) summary.json("$.retention.cohort")).longValue(), ((Number) summary.json("$.retention.returned")).longValue() };
+	}
+
+	private void eventDaysAgo(UUID visitor, String type, int daysAgo) {
+		jdbc.sql("INSERT INTO analytics_events (visitor_id, type, topic_id, created_at) VALUES (:v, :t, 'signals', now() - make_interval(days => :d))")
+				.param("v", visitor).param("t", type).param("d", daysAgo).update();
+	}
+
+	@Test
+	void aLearnerCountsAsReturnedOnlyWhenTheyCameBackOnAnotherDayWithinAWeek() throws Exception {
+		Browser admin = adminBrowser();
+		long[] before = retention(admin);
+		UUID back = UUID.randomUUID();
+		eventDaysAgo(back, "topic_started", 12);
+		eventDaysAgo(back, "section_completed", 9);
+		UUID gone = UUID.randomUUID();
+		eventDaysAgo(gone, "topic_started", 20);
+		eventDaysAgo(gone, "quiz_passed", 5);   // came back, but after the first week
+		eventDaysAgo(UUID.randomUUID(), "topic_started", 3); // too recent to judge
+		long[] after = retention(admin);
+		assertEquals(2, after[0] - before[0]);
+		assertEquals(1, after[1] - before[1]);
+	}
+
 	@Test
 	void badVisitFieldsAndLessonEventsWithoutALessonAreRejected() throws Exception {
 		Browser browser = new Browser();

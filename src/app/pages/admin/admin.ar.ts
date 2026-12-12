@@ -35,6 +35,13 @@ export const adminAr: Translations<typeof adminEn> = {
       other: '{{count}} زائر',
     },
   },
+  outcome: {
+    returned: 'رجعوا خلال أسبوع',
+    returnedNote: '{{returned}} من {{cohort}} متعلّمًا بدأوا قبل 8 أيام أو أكثر',
+    returnedTooSoon: 'يحتاج متعلّمين بدأوا قبل 8 أيام أو أكثر. اختر فترة أطول.',
+    exam: 'نسبة النجاح في الامتحان النهائي',
+    examNote: 'بدأ {{started}}، وأنهى {{submitted}}، ونجح {{passed}}',
+  },
   empty: {
     title: 'لا يوجد نشاط في هذه الفترة بعد',
     body: 'بدأ العدّ مع نشر هذه الصفحة. يُسجَّل كل حدث أول مرة يحدث فيها على المتصفح، لذلك الدروس التي فتحتها قبل ذلك لا تُعدّ مرة أخرى.',

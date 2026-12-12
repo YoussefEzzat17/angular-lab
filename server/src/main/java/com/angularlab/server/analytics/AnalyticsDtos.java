@@ -69,9 +69,21 @@ public final class AnalyticsDtos {
     public record Bucket(String name, long visitors) {
     }
 
-    /** Every count is of people: a signed-in account is one person on all of its browsers. */
+    /**
+     * Learners whose first lesson activity in the period was at least 8 days ago, so each had a full week to come back,
+     * and how many of them did something on another day within the 7 days after that first day.
+     */
+    public record Retention(long cohort, long returned) {
+    }
+
+    /** Final exam attempts started in the period: how many, how many were graded, and how many of those passed. */
+    public record ExamStats(long started, long submitted, long passed) {
+    }
+
+    /** Every count is of people (a signed-in account is one person on all of its browsers), except the exam's attempts. */
     public record Summary(int days, long visitorsToday, long visitorsWeek, long visitorsMonth, long visitorsInRange,
                           long learnersInRange, long signedInInRange, List<DayStats> daily, List<TopicStats> topics,
-                          List<Bucket> sources, List<Bucket> devices, List<Bucket> languages) {
+                          List<Bucket> sources, List<Bucket> devices, List<Bucket> languages, Retention retention,
+                          ExamStats exam) {
     }
 }

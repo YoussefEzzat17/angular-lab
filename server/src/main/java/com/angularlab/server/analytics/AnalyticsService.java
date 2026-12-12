@@ -3,7 +3,9 @@ package com.angularlab.server.analytics;
 import com.angularlab.server.analytics.AnalyticsDtos.Bucket;
 import com.angularlab.server.analytics.AnalyticsDtos.DayStats;
 import com.angularlab.server.analytics.AnalyticsDtos.EventDto;
+import com.angularlab.server.analytics.AnalyticsDtos.ExamStats;
 import com.angularlab.server.analytics.AnalyticsDtos.Path;
+import com.angularlab.server.analytics.AnalyticsDtos.Retention;
 import com.angularlab.server.analytics.AnalyticsDtos.Summary;
 import com.angularlab.server.analytics.AnalyticsDtos.TopicStats;
 import java.sql.SQLException;
@@ -82,7 +84,29 @@ public class AnalyticsService {
                 daily, topics(days),
                 buckets("COALESCE(source, 'direct')", "type = 'visit'", days, 8),
                 buckets("device", "type = 'visit' AND device IS NOT NULL", days, 3),
-                buckets("lang", "type = 'visit' AND lang IS NOT NULL", days, 2));
+                buckets("lang", "type = 'visit' AND lang IS NOT NULL", days, 2),
+                retention(days), exam(days));
+    }
+
+    /** Days count in UTC, like the daily chart. Any event on a later day counts as coming back, a plain visit too. */
+    private Retention retention(int days) {
+        return jdbc.sql(EVENTS + """
+                        , firsts AS (SELECT person, date_trunc('day', min(created_at) AT TIME ZONE 'UTC') AS first_day
+                                     FROM ev WHERE type <> 'visit' GROUP BY person
+                                     HAVING min(created_at) < now() - interval '8 days')
+                        SELECT count(*), count(*) FILTER (WHERE EXISTS (
+                            SELECT 1 FROM ev later WHERE later.person = f.person
+                              AND later.created_at AT TIME ZONE 'UTC' >= f.first_day + interval '1 day'
+                              AND later.created_at AT TIME ZONE 'UTC' <  f.first_day + interval '8 days'))
+                        FROM firsts f""")
+                .param("d", days).query((rs, n) -> new Retention(rs.getLong(1), rs.getLong(2))).single();
+    }
+
+    private ExamStats exam(int days) {
+        return jdbc.sql("""
+                        SELECT count(*), count(*) FILTER (WHERE status = 'graded'), count(*) FILTER (WHERE passed)
+                        FROM exam_attempts WHERE started_at > now() - make_interval(days => :d)""")
+                .param("d", days).query((rs, n) -> new ExamStats(rs.getLong(1), rs.getLong(2), rs.getLong(3))).single();
     }
 
     private long count(String select, int days) {
