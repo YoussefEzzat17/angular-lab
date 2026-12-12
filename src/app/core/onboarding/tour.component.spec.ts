@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { LearningFacade } from '../services/learning.facade';
 import { ProfileService } from '../services/profile.service';
 import { TOUR_STEPS, TourComponent } from './tour.component';
 import { onboardingEn } from './onboarding.en';
@@ -9,11 +11,12 @@ describe('TourComponent', () => {
   let root: HTMLElement;
   let profile: ProfileService;
 
-  function setup(state: { onboardingDone: boolean; tourDone?: boolean }) {
+  function setup(state: { tourDone?: boolean; url?: string } = {}) {
     localStorage.clear();
+    TestBed.configureTestingModule({ providers: [{ provide: LearningFacade, useValue: { currentUrl: signal(state.url ?? '/learn/binding/intro') } }] });
     localStorage.setItem(
       'angular-lab:profile',
-      JSON.stringify({ version: 1, name: '', createdAt: new Date().toISOString(), onboardingDone: state.onboardingDone, tourDone: !!state.tourDone, activeDays: [] }),
+      JSON.stringify({ version: 1, name: '', createdAt: new Date().toISOString(), onboardingDone: false, tourDone: !!state.tourDone, activeDays: [] }),
     );
     fixture = TestBed.createComponent(TourComponent);
     profile = TestBed.inject(ProfileService);
@@ -29,20 +32,40 @@ describe('TourComponent', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('waits until the name prompt is finished', () => {
-    setup({ onboardingDone: false });
+  it('is only offered at first: a small card with Take the tour and No thanks, no steps yet', () => {
+    setup();
 
     expect(root.querySelector('[data-testid="tour"]')).toBeNull();
+    expect(text('tour-offer')).toContain(onboardingEn.offerTitle);
+    click('tour-start');
+    expect(root.querySelector('[data-testid="tour-offer"]')).toBeNull();
+    expect(text('tour-progress')).toBe(`Quick tour · 1 of ${TOUR_STEPS.length}`);
+  });
+
+  it('is offered only on lesson pages, never over the review or placement buttons', () => {
+    setup({ url: '/placement' });
+
+    expect(root.querySelector('[data-testid="tour-offer"]')).toBeNull();
+  });
+
+  it('No thanks closes the offer for good', () => {
+    setup();
+    click('tour-decline');
+
+    expect(profile.tourDone()).toBeTrue();
+    expect(root.querySelector('[data-testid="tour-offer"]')).toBeNull();
   });
 
   it('does not show again once it has been done', () => {
-    setup({ onboardingDone: true, tourDone: true });
+    setup({ tourDone: true });
 
     expect(root.querySelector('[data-testid="tour"]')).toBeNull();
+    expect(root.querySelector('[data-testid="tour-offer"]')).toBeNull();
   });
 
   it('starts at step 1 and walks forward and back', () => {
-    setup({ onboardingDone: true });
+    setup();
+    click('tour-start');
 
     expect(text('tour-progress')).toBe(`Quick tour · 1 of ${TOUR_STEPS.length}`);
     expect(root.querySelector('[data-testid="tour-back"]')).toBeNull();
@@ -55,7 +78,8 @@ describe('TourComponent', () => {
   });
 
   it('marks the tour done and closes after the last step', () => {
-    setup({ onboardingDone: true });
+    setup();
+    click('tour-start');
 
     for (let i = 0; i < TOUR_STEPS.length - 1; i++) {
       click('tour-next');
@@ -68,12 +92,14 @@ describe('TourComponent', () => {
   });
 
   it('can be skipped at any step, with the button or Escape', () => {
-    setup({ onboardingDone: true });
+    setup();
+    click('tour-start');
     click('tour-skip');
     expect(profile.tourDone()).toBeTrue();
 
     TestBed.resetTestingModule();
-    setup({ onboardingDone: true });
+    setup();
+    click('tour-start');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
     expect(profile.tourDone()).toBeTrue();

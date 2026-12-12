@@ -16,22 +16,55 @@ export function dayKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-export function computeStreak(activeDays: string[], today: string): number {
-  if (activeDays.length === 0) return 0;
-  const sorted = [...new Set(activeDays)].sort().reverse();
-  const anchor = sorted[0];
-  // Derive yesterday from the today string using calendar arithmetic (DST-safe)
-  const [y, m, d] = today.split('-').map(Number);
-  const yesterday = dayKey(new Date(y, m - 1, d - 1));
-  if (anchor !== today && anchor !== yesterday) return 0;
-  let streak = 1;
-  for (let i = 1; i < sorted.length; i++) {
-    const [py, pm, pd] = sorted[i - 1].split('-').map(Number);
-    const [cy, cm, cd] = sorted[i].split('-').map(Number);
-    const prevDate = new Date(py, pm - 1, pd);
-    const currDate = new Date(cy, cm - 1, cd);
-    const diffDays = Math.round((prevDate.getTime() - currDate.getTime()) / 86400000);
-    if (diffDays === 1) { streak++; } else { break; }
+/** The day `days` after (or before, when negative) a `YYYY-MM-DD` key, in calendar days (DST-safe). */
+export function addDays(key: string, days: number): string {
+  const [y, m, d] = key.split('-').map(Number);
+  return dayKey(new Date(y, m - 1, d + days));
+}
+
+/** A grace day is allowed only when no other day was bridged in the GRACE_WINDOW days before it. */
+export const GRACE_WINDOW = 7;
+
+export interface StreakInfo {
+  /** Active days in the current run. Bridged days are not counted. */
+  days: number;
+  /** Missed days the run forgave, newest first. */
+  bridged: string[];
+}
+
+/**
+ * The current run of active days, counting back from today (or from yesterday while today has no activity yet).
+ * One missed day is bridged when the day before it was active and no other day was bridged in the 7 days before it,
+ * so a single busy day does not reset weeks of learning.
+ */
+export function streakInfo(activeDays: readonly string[], today: string): StreakInfo {
+  const active = new Set(activeDays);
+  const bridged: string[] = [];
+  let days = 0;
+  let cursor = active.has(today) ? today : addDays(today, -1);
+  for (let guard = 0; guard < 1000; guard++) {
+    if (active.has(cursor)) {
+      days++;
+    } else {
+      const before = addDays(cursor, -1);
+      const last = bridged.at(-1);
+      const farEnough = !last || dayDistance(cursor, last) >= GRACE_WINDOW;
+      if (!active.has(before) || !farEnough) break;
+      bridged.push(cursor);
+    }
+    cursor = addDays(cursor, -1);
   }
-  return streak;
+  return { days, bridged };
+}
+
+export function computeStreak(activeDays: string[], today: string): number {
+  return streakInfo(activeDays, today).days;
+}
+
+function dayDistance(earlier: string, later: string): number {
+  const toTime = (key: string) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d).getTime();
+  };
+  return Math.round((toTime(later) - toTime(earlier)) / 86400000);
 }

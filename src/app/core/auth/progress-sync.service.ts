@@ -5,6 +5,7 @@ import { firstValueFrom, timeout } from 'rxjs';
 import { BookmarkService } from '../services/bookmark.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
+import { ReviewService } from '../review/review.service';
 import { LanguageService } from '../i18n/language.service';
 import { ToastService } from '../services/toast.service';
 import { AccountService } from './account.service';
@@ -29,6 +30,7 @@ export class ProgressSyncService {
   private readonly progress = inject(ProgressService);
   private readonly bookmarks = inject(BookmarkService);
   private readonly profile = inject(ProfileService);
+  private readonly reviews = inject(ReviewService);
   private readonly toast = inject(ToastService);
   private readonly language = inject(LanguageService);
 
@@ -53,6 +55,8 @@ export class ProgressSyncService {
     effect(() => {
       this.progress.snapshot();
       this.bookmarks.all();
+      this.profile.activeDays();
+      this.reviews.items();
       if (this.account.signedIn() && this.merged()) untracked(() => this.schedule(PUSH_DELAY_MS));
     });
 
@@ -100,12 +104,18 @@ export class ProgressSyncService {
       this.wasSignedIn = false;
       this.progress.clearLocal();
       this.bookmarks.clearLocal();
+      this.reviews.clearLocal();
       this.profile.clearIdentity();
     }
   }
 
+  /** Everything this browser would upload: progress, bookmarks, the streak's days and the review queue. */
+  private localRequest() {
+    return toMergeRequest(this.progress.snapshot(), this.bookmarks.all(), this.profile.activeDays(), this.reviews.items());
+  }
+
   private schedule(delay: number): void {
-    const current = fingerprint(toMergeRequest(this.progress.snapshot(), this.bookmarks.all()));
+    const current = fingerprint(this.localRequest());
     if (current === this.lastSynced && this.status() !== 'error') return;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.syncNow(), delay);
@@ -118,11 +128,11 @@ export class ProgressSyncService {
     }
     this.inFlight = true;
     this.status.set('syncing');
-    const request = toMergeRequest(this.progress.snapshot(), this.bookmarks.all());
+    const request = this.localRequest();
     const sent = fingerprint(request);
     try {
       const snapshot = await firstValueFrom(this.http.post<Snapshot>('/api/progress/merge', request).pipe(timeout(REQUEST_TIMEOUT_MS)));
-      const changedMeanwhile = fingerprint(toMergeRequest(this.progress.snapshot(), this.bookmarks.all())) !== sent;
+      const changedMeanwhile = fingerprint(this.localRequest()) !== sent;
       if (changedMeanwhile) {
         // Something changed while the request was out. Adopting the reply now would erase it, so upload again first.
         this.again = true;
@@ -130,7 +140,9 @@ export class ProgressSyncService {
         const remote = fromSnapshot(snapshot);
         this.progress.adoptRemote(remote.topics);
         this.bookmarks.adoptRemote(remote.bookmarks);
-        this.lastSynced = fingerprint(toMergeRequest(this.progress.snapshot(), this.bookmarks.all()));
+        this.profile.adoptActiveDays(remote.activeDays);
+        this.reviews.adoptRemote(remote.reviews);
+        this.lastSynced = fingerprint(this.localRequest());
       }
       this.merged.set(true);
       this.status.set('idle');

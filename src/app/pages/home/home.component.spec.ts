@@ -49,7 +49,7 @@ describe('HomeComponent', () => {
     const root = setup();
 
     const buttons = Array.from(root.querySelectorAll('section a')).filter((a) =>
-      ['Start Learning →', 'View Dashboard'].includes(a.textContent?.trim() ?? ''),
+      ['Start here →', 'Check what you already know'].includes(a.textContent?.trim() ?? ''),
     );
 
     expect(buttons.length).toBe(2);

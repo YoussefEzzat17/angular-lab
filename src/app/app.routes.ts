@@ -71,6 +71,8 @@ export const routes: Routes = [
       { path: 'history',      loadComponent: () => import('./pages/history/history.component').then((m) => m.HistoryComponent),                  title: 'History' },
       { path: 'exam',         loadComponent: () => import('./exam/exam-page.component').then((m) => m.ExamPageComponent),                    title: 'Final exam' },
       { path: 'exam/result/:id', loadComponent: () => import('./exam/result-page.component').then((m) => m.ResultPageComponent),     title: 'Exam result' },
+      { path: 'placement',    loadComponent: () => import('./pages/placement/placement-page.component').then((m) => m.PlacementPageComponent), title: 'Check what you know' },
+      { path: 'review',       loadComponent: () => import('./pages/review/review-page.component').then((m) => m.ReviewPageComponent),          title: "Today's review" },
       { path: 'bookmarks',    loadComponent: () => import('./pages/bookmarks/bookmarks.component').then((m) => m.BookmarksComponent),            title: 'My Bookmarks' },
       { path: 'learn',        loadChildren: () => import('./learn/learn.routes').then((m) => m.LEARN_ROUTES) },
       { path: 'feedback',     loadComponent: () => import('./pages/feedback/feedback.component').then((m) => m.FeedbackComponent),              title: 'Feedback', data: { savePrompt: false } },

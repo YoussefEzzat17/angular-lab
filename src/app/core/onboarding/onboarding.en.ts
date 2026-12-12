@@ -1,12 +1,9 @@
-/** English for the welcome dialog and quick tour. Arabic: `onboarding.ar.ts`. */
+/** English for the quick tour and its offer. Arabic: `onboarding.ar.ts`. */
 export const onboardingEn = {
-  welcomeTitle: 'Welcome to Angular Lab',
-  welcomeBody: 'A hands-on playground for learning Angular — one interactive topic at a time.',
-  nameLabel: 'What should we call you?',
-  optional: '(optional)',
-  namePlaceholder: 'Your name',
-  start: 'Start Learning →',
-  skip: 'Skip for now',
+  offerTitle: 'New here?',
+  offerBody: 'A 30-second tour of how the lessons work.',
+  offerYes: 'Take the tour',
+  offerNo: 'No thanks',
   tourProgress: 'Quick tour · {{step}} of {{total}}',
   skipTour: 'Skip tour',
   back: 'Back',

@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 import { translator } from '../i18n/translator';
+import { LearningFacade } from '../services/learning.facade';
 import { ProfileService } from '../services/profile.service';
 import { onboardingEn } from './onboarding.en';
 
@@ -18,14 +20,28 @@ export const TOUR_STEPS: TourStep[] = [
   { icon: '🗺️', titleKey: 'step5Title', bodyKey: 'step5Body' },
 ];
 
-/** A short, skippable welcome tour. It shows once, right after the name prompt, and never blocks the page. */
+/**
+ * A short welcome tour, offered once in a small card on the first lesson visit and never forced: the learner can take
+ * it or say no thanks, and the page stays usable either way.
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-tour',
   standalone: true,
   host: { '(document:keydown.escape)': 'skip()' },
   template: `
-    @if (visible()) {
+    @if (visible() && !started()) {
+      <div role="region" aria-labelledby="tour-offer-title" data-testid="tour-offer"
+           class="fixed inset-x-4 bottom-24 z-40 rounded-2xl border border-gold-500/40 bg-stone-900 p-5 shadow-float sm:start-auto sm:end-6 sm:w-96 lg:bottom-6">
+        <h2 id="tour-offer-title" class="text-base font-bold text-stone-100"><span aria-hidden="true">👋 </span>{{ tr('offerTitle') }}</h2>
+        <p class="mt-1 text-sm text-stone-400">{{ tr('offerBody') }}</p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" data-testid="tour-decline" (click)="skip()" class="min-h-11 rounded-xl px-4 text-sm font-semibold text-stone-400 hover:text-stone-200">{{ tr('offerNo') }}</button>
+          <button type="button" data-testid="tour-start" (click)="started.set(true)" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">{{ tr('offerYes') }}</button>
+        </div>
+      </div>
+    }
+    @if (visible() && started()) {
       <div
         role="dialog"
         aria-modal="false"
@@ -68,8 +84,16 @@ export class TourComponent {
   readonly steps = TOUR_STEPS;
   readonly total = TOUR_STEPS.length;
   readonly index = signal(0);
+  /** False while the tour is only offered. */
+  readonly started = signal(false);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly url = inject(LearningFacade).currentUrl;
 
-  readonly visible = computed(() => this.profile.onboardingDone() && !this.profile.tourDone());
+  /**
+   * Only in the browser (the HTML written at build time is the same for everyone), and only on a lesson, which is what
+   * the tour explains. On pages with their own buttons at the bottom (review, placement) it would sit on top of them.
+   */
+  readonly visible = computed(() => this.browser && !this.profile.tourDone() && this.url().startsWith('/learn/'));
   readonly step = computed(() => TOUR_STEPS[this.index()]);
   readonly isLast = computed(() => this.index() === TOUR_STEPS.length - 1);
 

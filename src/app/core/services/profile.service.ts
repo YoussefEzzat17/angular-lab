@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { CLOCK, computeStreak, dayKey } from './clock';
+import { CLOCK, GRACE_WINDOW, addDays, dayKey, streakInfo } from './clock';
 import { readStored, writeStored } from './safe-storage';
 import type { ProfileData } from '../models/learning.models';
 
@@ -28,11 +28,23 @@ export class ProfileService {
   });
   readonly onboardingDone = computed(() => this.profile().onboardingDone);
   readonly tourDone = computed(() => this.profile().tourDone);
-  readonly streak = computed(() => computeStreak(this.profile().activeDays, dayKey(this.clock.now())));
+  private readonly streakRun = computed(() => streakInfo(this.profile().activeDays, dayKey(this.clock.now())));
+  readonly streak = computed(() => this.streakRun().days);
+  /** True while the current streak leans on a missed day forgiven in the last week. */
+  readonly graceUsed = computed(() => {
+    const last = this.streakRun().bridged[0];
+    return !!last && last > addDays(dayKey(this.clock.now()), -GRACE_WINDOW);
+  });
+  readonly activeDays = computed(() => this.profile().activeDays);
 
   setName(name: string): void { this.update((p) => ({ ...p, name: name.trim() })); }
   /** Used on sign-out so the next person on this browser does not see someone else's name or streak. */
   clearIdentity(): void { this.update((p) => ({ ...p, name: '', activeDays: [] })); }
+  /** The account's days after a merge, joined with this browser's (a union never loses a day). */
+  adoptActiveDays(days: readonly string[]): void {
+    const all = [...new Set([...this.profile().activeDays, ...days])].sort().slice(-400);
+    if (all.join() !== this.profile().activeDays.join()) this.update((p) => ({ ...p, activeDays: all }));
+  }
   finishOnboarding(): void { this.update((p) => ({ ...p, onboardingDone: true })); }
   finishTour(): void { this.update((p) => ({ ...p, tourDone: true })); }
 

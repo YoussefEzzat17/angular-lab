@@ -8,6 +8,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { LessonTabsComponent } from '../player/lesson-tabs.component';
 import { QuizService } from '../../core/services/quiz.service';
 import { ProgressService } from '../../core/services/progress.service';
+import { ReviewService } from '../../core/review/review.service';
 import { QuizQuestionComponent } from './quiz-question.component';
 import { QuizResultComponent } from './quiz-result.component';
 import type { TopicId, QuizQuestion, QuizAttempt } from '../../core/models/learning.models';
@@ -108,6 +109,7 @@ export class QuizComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly quizService = inject(QuizService);
   private readonly progress = inject(ProgressService);
+  private readonly reviews = inject(ReviewService);
   private readonly language = inject(LanguageService);
   protected readonly tr = translator('quiz', quizEn);
 
@@ -158,6 +160,7 @@ export class QuizComponent implements OnInit {
   submit(): void {
     const attempt = this.quizService.grade(this.drawnQuestions(), this.answers(), this.topicId, this.bankVersion);
     this.progress.recordQuizAttempt(attempt);
+    this.reviews.recordQuiz(attempt);
     this.attempt.set(attempt);
     this.phase.set('result');
   }
