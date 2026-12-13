@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 
 import { translator } from '../i18n/translator';
 import { LearningFacade } from '../services/learning.facade';
+import { ProgressService } from '../services/progress.service';
 import { ProfileService } from '../services/profile.service';
 import { onboardingEn } from './onboarding.en';
 
@@ -11,6 +12,9 @@ interface TourStep {
   titleKey: 'step1Title' | 'step2Title' | 'step3Title' | 'step4Title' | 'step5Title';
   bodyKey: 'step1Body' | 'step2Body' | 'step3Body' | 'step4Body' | 'step5Body';
 }
+
+/** The tour is offered while the learner has finished this many sections or fewer, so someone with real progress is not greeted as new. */
+const OFFER_UNTIL_SECTIONS = 3;
 
 export const TOUR_STEPS: TourStep[] = [
   { icon: '📚', titleKey: 'step1Title', bodyKey: 'step1Body' },
@@ -21,8 +25,8 @@ export const TOUR_STEPS: TourStep[] = [
 ];
 
 /**
- * A short welcome tour, offered once in a small card on the first lesson visit and never forced: the learner can take
- * it or say no thanks, and the page stays usable either way.
+ * A short welcome tour, offered once in a small card after the learner finishes their first section, when they have
+ * seen the interface and the tour has something to explain. Never forced: the learner can take it or say no thanks.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,6 +83,7 @@ export const TOUR_STEPS: TourStep[] = [
 })
 export class TourComponent {
   private readonly profile = inject(ProfileService);
+  private readonly progress = inject(ProgressService);
   protected readonly tr = translator('onboarding', onboardingEn);
 
   readonly steps = TOUR_STEPS;
@@ -92,8 +97,12 @@ export class TourComponent {
   /**
    * Only in the browser (the HTML written at build time is the same for everyone), and only on a lesson, which is what
    * the tour explains. On pages with their own buttons at the bottom (review, placement) it would sit on top of them.
+   * It waits for the first finished section, and the where-to-start card (which is for people with none) comes first.
    */
-  readonly visible = computed(() => this.browser && !this.profile.tourDone() && this.url().startsWith('/learn/'));
+  readonly visible = computed(() => {
+    const done = this.progress.sectionsDoneCount();
+    return this.browser && !this.profile.tourDone() && this.url().startsWith('/learn/') && done >= 1 && done <= OFFER_UNTIL_SECTIONS;
+  });
   readonly step = computed(() => TOUR_STEPS[this.index()]);
   readonly isLast = computed(() => this.index() === TOUR_STEPS.length - 1);
 

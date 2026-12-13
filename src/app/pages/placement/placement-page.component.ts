@@ -6,6 +6,7 @@ import { GROUPED_TOPICS } from '../../core/data/topics';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import type { QuizQuestion, TopicId } from '../../core/models/learning.models';
+import { ProfileService } from '../../core/services/profile.service';
 import { QuizService } from '../../core/services/quiz.service';
 import { QuizQuestionComponent } from '../../learn/quiz/quiz-question.component';
 import { progressEn } from '../progress.en';
@@ -80,6 +81,7 @@ interface Card {
 })
 export class PlacementPageComponent implements OnInit {
   private readonly quiz = inject(QuizService);
+  private readonly profile = inject(ProfileService);
   private readonly language = inject(LanguageService);
   protected readonly tr = translator('progress', progressEn);
   protected readonly groups = GROUPED_TOPICS;
@@ -128,7 +130,10 @@ export class PlacementPageComponent implements OnInit {
   }
 
   protected next(): void {
-    if (this.index() + 1 >= this.cards().length) this.finished.set(true);
+    if (this.index() + 1 >= this.cards().length) {
+      this.finished.set(true);
+      this.profile.finishPlacement();
+    }
     else this.index.update((i) => i + 1);
   }
 

@@ -229,6 +229,7 @@ async function main() {
                 createdAt: new Date().toISOString(),
                 onboardingDone: true,
                 tourDone: true,
+                placementDone: true,
                 activeDays: [],
               }),
             );

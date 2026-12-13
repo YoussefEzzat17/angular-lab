@@ -5,6 +5,7 @@ import { filter, map, pairwise, startWith } from 'rxjs';
 import { DOCUMENT } from '@angular/common';
 import { SidebarStateService } from '../../core/services/sidebar-state.service';
 import { SaveProgressBannerComponent } from '../../core/auth/save-progress-banner.component';
+import { PlacementOfferComponent } from '../../core/onboarding/placement-offer.component';
 import { TourComponent } from '../../core/onboarding/tour.component';
 import { MobileNavComponent } from '../../shared/mobile-nav.component';
 import { CourseSidebarComponent } from '../sidebar/course-sidebar.component';
@@ -36,9 +37,10 @@ export function scrollPageKey(url: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-learn-layout',
   standalone: true,
-  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, TourComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, DataTextPipe, RouteEmergeDirective],
+  imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, TourComponent, PlacementOfferComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, DataTextPipe, RouteEmergeDirective],
   template: `
-    <!-- First visit: no dialog in the way. The tour is only offered, in a small card. -->
+    <!-- First visit: no dialog in the way. Where to start is offered first, the tour after the first section, each in a small card. -->
+    <app-placement-offer />
     <app-tour />
 
     <!-- relative: the sr-only labels deep in the scrolling column are absolutely positioned. Without a positioned ancestor

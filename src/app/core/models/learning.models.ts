@@ -117,6 +117,8 @@ export interface ProfileData {
   createdAt: string;
   onboardingDone: boolean;
   tourDone: boolean;
+  /** The where-to-start offer was finished, closed or used. It is never shown again. */
+  placementDone: boolean;
   /** 'YYYY-MM-DD' local date strings. Keep last 400. */
   activeDays: string[];
 }
