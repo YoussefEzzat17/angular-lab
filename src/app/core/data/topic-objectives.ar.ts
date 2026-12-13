@@ -220,4 +220,10 @@ export const TOPIC_OBJECTIVES_AR: Record<TopicId, string[]> = {
     'اكتشف مخالفات الـ style guide داخل component',
     'سمِّ الملفات والـ classes والـ selectors بالطريقة الموصى بها',
   ],
+  'deploy': [
+    'صف ما هو الـ deploy ولماذا يأتي البناء (build) أولًا',
+    'حدّد أي مجلد من البناء يُرفع ولماذا تحمل أسماء الملفات hash',
+    'أصلح صفحة تعطي 404 عند تحديثها',
+    'ضع الإعدادات في ملفات environment وأبقِ الأسرار خارج الـ bundle',
+  ],
 };

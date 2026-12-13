@@ -445,6 +445,17 @@ export const TOPICS: Topic[] = [
       { id: 'naming', title: 'Naming and structure', kind: 'concept', minutes: 5 },
     ],
   },
+  {
+    id: 'deploy', group: 'advanced', legacyPath: '/deploy', path: '/learn/deploy',
+    level: 'intermediate', prerequisites: ['components', 'routing'],
+    icon: '🚀', title: 'Build and Deploy', description: 'Turn your app into files, put them on a host, and keep routes and settings working there.',
+    sections: [
+      { id: 'why', title: 'From your laptop to the internet', kind: 'concept', minutes: 5 },
+      { id: 'output', title: 'What ng build makes', kind: 'try-it', minutes: 6 },
+      { id: 'host', title: 'Hosting and refresh', kind: 'try-it', minutes: 7 },
+      { id: 'config', title: 'Settings and secrets', kind: 'concept', minutes: 6 },
+    ],
+  },
 ];
 
 /** Topics bucketed by group, in display order — what the navbar and home page render. */

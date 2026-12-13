@@ -19,6 +19,7 @@ import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { PreviewPaneComponent } from './preview-pane.component';
 import { SaveStatusComponent } from './save-status.component';
+import { SolutionDiffComponent } from './solution-diff.component';
 import { ProjectFiles } from './starters';
 import { taskFor } from './topic-tasks';
 import { WorkspaceService } from './workspace.service';
@@ -39,6 +40,7 @@ import { workspaceEn } from './workspace.en';
     ConfirmDialogComponent,
     PreviewPaneComponent,
     SaveStatusComponent,
+    SolutionDiffComponent,
     TopicTextPipe,
     DataTextPipe,
     LessonTabsComponent,
@@ -115,10 +117,20 @@ import { workspaceEn } from './workspace.en';
           @if (showSolution()) {
             <div class="mt-3 space-y-3" data-testid="solution">
               <p class="text-xs text-stone-400">{{ tr('oneWay') }}</p>
+              <button type="button" (click)="compare.set(!compare())" [attr.aria-pressed]="compare()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="compare-toggle">
+                {{ compare() ? tr('compareOff') : tr('compare') }}
+              </button>
+              @if (compare()) {
+                <p class="text-xs text-stone-400" data-testid="compare-note">{{ tr('compareNote') }}</p>
+              }
               @for (entry of solutionFiles(); track entry.path) {
                 <div class="overflow-hidden rounded-xl border border-stone-800">
                   <p class="border-b border-stone-800 bg-stone-950 px-3 py-2 font-mono text-xs font-semibold text-stone-300" lang="en" dir="ltr">{{ entry.path }}</p>
-                  <pre class="overflow-x-auto bg-stone-950 p-3 text-xs leading-relaxed text-stone-200" lang="en" dir="ltr"><code>{{ entry.code }}</code></pre>
+                  @if (compare()) {
+                    <app-solution-diff [mine]="workspace.files()[entry.path] ?? ''" [solution]="entry.code" />
+                  } @else {
+                    <pre class="overflow-x-auto bg-stone-950 p-3 text-xs leading-relaxed text-stone-200" lang="en" dir="ltr"><code>{{ entry.code }}</code></pre>
+                  }
                 </div>
               }
             </div>
@@ -214,6 +226,8 @@ export class TaskPageComponent {
   protected readonly kept = signal<readonly string[]>([]);
   protected readonly showHint = signal(false);
   protected readonly showSolution = signal(false);
+  /** In the solution panel: show the learner's file against the solution, line by line. */
+  protected readonly compare = signal(false);
   protected readonly confirm = signal<{ title: string; message: string; confirmLabel: string; action: () => void } | null>(null);
 
   protected readonly results = computed(() => {

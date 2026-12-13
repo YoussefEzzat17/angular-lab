@@ -2,7 +2,7 @@
 
 # Angular Lab
 
-**Learn Angular by doing: 34 interactive lessons, an in-browser code editor, and a certified final exam, in English and Arabic.**
+**Learn Angular by doing: 35 interactive lessons, an in-browser code editor, and a certified final exam, in English and Arabic.**
 
 [**Live demo →**](https://angular-lab-omega.vercel.app/)
 
@@ -22,7 +22,7 @@
 
 ## Overview
 
-Angular Lab teaches modern Angular (version 22: standalone components, signals, the new control flow, signal inputs, no NgModules) through **34 lessons in 7 groups**. Each lesson explains *why* a concept exists, shows it live in a small interactive demo, and ends with a quiz. A learner can then build a real app in the browser, and finish with a **timed final exam that issues a verifiable certificate**.
+Angular Lab teaches modern Angular (version 22: standalone components, signals, the new control flow, signal inputs, no NgModules) through **35 lessons in 7 groups**. Each lesson explains *why* a concept exists, shows it live in a small interactive demo, and ends with a quiz. A learner can then build a real app in the browser, and finish with a **timed final exam that issues a verifiable certificate**.
 
 It has three parts:
 
@@ -40,7 +40,7 @@ The exam's question bank lives in a separate private repository, and is loaded i
   <tr>
     <td width="33%" valign="top">
       <b>📚 Learn</b><br>
-      34 lessons in short sections, each with animated diagrams, predict-the-output and ordering exercises, live visualisers, a glossary of hard words, and a final quiz per topic.
+      35 lessons in short sections, each with animated diagrams, predict-the-output and ordering exercises, live visualisers, a glossary of hard words, and a final quiz per topic.
     </td>
     <td width="33%" valign="top">
       <b>🛠️ Build</b><br>
@@ -85,7 +85,7 @@ The exam is open to every signed-in learner: no lesson has to be finished first.
 
 ## Arabic and English
 
-The whole interface, all 34 lessons, the quizzes and the exam are available in Arabic with a proper right-to-left layout, using logical CSS properties. The language switch is in every page, including the exam. The tests check that the Arabic screens have no untranslated English and no mixed text direction.
+The whole interface, all 35 lessons, the quizzes and the exam are available in Arabic with a proper right-to-left layout, using logical CSS properties. The language switch is in every page, including the exam. The tests check that the Arabic screens have no untranslated English and no mixed text direction.
 
 ## Everything in the course
 
@@ -93,7 +93,7 @@ The whole interface, all 34 lessons, the quizzes and the exam are available in A
   <tr>
     <td width="33%" valign="top">
       <b>📚 Interactive lessons</b><br>
-      34 lessons in short sections (concept / try-it / reference), with an overview, objectives and animated diagrams.
+      35 lessons in short sections (concept / try-it / reference), with an overview, objectives and animated diagrams.
     </td>
     <td width="33%" valign="top">
       <b>✅ Final quiz per topic</b><br>

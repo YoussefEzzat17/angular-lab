@@ -220,4 +220,10 @@ export const TOPIC_OBJECTIVES: Record<TopicId, TopicObjective[]> = {
     { text: 'Spot style guide problems in a component', sectionId: 'style' },
     { text: 'Name files, classes and selectors the recommended way', sectionId: 'naming' },
   ],
+  'deploy': [
+    { text: 'Describe what a deploy is and why a build comes first', sectionId: 'why' },
+    { text: 'Tell which folder of a build to upload and why file names have hashes', sectionId: 'output' },
+    { text: 'Fix a page that gives 404 when refreshed', sectionId: 'host' },
+    { text: 'Keep settings in environment files and secrets out of the bundle', sectionId: 'config' },
+  ],
 };

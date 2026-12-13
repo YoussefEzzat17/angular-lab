@@ -34,7 +34,8 @@ export type IllustrationName =
   | 'drag-drop'
   | 'i18n'
   | 'ssr'
-  | 'devtools';
+  | 'devtools'
+  | 'deploy';
 
 /**
  * Small animated diagram that sits beside a topic's intro. Drawn with the theme tokens, so it follows
@@ -579,6 +580,26 @@ export type IllustrationName =
           <text class="mono dim" x="140" y="52">title: "Ada"</text>
           <text class="mono dim" x="140" y="72">count: 3</text>
           <text class="mono dim" x="140" y="92">OnPush</text>
+        }
+        @case ('deploy') {
+          <!-- source becomes a build, the build is uploaded, and the site is live -->
+          <rect class="node" x="8" y="24" width="64" height="52" rx="10" />
+          <text class="mono dim" x="40" y="46" text-anchor="middle">source</text>
+          <text class="mono gold-text" x="40" y="62" text-anchor="middle">src/</text>
+          <path class="edge" d="M74 50 H86" />
+          <path class="head" d="M82 45 L88 50 L82 55" />
+          <rect class="node gold" x="90" y="24" width="64" height="52" rx="10" />
+          <text class="mono dim" x="122" y="46" text-anchor="middle">ng build</text>
+          <text class="mono gold-text" x="122" y="62" text-anchor="middle">dist/</text>
+          <path class="edge" d="M156 50 H168" />
+          <path class="head" d="M164 45 L170 50 L164 55" />
+          <circle class="packet right" cx="76" cy="50" r="3" />
+          <rect class="node" x="172" y="24" width="60" height="52" rx="10" />
+          <text class="mono dim" x="202" y="46" text-anchor="middle">host</text>
+          <text class="mono gold-text" x="202" y="62" text-anchor="middle">live</text>
+          <rect class="chip" x="30" y="100" width="180" height="24" rx="12" />
+          <text class="mono gold-text" x="120" y="116" text-anchor="middle">build once, serve files</text>
+          <text class="mono dim" x="120" y="146" text-anchor="middle">/about  →  index.html</text>
         }
       }
     </svg>
