@@ -106,8 +106,11 @@ import { workspaceEn } from './workspace.en';
             <button type="button" (click)="showHint.set(!showHint())" [attr.aria-expanded]="showHint()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="hint-toggle">
               {{ showHint() ? tr('hideHint') : tr('showHint') }}
             </button>
-            <button type="button" (click)="showSolution.set(!showSolution())" [attr.aria-expanded]="showSolution()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="solution-toggle">
+            <button type="button" (click)="toggleSolution()" [attr.aria-expanded]="showSolution()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="solution-toggle">
               {{ showSolution() ? tr('hideSolution') : tr('showSolution') }}
+            </button>
+            <button type="button" (click)="toggleCompare()" [attr.aria-pressed]="comparing()" class="min-h-11 rounded-xl border border-gold-400/50 px-4 text-sm font-semibold text-gold-300 transition hover:bg-stone-800" data-testid="compare-toggle">
+              {{ comparing() ? tr('compareOff') : tr('compare') }}
             </button>
             <a routerLink="/workspace" class="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-gold-300 hover:underline">{{ tr('openProject') }}</a>
           </div>
@@ -117,16 +120,13 @@ import { workspaceEn } from './workspace.en';
           @if (showSolution()) {
             <div class="mt-3 space-y-3" data-testid="solution">
               <p class="text-xs text-stone-400">{{ tr('oneWay') }}</p>
-              <button type="button" (click)="compare.set(!compare())" [attr.aria-pressed]="compare()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="compare-toggle">
-                {{ compare() ? tr('compareOff') : tr('compare') }}
-              </button>
-              @if (compare()) {
+              @if (comparing()) {
                 <p class="text-xs text-stone-400" data-testid="compare-note">{{ tr('compareNote') }}</p>
               }
               @for (entry of solutionFiles(); track entry.path) {
                 <div class="overflow-hidden rounded-xl border border-stone-800">
                   <p class="border-b border-stone-800 bg-stone-950 px-3 py-2 font-mono text-xs font-semibold text-stone-300" lang="en" dir="ltr">{{ entry.path }}</p>
-                  @if (compare()) {
+                  @if (comparing()) {
                     <app-solution-diff [mine]="workspace.files()[entry.path] ?? ''" [solution]="entry.code" />
                   } @else {
                     <pre class="overflow-x-auto bg-stone-950 p-3 text-xs leading-relaxed text-stone-200" lang="en" dir="ltr"><code>{{ entry.code }}</code></pre>
@@ -228,6 +228,22 @@ export class TaskPageComponent {
   protected readonly showSolution = signal(false);
   /** In the solution panel: show the learner's file against the solution, line by line. */
   protected readonly compare = signal(false);
+  protected readonly comparing = computed(() => this.showSolution() && this.compare());
+
+  protected toggleSolution(): void {
+    this.showSolution.set(!this.showSolution());
+    this.compare.set(false);
+  }
+
+  /** Compare opens the solution panel when it is closed, so one click is enough from the start. */
+  protected toggleCompare(): void {
+    if (this.comparing()) {
+      this.compare.set(false);
+      return;
+    }
+    this.showSolution.set(true);
+    this.compare.set(true);
+  }
   protected readonly confirm = signal<{ title: string; message: string; confirmLabel: string; action: () => void } | null>(null);
 
   protected readonly results = computed(() => {
