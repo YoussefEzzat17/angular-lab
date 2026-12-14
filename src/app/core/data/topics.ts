@@ -291,6 +291,18 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'state-management', group: 'services-data', legacyPath: '/state-management', path: '/learn/state-management',
+    level: 'advanced', prerequisites: ['signals', 'di'],
+    icon: '🗃️', title: 'State Management', description: 'Where state should live, how to build a small store with signals, and how NgRx SignalStore does the same with less code.',
+    sections: [
+      { id: 'why', title: 'Where should state live?', kind: 'concept', minutes: 5 },
+      { id: 'service', title: 'A store you build by hand', kind: 'try-it', minutes: 7 },
+      { id: 'signalstore', title: 'SignalStore, piece by piece', kind: 'try-it', minutes: 8 },
+      { id: 'async', title: 'Loading data and lists', kind: 'concept', minutes: 7 },
+      { id: 'choose', title: 'Choosing, testing, pitfalls', kind: 'reference', minutes: 5 },
+    ],
+  },
+  {
     id: 'change-detection', group: 'performance', legacyPath: '/change-detection', path: '/learn/change-detection',
     level: 'advanced', prerequisites: ['signals', 'communication'],
     icon: '🔄', title: 'Change Detection', description: 'Eager vs OnPush — when Angular re-checks a component, and how to make it do less.',

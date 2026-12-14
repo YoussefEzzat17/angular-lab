@@ -62,6 +62,7 @@ export const ARABIC_QUIZ_LOADERS: Partial<Record<TopicId, () => Promise<ArabicQu
   ssr: () => import('./ssr.quiz.ar').then((m) => m.SSR_QUIZ_AR),
   devtools: () => import('./devtools.quiz.ar').then((m) => m.DEVTOOLS_QUIZ_AR),
   deploy: () => import('./deploy.quiz.ar').then((m) => m.DEPLOY_QUIZ_AR),
+  'state-management': () => import('./state-management.quiz.ar').then((m) => m.STATE_MANAGEMENT_QUIZ_AR),
 };
 
 export function hasArabicQuiz(topicId: TopicId): boolean {

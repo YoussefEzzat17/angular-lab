@@ -220,6 +220,13 @@ export const TOPIC_OBJECTIVES_AR: Record<TopicId, string[]> = {
     'اكتشف مخالفات الـ style guide داخل component',
     'سمِّ الملفات والـ classes والـ selectors بالطريقة الموصى بها',
   ],
+  'state-management': [
+    'حدّد أين تنتمي قطعة من الحالة: مكوّن أم خدمة أم store أم عنوان الصفحة',
+    'ابنِ store صغيرًا بـ signal خاص وقيم computed وطرق تغيّره',
+    'اقرأ SignalStore وقل ماذا يفعل كل من withState وwithComputed وwithMethods وpatchState',
+    'صِف التحميل والنجاح والخطأ، واحفظ قوائم العناصر داخل store',
+    'اختر بين خدمة signals وSignalStore وNgRx Store، واختبر الـ store',
+  ],
   'deploy': [
     'صف ما هو الـ deploy ولماذا يأتي البناء (build) أولًا',
     'حدّد أي مجلد من البناء يُرفع ولماذا تحمل أسماء الملفات hash',

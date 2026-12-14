@@ -5,7 +5,7 @@
   "outputDirectory": "dist/angular-lab/browser",
   "redirects": [
     {
-      "source": "/(getting-started|components|binding|pipes|directives|template-tools|communication|content-projection|lifecycle|forms|routing|guards|signals|signal-forms|rxjs|di|resource|interceptor|facade|change-detection|lazy-loading|defer|images|testing|accessibility|security|error-handling|animations|dynamic-components|drag-drop|i18n|ssr|devtools|deploy)",
+      "source": "/(getting-started|components|binding|pipes|directives|template-tools|communication|content-projection|lifecycle|forms|routing|guards|signals|signal-forms|rxjs|di|resource|interceptor|facade|change-detection|lazy-loading|defer|images|testing|accessibility|security|error-handling|animations|dynamic-components|drag-drop|i18n|ssr|devtools|deploy|state-management)",
       "destination": "/learn/$1",
       "permanent": true
     },

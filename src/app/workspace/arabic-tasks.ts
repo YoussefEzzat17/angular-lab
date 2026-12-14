@@ -286,6 +286,22 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
       'سجّله قبل fakeBackend: withInterceptors([authInterceptor, fakeBackend])',
     ],
   },
+  'state-management': {
+    title: 'ابنِ store صغيرًا',
+    intro:
+      'القائمة أدناه تعمل، لكن حالتها مفتوحة للجميع: يغيّر العرض الـ signal مباشرة، والعدد مخزَّن يدويًا. حوّل TodoStore إلى store حقيقي. أبقِ الحالة في signal خاص واحد، وأظهرها عبر قيم computed، ولا تغيّرها إلا عبر طرق تصنع كائنات جديدة. ويجب أن يظل العرض يعمل دون تعديل. (المحرر هنا لا يعرف إلا Angular، فتبني الـ store بيدك. أما SignalStore فهو الفكرة نفسها مكتوبة بـ withState وwithComputed وwithMethods.)',
+    hint:
+      'ابدأ بالشكل:  private readonly state = signal<{ todos: Todo[] }>({ todos: [] });  ثم  todos = computed(() => this.state().todos);  و  remaining = computed(() => this.state().todos.filter((t) => !t.done).length);.  وتغيّر الطريقة الحالة بـ  this.state.update((s) => ({ ...s, todos: [...s.todos, newTodo] })).  وفي toggle مرّ على المهام بـ map وأعد { ...t, done: !t.done } للمهمة ذات المعرّف المطابق. وأعطِ كل مهمة جديدة معرّفًا، مثل Date.now() أو الطول زائد واحد.',
+    checks: [
+      'أبقِ الحالة في signal خاص واحد، مثل private readonly state = signal<{ todos: Todo[] }>(...)',
+      'اعرض todos كقيمة computed للقراءة فقط: todos = computed(() => this.state().todos)',
+      'احسب remaining بـ computed()، بعدّ المهام التي لم تكتمل',
+      'في add()، غيّر الحالة بـ this.state.update(...)',
+      'أضف المهمة بصنع مصفوفة جديدة بعامل spread: [...s.todos, ...]',
+      'في toggle()، اصنع مهمة جديدة بـ map وعامل spread، فلا تتغير مهمة في مكانها',
+      'لا تدفع (push) داخل مصفوفة أبدًا: أزل كل .push() من الـ store',
+    ],
+  },
   facade: {
     title: 'امنح اللوحة بابًا واحدًا',
     intro:

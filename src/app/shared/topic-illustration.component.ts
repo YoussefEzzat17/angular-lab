@@ -35,7 +35,8 @@ export type IllustrationName =
   | 'i18n'
   | 'ssr'
   | 'devtools'
-  | 'deploy';
+  | 'deploy'
+  | 'state-management';
 
 /**
  * Small animated diagram that sits beside a topic's intro. Drawn with the theme tokens, so it follows
@@ -580,6 +581,26 @@ export type IllustrationName =
           <text class="mono dim" x="140" y="52">title: "Ada"</text>
           <text class="mono dim" x="140" y="72">count: 3</text>
           <text class="mono dim" x="140" y="92">OnPush</text>
+        }
+        @case ('state-management') {
+          <!-- components read one store; methods are the only way in -->
+          <rect class="node gold" x="84" y="30" width="72" height="84" rx="10" />
+          <text class="mono gold-text" x="120" y="54" text-anchor="middle">Store</text>
+          <text class="mono dim" x="120" y="74" text-anchor="middle">state</text>
+          <text class="mono dim" x="120" y="90" text-anchor="middle">computed</text>
+          <text class="mono dim" x="120" y="106" text-anchor="middle">methods</text>
+          <rect class="node" x="8" y="22" width="56" height="30" rx="8" />
+          <text class="mono" x="36" y="41" text-anchor="middle">cart</text>
+          <rect class="node" x="8" y="92" width="56" height="30" rx="8" />
+          <text class="mono" x="36" y="111" text-anchor="middle">header</text>
+          <rect class="node" x="176" y="57" width="56" height="30" rx="8" />
+          <text class="mono" x="204" y="76" text-anchor="middle">page</text>
+          <path class="edge" d="M64 37 H84" />
+          <path class="edge" d="M64 107 H84" />
+          <path class="edge" d="M156 72 H176" />
+          <circle class="packet right" cx="68" cy="37" r="3" />
+          <rect class="chip" x="30" y="138" width="180" height="24" rx="12" />
+          <text class="mono gold-text" x="120" y="154" text-anchor="middle">one place, many readers</text>
         }
         @case ('deploy') {
           <!-- source becomes a build, the build is uploaded, and the site is live -->

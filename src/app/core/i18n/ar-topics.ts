@@ -368,6 +368,17 @@ export const arTopics: Record<TopicId, ArabicTopic> = {
       'naming': "التسمية والبنية",
     },
   },
+  'state-management': {
+    title: "إدارة الحالة",
+    description: "أين تعيش الحالة، وكيف تبني store صغيرًا بالـ signals، وكيف يفعل NgRx SignalStore الشيء نفسه بكود أقل.",
+    sections: {
+      'why': "أين تعيش الحالة؟",
+      'service': "store تبنيه بيدك",
+      'signalstore': "SignalStore قطعة قطعة",
+      'async': "تحميل البيانات والقوائم",
+      'choose': "الاختيار والاختبار والمزالق",
+    },
+  },
   'deploy': {
     title: "البناء والنشر",
     description: "حوّل تطبيقك إلى ملفات، وضعها على مستضيف، وأبقِ المسارات والإعدادات تعمل هناك.",

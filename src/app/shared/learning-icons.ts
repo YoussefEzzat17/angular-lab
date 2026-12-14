@@ -40,6 +40,7 @@ export const TOPIC_ILLUSTRATIONS: Record<TopicId, IllustrationName> = {
   'ssr': 'ssr',
   'devtools': 'devtools',
   'deploy': 'deploy',
+  'state-management': 'state-management',
 };
 
 /** One drawn icon per curriculum group: the navigation's icon system instead of each topic's emoji. */
