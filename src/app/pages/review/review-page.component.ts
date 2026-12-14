@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { hasArabicQuiz } from '../../core/data/quizzes/arabic-quizzes';
@@ -106,7 +106,38 @@ export class ReviewPageComponent implements OnInit {
   protected readonly rightCount = signal(0);
   protected readonly current = computed(() => this.cards()[this.index()]);
 
+  /** The language the questions were loaded in, so a switch while the page is open can load their text again. */
+  private loadedLang: string | null = null;
+
+  constructor() {
+    // The question text comes from the quiz banks in the language of the moment. After a switch on this page the cards
+    // keep their place, their answer and their choice order, and only their words change.
+    effect(() => {
+      const lang = this.language.lang();
+      if (this.loadedLang !== null && lang !== this.loadedLang) void this.translateCards(lang);
+    });
+  }
+
+  private async translateCards(lang: string): Promise<void> {
+    this.loadedLang = lang;
+    const current = this.cards();
+    const banks = new Map(
+      await Promise.all([...new Set(current.map((card) => card.topicId))].map(async (topicId) => [topicId, await this.quiz.load(topicId)] as const)),
+    );
+    // Switched again while loading: a newer pass is on its way.
+    if (lang !== this.loadedLang) return;
+    this.cards.set(
+      current.map((card) => {
+        const fresh = banks.get(card.topicId)?.questions.find((q) => q.id === card.question.id);
+        if (!fresh) return card;
+        const choices = card.question.choices.map((c) => fresh.choices.find((f) => f.id === c.id) ?? c);
+        return { ...card, question: { ...fresh, choices } };
+      }),
+    );
+  }
+
   async ngOnInit(): Promise<void> {
+    this.loadedLang = this.language.lang();
     const due = this.reviews.due();
     const banks = new Map(
       await Promise.all([...new Set(due.map((item) => item.topicId))].map(async (topicId) => [topicId, await this.quiz.load(topicId)] as const)),
