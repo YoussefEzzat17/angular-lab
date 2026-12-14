@@ -8,7 +8,7 @@ const PROFILE_KEY = 'angular-lab:profile';
 function makeDefaultProfile(): ProfileData {
   return {
     version: 1, name: '', createdAt: new Date().toISOString(),
-    onboardingDone: false, tourDone: false, activeDays: [],
+    onboardingDone: false, tourDone: false, placementDone: false, activeDays: [],
   };
 }
 
@@ -28,6 +28,7 @@ export class ProfileService {
   });
   readonly onboardingDone = computed(() => this.profile().onboardingDone);
   readonly tourDone = computed(() => this.profile().tourDone);
+  readonly placementDone = computed(() => this.profile().placementDone);
   private readonly streakRun = computed(() => streakInfo(this.profile().activeDays, dayKey(this.clock.now())));
   readonly streak = computed(() => this.streakRun().days);
   /** True while the current streak leans on a missed day forgiven in the last week. */
@@ -47,6 +48,7 @@ export class ProfileService {
   }
   finishOnboarding(): void { this.update((p) => ({ ...p, onboardingDone: true })); }
   finishTour(): void { this.update((p) => ({ ...p, tourDone: true })); }
+  finishPlacement(): void { this.update((p) => ({ ...p, placementDone: true })); }
 
   recordActiveDay(): void {
     const today = dayKey(this.clock.now());

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LearningFacade } from '../services/learning.facade';
 import { ProfileService } from '../services/profile.service';
+import { ProgressService } from '../services/progress.service';
 import { TOUR_STEPS, TourComponent } from './tour.component';
 import { onboardingEn } from './onboarding.en';
 
@@ -11,12 +12,17 @@ describe('TourComponent', () => {
   let root: HTMLElement;
   let profile: ProfileService;
 
-  function setup(state: { tourDone?: boolean; url?: string } = {}) {
+  function setup(state: { tourDone?: boolean; url?: string; sections?: number } = {}) {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [{ provide: LearningFacade, useValue: { currentUrl: signal(state.url ?? '/learn/binding/intro') } }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LearningFacade, useValue: { currentUrl: signal(state.url ?? '/learn/binding/intro') } },
+        { provide: ProgressService, useValue: { sectionsDoneCount: signal(state.sections ?? 1) } },
+      ],
+    });
     localStorage.setItem(
       'angular-lab:profile',
-      JSON.stringify({ version: 1, name: '', createdAt: new Date().toISOString(), onboardingDone: false, tourDone: !!state.tourDone, activeDays: [] }),
+      JSON.stringify({ version: 1, name: '', createdAt: new Date().toISOString(), onboardingDone: false, tourDone: !!state.tourDone, placementDone: false, activeDays: [] }),
     );
     fixture = TestBed.createComponent(TourComponent);
     profile = TestBed.inject(ProfileService);
@@ -40,6 +46,15 @@ describe('TourComponent', () => {
     click('tour-start');
     expect(root.querySelector('[data-testid="tour-offer"]')).toBeNull();
     expect(text('tour-progress')).toBe(`Quick tour · 1 of ${TOUR_STEPS.length}`);
+  });
+
+  it('waits for the first finished section, and leaves people with plenty of progress alone', () => {
+    setup({ sections: 0 });
+    expect(root.querySelector('[data-testid="tour-offer"]')).toBeNull();
+
+    TestBed.resetTestingModule();
+    setup({ sections: 12 });
+    expect(root.querySelector('[data-testid="tour-offer"]')).toBeNull();
   });
 
   it('is offered only on lesson pages, never over the review or placement buttons', () => {

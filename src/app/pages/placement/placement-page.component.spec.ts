@@ -2,9 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { BINDING_QUIZ } from '../../core/data/quizzes/binding.quiz';
+import { ProfileService } from '../../core/services/profile.service';
 import { PLACEMENT_QUESTIONS, PlacementPageComponent } from './placement-page.component';
 
 describe('PlacementPageComponent', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
   async function open() {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(PlacementPageComponent);
@@ -34,5 +38,15 @@ describe('PlacementPageComponent', () => {
     expect(result.querySelector('a')!.getAttribute('href')).toBe('/learn/getting-started');
     expect(result.textContent).toContain('Nothing was marked as done');
     expect(localStorage.getItem('angular-lab:progress')).toBeNull();
+  });
+
+  it('counts the where-to-start offer as done once the questions are finished, so the card does not come back', async () => {
+    const { click } = await open();
+    const profile = TestBed.inject(ProfileService);
+    expect(profile.placementDone()).toBeFalse();
+
+    for (let i = 0; i < Object.keys(PLACEMENT_QUESTIONS).length; i++) click("I don't know");
+
+    expect(profile.placementDone()).toBeTrue();
   });
 });

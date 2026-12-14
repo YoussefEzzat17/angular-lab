@@ -48,15 +48,30 @@ describe('HomeComponent', () => {
   it('makes the two hero buttons full width on a phone', () => {
     const root = setup();
 
-    const buttons = Array.from(root.querySelectorAll('section a')).filter((a) =>
-      ['Start here →', 'Check what you already know'].includes(a.textContent?.trim() ?? ''),
-    );
+    const buttons = [root.querySelector('[data-testid="hero-primary"]')!, root.querySelector('[data-testid="hero-secondary"]')!];
 
-    expect(buttons.length).toBe(2);
     for (const button of buttons) {
       expect(button.className).toContain('w-full');
       expect(button.className).toContain('sm:w-auto');
     }
+  });
+
+  it('asks a newcomer what they know first, and lets them start from lesson 1 instead', () => {
+    const root = setup();
+    const primary = root.querySelector('[data-testid="hero-primary"]')!;
+    const secondary = root.querySelector('[data-testid="hero-secondary"]')!;
+
+    expect(primary.getAttribute('href')).toBe('/placement');
+    expect(primary.textContent).toContain('Find where to start');
+    expect(secondary.getAttribute('href')).toBe(`${TOPICS[0].path}/${TOPICS[0].sections[0].id}`);
+  });
+
+  it('sends a returning learner straight to where they stopped', () => {
+    const root = setup((progress) => progress.completeSection(TOPICS[0].id, TOPICS[0].sections[0].id));
+    const primary = root.querySelector('[data-testid="hero-primary"]')!;
+
+    expect(primary.getAttribute('href')).toBe(TOPICS[0].path);
+    expect(root.querySelector('[data-testid="hero-secondary"]')!.getAttribute('href')).toBe('/dashboard');
   });
 
   describe('the final exam section', () => {

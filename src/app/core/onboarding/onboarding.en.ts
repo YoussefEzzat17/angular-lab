@@ -1,7 +1,11 @@
 /** English for the quick tour and its offer. Arabic: `onboarding.ar.ts`. */
 export const onboardingEn = {
-  offerTitle: 'New here?',
-  offerBody: 'A 30-second tour of how the lessons work.',
+  placeTitle: 'Not sure where to start?',
+  placeBody: 'Answer 7 quick questions (about 2 minutes) and we will suggest the lesson to start with.',
+  placeYes: 'Find where to start',
+  placeNo: 'No thanks',
+  offerTitle: 'Want a quick look around?',
+  offerBody: 'A 30-second tour of how the lessons, quizzes and search work.',
   offerYes: 'Take the tour',
   offerNo: 'No thanks',
   tourProgress: 'Quick tour · {{step}} of {{total}}',

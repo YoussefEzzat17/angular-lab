@@ -41,14 +41,14 @@ import { DEFAULT_RULES } from '../../exam/exam.models';
             </p>
 
             <div class="mt-8 flex flex-wrap gap-3">
-              <a [routerLink]="continuePath()"
+              <!-- A new learner is first asked what they know, to be told where to start; a returning one continues. -->
+              <a [routerLink]="isNew() ? '/placement' : continuePath()" data-testid="hero-primary"
                  class="w-full rounded-xl bg-gold-solid px-6 py-3 text-center font-semibold text-white shadow-lg shadow-gold-500/20 transition hover:bg-gold-solid-hover sm:w-auto">
-                {{ tr(isNew() ? 'hero.start' : 'hero.continue') }}
+                {{ tr(isNew() ? 'hero.placement' : 'hero.continue') }}
               </a>
-              <!-- A new learner can check what they already know; a returning one goes to their progress. -->
-              <a [routerLink]="isNew() ? '/placement' : '/dashboard'"
+              <a [routerLink]="isNew() ? continuePath() : '/dashboard'" data-testid="hero-secondary"
                  class="w-full rounded-xl border border-stone-700 px-6 py-3 text-center font-semibold text-stone-300 transition hover:bg-stone-800 sm:w-auto">
-                {{ tr(isNew() ? 'hero.placement' : 'hero.dashboard') }}
+                {{ tr(isNew() ? 'hero.start' : 'hero.dashboard') }}
               </a>
             </div>
 

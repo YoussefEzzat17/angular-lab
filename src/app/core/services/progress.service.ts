@@ -32,6 +32,10 @@ export class ProgressService {
   readonly completedCount = computed(() =>
     Object.values(this.state().topics).filter((t) => t?.completedAt).length
   );
+  /** Sections finished across every lesson: zero means a newcomer. */
+  readonly sectionsDoneCount = computed(() =>
+    Object.values(this.state().topics).reduce((total, t) => total + (t?.sectionsDone.length ?? 0), 0)
+  );
   readonly percent = computed(() =>
     Math.round((this.completedCount() / this.totalCount) * 100)
   );

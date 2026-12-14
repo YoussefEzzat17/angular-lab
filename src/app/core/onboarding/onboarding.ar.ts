@@ -2,8 +2,12 @@ import type { Translations } from '../i18n/types';
 import type { onboardingEn } from './onboarding.en';
 
 export const onboardingAr: Translations<typeof onboardingEn> = {
-  offerTitle: 'جديد هنا؟',
-  offerBody: 'جولة في 30 ثانية تشرح كيف تعمل الدروس.',
+  placeTitle: 'لست متأكدًا من أين تبدأ؟',
+  placeBody: 'أجب عن 7 أسئلة سريعة (نحو دقيقتين) وسنقترح عليك الدرس الذي تبدأ به.',
+  placeYes: 'اعرف من أين تبدأ',
+  placeNo: 'لا، شكرًا',
+  offerTitle: 'تريد نظرة سريعة على المكان؟',
+  offerBody: 'جولة في 30 ثانية تشرح كيف تعمل الدروس والاختبارات والبحث.',
   offerYes: 'خذ الجولة',
   offerNo: 'لا، شكرًا',
   tourProgress: 'جولة سريعة · {{step}} من {{total}}',
