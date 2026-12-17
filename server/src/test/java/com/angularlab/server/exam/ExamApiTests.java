@@ -504,6 +504,23 @@ class ExamApiTests extends ExamIntegrationTest {
 	}
 
 	@Test
+	void gradeExpired_leaves_the_database_alone_once_no_attempt_is_open() throws Exception {
+		TestBrowser browser = signedIn();
+		String id = start(browser).json("$.id");
+		assertTrue(examService.mayHaveOpenAttempts(), "starting an attempt arms the sweep");
+		jdbc.sql("UPDATE exam_attempts SET deadline = now() - interval '1 minute' WHERE id = CAST(:a AS uuid)").param("a", id).update();
+
+		assertEquals(1, examService.gradeExpired());
+		assertFalse(examService.mayHaveOpenAttempts(), "nothing open, so the next sweep skips the database");
+		assertEquals(0, examService.gradeExpired());
+
+		start(signedIn());
+		assertTrue(examService.mayHaveOpenAttempts());
+		assertEquals(0, examService.gradeExpired(), "a running attempt is not graded");
+		assertTrue(examService.mayHaveOpenAttempts(), "it is still open, so the sweep stays armed");
+	}
+
+	@Test
 	void starting_again_grades_an_attempt_that_expired_unseen() throws Exception {
 		TestBrowser browser = signedIn();
 		String old = start(browser).json("$.id");
