@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { hasArabicQuiz } from '../../core/data/quizzes/arabic-quizzes';
@@ -108,7 +108,25 @@ export class PlacementPageComponent implements OnInit {
     return { groupTitle: missed.title, path: group.topics[0].path };
   });
 
-  async ngOnInit(): Promise<void> {
+  /** The language the questions were loaded in, so a switch while the page is open can load them again. */
+  private loadedLang: string | null = null;
+
+  constructor() {
+    // The questions come from the quiz banks in the language of the moment. When the learner switches language on this
+    // page, load them again: the answers are kept, because a question keeps its id.
+    effect(() => {
+      const lang = this.language.lang();
+      if (this.loadedLang !== null && lang !== this.loadedLang) void this.loadCards();
+    });
+  }
+
+  ngOnInit(): Promise<void> {
+    return this.loadCards();
+  }
+
+  private async loadCards(): Promise<void> {
+    const lang = this.language.lang();
+    this.loadedLang = lang;
     const cards: Card[] = [];
     for (const group of this.groups) {
       const pick = PLACEMENT_QUESTIONS[group.id];
@@ -116,7 +134,8 @@ export class PlacementPageComponent implements OnInit {
       const question = (await this.quiz.load(pick.topicId)).questions.find((q) => q.id === pick.questionId);
       if (question) cards.push({ groupId: group.id, topicId: pick.topicId, question });
     }
-    this.cards.set(cards);
+    // The learner switched again while this was loading: a newer load is on its way, and its questions win.
+    if (lang === this.loadedLang) this.cards.set(cards);
   }
 
   protected setAnswer(questionId: string, choices: string[]): void {

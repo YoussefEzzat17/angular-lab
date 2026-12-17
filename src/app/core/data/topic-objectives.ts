@@ -220,6 +220,13 @@ export const TOPIC_OBJECTIVES: Record<TopicId, TopicObjective[]> = {
     { text: 'Spot style guide problems in a component', sectionId: 'style' },
     { text: 'Name files, classes and selectors the recommended way', sectionId: 'naming' },
   ],
+  'state-management': [
+    { text: 'Decide where a piece of state belongs: a component, a service, a store or the URL', sectionId: 'why' },
+    { text: 'Build a small store with a private signal, computed values and methods that change it', sectionId: 'service' },
+    { text: 'Read a SignalStore and say what withState, withComputed, withMethods and patchState each do', sectionId: 'signalstore' },
+    { text: 'Model loading, success and error, and keep lists of items in a store', sectionId: 'async' },
+    { text: 'Choose between a signal service, SignalStore and NgRx Store, and test a store', sectionId: 'choose' },
+  ],
   'deploy': [
     { text: 'Describe what a deploy is and why a build comes first', sectionId: 'why' },
     { text: 'Tell which folder of a build to upload and why file names have hashes', sectionId: 'output' },

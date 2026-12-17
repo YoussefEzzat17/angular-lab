@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { SIGNALS_QUIZ } from '../../core/data/quizzes/signals.quiz';
+import { LanguageService } from '../../core/i18n/language.service';
 import { ReviewService } from '../../core/review/review.service';
 import { CLOCK } from '../../core/services/clock';
 import { ProfileService } from '../../core/services/profile.service';
@@ -51,5 +52,26 @@ describe('ReviewPageComponent', () => {
     expect(reviews.items().find((i) => i.questionId === question.id)!.level).toBe(1);
     expect(reviews.items().some((i) => i.questionId === 'signals-not-a-question')).toBeFalse();
     expect(TestBed.inject(ProfileService).streak()).toBe(1);
+  });
+
+  it('shows the question in Arabic when the language is switched on the page, in the same place', async () => {
+    const question = SIGNALS_QUIZ.questions.find((q) => q.type === 'single')!;
+    localStorage.setItem('angular-lab:reviews', JSON.stringify([
+      { questionId: question.id, topicId: 'signals', level: 0, due: '2026-12-12', updatedAt: now.toISOString() },
+    ]));
+    const { fixture, root } = await open();
+    const text = () => root.querySelector('app-quiz-question')!.textContent!;
+    const order = () => [...root.querySelectorAll<HTMLInputElement>('input')].map((input) => input.value);
+    const before = order();
+    expect(text()).toContain(question.prompt);
+
+    await TestBed.inject(LanguageService).use('ar');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(text()).not.toContain(question.prompt);
+    expect(/[\u0600-\u06FF]/.test(text())).toBeTrue();
+    expect(order()).toEqual(before);
   });
 });

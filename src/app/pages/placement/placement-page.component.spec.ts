@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { BINDING_QUIZ } from '../../core/data/quizzes/binding.quiz';
+import { LanguageService } from '../../core/i18n/language.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { PLACEMENT_QUESTIONS, PlacementPageComponent } from './placement-page.component';
 
@@ -48,5 +49,24 @@ describe('PlacementPageComponent', () => {
     for (let i = 0; i < Object.keys(PLACEMENT_QUESTIONS).length; i++) click("I don't know");
 
     expect(profile.placementDone()).toBeTrue();
+  });
+
+  it('shows the questions in Arabic when the language is switched on the page, and keeps the answer', async () => {
+    const { fixture, root } = await open();
+    const question = () => root.querySelector('app-quiz-question')!.textContent!;
+    expect(question()).toContain('Which template binds');
+
+    root.querySelector<HTMLInputElement>('input[type="radio"]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector<HTMLInputElement>('input[type="radio"]:checked')).not.toBeNull();
+
+    await TestBed.inject(LanguageService).use('ar');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(question()).not.toContain('Which template binds');
+    expect(/[\u0600-\u06FF]/.test(question())).toBeTrue();
+    expect(root.querySelector<HTMLInputElement>('input[type="radio"]:checked')).not.toBeNull();
   });
 });

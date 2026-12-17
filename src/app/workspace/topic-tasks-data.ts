@@ -21,6 +21,101 @@ export const fakeBackend: HttpInterceptorFn = (req) =>
 
 /** Services and data: dependency injection, HTTP, resource, interceptors and facades. */
 export const DATA_TASKS: Partial<Record<TopicId, TopicTask>> = {
+  'state-management': {
+    topicId: 'state-management',
+    title: 'Build a small store',
+    intro: 'The list below works, but its state is open to everyone: the view changes the signal directly, and the count is stored by hand. Turn TodoStore into a proper store. Keep the state in one private signal, expose it through computed values, and change it only through methods that make new objects. The view should keep working without edits. (The editor here only knows Angular, so you build the store by hand. A SignalStore is the same idea written with withState, withComputed and withMethods.)',
+    files: ['todo-store.ts', 'todo-list.ts', 'app.ts'],
+    checkpoint: {
+      ...BASE,
+      'todo-store.ts': `import { Injectable, signal } from '@angular/core';
+
+export interface Todo {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
+export class TodoStore {
+  // TODO: keep all the state in one private signal, and expose read-only computed values instead.
+  todos = signal<Todo[]>([]);
+  remaining = signal(0);
+
+  add(title: string) {}
+
+  toggle(id: number) {}
+}
+`,
+      'todo-list.ts': `import { Component, inject } from '@angular/core';
+import { TodoStore } from './todo-store';
+
+@Component({
+  selector: 'app-todo-list',
+  template: \`
+    <button type="button" (click)="addOne()">Add a todo</button>
+    <p class="hint">{{ store.remaining() }} left to do</p>
+    @for (todo of store.todos(); track todo.id) {
+      <div class="card" [class.done]="todo.done">
+        {{ todo.title }}
+        <button type="button" (click)="store.toggle(todo.id)">{{ todo.done ? 'Undo' : 'Done' }}</button>
+      </div>
+    }
+  \`,
+})
+export class TodoList {
+  store = inject(TodoStore);
+
+  addOne() {
+    this.store.add('Todo ' + (this.store.todos().length + 1));
+  }
+}
+`,
+      'app.ts': SHOW_IN_APP('app-todo-list', 'TodoList', 'todo-list'),
+    },
+    checks: [
+      { label: 'Keep the state in one private signal, for example private readonly state = signal<{ todos: Todo[] }>(...)', passes: (f) => has(f, 'todo-store.ts', /private\s+(readonly\s+)?state\s*=\s*signal\s*[<(]/) },
+      { label: 'Expose todos as a read-only computed value: todos = computed(() => this.state().todos)', passes: (f) => has(f, 'todo-store.ts', /\btodos\s*=\s*computed\s*\(/) },
+      { label: 'Work out remaining with computed(), counting the todos that are not done', passes: (f) => has(f, 'todo-store.ts', /\bremaining\s*=\s*computed\s*\([\s\S]*?!\s*\w+\.done/) || has(f, 'todo-store.ts', /\bremaining\s*=\s*computed\s*\([\s\S]*?\.done\s*===?\s*false/) },
+      { label: 'In add(), change the state with this.state.update(...)', passes: (f) => has(f, 'todo-store.ts', /\badd\s*\([^)]*\)\s*\{[\s\S]*?this\.state\.update\s*\(/) },
+      { label: 'Add the todo by making a new array, with the spread operator: [...s.todos, ...]', passes: (f) => has(f, 'todo-store.ts', /\[\s*\.\.\.\s*\w+\.todos\s*,/) },
+      { label: 'In toggle(), make a new todo with map and the spread operator, so no todo is changed in place', passes: (f) => has(f, 'todo-store.ts', /\btoggle\s*\([^)]*\)\s*\{[\s\S]*?\.map\s*\(/) && has(f, 'todo-store.ts', /\.\.\.\s*\w+\s*,\s*done\s*:/) },
+      { label: 'Never push into an array: remove every .push() from the store', passes: (f) => has(f, 'todo-store.ts', /private\s+(readonly\s+)?state\s*=\s*signal\s*[<(]/) && !has(f, 'todo-store.ts', /\.push\s*\(/) },
+    ],
+    hint: 'Start with the shape:  private readonly state = signal<{ todos: Todo[] }>({ todos: [] });  then  todos = computed(() => this.state().todos);  and  remaining = computed(() => this.state().todos.filter((t) => !t.done).length);.  A method changes state with  this.state.update((s) => ({ ...s, todos: [...s.todos, newTodo] })).  For toggle, map over the todos and return { ...t, done: !t.done } for the one with the matching id. Give each new todo an id, for example Date.now() or the length plus one.',
+    solution: {
+      'todo-store.ts': `import { computed, Injectable, signal } from '@angular/core';
+
+export interface Todo {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
+export class TodoStore {
+  private readonly state = signal<{ todos: Todo[] }>({ todos: [] });
+
+  readonly todos = computed(() => this.state().todos);
+  readonly remaining = computed(() => this.state().todos.filter((t) => !t.done).length);
+
+  add(title: string) {
+    this.state.update((s) => ({
+      ...s,
+      todos: [...s.todos, { id: s.todos.length + 1, title, done: false }],
+    }));
+  }
+
+  toggle(id: number) {
+    this.state.update((s) => ({
+      ...s,
+      todos: s.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+    }));
+  }
+}
+`,
+    },
+  },
   di: {
     topicId: 'di',
     title: 'Share one store',
