@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.random.RandomGenerator;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -61,6 +62,12 @@ public class ExamService {
     private final TransactionTemplate transaction;
     private final RandomGenerator random = RandomGenerator.getDefault();
 
+    /**
+     * Whether an attempt may still be open, so the sweep can skip the database (and let Neon suspend) while nobody is
+     * taking the exam. It starts true so attempts left open before a restart are still graded. One server instance only.
+     */
+    private final AtomicBoolean mayHaveOpenAttempts = new AtomicBoolean(true);
+
     public ExamService(JdbcClient jdbc, JsonMapper json, QuestionBank bank, CertificateService certificates,
                        PlatformTransactionManager transactions) {
         this.jdbc = jdbc;
@@ -78,7 +85,14 @@ public class ExamService {
     public AttemptView start(UUID userId, String confirmedName) {
         String holder = holderName(confirmedName);
         openAttemptId(userId).ifPresent(id -> transaction.executeWithoutResult(status -> gradeIfExpired(userId, id)));
-        return transaction.execute(status -> open(userId, holder));
+        AttemptView view = transaction.execute(status -> open(userId, holder));
+        // Set after the commit: the sweep clears the flag before it looks, so it either sees this row or sees the flag.
+        mayHaveOpenAttempts.set(true);
+        return view;
+    }
+
+    boolean mayHaveOpenAttempts() {
+        return mayHaveOpenAttempts.get();
     }
 
     private AttemptView open(UUID userId, String holder) {
@@ -209,22 +223,31 @@ public class ExamService {
     /**
      * Grades every attempt whose deadline and grace period have passed without the learner submitting, so their retake
      * wait and certificate are right even if they never come back. Each attempt is its own transaction, so one bad row
-     * cannot hold up the rest. Returns how many were graded.
+     * cannot hold up the rest. Returns how many were graded. When no attempt can be open it does not touch the database.
      */
     @Scheduled(fixedDelayString = "${app.exam.expiry-sweep:PT5M}", initialDelayString = "${app.exam.expiry-sweep:PT5M}")
     public int gradeExpired() {
-        record Open(UUID id, UUID userId) {
+        if (!mayHaveOpenAttempts.getAndSet(false)) {
+            return 0;
         }
-        List<Open> expired = jdbc.sql("SELECT id, user_id FROM exam_attempts WHERE status = 'in_progress' AND deadline < :cutoff")
+        record Open(UUID id, UUID userId, boolean expired) {
+        }
+        List<Open> open = jdbc.sql("SELECT id, user_id, deadline < :cutoff FROM exam_attempts WHERE status = 'in_progress'")
                 .param("cutoff", Timestamp.from(Instant.now().minus(ExamRules.GRACE)))
-                .query((rs, n) -> new Open(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class))).list();
+                .query((rs, n) -> new Open(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getBoolean(3)))
+                .list();
         int graded = 0;
-        for (Open attempt : expired) {
+        for (Open attempt : open) {
+            if (!attempt.expired()) {
+                mayHaveOpenAttempts.set(true);
+                continue;
+            }
             try {
                 if (Boolean.TRUE.equals(transaction.execute(status -> gradeIfExpired(attempt.userId(), attempt.id())))) {
                     graded++;
                 }
             } catch (RuntimeException failure) {
+                mayHaveOpenAttempts.set(true);
                 log.error("Could not grade the expired exam attempt {}", attempt.id(), failure);
             }
         }
