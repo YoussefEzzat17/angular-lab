@@ -227,6 +227,13 @@ export const TOPIC_OBJECTIVES_AR: Record<TopicId, string[]> = {
     'صِف التحميل والنجاح والخطأ، واحفظ قوائم العناصر داخل store',
     'اختر بين خدمة signals وSignalStore وNgRx Store، واختبر الـ store',
   ],
+  'migration': [
+    'ميّز كود Angular القديم من الحديث، وسمِّ الإصدار الذي غيّر كل نمط',
+    'حدّث تطبيقًا بـ ng update، إصدارًا رئيسيًا واحدًا كل مرة',
+    'انقل NgModules و*ngIf و@Input والحقن عبر الـ constructor إلى صورها الحديثة بالـ schematics الرسمية',
+    'اشرح ما يتعطل بلا zone.js، وأصلحه بالـ signals',
+    'خطّط لترقية بخطوات صغيرة، تُختبر كل واحدة وتُحفظ في commit',
+  ],
   'deploy': [
     'صف ما هو الـ deploy ولماذا يأتي البناء (build) أولًا',
     'حدّد أي مجلد من البناء يُرفع ولماذا تحمل أسماء الملفات hash',

@@ -227,6 +227,13 @@ export const TOPIC_OBJECTIVES: Record<TopicId, TopicObjective[]> = {
     { text: 'Model loading, success and error, and keep lists of items in a store', sectionId: 'async' },
     { text: 'Choose between a signal service, SignalStore and NgRx Store, and test a store', sectionId: 'choose' },
   ],
+  'migration': [
+    { text: 'Tell old Angular code from modern code, and name the version that changed each pattern', sectionId: 'why' },
+    { text: 'Update an app with ng update, one major version at a time', sectionId: 'update' },
+    { text: 'Move NgModules, *ngIf, @Input and constructor injection to their modern forms with the official schematics', sectionId: 'patterns' },
+    { text: 'Explain what breaks without zone.js, and fix it with signals', sectionId: 'zoneless' },
+    { text: 'Plan a migration in small steps, each one tested and committed', sectionId: 'plan' },
+  ],
   'deploy': [
     { text: 'Describe what a deploy is and why a build comes first', sectionId: 'why' },
     { text: 'Tell which folder of a build to upload and why file names have hashes', sectionId: 'output' },

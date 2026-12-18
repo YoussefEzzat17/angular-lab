@@ -43,4 +43,5 @@ export const TOPIC_LOADERS: Record<TopicId, () => Promise<Type<unknown>>> = {
   devtools: () => import('../pages/devtools/devtools.component').then((m) => m.DevtoolsComponent),
   deploy: () => import('../pages/deploy/deploy.component').then((m) => m.DeployComponent),
   'state-management': () => import('../pages/state-management/state-management.component').then((m) => m.StateManagementComponent),
+  migration: () => import('../pages/migration/migration.component').then((m) => m.MigrationComponent),
 };
