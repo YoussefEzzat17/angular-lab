@@ -6,7 +6,7 @@ export type TopicId =
   | 'content-projection' | 'resource' | 'defer'
   | 'getting-started' | 'components' | 'lifecycle' | 'template-tools' | 'signal-forms'
   | 'testing' | 'accessibility' | 'security' | 'error-handling' | 'animations' | 'images'
-  | 'dynamic-components' | 'drag-drop' | 'i18n' | 'ssr' | 'devtools' | 'deploy' | 'state-management';
+  | 'dynamic-components' | 'drag-drop' | 'i18n' | 'ssr' | 'devtools' | 'deploy' | 'state-management' | 'migration';
 
 // ─── Lesson Sections ──────────────────────────────────────────────────────────
 export type SectionKind = 'concept' | 'try-it' | 'reference';

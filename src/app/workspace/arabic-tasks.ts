@@ -531,6 +531,21 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
       'احذف عنوان localhost المكتوب من api-status.ts',
     ],
   },
+  migration: {
+    title: 'اجعل مكوّنًا قديمًا يعمل بلا zone.js',
+    intro:
+      'كُتبت بطاقة الطلب هذه لتطبيق Angular أقدم كان يستخدم zone.js. اضغط Refresh: تقول "Loading…" ولا تتقدم أبدًا. فالمعاينة، مثل أي تطبيق Angular جديد، تعمل بلا zone.js، فلا شيء يعيد رسم الشاشة عندما يجيب الخادم المزيّف. انقل البطاقة إلى Angular الحديث: signals لما يتغير، وinput() وcomputed() بدل @Input() وngOnChanges، وinject() و@if. وبعدها يعمل Refresh.',
+    hint:
+      'ابدأ بالحقول:  loading = signal(false);  و  status = signal(\'\');  وفي الـ callback اكتب  this.loading.set(false); this.status.set(status);.  ويصبح الـ input  orderId = input(0)  وتقرؤه بـ this.orderId()، ويُحسب منه العنوان:  label = computed(() => \'Order #\' + this.orderId()).  واحصل على الخدمة بـ  private readonly api = inject(OrderApi).  وفي القالب استدعِ الـ signals:  {{ label() }}،  واستبدل *ngIf بـ  @if (loading()) { ... } @else if (status()) { ... }.',
+    checks: [
+      'احفظ loading وstatus في signals: loading = signal(false) وstatus = signal(\'\')',
+      'غيّرهما بـ .set() داخل الـ callback، لا بـ this.status = ...',
+      'استخدم input() بدل @Input(): orderId = input(0)',
+      'استبدل ngOnChanges بعنوان label محسوب بـ computed()',
+      'احصل على OrderApi بـ inject() بدل معامل في الـ constructor',
+      'استخدم @if في القالب بدل *ngIf، واحذف NgIf من الـ imports',
+    ],
+  },
 };
 
 export function hasArabicTask(topicId: TopicId): boolean {

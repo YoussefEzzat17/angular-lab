@@ -36,7 +36,8 @@ export type IllustrationName =
   | 'ssr'
   | 'devtools'
   | 'deploy'
-  | 'state-management';
+  | 'state-management'
+  | 'migration';
 
 /**
  * Small animated diagram that sits beside a topic's intro. Drawn with the theme tokens, so it follows
@@ -601,6 +602,22 @@ export type IllustrationName =
           <circle class="packet right" cx="68" cy="37" r="3" />
           <rect class="chip" x="30" y="138" width="180" height="24" rx="12" />
           <text class="mono gold-text" x="120" y="154" text-anchor="middle">one place, many readers</text>
+        }
+        @case ('migration') {
+          <!-- old code goes through ng update and the schematics, and comes out modern -->
+          <rect class="node" x="8" y="26" width="70" height="80" rx="10" />
+          <text class="mono dim" x="43" y="48" text-anchor="middle">NgModule</text>
+          <text class="mono dim" x="43" y="66" text-anchor="middle">*ngIf</text>
+          <text class="mono dim" x="43" y="84" text-anchor="middle">&#64;Input</text>
+          <rect class="node gold" x="162" y="26" width="70" height="80" rx="10" />
+          <text class="mono gold-text" x="197" y="48" text-anchor="middle">standalone</text>
+          <text class="mono gold-text" x="197" y="66" text-anchor="middle">&#64;if</text>
+          <text class="mono gold-text" x="197" y="84" text-anchor="middle">input()</text>
+          <path class="edge" d="M78 66 H162" />
+          <text class="mono dim" x="120" y="58" text-anchor="middle">ng update</text>
+          <circle class="packet right" cx="84" cy="66" r="3" />
+          <rect class="chip" x="30" y="138" width="180" height="24" rx="12" />
+          <text class="mono gold-text" x="120" y="154" text-anchor="middle">one version at a time</text>
         }
         @case ('deploy') {
           <!-- source becomes a build, the build is uploaded, and the site is live -->

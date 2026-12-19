@@ -1,6 +1,6 @@
 # Angular Lab
 
-> Angular Lab is a hands-on playground for learning Angular by building. It has 36 interactive lessons with animated diagrams and a demo app, built by Youssef Ezzat.
+> Angular Lab is a hands-on playground for learning Angular by building. It has 37 interactive lessons with animated diagrams and a demo app, built by Youssef Ezzat.
 
 ## Lessons
 
@@ -41,6 +41,7 @@
 - [DevTools and style guide](https://angular-lab-omega.vercel.app/learn/devtools): inspecting apps and Angular style
 - [Build and deploy](https://angular-lab-omega.vercel.app/learn/deploy): ng build, hosting, refresh on routes, environments and secrets
 - [State management](https://angular-lab-omega.vercel.app/learn/state-management): where state lives, a hand-made store with signals, and NgRx SignalStore
+- [Migrating to modern Angular](https://angular-lab-omega.vercel.app/learn/migration): ng update one version at a time, the official schematics, and going zoneless
 
 ## Optional
 

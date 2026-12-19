@@ -379,6 +379,17 @@ export const arTopics: Record<TopicId, ArabicTopic> = {
       'choose': "الاختيار والاختبار والمزالق",
     },
   },
+  'migration': {
+    title: "الترقية إلى Angular الحديث",
+    description: "اقرأ كود Angular الأقدم، وحدّثه إصدارًا بعد إصدار، وانقله إلى standalone والـ signals وzoneless بالأدوات الرسمية.",
+    sections: {
+      'why': "لماذا ستقابل كودًا قديمًا",
+      'update': "ng update، إصدارًا بعد إصدار",
+      'patterns': "من القديم إلى الحديث",
+      'zoneless': "بلا zone.js",
+      'plan': "خطة ترقية آمنة",
+    },
+  },
   'deploy': {
     title: "البناء والنشر",
     description: "حوّل تطبيقك إلى ملفات، وضعها على مستضيف، وأبقِ المسارات والإعدادات تعمل هناك.",

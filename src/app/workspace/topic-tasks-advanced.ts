@@ -577,4 +577,123 @@ export class ApiStatus {
 `,
     },
   },
+
+  migration: {
+    topicId: 'migration',
+    title: 'Make an old component work without zone.js',
+    intro: 'This order card was written for an older Angular app that used zone.js. Press Refresh: it says "Loading…" and never moves on. The preview, like a new Angular app, runs without zone.js, so nothing redraws the screen when the pretend server answers. Move the card to modern Angular: signals for what changes, input() and computed() instead of @Input() and ngOnChanges, inject() and @if. Then Refresh works.',
+    files: ['order-status.ts', 'order-api.ts', 'app.ts'],
+    checkpoint: {
+      ...BASE,
+      'order-api.ts': `import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class OrderApi {
+  /** Pretends to ask a server: it answers after a short wait. */
+  fetchStatus(id: number, done: (status: string) => void) {
+    setTimeout(() => done(id % 2 ? 'Shipped' : 'Packed'), 600);
+  }
+}
+`,
+      'app.ts': `import { Component } from '@angular/core';
+import { OrderStatus } from './order-status';
+
+@Component({
+  selector: 'app-root',
+  imports: [OrderStatus],
+  template: \`
+    <h1>{{ title }}</h1>
+    <app-order-status [orderId]="41" />
+    <app-order-status [orderId]="42" />
+  \`,
+})
+export class App {
+  title = 'Orders';
+}
+`,
+      'order-status.ts': `import { NgIf } from '@angular/common';
+import { Component, Input, OnChanges } from '@angular/core';
+import { OrderApi } from './order-api';
+
+@Component({
+  selector: 'app-order-status',
+  imports: [NgIf],
+  template: \`
+    <div class="card">
+      <strong>{{ label }}</strong>
+      <span *ngIf="loading"> Loading…</span>
+      <span *ngIf="!loading && status"> {{ status }}</span>
+      <button type="button" (click)="refresh()">Refresh</button>
+    </div>
+  \`,
+})
+export class OrderStatus implements OnChanges {
+  @Input() orderId = 0;
+  label = '';
+  loading = false;
+  status = '';
+
+  constructor(private api: OrderApi) {}
+
+  ngOnChanges() {
+    this.label = 'Order #' + this.orderId;
+  }
+
+  refresh() {
+    this.loading = true;
+    this.api.fetchStatus(this.orderId, (status) => {
+      // Without zone.js, nothing tells Angular that these two fields changed.
+      this.loading = false;
+      this.status = status;
+    });
+  }
+}
+`,
+    },
+    checks: [
+      { label: 'Hold loading and status in signals: loading = signal(false) and status = signal(\'\')', passes: (f) => has(f, 'order-status.ts', /\bloading\s*=\s*signal\s*(<[^>]*>)?\s*\(/) && has(f, 'order-status.ts', /\bstatus\s*=\s*signal\s*(<[^>]*>)?\s*\(/) },
+      { label: 'Change them with .set() inside the callback, never with this.status = ...', passes: (f) => has(f, 'order-status.ts', /this\.(loading|status)\.set\s*\(/) && !has(f, 'order-status.ts', /this\.(loading|status)\s*=[^=]/) },
+      { label: 'Use input() instead of @Input(): orderId = input(0)', passes: (f) => has(f, 'order-status.ts', /\borderId\s*=\s*input\s*(\.required)?\s*(<[^>]*>)?\s*\(/) && !has(f, 'order-status.ts', /@Input\s*\(/) },
+      { label: 'Replace ngOnChanges with a computed() label', passes: (f) => has(f, 'order-status.ts', /\blabel\s*=\s*computed\s*\(/) && !has(f, 'order-status.ts', /ngOnChanges|OnChanges/) },
+      { label: 'Get the OrderApi with inject() instead of a constructor parameter', passes: (f) => has(f, 'order-status.ts', /\binject\s*\(\s*OrderApi\s*\)/) && !has(f, 'order-status.ts', /constructor\s*\([^)]*OrderApi/) },
+      { label: 'Use @if in the template instead of *ngIf, and drop NgIf from the imports', passes: (f) => has(f, 'order-status.ts', /@if\s*\(/) && !has(f, 'order-status.ts', /\*ngIf|NgIf/) },
+    ],
+    hint: 'Start with the fields:  loading = signal(false);  status = signal(\'\');  and in the callback  this.loading.set(false); this.status.set(status);.  The input becomes  orderId = input(0),  read as this.orderId(), and the label is worked out from it:  label = computed(() => \'Order #\' + this.orderId()).  Get the service with  private readonly api = inject(OrderApi).  In the template, call the signals:  {{ label() }},  and swap *ngIf for  @if (loading()) { ... } @else if (status()) { ... }.',
+    solution: {
+      'order-status.ts': `import { Component, computed, inject, input, signal } from '@angular/core';
+import { OrderApi } from './order-api';
+
+@Component({
+  selector: 'app-order-status',
+  template: \`
+    <div class="card">
+      <strong>{{ label() }}</strong>
+      @if (loading()) {
+        <span> Loading…</span>
+      } @else if (status()) {
+        <span> {{ status() }}</span>
+      }
+      <button type="button" (click)="refresh()">Refresh</button>
+    </div>
+  \`,
+})
+export class OrderStatus {
+  private readonly api = inject(OrderApi);
+
+  readonly orderId = input(0);
+  readonly label = computed(() => 'Order #' + this.orderId());
+  readonly loading = signal(false);
+  readonly status = signal('');
+
+  refresh() {
+    this.loading.set(true);
+    this.api.fetchStatus(this.orderId(), (status) => {
+      this.loading.set(false);
+      this.status.set(status);
+    });
+  }
+}
+`,
+    },
+  },
 };

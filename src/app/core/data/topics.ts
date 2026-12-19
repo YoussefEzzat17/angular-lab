@@ -468,6 +468,18 @@ export const TOPICS: Topic[] = [
       { id: 'config', title: 'Settings and secrets', kind: 'concept', minutes: 6 },
     ],
   },
+  {
+    id: 'migration', group: 'advanced', legacyPath: '/migration', path: '/learn/migration',
+    level: 'advanced', prerequisites: ['signals', 'change-detection'],
+    icon: '🧭', title: 'Migrating to Modern Angular', description: 'Read older Angular code, update it one version at a time, and move it to standalone, signals and zoneless with the official tools.',
+    sections: [
+      { id: 'why', title: 'Why you will meet old code', kind: 'concept', minutes: 5 },
+      { id: 'update', title: 'ng update, one version at a time', kind: 'try-it', minutes: 6 },
+      { id: 'patterns', title: 'Old to new', kind: 'try-it', minutes: 8 },
+      { id: 'zoneless', title: 'Without zone.js', kind: 'try-it', minutes: 7 },
+      { id: 'plan', title: 'A safe migration plan', kind: 'reference', minutes: 5 },
+    ],
+  },
 ];
 
 /** Topics bucketed by group, in display order — what the navbar and home page render. */
