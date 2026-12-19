@@ -47,6 +47,7 @@ Thumbs.db
 # Editor assets copied from node_modules by scripts/prepare-editor.mjs
 /public/editor/monaco
 /public/editor/runner/vendor
+/public/editor/types
 
 # Lighthouse CI reports
 .lighthouseci

@@ -37,6 +37,48 @@ function loadMonaco(): Promise<Monaco> {
 
 const LANGUAGES: Record<string, string> = { ts: 'typescript', css: 'css', html: 'html' };
 
+/** Angular's, rxjs's and Jasmine's type definitions, written by scripts/prepare-editor.mjs: virtual path to .d.ts text. */
+const TYPES_URL = '/editor/types/angular.json';
+let typesLoading: Promise<void> | undefined;
+
+/**
+ * Gives Monaco's TypeScript service the Angular types once per page, then turns on type checking. Until the types
+ * arrive (or if they cannot be loaded) only colouring works, so the learner never sees "cannot find module" for
+ * @angular/core.
+ */
+function loadTypes(monaco: Monaco): Promise<void> {
+  typesLoading ??= fetch(TYPES_URL)
+    .then((response) => {
+      if (!response.ok) throw new Error(`types: ${response.status}`);
+      return response.json() as Promise<Record<string, string>>;
+    })
+    .then((libs) => {
+      const ts = monaco.languages.typescript;
+      for (const [path, content] of Object.entries(libs)) ts.typescriptDefaults.addExtraLib(content, path);
+      typesReady = true;
+      recheck(monaco);
+    })
+    .catch((error) => {
+      typesLoading = undefined;
+      console.warn('The editor runs without Angular types', error);
+    });
+  return typesLoading;
+}
+
+let typesReady = false;
+
+/**
+ * Checks every file again. Monaco checks a file when it changes, so a file checked before the file it imports had a
+ * model would keep a stale "cannot find module" error. Setting the options again makes it check them all.
+ */
+function recheck(monaco: Monaco): void {
+  if (!typesReady) return;
+  monaco.languages.typescript.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: false, noSyntaxValidation: false, noSuggestionDiagnostics: true });
+}
+
+/** Where a project file lives for Monaco. One folder, so `import ... from './order-card'` finds the other files. */
+const fileUri = (monaco: Monaco, path: string) => monaco.Uri.parse(`file:///workspace/${path}`);
+
 /** "r g b" from a CSS variable (the app's colour tokens) as a Monaco hex colour. */
 function token(style: CSSStyleDeclaration, name: string, alpha = 1): string {
   const [r, g, b] = style.getPropertyValue(name).trim().split(/\s+/).map(Number);
@@ -46,8 +88,8 @@ function token(style: CSSStyleDeclaration, name: string, alpha = 1): string {
 
 /**
  * Monaco (the editor inside VS Code) showing one file at a time. Each file keeps its own model, so undo history and
- * cursor position survive switching tabs. Type checking and TypeScript completions are off: Monaco does not know
- * Angular's types, and the preview reports real errors when the code runs.
+ * cursor position survive switching tabs. Every project file has a model, so imports between them resolve. Once
+ * Angular's types are loaded, TypeScript completes names, shows signatures on hover and underlines type errors.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,6 +120,8 @@ export class CodeEditorComponent {
   readonly value = input.required<string>();
   /** Every file in the project, so models of deleted files are released. */
   readonly paths = input.required<readonly string[]>();
+  /** The content of every file, so the files that are not open are known to TypeScript too (for imports between them). */
+  readonly files = input<Readonly<Record<string, string>>>({});
 
   readonly valueChange = output<{ path: string; value: string }>();
   readonly run = output<void>();
@@ -95,8 +139,9 @@ export class CodeEditorComponent {
       const path = this.path();
       const value = this.value();
       const paths = this.paths();
+      const files = this.files();
       if (this.status() !== 'ready') return;
-      this.sync(path, value, paths);
+      this.sync(path, value, paths, files);
     });
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
@@ -150,15 +195,24 @@ export class CodeEditorComponent {
       },
     });
     const ts = monaco.languages.typescript;
+    // Type checking waits for the Angular types (loadTypes turns it on); until then only syntax colouring runs.
     ts.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: true, noSuggestionDiagnostics: true });
-    // Colouring does not need Monaco's TypeScript language service, and turning its features off keeps its 7 MB worker from
-    // being downloaded at all. The preview reports real errors when the code runs.
+    // What helps a learner: completions, hovers, signatures, highlights and underlined errors. Jumping to a definition
+    // or renaming across files would need the other files open in this one editor, so those stay off.
     ts.typescriptDefaults.setModeConfiguration({
-      completionItems: false, hovers: false, documentSymbols: false, definitions: false, references: false, documentHighlights: false,
-      rename: false, diagnostics: false, documentRangeFormattingEdits: false, signatureHelp: false, onTypeFormattingEdits: false,
+      completionItems: true, hovers: true, documentSymbols: false, definitions: false, references: false, documentHighlights: true,
+      rename: false, diagnostics: true, documentRangeFormattingEdits: false, signatureHelp: true, onTypeFormattingEdits: false,
       codeActions: false, inlayHints: false, selectionRanges: false,
     });
-    ts.typescriptDefaults.setCompilerOptions({ target: ts.ScriptTarget.ES2022, experimentalDecorators: true, allowNonTsExtensions: true, noResolve: true });
+    // The same settings as a new Angular project, so the editor flags what ng serve would.
+    ts.typescriptDefaults.setCompilerOptions({
+      target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.NodeJs,
+      lib: ['es2022', 'dom'], strict: true, experimentalDecorators: true, useDefineForClassFields: false,
+      skipLibCheck: true, allowNonTsExtensions: true, noEmit: true,
+    });
+    // Send every model to the TypeScript worker, not only the open one, so imports between files resolve.
+    ts.typescriptDefaults.setEagerModelSync(true);
+    void loadTypes(monaco);
 
     this.editor = monaco.editor.create(el, {
       theme: 'angular-lab',
@@ -179,29 +233,52 @@ export class CodeEditorComponent {
       const entry = [...this.models.entries()].find(([, m]) => m === model);
       if (entry) this.valueChange.emit({ path: entry[0], value: model.getValue() });
     });
-    this.sync(this.path(), this.value(), this.paths());
+    this.sync(this.path(), this.value(), this.paths(), this.files());
   }
 
-  private sync(path: string, value: string, paths: readonly string[]): void {
-    const monaco = this.monaco;
+  private sync(path: string, value: string, paths: readonly string[], files: Readonly<Record<string, string>>): void {
     for (const [p, model] of this.models) {
       if (!paths.includes(p)) {
         model.dispose();
         this.models.delete(p);
       }
     }
+    // The other TypeScript files get a model too, so imports between them resolve and their types are known.
+    const before = this.models.size;
+    for (const [p, content] of Object.entries(files)) {
+      if (p !== path && p.endsWith('.ts') && paths.includes(p)) this.modelFor(p, content, false);
+    }
+    const model = this.modelFor(path, value, true);
+    if (this.models.size !== before) recheck(this.monaco);
+    if (this.editor.getModel() !== model) {
+      this.applying = true;
+      try {
+        this.editor.setModel(model);
+      } finally {
+        this.applying = false;
+      }
+    }
+  }
+
+  /** The model of one file, created if needed and brought up to date. Only the open file's edits come from typing. */
+  private modelFor(path: string, value: string, open: boolean): any {
     let model = this.models.get(path);
     if (!model) {
+      const uri = fileUri(this.monaco, path);
+      // A model with this address can outlive an editor that is being replaced (moving between pages): reuse it.
+      const existing = this.monaco.editor.getModel(uri);
       const language = LANGUAGES[path.split('.').pop() ?? ''] ?? 'plaintext';
-      model = monaco.editor.createModel(value, language, monaco.Uri.parse(`inmemory://workspace/${path}`));
+      model = existing ?? this.monaco.editor.createModel(value, language, uri);
       this.models.set(path, model);
+      if (existing && existing.getValue() !== value) existing.setValue(value);
+    } else if (model.getValue() !== value) {
+      this.applying = open;
+      try {
+        model.setValue(value);
+      } finally {
+        this.applying = false;
+      }
     }
-    this.applying = true;
-    try {
-      if (model.getValue() !== value) model.setValue(value);
-      if (this.editor.getModel() !== model) this.editor.setModel(model);
-    } finally {
-      this.applying = false;
-    }
+    return model;
   }
 }
