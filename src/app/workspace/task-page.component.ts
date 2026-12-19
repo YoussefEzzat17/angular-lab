@@ -172,7 +172,7 @@ import { workspaceEn } from './workspace.en';
         <!-- Code on the left and preview on the right in both languages: the editor is left to right. -->
         <div class="mt-3 grid gap-3 lg:grid-cols-2" dir="ltr">
           <section class="theme-dark-scope h-80 overflow-hidden rounded-xl border border-stone-800 lg:h-[30rem]" [attr.aria-label]="tr('editorAria')">
-            <app-code-editor [path]="workspace.active()" [value]="workspace.activeContent()" [paths]="workspace.paths()" (valueChange)="workspace.edit($event.path, $event.value)" (run)="run()" />
+            <app-code-editor [path]="workspace.active()" [value]="workspace.activeContent()" [paths]="workspace.paths()" [files]="workspace.files()" (valueChange)="workspace.edit($event.path, $event.value)" (run)="run()" />
           </section>
           <section class="theme-dark-scope h-80 lg:h-[30rem]" [attr.dir]="language.dir()" [attr.aria-label]="tr('previewAria')">
             <app-preview-pane />

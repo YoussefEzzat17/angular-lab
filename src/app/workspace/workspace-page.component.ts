@@ -148,7 +148,7 @@ import { downloadProject } from './zip';
 
         <section class="min-h-0 overflow-hidden rounded-xl border border-stone-800" [class.hidden]="panel() !== 'code'" [class.md:block]="true" [attr.aria-label]="tr('editorAria')">
           <app-code-editor
-            [path]="workspace.active()" [value]="workspace.activeContent()" [paths]="workspace.paths()"
+            [path]="workspace.active()" [value]="workspace.activeContent()" [paths]="workspace.paths()" [files]="workspace.files()"
             (valueChange)="workspace.edit($event.path, $event.value)" (run)="run()"
           />
         </section>
