@@ -41,6 +41,27 @@ describe('PlacementPageComponent', () => {
     expect(localStorage.getItem('angular-lab:progress')).toBeNull();
   });
 
+  it('explains each answer in the result: the question, what was chosen, the right answer and why', async () => {
+    const { fixture, root, click } = await open();
+    const first = BINDING_QUIZ.questions.find((q) => q.id === PLACEMENT_QUESTIONS['fundamentals'].questionId)!;
+    const wrong = first.choices.find((c) => !first.correct.includes(c.id))!;
+    // Answer the first question wrong, then skip the rest.
+    [...root.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((r) => r.value === wrong.id)!.click();
+    fixture.detectChanges();
+    click('Next question');
+    for (let i = 1; i < Object.keys(PLACEMENT_QUESTIONS).length; i++) click("I don't know");
+
+    const row = root.querySelector('[data-group="fundamentals"] [data-testid=placement-explanation]')!;
+    expect(row.textContent).toContain(first.prompt);
+    expect(row.textContent).toContain(`Your answer: ${wrong.text}`);
+    const right = first.choices.filter((c) => first.correct.includes(c.id)).map((c) => c.text).join(', ');
+    expect(row.textContent).toContain(`The right answer: ${right}`);
+    expect(row.textContent).toContain(first.explanation);
+
+    const skipped = root.querySelector('[data-group="quality"] [data-testid=placement-explanation]')!;
+    expect(skipped.textContent).toContain("Your answer: I don't know");
+  });
+
   it('counts the where-to-start offer as done once the questions are finished, so the card does not come back', async () => {
     const { click } = await open();
     const profile = TestBed.inject(ProfileService);

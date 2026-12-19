@@ -115,6 +115,10 @@ export const progressEn = {
     toDashboard: 'Back to the dashboard',
   },
   placement: {
+    why: 'Why?',
+    yourAnswer: 'Your answer:',
+    noAnswer: "I don't know",
+    rightAnswer: 'The right answer:',
     title: 'Check what you already know',
     intro: { other: '{{count}} questions, one from each part of the course. It only suggests where to start.' },
     dontKnow: "I don't know",
