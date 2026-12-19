@@ -14,10 +14,15 @@ describe('ReviewPageComponent', () => {
   async function open() {
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: CLOCK, useValue: { now: () => now } }] });
     const fixture = TestBed.createComponent(ReviewPageComponent);
+    // The first detectChanges runs ngOnInit once. Calling it again by hand made two runs race, and the later one
+    // could replace the cards (and shuffle their choices again) after a test had already read them.
     fixture.detectChanges();
-    await fixture.componentInstance.ngOnInit();
-    fixture.detectChanges();
-    return { fixture, root: fixture.nativeElement as HTMLElement };
+    const root = fixture.nativeElement as HTMLElement;
+    for (let i = 0; i < 200 && !root.querySelector('[data-testid=review-empty], app-quiz-question'); i++) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      fixture.detectChanges();
+    }
+    return { fixture, root };
   }
 
   beforeEach(() => {

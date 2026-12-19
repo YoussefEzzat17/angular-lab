@@ -18,6 +18,8 @@ export const progressEn = {
     remaining: 'Remaining',
     dayStreak: 'Day streak',
     buildTasks: 'Build it tasks',
+    capstone: 'Capstone: build My Library',
+    capstoneBody: 'One app, six steps, everything the lessons taught',
     buildCount: { other: '{{done}} of {{total}} done · open your project' },
     levelLine: 'Level {{number}} ·',
     xpBadges: { other: '{{xp}} XP · {{done}} of {{total}} badges' },

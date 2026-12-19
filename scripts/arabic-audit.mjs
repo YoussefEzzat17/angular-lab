@@ -61,6 +61,7 @@ function buildRoutes(topics, arabicLessons, taskIds) {
     '/login',
     '/register',
     '/workspace',
+    '/capstone',
     '/this-page-does-not-exist-404',
   ];
   for (const t of topics) {

@@ -41,7 +41,7 @@
       "destination": "https://angular-lab-server.onrender.com/api/:path*"
     },
     {
-      "source": "/(login|register|workspace|admin|privacy|whats-new|dashboard|journey|history|bookmarks|review|placement|feedback|exam|learn)",
+      "source": "/(login|register|workspace|capstone|admin|privacy|whats-new|dashboard|journey|history|bookmarks|review|placement|feedback|exam|learn)",
       "destination": "/index.csr.html"
     },
     {

@@ -183,6 +183,16 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
         </div>
       </a>
 
+      <a appReveal="tilt" revealSheen [revealDelay]="200" routerLink="/capstone" data-testid="open-capstone" class="card interactive-card mt-4 block p-5">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p class="flex items-center gap-2 text-lg font-bold text-stone-100">
+            <app-icon name="layers" class="h-5 w-5 text-gold-400" />
+            {{ tr('dash.capstone') }}
+          </p>
+          <p class="text-sm text-stone-400">{{ tr('dash.capstoneBody') }}</p>
+        </div>
+      </a>
+
       <a appReveal="tilt" revealSheen [revealDelay]="200" routerLink="/journey" data-testid="open-journey" class="card interactive-card mt-4 block p-5">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p class="text-lg font-bold text-stone-100">
