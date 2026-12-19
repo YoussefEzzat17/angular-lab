@@ -252,6 +252,111 @@ bootstrapApplication(App, { providers: [{ provide: ErrorHandler, useClass: AppEr
     },
   },
 
+  'reading-errors': {
+    topicId: 'reading-errors',
+    title: 'Fix the app by reading its errors',
+    intro: 'This order list has three bugs, and the preview tells you about each one. Open the console under the preview, read the first error, and fix it in the file it names. Then read the next. The errors: a component the page has not imported (NG0304), a pipe the card has not imported (NG0302), and a method called by the wrong name (TypeError: ... is not a function). When all three are fixed, both orders and the total show.',
+    files: ['order-page.ts', 'order-card.ts', 'app.ts'],
+    checkpoint: {
+      ...BASE,
+      'app.ts': SHOW_IN_APP('app-order-page', 'OrderPage', 'order-page'),
+      'order-card.ts': `import { Component, input } from '@angular/core';
+
+export interface Order {
+  id: number;
+  title: string;
+  total: number;
+}
+
+@Component({
+  selector: 'app-order-card',
+  template: \`
+    <div class="card">
+      <strong>{{ order().title }}</strong>
+      <span class="hint">{{ order().total | currency }}</span>
+    </div>
+  \`,
+})
+export class OrderCard {
+  order = input.required<Order>();
+}
+`,
+      'order-page.ts': `import { Component, computed, signal } from '@angular/core';
+import { Order } from './order-card';
+
+@Component({
+  selector: 'app-order-page',
+  template: \`
+    @for (order of orders(); track order.id) {
+      <app-order-card [order]="order" />
+    }
+    <p class="hint">Total: {{ totl() }}</p>
+  \`,
+})
+export class OrderPage {
+  orders = signal<Order[]>([
+    { id: 1, title: 'Notebook', total: 5 },
+    { id: 2, title: 'Backpack', total: 40 },
+  ]);
+
+  total = computed(() => this.orders().reduce((sum, order) => sum + order.total, 0));
+}
+`,
+    },
+    checks: [
+      { label: 'NG0304: import OrderCard into the page, in the import line and in imports: [OrderCard]', passes: (f) => has(f, 'order-page.ts', /import\s*\{[^}]*\bOrderCard\b[^}]*\}\s*from\s*['"]\.\/order-card['"]/) && has(f, 'order-page.ts', /imports\s*:\s*\[[^\]]*\bOrderCard\b/) },
+      { label: 'NG0302: import CurrencyPipe from @angular/common into the card: imports: [CurrencyPipe]', passes: (f) => has(f, 'order-card.ts', /import\s*\{[^}]*\bCurrencyPipe\b[^}]*\}\s*from\s*['"]@angular\/common['"]/) && has(f, 'order-card.ts', /imports\s*:\s*\[[^\]]*\bCurrencyPipe\b/) },
+      { label: 'TypeError: call the method by its real name, total(), in the page template', passes: (f) => has(f, 'order-page.ts', /\{\{\s*total\(\)/) && !has(f, 'order-page.ts', /\btotl\b/) },
+    ],
+    hint: 'Read each error to the end. NG0304 names the component and says to add it to "@Component.imports": in order-page.ts, add  OrderCard  to the import from "./order-card" and  imports: [OrderCard]  to the decorator. NG0302 says the pipe "currency" could not be found: in order-card.ts,  import { CurrencyPipe } from "@angular/common"  and add  imports: [CurrencyPipe].  The TypeError names the missing function: the class has total, the template calls totl.',
+    solution: {
+      'order-card.ts': `import { CurrencyPipe } from '@angular/common';
+import { Component, input } from '@angular/core';
+
+export interface Order {
+  id: number;
+  title: string;
+  total: number;
+}
+
+@Component({
+  selector: 'app-order-card',
+  imports: [CurrencyPipe],
+  template: \`
+    <div class="card">
+      <strong>{{ order().title }}</strong>
+      <span class="hint">{{ order().total | currency }}</span>
+    </div>
+  \`,
+})
+export class OrderCard {
+  order = input.required<Order>();
+}
+`,
+      'order-page.ts': `import { Component, computed, signal } from '@angular/core';
+import { Order, OrderCard } from './order-card';
+
+@Component({
+  selector: 'app-order-page',
+  imports: [OrderCard],
+  template: \`
+    @for (order of orders(); track order.id) {
+      <app-order-card [order]="order" />
+    }
+    <p class="hint">Total: {{ total() }}</p>
+  \`,
+})
+export class OrderPage {
+  orders = signal<Order[]>([
+    { id: 1, title: 'Notebook', total: 5 },
+    { id: 2, title: 'Backpack', total: 40 },
+  ]);
+
+  total = computed(() => this.orders().reduce((sum, order) => sum + order.total, 0));
+}
+`,
+    },
+  },
   animations: {
     topicId: 'animations',
     title: 'Animate the list',

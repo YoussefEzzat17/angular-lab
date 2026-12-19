@@ -207,6 +207,8 @@ describe('RevealDirective', () => {
   });
 
   it('slides in from the end side going forward and from the start side going back, mirrored right to left', async () => {
+    // Another spec may leave the page right to left; this one starts from left to right on purpose.
+    document.documentElement.dir = 'ltr';
     const { el, fixture } = setup();
     FakeObserver.last.enter(el('c'));
     await frame();

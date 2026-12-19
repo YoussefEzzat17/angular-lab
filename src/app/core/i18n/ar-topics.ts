@@ -379,6 +379,17 @@ export const arTopics: Record<TopicId, ArabicTopic> = {
       'choose': "الاختيار والاختبار والمزالق",
     },
   },
+  'reading-errors': {
+    title: "قراءة رسائل الأخطاء",
+    description: "اقرأ الخطأ جزءًا جزءًا، وميّز أخطاء البناء من أخطاء التشغيل وHTTP، وجد السطر والإصلاح بنفسك.",
+    sections: {
+      'anatomy': "أجزاء الخطأ",
+      'compile': "أخطاء البناء",
+      'runtime': "الأخطاء في الـ console",
+      'http': "أخطاء HTTP",
+      'method': "روتين لأي خطأ",
+    },
+  },
   'migration': {
     title: "الترقية إلى Angular الحديث",
     description: "اقرأ كود Angular الأقدم، وحدّثه إصدارًا بعد إصدار، وانقله إلى standalone والـ signals وzoneless بالأدوات الرسمية.",

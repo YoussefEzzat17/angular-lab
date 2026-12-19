@@ -239,7 +239,7 @@ export class App {
   images: {
     topicId: 'images',
     title: 'Optimize the cover image',
-    intro: 'A plain <img> without a size makes the page jump when the image arrives, and loads late even when it is the first thing people see. Use NgOptimizedImage: give it the size, and mark the cover as a priority.',
+    intro: 'A plain <img> without a size makes the page jump when the image arrives, and loads late even when it is the first thing people see. Use NgOptimizedImage: give it the size, and mark the cover as a priority. Angular may then warn (NG02956) that there is no preconnect link: in a real app you add <link rel="preconnect" href="https://dummyjson.com"> to index.html. The preview has no index.html, so you can leave that warning.',
     files: ['gallery.ts', 'app.ts'],
     checkpoint: {
       ...BASE,

@@ -44,4 +44,5 @@ export const TOPIC_LOADERS: Record<TopicId, () => Promise<Type<unknown>>> = {
   deploy: () => import('../pages/deploy/deploy.component').then((m) => m.DeployComponent),
   'state-management': () => import('../pages/state-management/state-management.component').then((m) => m.StateManagementComponent),
   migration: () => import('../pages/migration/migration.component').then((m) => m.MigrationComponent),
+  'reading-errors': () => import('../pages/reading-errors/reading-errors.component').then((m) => m.ReadingErrorsComponent),
 };

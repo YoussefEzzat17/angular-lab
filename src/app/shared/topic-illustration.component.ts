@@ -37,7 +37,8 @@ export type IllustrationName =
   | 'devtools'
   | 'deploy'
   | 'state-management'
-  | 'migration';
+  | 'migration'
+  | 'reading-errors';
 
 /**
  * Small animated diagram that sits beside a topic's intro. Drawn with the theme tokens, so it follows
@@ -603,6 +604,19 @@ export type IllustrationName =
           <rect class="chip" x="30" y="138" width="180" height="24" rx="12" />
           <text class="mono gold-text" x="120" y="154" text-anchor="middle">one place, many readers</text>
         }
+        @case ('reading-errors') {
+          <!-- an error message pointing at the one line to fix -->
+          <rect class="node" x="8" y="22" width="150" height="70" rx="10" />
+          <text class="mono err" x="20" y="42">ERROR NG0201</text>
+          <text class="mono dim" x="20" y="60">No provider for X</text>
+          <text class="mono gold-text" x="20" y="80">app.ts:12:5</text>
+          <rect class="node gold" x="176" y="40" width="56" height="36" rx="8" />
+          <text class="mono gold-text" x="204" y="62" text-anchor="middle">line 12</text>
+          <path class="edge" d="M158 58 H176" />
+          <circle class="packet right" cx="162" cy="58" r="3" />
+          <rect class="chip" x="30" y="138" width="180" height="24" rx="12" />
+          <text class="mono gold-text" x="120" y="154" text-anchor="middle">read it, then fix it</text>
+        }
         @case ('migration') {
           <!-- old code goes through ng update and the schematics, and comes out modern -->
           <rect class="node" x="8" y="26" width="70" height="80" rx="10" />
@@ -787,6 +801,7 @@ export type IllustrationName =
       @keyframes pipe { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(178px); opacity: 0; } }
 
       .ok { fill: rgb(var(--status-emerald)); }
+      .err { fill: rgb(var(--panel-danger-heading)); }
       .bad { fill: rgb(var(--panel-danger-heading)); animation: show-bad 4s infinite; }
       .good { fill: rgb(var(--status-emerald)); opacity: 0; animation: show-good 4s infinite; }
       .field { animation: field 4s infinite; }
