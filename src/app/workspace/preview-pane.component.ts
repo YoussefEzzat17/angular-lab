@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
+import { isolateLatin } from '../core/i18n/bidi';
+import { LanguageService } from '../core/i18n/language.service';
 import { translator } from '../core/i18n/translator';
+import { explainError, firstError } from './error-explainer';
 import { ENTRY_FILE, ProjectFiles } from './starters';
 import { workspaceEn } from './workspace.en';
 
@@ -39,6 +44,7 @@ type RunnerMessage =
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-preview-pane',
   standalone: true,
+  imports: [RouterLink],
   host: { class: 'flex h-full min-h-0 flex-col gap-2' },
   template: `
     <div class="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-stone-800 bg-white" data-testid="preview-frame">
@@ -75,6 +81,19 @@ type RunnerMessage =
       <p role="alert" class="error-panel rounded-xl px-3 py-2.5 font-mono text-xs" data-testid="preview-error" lang="en" dir="ltr">{{ message }}</p>
     }
 
+    <!-- A plain-words reading of the first error, so a beginner knows what it means and where to look. -->
+    @if (help(); as h) {
+      <div class="help-panel rounded-xl px-3 py-2 text-xs leading-relaxed" role="note" data-testid="error-help">
+        <p class="font-semibold text-stone-100">
+          <span class="font-mono text-gold-300" lang="en" dir="ltr">{{ h.code }}</span>
+          {{ tr('errorHelpTitle') }}
+        </p>
+        <p class="mt-1 text-stone-300" data-testid="error-help-means">{{ h.means }}</p>
+        <p class="mt-1 text-stone-300"><strong class="text-stone-100">{{ tr('errorHelpLook') }}</strong> {{ h.look }}</p>
+        <a routerLink="/learn/reading-errors" class="mt-1 inline-flex min-h-8 items-center font-semibold text-gold-300 hover:underline">{{ tr('errorHelpLesson') }}</a>
+      </div>
+    }
+
     <div class="max-h-40 min-h-14 overflow-auto rounded-xl border border-stone-800 bg-stone-950 p-2 font-mono text-xs" [attr.aria-label]="tr('consoleAria')" data-testid="preview-console" role="log">
       @if (!lines().length) {
         <p class="px-1 text-stone-500">{{ tr('consoleEmpty') }}</p>
@@ -90,12 +109,14 @@ type RunnerMessage =
       border: 1px solid rgb(var(--status-rose-strong) / 0.5);
       color: rgb(var(--status-rose));
     }
+    .help-panel { background: rgb(var(--stone-900)); border: 1px solid rgb(var(--stone-700)); }
     .log-warn { color: rgb(var(--gold-300)); }
     .log-error { color: rgb(var(--status-rose)); }
   `,
 })
 export class PreviewPaneComponent {
   protected readonly tr = translator('workspace', workspaceEn);
+  private readonly language = inject(LanguageService);
 
   readonly status = signal<RunStatus>('idle');
   readonly error = signal<string | null>(null);
@@ -112,6 +133,15 @@ export class PreviewPaneComponent {
     return failed
       ? this.tr('testsFailed', { failed, total: specs.length, passed })
       : this.tr('testsPassed', { count: passed });
+  });
+
+  /** What the first error means, when it is one the explainer knows. Test runs show their own failures instead. */
+  protected readonly help = computed(() => {
+    if (this.tests()) return null;
+    const text = firstError(this.error(), this.lines());
+    const lang = this.language.lang();
+    const help = text ? explainError(text, lang) : null;
+    return help && lang === 'ar' ? { ...help, means: isolateLatin(help.means), look: isolateLatin(help.look) } : help;
   });
 
   protected statusLabel(status: TestSpec['status']): string {

@@ -52,7 +52,7 @@ describe('RevealDirective', () => {
     dir = document.documentElement.dir;
     realObserver = window.IntersectionObserver;
     (window as unknown as { IntersectionObserver: unknown }).IntersectionObserver = FakeObserver;
-    spyOn(window, 'matchMedia').and.callFake((q: string) => ({ matches: q.includes('reduce') && reduced }) as MediaQueryList);
+    spyOn(window, 'matchMedia').and.callFake((q: string) => ({ matches: q.includes('reduce') && reduced, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }) as MediaQueryList);
   });
 
   afterEach(() => {

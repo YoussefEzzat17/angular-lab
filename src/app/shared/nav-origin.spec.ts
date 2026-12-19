@@ -22,7 +22,7 @@ describe('NavOrigin', () => {
 
   beforeEach(() => {
     reduced = false;
-    spyOn(window, 'matchMedia').and.callFake((q: string) => ({ matches: q.includes('reduce') && reduced }) as MediaQueryList);
+    spyOn(window, 'matchMedia').and.callFake((q: string) => ({ matches: q.includes('reduce') && reduced, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }) as MediaQueryList);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: '', component: PageComponent }, { path: 'dashboard', component: PageComponent }, { path: 'journey', component: PageComponent }])],
     });

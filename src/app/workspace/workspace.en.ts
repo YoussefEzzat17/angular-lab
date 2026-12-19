@@ -103,4 +103,9 @@ export const workspaceEn = {
   toastDoneBody: 'Nice work. What you built stays in your project.',
   resetTaskBody:
     "Your changes in {{path}} will be replaced with this lesson's starter version. This cannot be undone.",
+  errorHelpTitle: 'What this error means',
+  errorHelpLook: 'Where to look:',
+  errorHelpLesson: 'How to read any error',
+  nextStep: 'Next',
+  startWith: 'Start with:',
 };

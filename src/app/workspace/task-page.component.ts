@@ -85,6 +85,9 @@ import { workspaceEn } from './workspace.en';
                 </span>
                 <span [class.text-stone-100]="!check.ok" [class.text-stone-400]="check.ok">
                   {{ check.label }}<span class="sr-only">{{ check.ok ? tr('doneSr') : tr('notYetSr') }}</span>
+                  @if ($index === nextIndex()) {
+                    <span class="ms-2 inline-block rounded-full border border-gold-400/60 px-2 text-xs font-semibold text-gold-300" data-testid="next-check">{{ tr('nextStep') }}</span>
+                  }
                 </span>
               </li>
             }
@@ -115,7 +118,12 @@ import { workspaceEn } from './workspace.en';
             <a routerLink="/workspace" class="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-gold-300 hover:underline">{{ tr('openProject') }}</a>
           </div>
           @if (showHint()) {
-            <p class="mt-3 rounded-xl border border-stone-800 bg-stone-950 p-3 text-sm text-stone-300" data-testid="hint" [attr.lang]="pinEnglish() ? 'en' : null" [attr.dir]="pinEnglish() ? 'ltr' : null">{{ displayHint() }}</p>
+            <div class="mt-3 rounded-xl border border-stone-800 bg-stone-950 p-3 text-sm text-stone-300" data-testid="hint" [attr.lang]="pinEnglish() ? 'en' : null" [attr.dir]="pinEnglish() ? 'ltr' : null">
+              @if (nextIndex() >= 0) {
+                <p class="mb-2 font-semibold text-stone-100" data-testid="hint-next">{{ pinEnglish() ? 'Start with:' : tr('startWith') }} {{ results()[nextIndex()].label }}</p>
+              }
+              <p>{{ displayHint() }}</p>
+            </div>
           }
           @if (showSolution()) {
             <div class="mt-3 space-y-3" data-testid="solution">
@@ -254,6 +262,8 @@ export class TaskPageComponent {
       ok: c.passes(files),
     }));
   });
+  /** The first check that is not done yet: the step to take next. -1 when every check passes. */
+  protected readonly nextIndex = computed(() => this.results().findIndex((r) => !r.ok));
   protected readonly doneCount = computed(() => this.results().filter((r) => r.ok).length);
   protected readonly allDone = computed(() => this.results().length > 0 && this.doneCount() === this.results().length);
   protected readonly quizUnlocked = computed(() => this.progress.allSectionsDone(this.topicId()));
