@@ -187,6 +187,10 @@ export const progressAr: Translations<typeof progressEn> = {
     toDashboard: 'العودة إلى لوحة التقدم',
   },
   placement: {
+    why: 'لماذا؟',
+    yourAnswer: 'إجابتك:',
+    noAnswer: 'لا أعرف',
+    rightAnswer: 'الإجابة الصحيحة:',
     title: 'اختبر ما تعرفه بالفعل',
     intro: {
       zero: 'لا أسئلة.',

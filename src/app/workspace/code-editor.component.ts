@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, InjectionToken, afterNextRender, effect, inject, input, output, signal, viewChild } from '@angular/core';
 
 import { translator } from '../core/i18n/translator';
 import { workspaceEn } from './workspace.en';
@@ -37,17 +37,29 @@ function loadMonaco(): Promise<Monaco> {
 
 const LANGUAGES: Record<string, string> = { ts: 'typescript', css: 'css', html: 'html' };
 
-/** Angular's, rxjs's and Jasmine's type definitions, written by scripts/prepare-editor.mjs: virtual path to .d.ts text. */
-const TYPES_URL = '/editor/types/angular.json';
+/**
+ * Where Angular's, rxjs's and Jasmine's type definitions are (written by scripts/prepare-editor.mjs: virtual path to
+ * .d.ts text). null keeps the editor to colouring only, which is what unit tests of pages that show it want.
+ */
+export const EDITOR_TYPES_URL = new InjectionToken<string | null>('EDITOR_TYPES_URL', { factory: () => '/editor/types/angular.json' });
 let typesLoading: Promise<void> | undefined;
+
+/** Everything Monaco's TypeScript service can do, on or off. On only once the Angular types are there. */
+function languageFeatures(on: boolean) {
+  return {
+    completionItems: on, hovers: on, documentSymbols: false, definitions: false, references: false, documentHighlights: on,
+    rename: false, diagnostics: on, documentRangeFormattingEdits: false, signatureHelp: on, onTypeFormattingEdits: false,
+    codeActions: false, inlayHints: false, selectionRanges: false,
+  };
+}
 
 /**
  * Gives Monaco's TypeScript service the Angular types once per page, then turns on type checking. Until the types
  * arrive (or if they cannot be loaded) only colouring works, so the learner never sees "cannot find module" for
  * @angular/core.
  */
-function loadTypes(monaco: Monaco): Promise<void> {
-  typesLoading ??= fetch(TYPES_URL)
+function loadTypes(monaco: Monaco, url: string): Promise<void> {
+  typesLoading ??= fetch(url)
     .then((response) => {
       if (!response.ok) throw new Error(`types: ${response.status}`);
       return response.json() as Promise<Record<string, string>>;
@@ -55,6 +67,8 @@ function loadTypes(monaco: Monaco): Promise<void> {
     .then((libs) => {
       const ts = monaco.languages.typescript;
       for (const [path, content] of Object.entries(libs)) ts.typescriptDefaults.addExtraLib(content, path);
+      // Only now start the TypeScript worker: without the types it would underline every Angular import.
+      ts.typescriptDefaults.setModeConfiguration(languageFeatures(true));
       typesReady = true;
       recheck(monaco);
     })
@@ -113,6 +127,7 @@ function token(style: CSSStyleDeclaration, name: string, alpha = 1): string {
 })
 export class CodeEditorComponent {
   protected readonly tr = translator('workspace', workspaceEn);
+  private readonly typesUrl = inject(EDITOR_TYPES_URL);
 
   /** The open file. */
   readonly path = input.required<string>();
@@ -197,13 +212,10 @@ export class CodeEditorComponent {
     const ts = monaco.languages.typescript;
     // Type checking waits for the Angular types (loadTypes turns it on); until then only syntax colouring runs.
     ts.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: true, noSuggestionDiagnostics: true });
-    // What helps a learner: completions, hovers, signatures, highlights and underlined errors. Jumping to a definition
-    // or renaming across files would need the other files open in this one editor, so those stay off.
-    ts.typescriptDefaults.setModeConfiguration({
-      completionItems: true, hovers: true, documentSymbols: false, definitions: false, references: false, documentHighlights: true,
-      rename: false, diagnostics: true, documentRangeFormattingEdits: false, signatureHelp: true, onTypeFormattingEdits: false,
-      codeActions: false, inlayHints: false, selectionRanges: false,
-    });
+    // What helps a learner: completions, hovers, signatures, highlights and underlined errors. They start once the
+    // types load (loadTypes). Jumping to a definition or renaming across files would need the other files open in this
+    // one editor, so those stay off.
+    ts.typescriptDefaults.setModeConfiguration(languageFeatures(typesReady));
     // The same settings as a new Angular project, so the editor flags what ng serve would.
     ts.typescriptDefaults.setCompilerOptions({
       target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.NodeJs,
@@ -212,7 +224,7 @@ export class CodeEditorComponent {
     });
     // Send every model to the TypeScript worker, not only the open one, so imports between files resolve.
     ts.typescriptDefaults.setEagerModelSync(true);
-    void loadTypes(monaco);
+    if (this.typesUrl) void loadTypes(monaco, this.typesUrl);
 
     this.editor = monaco.editor.create(el, {
       theme: 'angular-lab',

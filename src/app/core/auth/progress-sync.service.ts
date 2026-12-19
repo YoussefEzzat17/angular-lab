@@ -56,6 +56,8 @@ export class ProgressSyncService {
       this.progress.snapshot();
       this.bookmarks.all();
       this.profile.activeDays();
+      this.profile.tourDone();
+      this.profile.placementDone();
       this.reviews.items();
       if (this.account.signedIn() && this.merged()) untracked(() => this.schedule(PUSH_DELAY_MS));
     });
@@ -109,9 +111,12 @@ export class ProgressSyncService {
     }
   }
 
-  /** Everything this browser would upload: progress, bookmarks, the streak's days and the review queue. */
+  /** Everything this browser would upload: progress, bookmarks, the streak's days, the review queue and the first-use flags. */
   private localRequest() {
-    return toMergeRequest(this.progress.snapshot(), this.bookmarks.all(), this.profile.activeDays(), this.reviews.items());
+    return toMergeRequest(this.progress.snapshot(), this.bookmarks.all(), this.profile.activeDays(), this.reviews.items(), {
+      tourDone: this.profile.tourDone(),
+      placementDone: this.profile.placementDone(),
+    });
   }
 
   private schedule(delay: number): void {
@@ -142,6 +147,8 @@ export class ProgressSyncService {
         this.bookmarks.adoptRemote(remote.bookmarks);
         this.profile.adoptActiveDays(remote.activeDays);
         this.reviews.adoptRemote(remote.reviews);
+        if (remote.flags.tourDone) this.profile.finishTour();
+        if (remote.flags.placementDone) this.profile.finishPlacement();
         this.lastSynced = fingerprint(this.localRequest());
       }
       this.merged.set(true);

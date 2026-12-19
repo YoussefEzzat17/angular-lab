@@ -98,7 +98,11 @@ public class ProgressService {
                 .query((rs, n) -> new ReviewItemDto(rs.getString(1), rs.getString(2), rs.getInt(3),
                         rs.getDate(4).toLocalDate(), rs.getTimestamp(5).toInstant()))
                 .list();
-        return new Snapshot(topics, bookmarks, days, reviews);
+        boolean[] flags = jdbc.sql("SELECT tour_done, placement_done FROM users WHERE id = :u")
+                .param("u", userId)
+                .query((rs, n) -> new boolean[] {rs.getBoolean(1), rs.getBoolean(2)})
+                .optional().orElse(new boolean[] {false, false});
+        return new Snapshot(topics, bookmarks, days, reviews, flags[0], flags[1]);
     }
 
     /** Folds local data into the account. Used on first login and as the recovery path after a failed save. */
@@ -116,6 +120,13 @@ public class ProgressService {
         }
         if (request.reviews() != null) {
             request.reviews().forEach(r -> saveReview(userId, r));
+        }
+        boolean tour = Boolean.TRUE.equals(request.tourDone());
+        boolean placement = Boolean.TRUE.equals(request.placementDone());
+        if (tour || placement) {
+            jdbc.sql("UPDATE users SET tour_done = tour_done OR :tour, placement_done = placement_done OR :placement WHERE id = :u")
+                    .param("u", userId).param("tour", tour).param("placement", placement)
+                    .update();
         }
         return snapshot(userId);
     }

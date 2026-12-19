@@ -5,6 +5,7 @@ import { AccountPageComponent } from '../../account/account-page.component';
 import { FeedbackComponent } from '../../pages/feedback/feedback.component';
 import { QuizResultComponent } from '../../learn/quiz/quiz-result.component';
 import { SaveStatusComponent } from '../../workspace/save-status.component';
+import { EDITOR_TYPES_URL } from '../../workspace/code-editor.component';
 import { WorkspacePageComponent } from '../../workspace/workspace-page.component';
 import { auditAccessibility } from '../../testing/a11y-audit';
 import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from '../../testing/arabic';
@@ -12,7 +13,7 @@ import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from 
 describe('Arabic interface: account, feedback, quiz, workspace', () => {
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: EDITOR_TYPES_URL, useValue: null }] });
   });
 
   afterEach(resetLanguage);

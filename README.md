@@ -44,7 +44,7 @@ The exam's question bank lives in a separate private repository, and is loaded i
     </td>
     <td width="33%" valign="top">
       <b>🛠️ Build</b><br>
-      A Monaco-based editor with a live preview. Every lesson adds one feature to your own Task Board, with checks, hints and a solution. Your project is saved in your account.
+      A Monaco-based editor that knows Angular's types (completions, hovers, underlined errors) with a live preview. Every lesson adds one feature to your own Task Board, with checks, a next-step marker, hints and a solution, and errors in the preview are explained in plain words. Your project is saved in your account.
     </td>
     <td width="33%" valign="top">
       <b>🎓 Prove</b><br>
@@ -52,6 +52,10 @@ The exam's question bank lives in a separate private repository, and is loaded i
     </td>
   </tr>
 </table>
+
+<div align="center">
+<img src="docs/screenshots/editor.png" alt="A Build it task: the editor completes filter and fill on an array of orders, and a card under the preview explains NG0304 in plain words" width="90%" />
+</div>
 
 ## Final exam and certificate
 

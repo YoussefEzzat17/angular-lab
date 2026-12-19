@@ -59,10 +59,24 @@ interface Card {
           <h2 class="text-xl font-semibold text-stone-100">{{ tr('placement.resultTitle') }}</h2>
           <ul class="mt-4 space-y-2">
             @for (row of results(); track row.id) {
-              <li class="flex items-center gap-2 text-stone-300">
-                <span aria-hidden="true">{{ row.known ? '✅' : '📘' }}</span>
-                <span class="font-semibold text-stone-100">{{ row.title }}</span>
-                <span class="text-sm text-stone-500">{{ tr(row.known ? 'placement.known' : 'placement.toLearn') }}</span>
+              <li class="text-stone-300" [attr.data-group]="row.id">
+                <details class="group rounded-xl border border-stone-800 px-3 py-2">
+                  <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2">
+                    <span aria-hidden="true">{{ row.known ? '✅' : '📘' }}</span>
+                    <span class="font-semibold text-stone-100">{{ row.title }}</span>
+                    <span class="text-sm text-stone-500">{{ tr(row.known ? 'placement.known' : 'placement.toLearn') }}</span>
+                    <span class="ms-auto text-xs font-semibold text-gold-300">{{ tr('placement.why') }}</span>
+                  </summary>
+                  <div class="mt-2 space-y-2 border-t border-stone-800 pt-2 text-sm" data-testid="placement-explanation"
+                       [attr.lang]="row.arabic ? null : language.englishOnly()" [attr.dir]="row.arabic ? null : (language.lang() === 'ar' ? 'ltr' : null)">
+                    <p class="font-semibold text-stone-200">{{ row.prompt }}</p>
+                    @if (!row.known) {
+                      <p class="text-rose-300">{{ tr('placement.yourAnswer') }} {{ row.given || tr('placement.noAnswer') }}</p>
+                    }
+                    <p class="text-emerald-400">{{ tr('placement.rightAnswer') }} {{ row.right }}</p>
+                    <p class="text-stone-400">{{ row.explanation }}</p>
+                  </div>
+                </details>
               </li>
             }
           </ul>
@@ -82,7 +96,7 @@ interface Card {
 export class PlacementPageComponent implements OnInit {
   private readonly quiz = inject(QuizService);
   private readonly profile = inject(ProfileService);
-  private readonly language = inject(LanguageService);
+  protected readonly language = inject(LanguageService);
   protected readonly tr = translator('progress', progressEn);
   protected readonly groups = GROUPED_TOPICS;
 
@@ -95,8 +109,21 @@ export class PlacementPageComponent implements OnInit {
   protected readonly results = computed(() =>
     this.cards().map((card) => {
       const group = this.groups.find((g) => g.id === card.groupId)!;
-      const known = this.quiz.grade([card.question], { [card.question.id]: this.answers()[card.question.id] ?? [] }, card.topicId, 0).correctIds.length === 1;
-      return { id: card.groupId, title: this.language.data('groups', group.id, group.title), known };
+      const given = this.answers()[card.question.id] ?? [];
+      const known = this.quiz.grade([card.question], { [card.question.id]: given }, card.topicId, 0).correctIds.length === 1;
+      const separator = this.arabic(card.topicId) ? '، ' : ', ';
+      const text = (ids: readonly string[]) => card.question.choices.filter((c) => ids.includes(c.id)).map((c) => c.text).join(separator);
+      return {
+        id: card.groupId,
+        title: this.language.data('groups', group.id, group.title),
+        known,
+        // What the question was, what the learner chose and the right answer with its reason, so the result teaches.
+        prompt: card.question.prompt,
+        given: text(given),
+        right: text(card.question.correct),
+        explanation: card.question.explanation,
+        arabic: this.arabic(card.topicId),
+      };
     }),
   );
 

@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
+import { EDITOR_TYPES_URL } from './code-editor.component';
 import { WorkspacePageComponent } from './workspace-page.component';
 
 @Component({ standalone: true, template: '' })
@@ -15,7 +16,7 @@ describe('WorkspacePageComponent', () => {
         { path: 'learn/signals', component: BlankComponent },
         { path: 'dashboard', component: BlankComponent },
         { path: 'workspace', component: BlankComponent },
-      ])],
+      ]), { provide: EDITOR_TYPES_URL, useValue: null }],
     });
     const router = TestBed.inject(Router);
     if (from) await router.navigateByUrl(from);

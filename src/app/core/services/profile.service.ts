@@ -47,8 +47,8 @@ export class ProfileService {
     if (all.join() !== this.profile().activeDays.join()) this.update((p) => ({ ...p, activeDays: all }));
   }
   finishOnboarding(): void { this.update((p) => ({ ...p, onboardingDone: true })); }
-  finishTour(): void { this.update((p) => ({ ...p, tourDone: true })); }
-  finishPlacement(): void { this.update((p) => ({ ...p, placementDone: true })); }
+  finishTour(): void { if (!this.tourDone()) this.update((p) => ({ ...p, tourDone: true })); }
+  finishPlacement(): void { if (!this.placementDone()) this.update((p) => ({ ...p, placementDone: true })); }
 
   recordActiveDay(): void {
     const today = dayKey(this.clock.now());
