@@ -70,6 +70,7 @@ export const ARABIC_LESSON_LOADERS: Partial<Record<TopicId, () => Promise<Type<u
   deploy: () => import('../pages/deploy/deploy.component.ar').then((m) => m.DeployArComponent),
   'state-management': () => import('../pages/state-management/state-management.component.ar').then((m) => m.StateManagementArComponent),
   migration: () => import('../pages/migration/migration.component.ar').then((m) => m.MigrationArComponent),
+  'reading-errors': () => import('../pages/reading-errors/reading-errors.component.ar').then((m) => m.ReadingErrorsArComponent),
 };
 
 export function hasArabicLesson(topicId: TopicId): boolean {

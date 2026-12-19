@@ -391,6 +391,18 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'reading-errors', group: 'quality', legacyPath: '/reading-errors', path: '/learn/reading-errors',
+    level: 'beginner', prerequisites: ['components', 'di'],
+    icon: '🔎', title: 'Reading Error Messages', description: 'Read an error part by part, tell build errors from runtime and HTTP errors, and find the line and the fix on your own.',
+    sections: [
+      { id: 'anatomy', title: 'The parts of an error', kind: 'try-it', minutes: 5 },
+      { id: 'compile', title: 'Build errors', kind: 'try-it', minutes: 7 },
+      { id: 'runtime', title: 'Errors in the console', kind: 'try-it', minutes: 7 },
+      { id: 'http', title: 'HTTP errors', kind: 'try-it', minutes: 6 },
+      { id: 'method', title: 'A routine for any error', kind: 'reference', minutes: 4 },
+    ],
+  },
+  {
     id: 'animations', group: 'quality', legacyPath: '/animations', path: '/learn/animations',
     level: 'beginner', prerequisites: ['directives'],
     icon: '✨', title: 'Animations', description: 'animate.enter and animate.leave: smooth arrivals and exits with plain CSS, and respect for reduced motion.',

@@ -227,6 +227,13 @@ export const TOPIC_OBJECTIVES: Record<TopicId, TopicObjective[]> = {
     { text: 'Model loading, success and error, and keep lists of items in a store', sectionId: 'async' },
     { text: 'Choose between a signal service, SignalStore and NgRx Store, and test a store', sectionId: 'choose' },
   ],
+  'reading-errors': [
+    { text: 'Name the parts of an error and find the file and line it points to', sectionId: 'anatomy' },
+    { text: 'Fix common TypeScript and template build errors, and tell NG8 codes from NG03 codes', sectionId: 'compile' },
+    { text: 'Read runtime errors and stacks in the browser console, and look up NG codes', sectionId: 'runtime' },
+    { text: 'Tell from an HTTP status where a failed request went wrong', sectionId: 'http' },
+    { text: 'Follow a routine for any error, and ask for help with the right details', sectionId: 'method' },
+  ],
   'migration': [
     { text: 'Tell old Angular code from modern code, and name the version that changed each pattern', sectionId: 'why' },
     { text: 'Update an app with ng update, one major version at a time', sectionId: 'update' },

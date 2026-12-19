@@ -357,7 +357,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
   images: {
     title: 'حسّن صورة الغلاف',
     intro:
-      'وسم <img> عادي بلا حجم يجعل الصفحة تقفز عند وصول الصورة، ويُحمَّل متأخرًا حتى عندما يكون أول ما يراه الزائر. استخدم NgOptimizedImage: امنحه الحجم، وعلِّم الغلاف كأولوية.',
+      'وسم <img> عادي بلا حجم يجعل الصفحة تقفز عند وصول الصورة، ويُحمَّل متأخرًا حتى عندما يكون أول ما يراه الزائر. استخدم NgOptimizedImage: امنحه الحجم، وعلِّم الغلاف كأولوية. وقد ينبّهك Angular بعدها (NG02956) إلى غياب رابط preconnect: في تطبيق حقيقي تضيف <link rel="preconnect" href="https://dummyjson.com"> إلى index.html. وليس في المعاينة ملف index.html، فاترك هذا التنبيه.',
     hint:
       'يستبدل NgOptimizedImage السمة src بـ ngSrc ويحتاج الحجم الحقيقي حتى يحجز المتصفح المساحة:  <img ngSrc="..." width="300" height="200" alt="..." />.  الصورة الظاهرة أولًا فقط تحصل على priority، لأن priority يحمّلها بشغف. الأخرى تبقى تُحمَّل بكسل تلقائيًا.',
     checks: [
@@ -529,6 +529,18 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
       'اقرأ environment.apiUrl بدل العنوان المكتوب في الكود',
       'اعرض الوضع من environment.production',
       'احذف عنوان localhost المكتوب من api-status.ts',
+    ],
+  },
+  'reading-errors': {
+    title: 'أصلح التطبيق بقراءة أخطائه',
+    intro:
+      'في قائمة الطلبات هذه ثلاثة أخطاء، وتخبرك المعاينة بكل واحد منها. افتح الـ console تحت المعاينة، واقرأ الخطأ الأول، وأصلحه في الملف الذي يذكره. ثم اقرأ التالي. الأخطاء: مكوّن لم تستورده الصفحة (NG0304)، و pipe لم تستورده البطاقة (NG0302)، و method مستدعاة باسم خاطئ (TypeError: ... is not a function). وحين تصلح الثلاثة يظهر الطلبان والمجموع.',
+    hint:
+      'اقرأ كل خطأ إلى آخره. يذكر NG0304 اسم المكوّن ويقول أضفه إلى "@Component.imports": في order-page.ts أضف  OrderCard  إلى الاستيراد من "./order-card" وأضف  imports: [OrderCard]  إلى الـ decorator. ويقول NG0302 إن الـ pipe المسمى "currency" غير موجود: في order-card.ts اكتب  import { CurrencyPipe } from "@angular/common"  وأضف  imports: [CurrencyPipe].  ويذكر الـ TypeError اسم الدالة الناقصة: في الصنف total، والقالب يستدعي totl.',
+    checks: [
+      'NG0304: استورد OrderCard في الصفحة، في سطر الاستيراد وفي imports: [OrderCard]',
+      'NG0302: استورد CurrencyPipe من @angular/common في البطاقة: imports: [CurrencyPipe]',
+      'TypeError: استدعِ الـ method باسمها الحقيقي total() في قالب الصفحة',
     ],
   },
   migration: {
