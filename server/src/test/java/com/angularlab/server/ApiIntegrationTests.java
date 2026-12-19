@@ -256,6 +256,29 @@ class ApiIntegrationTests {
 	}
 
 	@Test
+	void theTourAndThePlacementFollowTheAccountAndCanOnlyBeTurnedOn() throws Exception {
+		Browser laptop = registeredBrowser();
+		Reply fresh = laptop.get("/api/progress");
+		assertEquals(false, fresh.json("$.tourDone"));
+		assertEquals(false, fresh.json("$.placementDone"));
+
+		Reply toured = laptop.write("POST", "/api/progress/merge", """
+				{"tourDone":true}""");
+		assertEquals(true, toured.json("$.tourDone"));
+		assertEquals(false, toured.json("$.placementDone"));
+
+		// A browser that has not seen them, or an older one that does not send them, cannot turn them off.
+		Reply stale = laptop.write("POST", "/api/progress/merge", """
+				{"tourDone":false,"placementDone":true}""");
+		assertEquals(true, stale.json("$.tourDone"));
+		assertEquals(true, stale.json("$.placementDone"));
+		Reply old = laptop.write("POST", "/api/progress/merge", """
+				{"topics":{}}""");
+		assertEquals(true, old.json("$.tourDone"));
+		assertEquals(true, old.json("$.placementDone"));
+	}
+
+	@Test
 	void aReviewItemWithAnImpossibleLevelIsRejected() throws Exception {
 		Browser browser = registeredBrowser();
 		assertEquals(400, browser.write("POST", "/api/progress/merge", """

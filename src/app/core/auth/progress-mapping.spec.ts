@@ -70,4 +70,13 @@ describe('progress mapping', () => {
     const s = state({ binding: { sectionsDone: ['interpolation'], attempts: [] } });
     expect(fingerprint(toMergeRequest(s, []))).toBe(fingerprint(toMergeRequest(structuredClone(s), [])));
   });
+  it('sends the first-use flags, and reads them back as false from a server that predates them', () => {
+    const request = toMergeRequest(state({}), [], [], [], { tourDone: true, placementDone: false });
+    expect(request.tourDone).toBeTrue();
+    expect(request.placementDone).toBeFalse();
+    expect(toMergeRequest(state({}), []).tourDone).toBeFalse();
+
+    expect(fromSnapshot({ topics: {}, bookmarks: [], tourDone: true, placementDone: true }).flags).toEqual({ tourDone: true, placementDone: true });
+    expect(fromSnapshot({ topics: {}, bookmarks: [] }).flags).toEqual({ tourDone: false, placementDone: false });
+  });
 });

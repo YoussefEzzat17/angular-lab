@@ -61,15 +61,20 @@ public final class ProgressDtos {
 
     public static final int MAX_ACTIVE_DAYS = 400;
 
-    /** `activeDays` and `reviews` are optional, so a browser that predates them can still merge. */
+    /**
+     * `activeDays`, `reviews`, `tourDone` and `placementDone` are optional, so a browser that predates them can still
+     * merge. The two flags can only be turned on: false or missing leaves the account as it is.
+     */
     public record MergeRequest(
             @Size(max = 100) Map<@Pattern(regexp = ID) String, @Valid TopicProgressDto> topics,
             @Size(max = 500) List<@Valid BookmarkDto> bookmarks,
             @Size(max = MAX_ACTIVE_DAYS) List<@NotNull LocalDate> activeDays,
-            @Size(max = 1000) List<@Valid ReviewItemDto> reviews) {
+            @Size(max = 1000) List<@Valid ReviewItemDto> reviews,
+            Boolean tourDone,
+            Boolean placementDone) {
     }
 
     public record Snapshot(Map<String, TopicProgressDto> topics, List<BookmarkDto> bookmarks, List<LocalDate> activeDays,
-                           List<ReviewItemDto> reviews) {
+                           List<ReviewItemDto> reviews, boolean tourDone, boolean placementDone) {
     }
 }

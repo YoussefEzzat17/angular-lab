@@ -44,6 +44,15 @@ export interface MergeRequest {
   bookmarks: BookmarkDto[];
   activeDays: string[];
   reviews: ReviewItem[];
+  /** Once true on any device, the guided tour and the where-to-start questions are not offered again. */
+  tourDone: boolean;
+  placementDone: boolean;
+}
+
+/** What the learner has already been through on first use. The server only ever turns these on. */
+export interface OnboardingFlags {
+  tourDone: boolean;
+  placementDone: boolean;
 }
 
 export interface Snapshot {
@@ -52,6 +61,9 @@ export interface Snapshot {
   /** Missing from a server that predates the review queue. */
   activeDays?: string[];
   reviews?: ReviewItem[];
+  /** Missing from a server that predates them. */
+  tourDone?: boolean;
+  placementDone?: boolean;
 }
 
 const MAX_ACTIVE_DAYS = 400;
@@ -67,6 +79,7 @@ export function toMergeRequest(
   bookmarks: readonly Bookmark[],
   activeDays: readonly string[] = [],
   reviews: readonly ReviewItem[] = [],
+  flags: OnboardingFlags = { tourDone: false, placementDone: false },
 ): MergeRequest {
   const topics: Record<string, TopicProgressDto> = {};
   for (const [topicId, t] of Object.entries(state.topics)) {
@@ -102,6 +115,8 @@ export function toMergeRequest(
       .map((b) => ({ topicId: b.topicId, sectionId: b.sectionId, at: b.at })),
     activeDays: activeDays.filter((day) => DAY.test(day)).slice(-MAX_ACTIVE_DAYS),
     reviews: reviews.filter((r) => SERVER_ID.test(r.questionId) && SERVER_ID.test(r.topicId)).slice(0, MAX_REVIEWS),
+    tourDone: flags.tourDone,
+    placementDone: flags.placementDone,
   };
 }
 
@@ -111,6 +126,7 @@ export function fromSnapshot(snapshot: Snapshot): {
   bookmarks: Bookmark[];
   activeDays: string[];
   reviews: ReviewItem[];
+  flags: OnboardingFlags;
 } {
   const topics: Partial<Record<TopicId, TopicProgress>> = {};
   for (const [topicId, t] of Object.entries(snapshot.topics ?? {})) {
@@ -126,7 +142,13 @@ export function fromSnapshot(snapshot: Snapshot): {
     };
   }
   const bookmarks = (snapshot.bookmarks ?? []).map((b) => ({ topicId: b.topicId as TopicId, sectionId: b.sectionId, at: b.at }));
-  return { topics, bookmarks, activeDays: snapshot.activeDays ?? [], reviews: snapshot.reviews ?? [] };
+  return {
+    topics,
+    bookmarks,
+    activeDays: snapshot.activeDays ?? [],
+    reviews: snapshot.reviews ?? [],
+    flags: { tourDone: snapshot.tourDone === true, placementDone: snapshot.placementDone === true },
+  };
 }
 
 function toAttempt(a: AttemptDto): QuizAttempt {
