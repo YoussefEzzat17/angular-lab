@@ -41,6 +41,8 @@ export const progressAr: Translations<typeof progressEn> = {
     remaining: 'متبقي',
     dayStreak: 'أيام متتالية',
     buildTasks: 'مهام ابنِها بنفسك',
+    capstone: 'المشروع الختامي: ابنِ مكتبتي',
+    capstoneBody: 'تطبيق واحد في ست خطوات بكل ما علّمته الدروس',
     buildCount: {
       zero: '{{done}} من {{total}} مكتملة · افتح مشروعك',
       one: '{{done}} من {{total}} مكتملة · افتح مشروعك',

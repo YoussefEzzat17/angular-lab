@@ -10,6 +10,17 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = [
   {
+    date: '2026-12-19',
+    en: {
+      title: 'The Capstone, and a smarter editor',
+      body: 'Build My Library, one app in six steps that joins what the lessons taught. The editor now completes Angular names, shows what they are on hover and underlines mistakes. When the preview shows an error, a card says what it means and where to look. Three new lessons arrived too: State Management, Migrating to Modern Angular, and Reading Error Messages.',
+    },
+    ar: {
+      title: 'المشروع الختامي ومحرر أذكى',
+      body: 'ابنِ مكتبتي: تطبيقًا واحدًا في ست خطوات يجمع ما علّمته الدروس. وصار المحرر يكمل أسماء Angular ويشرحها عند الوقوف عليها ويضع خطًا تحت الأخطاء. وحين تعرض المعاينة خطأً تقول بطاقة ماذا يعني وأين تبحث. ووصلت أيضًا ثلاثة دروس جديدة: إدارة الحالة، والترقية إلى Angular الحديث، وقراءة رسائل الأخطاء.',
+    },
+  },
+  {
     date: '2026-12-06',
     en: {
       title: 'Final exam and certificate',

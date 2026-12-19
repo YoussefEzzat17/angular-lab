@@ -1,10 +1,25 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 
 import { readStored, writeStored } from '../core/services/safe-storage';
 import { CheckpointResult, mergeCheckpoint } from './checkpoint';
 import { ENTRY_FILE, ProjectFiles, STARTER_PROJECT } from './starters';
 
 const STORAGE_KEY = 'angular-lab:workspace:v1';
+
+/** Where a project is saved in this browser, and the files a new one starts from. */
+export interface WorkspaceConfig {
+  storageKey: string;
+  starter: ProjectFiles;
+}
+
+/**
+ * The lessons' project, saved under one key. A page that keeps a project of its own (the Capstone) provides this token
+ * and WorkspaceService again in its own providers, so the two projects never touch each other.
+ */
+export const WORKSPACE_CONFIG = new InjectionToken<WorkspaceConfig>('WORKSPACE_CONFIG', {
+  factory: () => ({ storageKey: STORAGE_KEY, starter: STARTER_PROJECT }),
+});
+
 const SAVE_DELAY_MS = 600;
 const MAX_FILES = 100;
 const MAX_FILE_CHARS = 200_000;
@@ -44,6 +59,7 @@ function sanitise(raw: unknown): ProjectFiles | null {
  */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceService {
+  private readonly config = inject(WORKSPACE_CONFIG);
   readonly files = signal<ProjectFiles>({});
   readonly active = signal(ENTRY_FILE);
   readonly saveState = signal<SaveState>('saved');
@@ -59,11 +75,11 @@ export class WorkspaceService {
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    const stored = readStored<Partial<StoredWorkspace> | null>(STORAGE_KEY, null);
+    const stored = readStored<Partial<StoredWorkspace> | null>(this.config.storageKey, null);
     const files = sanitise(stored?.files);
     if (files) {
       this.files.set(files);
-      this.base.set(sanitise(stored?.base) ?? STARTER_PROJECT);
+      this.base.set(sanitise(stored?.base) ?? this.config.starter);
       this.active.set(stored?.active && stored.active in files ? stored.active : this.paths()[0]);
     } else {
       this.reset();
@@ -138,7 +154,7 @@ export class WorkspaceService {
   adopt(doc: { files: ProjectFiles; base: ProjectFiles }, active?: string): void {
     const files = sanitise(doc.files);
     if (!files) return this.reset();
-    if (!(ENTRY_FILE in files)) files[ENTRY_FILE] = STARTER_PROJECT[ENTRY_FILE];
+    if (!(ENTRY_FILE in files)) files[ENTRY_FILE] = this.config.starter[ENTRY_FILE];
     const base = sanitise(doc.base) ?? {};
     this.files.set(files);
     this.base.set(Object.fromEntries(Object.entries(base).filter(([path]) => path in files)));
@@ -148,8 +164,8 @@ export class WorkspaceService {
   }
 
   reset(): void {
-    this.files.set({ ...STARTER_PROJECT });
-    this.base.set({ ...STARTER_PROJECT });
+    this.files.set({ ...this.config.starter });
+    this.base.set({ ...this.config.starter });
     this.active.set(ENTRY_FILE);
     this.flush();
   }
@@ -157,7 +173,7 @@ export class WorkspaceService {
   /** Writes now instead of waiting for the delay. */
   flush(): void {
     clearTimeout(this.timer);
-    writeStored(STORAGE_KEY, { files: this.files(), base: this.base(), active: this.active() } satisfies StoredWorkspace);
+    writeStored(this.config.storageKey, { files: this.files(), base: this.base(), active: this.active() } satisfies StoredWorkspace);
     this.saveState.set('saved');
   }
 

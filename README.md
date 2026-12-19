@@ -44,7 +44,7 @@ The exam's question bank lives in a separate private repository, and is loaded i
     </td>
     <td width="33%" valign="top">
       <b>🛠️ Build</b><br>
-      A Monaco-based editor that knows Angular's types (completions, hovers, underlined errors) with a live preview. Every lesson adds one feature to your own Task Board, with checks, a next-step marker, hints and a solution, and errors in the preview are explained in plain words. Your project is saved in your account.
+      A Monaco-based editor that knows Angular's types (completions, hovers, underlined errors) with a live preview. Every lesson adds one feature to your own Task Board, with checks, a next-step marker, hints and a solution, and errors in the preview are explained in plain words. Your project is saved in your account. After the lessons, a **Capstone** builds one app, My Library, in six steps (a card, a store, a form, pages, a server and a test) in a project of its own.
     </td>
     <td width="33%" valign="top">
       <b>🎓 Prove</b><br>
