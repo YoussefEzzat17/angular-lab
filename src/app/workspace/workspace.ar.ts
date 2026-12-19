@@ -116,4 +116,9 @@ export const workspaceAr: Translations<typeof workspaceEn> = {
   toastDoneTitle: 'اكتملت المهمة',
   toastDoneBody: 'عمل رائع. ما بنيتَه يبقى في مشروعك.',
   resetTaskBody: 'ستُستبدل تغييراتك في {{path}} بنسخة بداية هذا الدرس. لا يمكن التراجع.',
+  errorHelpTitle: 'ماذا يعني هذا الخطأ',
+  errorHelpLook: 'أين تبحث:',
+  errorHelpLesson: 'كيف تقرأ أي خطأ',
+  nextStep: 'التالي',
+  startWith: 'ابدأ بـ:',
 };
