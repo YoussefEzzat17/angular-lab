@@ -24,7 +24,7 @@ function iso<T>(value: T): T {
 }
 
 const FIX_COPY: Record<string, { options: string[]; why: string }> = {
-  ts2339: {
+  ts2551: {
     options: ['أضف خاصية اسمها nmae إلى الواجهة User', 'صحّح الإملاء إلى name', 'أضف // @ts-ignore فوق السطر'],
     why: 'النوع صحيح والخطأ إملائي في الكود. وإضافة الخطأ إلى النوع، أو إخفاء الرسالة، يُبقي الـ bug.',
   },
@@ -44,8 +44,8 @@ const FIX_COPY: Record<string, { options: string[]; why: string }> = {
 
 const DECODED_COPY: Record<string, { means: string; look: string }> = {
   injector: {
-    means: 'طلب شيءٌ HttpClient، بـ inject() أو عبر constructor، ولا أحد يوفّره.',
-    look: 'الـ providers في app.config.ts. ويبيّن مسار الأسهم من طلب ماذا.',
+    means: 'طلب شيءٌ BookApi، بـ inject() أو عبر constructor، ولا شيء يوفّره.',
+    look: 'decorator ‏@Injectable في BookApi، وفي providers التطبيق أو المكوّن. وتقول الرسالة أي injector بحث.',
   },
   undefined: {
     means: 'قرأ الكود .name من شيء قيمته undefined، وغالبًا بيانات لم تصل بعد.',
@@ -68,7 +68,7 @@ const DECODED_COPY: Record<string, { means: string; look: string }> = {
 /** The text of each part stays as the terminal prints it. */
 const PARTS_TEXT: Record<string, string> = {
   source: '[ERROR] … [plugin angular-compiler]',
-  code: 'TS2339',
+  code: 'TS2551',
   message: "Property 'titel' does not exist on type 'Order'.",
   hint: "Did you mean 'title'?",
   location: 'src/app/order-card.ts:14:22',
@@ -447,7 +447,7 @@ export class ReadingErrorsArComponent extends ReadingErrorsComponent {
 
   protected override readonly parts: ErrorPart[] = iso([
     { id: 'source', label: 'من يشتكي', text: '[ERROR] … [plugin angular-compiler]', explain: 'وجده البناء قبل أن يعمل التطبيق. وتعني angular-compiler أنه جاء من ترجمة كود TypeScript والقوالب.' },
-    { id: 'code', label: 'الكود', text: 'TS2339', explain: 'تعني TS أنه من TypeScript. ابحث عن الكود، أو افتح angular.dev/errors لأكواد NG، لترى الأسباب المعتادة.' },
+    { id: 'code', label: 'الكود', text: 'TS2551', explain: 'تعني TS أنه من TypeScript. ابحث عن الكود، أو افتح angular.dev/errors لأكواد NG، لترى الأسباب المعتادة.' },
     { id: 'message', label: 'الرسالة', text: "Property 'titel' does not exist on type 'Order'.", explain: 'المشكلة في جملة واحدة: طلبت من Order الخاصية titel، ولا يملك Order خاصية بهذا الاسم.' },
     { id: 'hint', label: 'التلميح', text: "Did you mean 'title'?", explain: 'كثير من الأخطاء يقترح الإصلاح. وهنا هو خطأ إملائي، والاسم الصحيح مكتوب أمامك.' },
     { id: 'location', label: 'المكان', text: 'src/app/order-card.ts:14:22', explain: 'الملف، والسطر 14، والعمود 22. وفي أغلب المحررات تستطيع الضغط عليه، أو ضغط Cmd+P (أو Ctrl+P) ولصقه.' },
@@ -455,7 +455,8 @@ export class ReadingErrorsArComponent extends ReadingErrorsComponent {
   ]).map((p) => ({ ...p, text: PARTS_TEXT[p.id] ?? p.text }));
 
   protected override readonly buildCodes = iso([
-    { code: 'TS2339', says: 'الخاصية x غير موجودة على النوع Y', fix: 'خطأ إملائي، أو خاصية لا يملكها النوع بعد.' },
+    { code: 'TS2551', says: 'الخاصية x غير موجودة على النوع Y. هل تقصد z؟', fix: 'خطأ إملائي: استخدم الاسم الذي يقترحه.' },
+    { code: 'TS2339', says: 'الخاصية x غير موجودة على النوع Y', fix: 'خاصية لا يملكها النوع، ولا اسم قريبًا منها.' },
     { code: 'TS2322', says: 'لا يمكن إسناد النوع A إلى النوع B', fix: 'القيمة والنوع المعلن مختلفان. أصلح الخاطئ منهما.' },
     { code: 'TS2304', says: 'لا يجد الاسم x', fix: 'import ناقص، أو خطأ إملائي في الاسم.' },
     { code: 'TS2345', says: 'معامل من النوع A لا يناسب parameter من النوع B', fix: 'تمرّر إلى دالة قيمة من نوع خاطئ.' },

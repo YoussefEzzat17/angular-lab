@@ -31,7 +31,7 @@ export const READING_ERRORS_QUIZ_AR: ArabicQuizBank = {
       explanation: "يقترح TypeScript وAngular كثيرًا أقرب اسم أو الـ import الناقص. اقرأ الرسالة كلها قبل أن تبحث.",
     },
     {
-      prompt: "TS2339: Property 'nmae' does not exist on type 'User'. ما أفضل إصلاح؟",
+      prompt: "TS2551: Property 'nmae' does not exist on type 'User'. Did you mean 'name'? ما أفضل إصلاح؟",
       choices: [
         { id: "a", text: "أضف nmae إلى الواجهة User" },
         { id: "b", text: "صحّح الخطأ الإملائي إلى name" },
@@ -69,14 +69,14 @@ export const READING_ERRORS_QUIZ_AR: ArabicQuizBank = {
       explanation: "يبلّغ البناء بأكواد NG8، ويبلّغ وقت التشغيل بأكواد NG03 عن مشكلات القوالب نفسها. والرسالة والإصلاح واحد.",
     },
     {
-      prompt: "NullInjectorError: No provider for _HttpClient! ما الناقص؟",
+      prompt: "NG0201: No provider found for `BookApi`. ما الناقص؟",
       choices: [
-        { id: "a", text: "استيراد HttpClient في أعلى الملف" },
-        { id: "b", text: "provideHttpClient() في الـ providers الخاصة بالتطبيق" },
+        { id: "a", text: "استيراد BookApi في أعلى الملف" },
+        { id: "b", text: "providedIn: 'root' في @Injectable الخاص بـ BookApi" },
         { id: "c", text: "خادم يجيب الطلب" },
         { id: "d", text: "الـ decorator المسمى @Injectable على المكوّن" },
       ],
-      explanation: "طلب شيءٌ HttpClient من الـ injector ولا شيء يوفّره. وإضافة provideHttpClient() إلى app.config.ts تسجّله.",
+      explanation: "طلب شيءٌ BookApi من الـ injector ولا شيء يوفّره. و @Injectable بلا providedIn لا يسجّل شيئًا: أما providedIn: 'root' (أو إدخال في providers) فيسجّل.",
     },
     {
       prompt: "TypeError: Cannot read properties of undefined (reading 'name'). ماذا يخبرك؟",

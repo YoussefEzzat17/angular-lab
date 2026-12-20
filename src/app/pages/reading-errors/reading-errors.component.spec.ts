@@ -49,9 +49,9 @@ describe('Reading errors lesson', () => {
 
       click(fixture, root, '[data-case="ng8001"] [data-option="a"]');
       expect(result(root, 'ng8001')).toBe('right');
-      click(fixture, root, '[data-case="ts2339"] [data-option="c"]');
-      expect(result(root, 'ts2339')).toBe('wrong');
-      expect(root.querySelector('[data-case="ts2339"]')!.textContent).toContain('keeps the bug');
+      click(fixture, root, '[data-case="ts2551"] [data-option="c"]');
+      expect(result(root, 'ts2551')).toBe('wrong');
+      expect(root.querySelector('[data-case="ts2551"]')!.textContent).toContain('keeps the bug');
       expect(text(root, 'fix-score')).toBe('1 / 4 right');
     });
 
@@ -65,8 +65,8 @@ describe('Reading errors lesson', () => {
   describe('the decoder', () => {
     it('shows the message, its meaning and a fix for the chosen error', () => {
       const { fixture, root } = render(ReadingErrorsComponent, 'runtime');
-      expect(text(root, 'decoder-message')).toContain('No provider for _HttpClient');
-      expect(text(root, 'decoder-fix')).toContain('provideHttpClient()');
+      expect(text(root, 'decoder-message')).toContain('No provider found for `BookApi`');
+      expect(text(root, 'decoder-fix')).toContain("providedIn: 'root'");
 
       click(fixture, root, '[data-error="route"]');
       expect(text(root, 'decoder-message')).toContain('NG04002');

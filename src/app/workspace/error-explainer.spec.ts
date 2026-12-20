@@ -17,7 +17,10 @@ describe('explainError', () => {
 
   it('reads a missing pipe, a missing provider and a wrong method name', () => {
     expect(explainError("NG0302: The pipe 'currency' could not be found in the 'OrderCard' component.", 'en')!.means).toContain('currency');
-    expect(explainError('NullInjectorError: R3InjectorError(Standalone[_App])[_HttpClient -> _HttpClient]: No provider for _HttpClient!', 'en')!.means).toContain('HttpClient');
+    const modern = explainError('NG0201: No provider found for `BookApi`. Source: Environment Injector.', 'en')!;
+    expect(modern.code).toBe('NG0201');
+    expect(modern.means).toContain('BookApi');
+    expect(explainError('NullInjectorError: R3InjectorError(Standalone[_App])[_BookApi -> _BookApi]: No provider for _BookApi!', 'en')!.means).toContain('BookApi');
     const fn = explainError('ctx.totl is not a function', 'en')!;
     expect(fn.code).toBe('TypeError');
     expect(fn.means).toContain('totl()');

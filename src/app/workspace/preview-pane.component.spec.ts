@@ -31,9 +31,9 @@ describe('PreviewPaneComponent error help', () => {
   it('reads the error that stopped the preview before the logged ones', () => {
     const { fixture, pane, root } = render();
     pane.lines.set([{ level: 'error', text: 'ERROR ctx.totl is not a function' }]);
-    pane.error.set('NullInjectorError: No provider for _HttpClient!');
+    pane.error.set('NG0201: No provider found for `BookApi`. Source: Environment Injector.');
     fixture.detectChanges();
-    expect(root.querySelector('[data-testid="error-help"]')!.textContent).toContain('NullInjectorError');
+    expect(root.querySelector('[data-testid="error-help"]')!.textContent).toContain('NG0201');
   });
 
   it('stays out of the way for errors it does not know and for test runs', () => {

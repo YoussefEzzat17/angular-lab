@@ -61,11 +61,12 @@ const RULES: Rule[] = [
     },
   },
   {
-    code: 'NullInjectorError',
-    pattern: /No provider for _?(\w+)/,
+    code: 'NG0201',
+    // Angular 22 words it "No provider found for `X`"; earlier versions wrote "No provider for X!" under NullInjectorError.
+    pattern: /No provider (?:found )?for [`_]*(\w+)/,
     copy: {
-      en: (m) => ({ means: `Something asked for ${m[1]} with inject() or a constructor, and nothing provides it.`, look: `For your own service, add @Injectable({ providedIn: 'root' }). For HttpClient, add provideHttpClient() to the providers in main.ts.` }),
-      ar: (m) => ({ means: `طلب شيءٌ ${m[1]} بـ inject() أو عبر constructor، ولا شيء يوفّره.`, look: `لخدمتك الخاصة أضف @Injectable({ providedIn: 'root' }). ولـ HttpClient أضف provideHttpClient() إلى الـ providers في main.ts.` }),
+      en: (m) => ({ means: `Something asked for ${m[1]} with inject() or a constructor, and nothing provides it.`, look: `If it is your own service, add @Injectable({ providedIn: 'root' }) or list it in providers. The message says which injector looked.` }),
+      ar: (m) => ({ means: `طلب شيءٌ ${m[1]} بـ inject() أو عبر constructor، ولا شيء يوفّره.`, look: `إن كانت خدمتك الخاصة فأضف @Injectable({ providedIn: 'root' }) أو اذكرها في providers. وتقول الرسالة أي injector بحث.` }),
     },
   },
   {

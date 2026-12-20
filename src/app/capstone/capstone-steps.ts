@@ -536,23 +536,27 @@ export class HomePage {
 // ── Step 6: a test ─────────────────────────────────────────────────────────────────────────────────
 
 const SPEC_STARTER = `import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LibraryStore } from './library-store';
 
-// TODO: describe('LibraryStore', ...) with a beforeEach that makes the store the way Angular does (it needs
-// HttpClient, so provide it), then one test for add, one for remove, and one that checks a change makes a new array.
+// TODO: describe('LibraryStore', ...) with a beforeEach that sets up the testing backend and makes the store,
+// then one test for add, one for remove, and one that loads the books from the pretend server.
 `;
 
 const SPEC_SOLUTION = `import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LibraryStore } from './library-store';
 
 describe('LibraryStore', () => {
   let store: LibraryStore;
+  let server: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     store = TestBed.inject(LibraryStore);
+    server = TestBed.inject(HttpTestingController);
   });
 
   it('counts the books it holds', () => {
@@ -567,10 +571,12 @@ describe('LibraryStore', () => {
     expect(store.count()).toBe(0);
   });
 
-  it('makes a new array on every change, so readers are told', () => {
-    const before = store.books();
-    store.add('Learning Angular', 'Ada');
-    expect(store.books()).not.toBe(before);
+  it('loads the books from the server', () => {
+    store.load();
+    expect(store.status()).toBe('loading');
+    server.expectOne('/api/books').flush([{ id: 101, title: 'Learning Angular', author: 'Ada' }]);
+    expect(store.status()).toBe('loaded');
+    expect(store.count()).toBe(1);
   });
 });
 `;
@@ -781,20 +787,20 @@ export const CAPSTONE_STEPS: CapstoneStep[] = [
     mode: 'tests',
     title: { en: 'A test', ar: 'اختبار' },
     intro: {
-      en: 'Last, a test that protects the store. Write tests for it: it counts the books it holds, removes a book by its id, and makes a new array on every change. The store needs HttpClient now, so the test has to provide it. Then press Run tests.',
-      ar: 'أخيرًا، اختبار يحمي الـ store. اكتب له اختبارات: يعدّ الكتب التي يحملها، ويحذف كتابًا بمعرّفه، ويصنع مصفوفة جديدة عند كل تغيير. الـ store يحتاج HttpClient الآن، فعلى الاختبار أن يوفّره. ثم اضغط تشغيل الاختبارات.',
+      en: 'Last, tests that protect the store: it counts the books it holds, it removes a book by its id, and it loads the books from the server. A test must not call a real server, so it uses the testing backend and answers the request itself. Then press Run tests.',
+      ar: 'أخيرًا، اختبارات تحمي الـ store: يعدّ الكتب التي يحملها، ويحذف كتابًا بمعرّفه، ويحمّل الكتب من الخادم. ويجب ألا يستدعي الاختبار خادمًا حقيقيًا، فيستخدم الـ backend الخاص بالاختبارات ويجيب الطلب بنفسه. ثم اضغط تشغيل الاختبارات.',
     },
     hint: {
-      en: "beforeEach(() => { TestBed.configureTestingModule({ providers: [provideHttpClient()] }); store = TestBed.inject(LibraryStore); }); Then one it() for each: add two books and expect(store.count()).toBe(2); add one, remove(1), and expect(store.count()).toBe(0); and keep const before = store.books(), add, then expect(store.books()).not.toBe(before).",
-      ar: "beforeEach(() => { TestBed.configureTestingModule({ providers: [provideHttpClient()] }); store = TestBed.inject(LibraryStore); }); ثم it() لكل حالة: أضف كتابين و expect(store.count()).toBe(2)؛ وأضف كتابًا واحدًا ثم remove(1) و expect(store.count()).toBe(0)؛ واحفظ const before = store.books() ثم أضف و expect(store.books()).not.toBe(before).",
+      en: "beforeEach(() => { TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] }); store = TestBed.inject(LibraryStore); server = TestBed.inject(HttpTestingController); }); Then one it() for each: add two books and expect(store.count()).toBe(2); add one, remove(1), and expect(store.count()).toBe(0); call store.load(), answer it with server.expectOne('/api/books').flush([...]) and expect(store.status()).toBe('loaded').",
+      ar: "beforeEach(() => { TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] }); store = TestBed.inject(LibraryStore); server = TestBed.inject(HttpTestingController); }); ثم it() لكل حالة: أضف كتابين و expect(store.count()).toBe(2)؛ وأضف كتابًا واحدًا ثم remove(1) و expect(store.count()).toBe(0)؛ واستدعِ store.load() وأجبها بـ server.expectOne('/api/books').flush([...]) و expect(store.status()).toBe('loaded').",
     },
     files: ['library-store.spec.ts', 'library-store.ts'],
     starter: { 'library-store.spec.ts': SPEC_STARTER },
     solution: { 'library-store.spec.ts': SPEC_SOLUTION },
     checks: [
       {
-        label: { en: 'Provide HttpClient in the test: TestBed.configureTestingModule({ providers: [provideHttpClient()] })', ar: 'وفّر HttpClient في الاختبار: TestBed.configureTestingModule({ providers: [provideHttpClient()] })' },
-        passes: (f) => has(f, 'library-store.spec.ts', /TestBed\.configureTestingModule\s*\(\s*\{[\s\S]*?provideHttpClient\s*\(\s*\)/),
+        label: { en: 'Set up the testing backend: providers: [provideHttpClient(), provideHttpClientTesting()]', ar: 'جهّز الـ backend الخاص بالاختبارات: providers: [provideHttpClient(), provideHttpClientTesting()]' },
+        passes: (f) => has(f, 'library-store.spec.ts', /TestBed\.configureTestingModule\s*\(\s*\{[\s\S]*?provideHttpClientTesting\s*\(\s*\)/),
       },
       {
         label: { en: 'Create the store with TestBed.inject(LibraryStore)', ar: 'أنشئ الـ store بـ TestBed.inject(LibraryStore)' },
@@ -809,8 +815,8 @@ export const CAPSTONE_STEPS: CapstoneStep[] = [
         passes: (f) => has(f, 'library-store.spec.ts', /store\.remove\s*\([\s\S]*?expect\s*\(\s*store\.count\s*\(\s*\)\s*\)\s*\.toBe\s*\(\s*0\s*\)/),
       },
       {
-        label: { en: 'Test that a change makes a new array: expect(store.books()).not.toBe(before)', ar: 'اختبر أن التغيير يصنع مصفوفة جديدة: expect(store.books()).not.toBe(before)' },
-        passes: (f) => has(f, 'library-store.spec.ts', /expect\s*\(\s*store\.books\s*\(\s*\)\s*\)\s*\.not\.toBe\s*\(/),
+        label: { en: "Test load: answer the request with server.expectOne('/api/books').flush([...]), then expect the status to be 'loaded'", ar: "اختبر التحميل: أجب الطلب بـ server.expectOne('/api/books').flush([...]) ثم توقّع أن تكون الحالة 'loaded'" },
+        passes: (f) => has(f, 'library-store.spec.ts', /expectOne\s*\(\s*'\/api\/books'\s*\)\s*\.flush\s*\(/) && has(f, 'library-store.spec.ts', /expect\s*\(\s*store\.status\s*\(\s*\)\s*\)\s*\.toBe\s*\(\s*'loaded'\s*\)/),
       },
     ],
   },
