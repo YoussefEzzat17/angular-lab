@@ -47,7 +47,7 @@ export const READING_ERRORS_QUIZ: QuizBank = {
     {
       id: 'reading-errors-04',
       type: 'single',
-      prompt: "TS2339: Property 'nmae' does not exist on type 'User'. What is the best fix?",
+      prompt: "TS2551: Property 'nmae' does not exist on type 'User'. Did you mean 'name'? What is the best fix?",
       choices: [
         { id: 'a', text: "Add nmae to the User interface" },
         { id: 'b', text: "Correct the typo to name" },
@@ -101,15 +101,15 @@ export const READING_ERRORS_QUIZ: QuizBank = {
     {
       id: 'reading-errors-08',
       type: 'single',
-      prompt: "NullInjectorError: No provider for _HttpClient! What is missing?",
+      prompt: "NG0201: No provider found for `BookApi`. What is missing?",
       choices: [
-        { id: 'a', text: "An import of HttpClient at the top of the file" },
-        { id: 'b', text: "provideHttpClient() in the app's providers" },
+        { id: 'a', text: "An import of BookApi at the top of the file" },
+        { id: 'b', text: "providedIn: 'root' on the @Injectable of BookApi" },
         { id: 'c', text: "A server to answer the request" },
         { id: 'd', text: "An @Injectable decorator on the component" },
       ],
       correct: ['b'],
-      explanation: "Something asked the injector for HttpClient and nothing provides it. Adding provideHttpClient() to app.config.ts registers it.",
+      explanation: "Something asked the injector for BookApi and nothing provides it. An @Injectable with no providedIn registers nothing: providedIn: 'root' (or an entry in providers) does.",
       sectionId: 'runtime',
     },
     {

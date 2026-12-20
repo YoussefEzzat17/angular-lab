@@ -59,7 +59,7 @@ export function httpMessage(url: string, status: number, statusText: string): st
 }
 
 /** The sample error the anatomy demo takes apart. Kept in English: it is what the terminal prints. */
-export const SAMPLE_ERROR = `✘ [ERROR] TS2339: Property 'titel' does not exist on type 'Order'. Did you mean 'title'? [plugin angular-compiler]
+export const SAMPLE_ERROR = `✘ [ERROR] TS2551: Property 'titel' does not exist on type 'Order'. Did you mean 'title'? [plugin angular-compiler]
 
     src/app/order-card.ts:14:22:
       14 │     return this.order.titel;
@@ -68,8 +68,8 @@ export const SAMPLE_ERROR = `✘ [ERROR] TS2339: Property 'titel' does not exist
 /** The fix-it cases. The error text stays in English; the Arabic lesson replaces the options and reasons. */
 export const FIX_CASES: FixCase[] = [
   {
-    id: 'ts2339',
-    error: `TS2339: Property 'nmae' does not exist on type 'User'.`,
+    id: 'ts2551',
+    error: `TS2551: Property 'nmae' does not exist on type 'User'. Did you mean 'name'?`,
     options: [
       { id: 'a', text: 'Add a property called nmae to the User interface' },
       { id: 'b', text: 'Fix the spelling to name' },
@@ -119,14 +119,12 @@ export const FIX_CASES: FixCase[] = [
 export const DECODED: Decoded[] = [
   {
     id: 'injector',
-    title: 'NullInjectorError',
-    message: `ERROR NullInjectorError: R3InjectorError(Standalone[_App])[_HttpClient -> _HttpClient]:
-  NullInjectorError: No provider for _HttpClient!`,
-    means: 'Something asked for HttpClient, with inject() or a constructor, and nobody provides it.',
-    look: 'The providers in app.config.ts. The arrow path shows who asked for what.',
-    fix: `export const appConfig: ApplicationConfig = {
-  providers: [provideHttpClient()],
-};`,
+    title: 'NG0201 No provider found',
+    message: 'NG0201: No provider found for `BookApi`. Source: Environment Injector.',
+    means: 'Something asked for BookApi, with inject() or a constructor, and nothing provides it.',
+    look: "The @Injectable decorator of BookApi, and the providers of the app or the component. The message says which injector looked.",
+    fix: `@Injectable({ providedIn: 'root' })
+export class BookApi {}`,
   },
   {
     id: 'undefined',
@@ -474,7 +472,7 @@ export class ReadingErrorsComponent {
 
   protected readonly parts: ErrorPart[] = [
     { id: 'source', label: 'Who complains', text: '[ERROR] … [plugin angular-compiler]', explain: 'The build found it, before the app ran. "angular-compiler" means it came from compiling your TypeScript and templates.' },
-    { id: 'code', label: 'The code', text: 'TS2339', explain: 'TS means TypeScript. Search for the code, or for NG codes open angular.dev/errors, to see the usual causes.' },
+    { id: 'code', label: 'The code', text: 'TS2551', explain: 'TS means TypeScript. Search for the code, or for NG codes open angular.dev/errors, to see the usual causes.' },
     { id: 'message', label: 'The message', text: "Property 'titel' does not exist on type 'Order'.", explain: "The problem in one sentence: you asked an Order for titel, and Order has no such property." },
     { id: 'hint', label: 'The hint', text: "Did you mean 'title'?", explain: 'Many errors suggest the fix. Here it is a typo, and the right name is given to you.' },
     { id: 'location', label: 'The place', text: 'src/app/order-card.ts:14:22', explain: 'File, line 14, column 22. In most editors you can click it, or press Cmd+P (Ctrl+P) and paste it.' },
@@ -485,7 +483,8 @@ export class ReadingErrorsComponent {
 
   // ── Build ──────────────────────────────────────────────────────────────────────────────────────
   protected readonly buildCodes = [
-    { code: 'TS2339', says: 'Property x does not exist on type Y', fix: 'A typo, or a property the type does not have yet.' },
+    { code: 'TS2551', says: 'Property x does not exist on type Y. Did you mean z?', fix: 'A typo: use the name it suggests.' },
+    { code: 'TS2339', says: 'Property x does not exist on type Y', fix: 'A property the type does not have, and no similar name.' },
     { code: 'TS2322', says: 'Type A is not assignable to type B', fix: 'The value and the declared type disagree. Fix whichever is wrong.' },
     { code: 'TS2304', says: 'Cannot find name x', fix: 'A missing import, or a typo in the name.' },
     { code: 'TS2345', says: 'Argument of type A is not assignable to parameter of type B', fix: 'You pass the wrong kind of value to a function.' },
