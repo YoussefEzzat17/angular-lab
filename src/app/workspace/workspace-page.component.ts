@@ -57,6 +57,9 @@ import { downloadProject } from './zip';
           <a routerLink="/dashboard" class="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-300 transition hover:bg-stone-800 hover:text-stone-100">
             <app-icon name="gauge" class="h-4 w-4 shrink-0" />{{ 'nav.dashboard' | t }}
           </a>
+          <a routerLink="/capstone" data-testid="workspace-capstone" class="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-stone-300 transition hover:bg-stone-800 hover:text-stone-100">
+            <app-icon name="layers" class="h-4 w-4 shrink-0" />{{ 'nav.capstone' | t }}
+          </a>
         </nav>
 
         <div class="ms-auto flex shrink-0 items-center gap-2">

@@ -29,6 +29,7 @@ const WORDS = {
     lead: 'Build one small app from start to finish. There are six steps, and each one uses what the lessons taught. The project is saved in this browser, and it is separate from the project of the lessons.',
     stepsAria: 'Steps',
     stepOf: 'Step {n} of {total}',
+    locked: 'Finish the steps before this one first',
     yourTask: 'Your task',
     checksDone: '{done} of {total} done',
     ticksHint: 'The ticks come from a quick look at your code. Press Run to see it work.',
@@ -70,6 +71,7 @@ const WORDS = {
     lead: 'ابنِ تطبيقًا صغيرًا واحدًا من أوله إلى آخره. فيه ست خطوات، وكل واحدة تستخدم ما علّمته الدروس. يُحفظ المشروع في هذا المتصفح، وهو منفصل عن مشروع الدروس.',
     stepsAria: 'الخطوات',
     stepOf: 'الخطوة {n} من {total}',
+    locked: 'أنهِ الخطوات التي قبل هذه أولًا',
     yourTask: 'مهمتك',
     checksDone: '{done} من {total} مكتملة',
     ticksHint: 'العلامات تأتي من نظرة سريعة على كودك. اضغط Run لترى النتيجة.',
@@ -129,11 +131,11 @@ const clamp = (value: unknown) => (typeof value === 'number' && Number.isInteger
       <ol class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" [attr.aria-label]="ui().stepsAria">
         @for (s of steps; track s.id; let i = $index) {
           <li>
-            <button type="button" (click)="go(i)" [attr.aria-current]="i === stepIndex() ? 'step' : null" [attr.data-step]="s.id"
-              class="flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-start text-sm font-semibold transition hover:bg-stone-800"
+            <button type="button" (click)="go(i)" [disabled]="i > maxOpen()" [attr.title]="i > maxOpen() ? ui().locked : null" [attr.aria-current]="i === stepIndex() ? 'step' : null" [attr.data-step]="s.id"
+              class="flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-start text-sm font-semibold transition hover:bg-stone-800 disabled:opacity-50 disabled:hover:bg-transparent"
               [class]="i === stepIndex() ? 'border-gold-400 text-gold-300' : 'border-stone-700 text-stone-200'">
               <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs" [class]="isDone(i) ? 'border-emerald-400 bg-emerald-400/15 text-emerald-400' : 'border-stone-600'" aria-hidden="true">
-                @if (isDone(i)) { <app-icon name="check" class="h-3 w-3" /> } @else { {{ i + 1 }} }
+                @if (isDone(i)) { <app-icon name="check" class="h-3 w-3" /> } @else if (i > maxOpen()) { <app-icon name="lock" class="h-3 w-3" /> } @else { {{ i + 1 }} }
               </span>
               <span>{{ text(s.title) }}</span>
             </button>
@@ -260,8 +262,11 @@ const clamp = (value: unknown) => (typeof value === 'number' && Number.isInteger
 
       <nav class="mt-6 flex flex-wrap items-center justify-between gap-3">
         <button type="button" (click)="go(stepIndex() - 1)" [disabled]="stepIndex() === 0" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 hover:bg-stone-800 disabled:opacity-40" data-testid="previous-step">{{ ui().previous }}</button>
-        <a routerLink="/dashboard" class="text-sm font-semibold text-gold-300 hover:underline">{{ ui().back }}</a>
-        <button type="button" (click)="go(stepIndex() + 1)" [disabled]="stepIndex() === steps.length - 1" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover disabled:opacity-40" data-testid="next-step">{{ ui().nextStep }}</button>
+        <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a routerLink="/dashboard" class="text-sm font-semibold text-gold-300 hover:underline">{{ ui().back }}</a>
+          <button type="button" (click)="askStartOver()" class="text-sm text-stone-400 hover:text-stone-200 hover:underline" data-testid="start-over">{{ ui().startOver }}</button>
+        </span>
+        <button type="button" (click)="go(stepIndex() + 1)" [disabled]="stepIndex() >= maxOpen()" [attr.title]="stepIndex() >= maxOpen() && stepIndex() < steps.length - 1 ? ui().locked : null" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover disabled:opacity-40" data-testid="next-step">{{ ui().nextStep }}</button>
       </nav>
 
       @if (confirm(); as c) {
@@ -286,11 +291,17 @@ export class CapstonePageComponent {
   protected readonly fill = fill;
 
   private readonly saved = readStored<Partial<Saved>>(PROGRESS_KEY, {});
-  protected readonly stepIndex = signal(clamp(this.saved.step));
-  private readonly reached = signal(clamp(this.saved.reached));
   private readonly doneSteps = signal<readonly number[]>(
     Array.isArray(this.saved.done) ? this.saved.done.filter((n) => Number.isInteger(n) && n >= 0 && n < CAPSTONE_STEPS.length) : [],
   );
+  /** The furthest step that can be opened: the first one not done. Opening a step brings in the solutions of the ones before it, so none can be skipped. */
+  protected readonly maxOpen = computed(() => {
+    let n = 0;
+    while (n < CAPSTONE_STEPS.length - 1 && this.doneSteps().includes(n)) n++;
+    return n;
+  });
+  protected readonly stepIndex = signal(Math.min(clamp(this.saved.step), this.maxOpen()));
+  private readonly reached = signal(Math.min(clamp(this.saved.reached), this.maxOpen()));
 
   protected readonly step = computed(() => CAPSTONE_STEPS[this.stepIndex()]);
   protected readonly ui = computed(() => WORDS[this.language.lang()]);
@@ -343,7 +354,7 @@ export class CapstonePageComponent {
   }
 
   protected go(index: number): void {
-    if (index < 0 || index >= CAPSTONE_STEPS.length || index === this.stepIndex()) return;
+    if (index < 0 || index > this.maxOpen() || index === this.stepIndex()) return;
     this.stepIndex.set(index);
     this.open(index);
   }

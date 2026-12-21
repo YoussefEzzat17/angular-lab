@@ -16,6 +16,7 @@ export const ar: Translations<typeof en> = {
     dashboard: 'لوحة التقدم',
     exam: 'الامتحان النهائي',
     workspace: 'مساحة العمل',
+    capstone: 'المشروع الختامي',
     savedTopics: 'الدروس المحفوظة',
     feedback: 'رأيك',
     primaryAria: 'أقسام الموقع',
