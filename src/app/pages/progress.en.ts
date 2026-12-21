@@ -61,6 +61,11 @@ export const progressEn = {
       body: 'The last step: an exam on the whole course, and a certificate you can share when you pass.',
       open: 'See the exam',
     },
+    capstone: {
+      title: 'Capstone: build My Library',
+      body: 'One small app in six steps, with everything the lessons taught. Build it before the exam.',
+      open: 'Start building',
+    },
   },
   history: {
     back: '← Back to dashboard',

@@ -18,6 +18,7 @@ export const en = {
     dashboard: 'Dashboard',
     exam: 'Final exam',
     workspace: 'Workspace',
+    capstone: 'Capstone',
     savedTopics: 'Saved Topics',
     feedback: 'Feedback',
     primaryAria: 'Site sections',
