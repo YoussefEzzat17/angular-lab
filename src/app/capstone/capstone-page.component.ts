@@ -262,10 +262,7 @@ const clamp = (value: unknown) => (typeof value === 'number' && Number.isInteger
 
       <nav class="mt-6 flex flex-wrap items-center justify-between gap-3">
         <button type="button" (click)="go(stepIndex() - 1)" [disabled]="stepIndex() === 0" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 hover:bg-stone-800 disabled:opacity-40" data-testid="previous-step">{{ ui().previous }}</button>
-        <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <a routerLink="/dashboard" class="text-sm font-semibold text-gold-300 hover:underline">{{ ui().back }}</a>
-          <button type="button" (click)="askStartOver()" class="text-sm text-stone-400 hover:text-stone-200 hover:underline" data-testid="start-over">{{ ui().startOver }}</button>
-        </span>
+        <a routerLink="/dashboard" class="text-sm font-semibold text-gold-300 hover:underline">{{ ui().back }}</a>
         <button type="button" (click)="go(stepIndex() + 1)" [disabled]="stepIndex() >= maxOpen()" [attr.title]="stepIndex() >= maxOpen() && stepIndex() < steps.length - 1 ? ui().locked : null" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover disabled:opacity-40" data-testid="next-step">{{ ui().nextStep }}</button>
       </nav>
 
