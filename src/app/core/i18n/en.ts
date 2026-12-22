@@ -85,7 +85,6 @@ export const en = {
     tagline: 'A hands-on playground for learning Angular.',
     madeBy: 'Made by',
     privacy: 'Privacy',
-    whatsNew: "What's new",
   },
   whatsNew: {
     title: "What's new",

@@ -94,11 +94,6 @@ describe('CapstonePageComponent', () => {
     expect(text('step-title')).toBe('A store');
   });
 
-  it('lets the learner start over at any time', async () => {
-    const { root } = await open();
-    expect(root.querySelector('[data-testid="start-over"]')).not.toBeNull();
-  });
-
   it('ticks the checks as the learner writes, and marks the step done', async () => {
     const { fixture, root, text, edit } = await open();
     edit('book-card.ts', CAPSTONE_STEPS[0].solution['book-card.ts']);

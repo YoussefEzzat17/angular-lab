@@ -82,7 +82,6 @@ export const ar: Translations<typeof en> = {
     tagline: 'ساحة عملية لتعلّم Angular.',
     madeBy: 'من إعداد',
     privacy: 'الخصوصية',
-    whatsNew: 'ما الجديد',
   },
   whatsNew: {
     title: 'ما الجديد',
