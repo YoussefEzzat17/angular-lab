@@ -255,17 +255,30 @@ The order is deliberate: quick wins first, then the backend that the editor depe
   - No "write code" questions in the exam, now or later (owner, 6 Dec 2026): writing code stays in the lesson tasks of the editor.
   - Open to anyone signed in; no lesson-completion condition. Grading, timing and issuing happen only on the server; answers never reach the browser.
   - A formal PDF certificate (name, date, score, verification id, QR code) and a public page `/certificate/<id>`.
-- **Status (6 Dec 2026, evening):** merged to `main` and deployed; the bank (680 questions, 7 groups) is in Neon; the owner took the exam on the live site. Added after the merge: a warning before leaving the exam by the logo (the clock keeps running), the dark Google button, a new README. Open: the rest of Task 23 (fail and cooldown, a pass with a second account, the certificate, PDF and QR, LinkedIn, CSP on four pages, Lighthouse on `/certificate/<id>`).
+- **Status (6 Dec 2026, evening):** merged to `main` and deployed; the bank (680 questions, 7 groups; 760 since 22 Dec 2026) is in Neon; the owner took the exam on the live site. Added after the merge: a warning before leaving the exam by the logo (the clock keeps running), the dark Google button, a new README. Open: the rest of Task 23 (fail and cooldown, a pass with a second account, the certificate, PDF and QR, LinkedIn, CSP on four pages, Lighthouse on `/certificate/<id>`).
 - **Done when:** a test user completes the exam and gets a verifiable certificate, and failed attempts get useful feedback without revealing answers.
 - **After the launch (queued, in this order):**
   1. ~~`LICENSE` and a README line~~ Done 6 Dec 2026 (in `main`).
-  2. ~~A professional README~~ Rewritten 6 Dec 2026 for everything built so far. Still to add: a certificate screenshot, taken from a real certificate that is not the owner's private one (never a real exam question).
+  2. ~~A professional README~~ Rewritten 6 Dec 2026 for everything built so far. The certificate screenshot is a sample whose id does not exist, and the README now says so under it (22 Dec 2026). Swap it for a real certificate when one is issued from a test account.
   3. ~~A custom dark "Continue with Google" button~~ Done 6 Dec 2026: Google's own `filled_black` theme with a thin ring, so it matches the dark page and keeps within Google's branding rules (no hand-made copy of the button).
-  4. A one-time scan of the git history for secrets, and GitHub secret scanning turned on.
+  4. ~~A one-time scan of the git history for secrets~~ Done 22 Dec 2026 on all 382 commits: no database URLs with passwords, no Google client secret, no keys or tokens. Only expected values: the public Google client id, the local Docker Postgres password and a made-up JWT in a lesson. Still the owner's: turn on GitHub secret scanning in the repository settings.
   5. Refresh `.impeccable/design.json`; settle `.impeccable/config.json` (modified on the branch, never committed).
   6. Search Console follow-up around 12 Dec 2026.
   7. Delete-account (deferred by the owner). Forgot-password is dropped: the owner decided on 6 Dec 2026 not to build it.
   8. Phase 9, the lesson assistant (below).
+
+
+### After the launch: the December 2026 roadmap
+A review against strong interactive coding sites (Dec 2026) produced a short roadmap. Everything below is merged to `main` and deployed.
+- **Quick wins (12 Dec):** real 404 status codes and redirects, a richer 404 page, exam outcomes on `/admin`, an "Angular 22" badge, a What's new page (linked from the version tag on every lesson; removed from the footer on 22 Dec).
+- **Coming back and starting fast (12 to 14 Dec):** today's review from the quiz banks, a forgiving streak, a "where to start" choice, an optional tour after the first section and a placement check that explains each answer. The tour and placement flags follow the account (Flyway V11).
+- **Leftovers (13 Dec):** the right answer shown in review, per-question exam analysis on `/admin`, browser errors reported, Arabic pages with `hreflang`, and a link-preview image for every lesson (`/og/<topic>.jpg`, 1200×630, checked 22 Dec).
+- **New lessons (13 to 19 Dec), 34 → 38:** Build and Deploy, State Management, Migrating to Modern Angular, Reading Error Messages, each with a quiz, a Build it task and Arabic text.
+- **Editor:** Compare with my code, a "next step" in the hint, plain-words help for common errors under the preview, Angular-aware completions and type errors in Monaco, and constructor injection in the preview.
+- **Capstone "My Library" (`/capstone`, 20 to 22 Dec):** one app in six steps (card, store, form, pages, server, test), its own project in the browser (not synced to the account, on purpose). A step opens only when the steps before it are done. Linked from the Dashboard, the Journey (before the exam) and the Workspace header.
+- **Exam bank:** 80 questions for the four new lessons, 44 of them checked by running real code on Angular 22.2.7; 760 questions in Neon since 22 Dec. Writing them corrected five claims in the lessons (see the commit `89daed1`).
+- **Server:** Neon may now suspend when the site is idle; the server README names `/actuator/health/liveness` as the health check path.
+- **The owner's steps still open:** the Render health check path `/actuator/health/liveness`; a new Neon password, then the same value on Render; `ADMIN_EMAILS` on Render; GitHub secret scanning; the live exam checks of Task 23 (with a second account); Search Console.
 
 ---
 

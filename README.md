@@ -77,7 +77,9 @@ The exam's question bank lives in a separate private repository, and is loaded i
 The exam is open to every signed-in learner: no lesson has to be finished first.
 
 <div align="center">
-<img src="docs/screenshots/certificate.png" alt="A certificate of completion with distinction: the name, the score, the date, a verification id and a QR code" width="70%" />
+<img src="docs/screenshots/certificate.png" alt="A sample certificate of completion with distinction: the name, the score, the date, a verification id and a QR code" width="70%" />
+<br />
+<sub>A sample certificate: its id is not a real one. A real certificate opens at <code>/certificate/&lt;id&gt;</code> and its QR code leads there.</sub>
 </div>
 
 ## Accounts and sync
