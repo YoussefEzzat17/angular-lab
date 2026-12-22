@@ -53,7 +53,7 @@ Build the image from `Dockerfile` (any host that runs Docker works):
 docker build -t angular-lab-server .
 ```
 
-Render: create a Web Service from this repository, set the root directory to `server`, choose the Docker runtime (Dockerfile path `server/Dockerfile`, build context `server/`), set the health check path to `/actuator/health`, and set the variables above. Pick the same region as the database. Use a managed Postgres such as Neon for `DATABASE_*`. Neon gives a `postgres://user:password@host/db` string; split it into the three JDBC variables. Set `COOKIE_SECURE=true` and `FRONTEND_ORIGIN` to the Vercel URL.
+Render: create a Web Service from this repository, set the root directory to `server`, choose the Docker runtime (Dockerfile path `server/Dockerfile`, build context `server/`), set the health check path to `/actuator/health/liveness` (it answers without opening a database connection, so a slow or sleeping Neon never makes Render restart the server), and set the variables above. Pick the same region as the database. Use a managed Postgres such as Neon for `DATABASE_*`. Neon gives a `postgres://user:password@host/db` string; split it into the three JDBC variables. Set `COOKIE_SECURE=true` and `FRONTEND_ORIGIN` to the Vercel URL.
 
 The browser must reach the API through the frontend's own domain so the cookies are first-party. Add a rewrite on the frontend host (`/api/*` to this server) instead of calling the server's domain directly.
 
