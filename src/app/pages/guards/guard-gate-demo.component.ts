@@ -133,7 +133,6 @@ export function openGate(
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-guard-gate-demo',
-  standalone: true,
   template: `
     <p class="mt-3 text-xs font-bold tracking-wider text-stone-500">{{ whoHeading() }}</p>
     <div class="mt-2 flex flex-wrap gap-2" role="group" [attr.aria-label]="visitorAria()">

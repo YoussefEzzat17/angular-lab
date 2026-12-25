@@ -18,7 +18,6 @@ type QuizPhase = 'loading' | 'error' | 'answering' | 'result';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [QuizQuestionComponent, QuizResultComponent, RouterLink, IconComponent, LessonTabsComponent],
   template: `
     <div class="mx-auto max-w-3xl px-4 pb-10 sm:px-6">

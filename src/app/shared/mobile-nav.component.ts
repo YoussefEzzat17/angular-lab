@@ -16,7 +16,6 @@ const IDLE = 'flex flex-1 flex-col items-center justify-center gap-1 rounded-xl 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-mobile-nav',
-  standalone: true,
   imports: [RouterLink, IconComponent, TranslatePipe, NavOriginDirective],
   template: `
     <nav

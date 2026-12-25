@@ -124,7 +124,6 @@ const HEIGHT_CLASS = /^max-h-/;
  */
 @Directive({
   selector: 'pre',
-  standalone: true,
 })
 export class CodeBlockDirective implements AfterViewInit {
   readonly appCode = input<string | null | undefined>(undefined);

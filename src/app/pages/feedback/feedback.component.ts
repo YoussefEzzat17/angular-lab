@@ -14,7 +14,6 @@ const COOLDOWN_SECONDS = 10;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [IconComponent, PageHeaderComponent, ReactiveFormsModule, TopicTextPipe],
   styles: `
     .field {

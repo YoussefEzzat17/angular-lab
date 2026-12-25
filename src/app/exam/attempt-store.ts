@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 
-import { ExamClock, createExamClock } from './exam-clock';
+import { ExamClock, STEADY_NOW, createExamClock } from './exam-clock';
 import { ExamApiService, toExamError } from './exam-api.service';
 import type { ExamResult, QuestionView } from './exam.models';
 
@@ -35,6 +35,7 @@ interface Slot {
 export class ExamAttemptStore implements OnDestroy {
   private readonly api = inject(ExamApiService);
   private readonly win = inject(DOCUMENT).defaultView;
+  private readonly now = inject(STEADY_NOW);
 
   readonly attemptId = signal<string | null>(null);
   readonly questions = signal<QuestionView[]>([]);
@@ -55,16 +56,30 @@ export class ExamAttemptStore implements OnDestroy {
   private readonly slots = new Map<number, Slot>();
   private idleWaiters: (() => void)[] = [];
   private readonly onOnline = () => this.retryNow();
+  /** The page is gone: answers still waiting get one last try, and nothing is scheduled after that. */
+  private destroyed = false;
 
   constructor() {
     this.win?.addEventListener('online', this.onOnline);
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.win?.removeEventListener('online', this.onOnline);
+    // Leaving the page (Back, a link) must not drop an answer that is waiting for its retry: send it now, once.
+    this.retryNow();
     this.slots.forEach((slot) => clearTimeout(slot.timer));
-    this.slots.clear();
     this.clock()?.destroy();
+  }
+
+  /** True while an answer is being saved or waits to be saved again. */
+  hasUnsaved(): boolean {
+    return !this.isIdle();
+  }
+
+  /** Sends every waiting answer and resolves when all are saved, or after a few seconds at most. */
+  settle(): Promise<void> {
+    return this.flush();
   }
 
   /** Rejects with the API's `ExamApiError` (for example `graded`, when the attempt is already over). */
@@ -78,7 +93,7 @@ export class ExamAttemptStore implements OnDestroy {
     this.flagged.set(this.readFlags(view.id));
     this.current.set(this.readPosition(view.id, view.questions.length));
     this.closed.set(null);
-    this.clock.set(createExamClock(view.deadline, view.serverNow));
+    this.clock.set(createExamClock(view.deadline, view.serverNow, this.now));
   }
 
   /** Records the learner's choice for a question (positions into the choices shown) and saves it. An empty list clears it. */
@@ -156,6 +171,7 @@ export class ExamAttemptStore implements OnDestroy {
       }
       slot.failures++;
       this.setState(position, 'retrying');
+      if (this.destroyed) return;
       const wait = RETRY_DELAYS_MS[slot.failures - 1] ?? RETRY_EVERY_MS;
       slot.timer = setTimeout(() => {
         slot.timer = undefined;

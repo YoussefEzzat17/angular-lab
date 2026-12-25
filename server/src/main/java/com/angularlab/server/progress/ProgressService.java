@@ -115,8 +115,10 @@ public class ProgressService {
             request.bookmarks().forEach(b -> addBookmark(userId, b.topicId(), b.sectionId(), b.at()));
         }
         if (request.activeDays() != null) {
-            request.activeDays().forEach(day -> jdbc.sql("INSERT INTO active_days (user_id, day) VALUES (:u, :d) ON CONFLICT DO NOTHING")
-                    .param("u", userId).param("d", day).update());
+            // One statement for all the days (up to a year of them), not one per day.
+            jdbc.sql("INSERT INTO active_days (user_id, day) SELECT :u, d FROM unnest(CAST(:days AS date[])) AS d ON CONFLICT DO NOTHING")
+                    .param("u", userId).param("days", arrayLiteral(request.activeDays().stream().map(LocalDate::toString).toList()))
+                    .update();
         }
         if (request.reviews() != null) {
             request.reviews().forEach(r -> saveReview(userId, r));
@@ -171,8 +173,12 @@ public class ProgressService {
                 .param("completed", ts(t.completedAt())).param("via", t.completedVia())
                 .param("best", t.bestScore())
                 .update();
-        if (t.sectionsDone() != null) {
-            t.sectionsDone().forEach(section -> completeSection(userId, topicId, section));
+        if (t.sectionsDone() != null && !t.sectionsDone().isEmpty()) {
+            // The topic row exists (the upsert above), so the sections go in with one statement.
+            jdbc.sql("""
+                            INSERT INTO section_completions (user_id, topic_id, section_id)
+                            SELECT :u, :t, s FROM unnest(CAST(:sections AS text[])) AS s ON CONFLICT DO NOTHING""")
+                    .param("u", userId).param("t", topicId).param("sections", arrayLiteral(t.sectionsDone())).update();
         }
         if (t.attempts() != null) {
             t.attempts().forEach(a -> addAttempt(userId, topicId, a));
@@ -260,5 +266,10 @@ public class ProgressService {
 
     private static Instant instant(Timestamp t) {
         return t == null ? null : t.toInstant();
+    }
+
+    /** A Postgres array literal. Only for values the request already checked against a strict pattern (ids, dates). */
+    private static String arrayLiteral(List<String> values) {
+        return "{" + String.join(",", values) + "}";
     }
 }

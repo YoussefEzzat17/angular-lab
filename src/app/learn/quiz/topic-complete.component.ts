@@ -11,13 +11,12 @@ import { quizEn } from './quiz.en';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [RouterLink, IconComponent, FeedbackPromptComponent, TopicTextPipe],
   template: `
     @if (topic(); as t) {
       <section class="mx-auto max-w-2xl px-4 py-16 sm:px-6 text-center">
-        <!-- Completion badge (pops in; still under reduced motion) -->
-        <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-500/15 text-emerald-400 shadow-card" aria-hidden="true" style="animation: pop 0.4s ease-out">
+        <!-- Completion badge: pops in with one ring of light (a rare moment, so it may celebrate). Fades under reduced motion. -->
+        <span class="badge relative mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-500/15 text-emerald-400 shadow-card" aria-hidden="true" data-motion-safe>
           <app-icon name="check" class="h-10 w-10" />
         </span>
         <h1 class="mt-6 text-3xl font-bold sm:text-4xl">{{ tr('topicComplete') }}</h1>
@@ -70,8 +69,18 @@ import { quizEn } from './quiz.en';
     }
   `,
   styles: [`
-    @keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    .badge { animation: badge-pop 520ms var(--ease-out) both; }
+    .badge::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid rgb(52 211 153 / 0.5);
+      animation: badge-ring 700ms var(--ease-out) 180ms both; pointer-events: none;
+    }
+    @keyframes badge-pop { 0% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1.05); } 100% { transform: scale(1); } }
+    @keyframes badge-ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+    @media (prefers-reduced-motion: reduce) {
+      .badge { animation: badge-fade 200ms var(--ease-out) both; }
+      .badge::after { animation: none; opacity: 0; }
+    }
+    @keyframes badge-fade { from { opacity: 0; } }
   `],
 })
 export class TopicCompleteComponent {

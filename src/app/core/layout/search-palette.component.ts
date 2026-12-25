@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, HostListener, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { LanguageService } from '../i18n/language.service';
@@ -10,7 +11,6 @@ import { buildSearchIndex, searchIndex } from '../services/search-index';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-search-palette',
-  standalone: true,
   imports: [TranslatePipe],
   template: `
     @if (palette.open()) {
@@ -43,7 +43,7 @@ import { buildSearchIndex, searchIndex } from '../services/search-index';
                 type="button"
                 (mouseenter)="activeIndex.set(i)"
                 (click)="go(item.path)"
-                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition"
+                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start"
                 [class.bg-gold-500/15]="i === activeIndex()"
                 [class.text-gold-300]="i === activeIndex()"
                 [class.hover:bg-stone-800]="i !== activeIndex()"
@@ -88,7 +88,16 @@ export class SearchPaletteComponent {
 
   readonly results = computed(() => searchIndex(this.index(), this.query()));
 
-  @HostListener('window:keydown', ['$event'])
+  constructor() {
+    // A plain listener, not a host one: in this zoneless app a host listener would run change detection on every key
+    // pressed anywhere (typing in the editor included). Only the signals this handler sets cause a render.
+    const view = inject(DOCUMENT).defaultView;
+    if (!view) return;
+    const onKeydown = (event: KeyboardEvent) => this.onWindowKeydown(event);
+    view.addEventListener('keydown', onKeydown);
+    inject(DestroyRef).onDestroy(() => view.removeEventListener('keydown', onKeydown));
+  }
+
   onWindowKeydown(event: KeyboardEvent): void {
     const isCmdK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
     if (isCmdK) {

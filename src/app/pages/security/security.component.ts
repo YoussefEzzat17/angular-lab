@@ -20,7 +20,6 @@ interface Payload {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CodeOutputComponent,

@@ -21,7 +21,6 @@ interface CartLine {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeOutputComponent,
     CommonMistakeComponent,

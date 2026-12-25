@@ -44,11 +44,12 @@ describe('LessonTabsComponent', () => {
     expect(labels.at(-1)).toContain('Quiz');
   });
 
-  it('explains the locked quiz in a tip on hover: progress, sections left and the next one', () => {
+  it('explains the locked quiz in a tip on hover (after a short wait): progress, sections left and the next one', async () => {
     const { root } = setup(topic.sections[0].id, (p) => p.completeSection(topic.id, topic.sections[0].id));
     const locked = root.querySelector<HTMLElement>('[data-testid="quiz-tab-locked"]')!;
 
     locked.dispatchEvent(new MouseEvent('mouseenter'));
+    await new Promise((resolve) => setTimeout(resolve, 350));
     const tip = document.querySelector<HTMLElement>('.tip-panel')!;
 
     expect(tip.getAttribute('role')).toBe('tooltip');

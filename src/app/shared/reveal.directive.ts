@@ -13,7 +13,7 @@ import { RevealDirection, RevealService, RevealVariant } from './reveal.service'
  *
  * Nothing happens on the server, with reduced motion, or on the first page of a visit when the build wrote it as HTML.
  */
-@Directive({ selector: '[appReveal]', standalone: true })
+@Directive({ selector: '[appReveal]' })
 export class RevealDirective implements OnInit {
   readonly appReveal = input<RevealVariant | ''>('');
   /** Milliseconds before this element's batch starts, so a title can lead its cards. */

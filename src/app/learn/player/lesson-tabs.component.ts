@@ -22,7 +22,6 @@ import { QuizLockTipComponent } from './quiz-lock-tip.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-tabs',
-  standalone: true,
   imports: [RouterLink, IconComponent, DataTextPipe, TopicTextPipe, TooltipDirective, QuizLockTipComponent],
   template: `
     @if (topic(); as t) {

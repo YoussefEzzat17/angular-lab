@@ -20,7 +20,6 @@ interface TestResult {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CommonMistakeComponent,

@@ -40,7 +40,6 @@ function fingerprint(text: string): string {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CommonMistakeComponent,

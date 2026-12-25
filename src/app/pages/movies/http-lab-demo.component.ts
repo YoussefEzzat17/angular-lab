@@ -60,7 +60,6 @@ type Phase = 'idle' | 'waiting' | 'done';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-http-lab-demo',
-  standalone: true,
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="sendAria()">
       @for (s of scenarios; track s.id) {

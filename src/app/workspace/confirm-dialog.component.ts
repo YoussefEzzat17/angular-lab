@@ -11,7 +11,6 @@ import { workspaceEn } from './workspace.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-confirm-dialog',
-  standalone: true,
   imports: [A11yModule],
   styles: `
     .danger {
@@ -22,11 +21,11 @@ import { workspaceEn } from './workspace.en';
     .danger:hover { border-color: rgb(var(--status-rose-strong)); }
   `,
   template: `
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm" (click)="onBackdrop($event)" data-testid="confirm-backdrop">
+    <div class="motion-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm" data-motion-safe (click)="onBackdrop($event)" data-testid="confirm-backdrop">
       <div
         role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message"
         cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="cancelled.emit()"
-        class="w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8"
+        class="motion-modal-in w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8"
       >
         <h2 id="confirm-title" class="text-xl font-bold text-stone-100">{{ title() }}</h2>
         <p id="confirm-message" class="mt-3 text-sm leading-relaxed text-stone-300">{{ message() }}</p>

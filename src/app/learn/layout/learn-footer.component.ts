@@ -7,7 +7,6 @@ import { IconComponent } from '../../shared/icon.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-learn-footer',
-  standalone: true,
   imports: [RouterLink, IconComponent, TranslatePipe],
   template: `
     <footer class="border-t border-stone-800 bg-stone-950 lg:pb-2 text-sm text-stone-500">

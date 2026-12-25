@@ -6,7 +6,6 @@ import { CodeBlockDirective } from './code-block.directive';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-common-mistake',
-  standalone: true,
   imports: [CodeBlockDirective],
   host: { class: 'block min-w-0' },
   template: `

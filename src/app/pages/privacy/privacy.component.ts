@@ -8,7 +8,6 @@ import { translator } from '../../core/i18n/translator';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-privacy',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <article class="mx-auto max-w-2xl px-4 py-12 text-stone-300 sm:px-6 sm:py-16">

@@ -47,7 +47,6 @@ export type IllustrationName =
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-topic-illustration',
-  standalone: true,
   host: { 'aria-hidden': 'true', class: 'block', dir: 'ltr' },
   template: `
     <svg viewBox="0 0 240 170" class="h-auto w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -792,8 +791,8 @@ export type IllustrationName =
       @keyframes num2 { 0%, 30% { opacity: 0; } 33%, 63% { opacity: 1; } 66%, 100% { opacity: 0; } }
       @keyframes num3 { 0%, 63% { opacity: 0; } 66%, 97% { opacity: 1; } 100% { opacity: 0; } }
       @keyframes react { 0%, 30% { stroke: var(--line); } 36%, 60% { stroke: var(--gold); } 66%, 100% { stroke: var(--line); } }
-      .sig-l { animation: sig-l 3s ease-in infinite; }
-      .sig-r { animation: sig-r 3s ease-in infinite; }
+      .sig-l { animation: sig-l 3s var(--ease-in-out) infinite; }
+      .sig-r { animation: sig-r 3s var(--ease-in-out) infinite; }
       @keyframes sig-l { 0%, 30% { transform: translate(0, 0); opacity: 0; } 33% { opacity: 1; } 60%, 100% { transform: translate(-44px, 48px); opacity: 0; } }
       @keyframes sig-r { 0%, 30% { transform: translate(0, 0); opacity: 0; } 33% { opacity: 1; } 60%, 100% { transform: translate(44px, 48px); opacity: 0; } }
 

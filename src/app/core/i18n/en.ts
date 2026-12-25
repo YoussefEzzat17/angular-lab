@@ -62,6 +62,7 @@ export const en = {
     signedOutTitle: 'You were signed out',
     signedOutProgress: 'Sign in again to keep saving your progress.',
     signedOutCode: 'Sign in again to keep saving your code.',
+    keptOnDevice: 'Your latest progress could not reach your account, so it is kept on this device. Sign in again to save it.',
     saveProgressFail: 'Could not save your progress',
     saveCodeFail: 'Could not save your code',
     saveRetry: 'It is kept on this device and we will try again shortly.',

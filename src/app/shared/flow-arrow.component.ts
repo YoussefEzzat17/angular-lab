@@ -11,7 +11,6 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-flow-arrow',
-  standalone: true,
   host: { 'aria-hidden': 'true' },
   template: `
     <div class="arrow" [class.horizontal]="direction() === 'right'" [class.turn]="turn()" [class.active]="active()" [class.burgundy]="tone() === 'burgundy'">
@@ -22,7 +21,12 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
         }
       </span>
       <span class="track">
-        <span class="line"><span class="dot"></span></span>
+        <!-- Dots ride rails that move by transform. A slow dot idles; while data flows a fast one starts from the
+             source (a fresh element, so it never jumps mid-path) and the slow one fades out. -->
+        <span class="line">
+          <span class="rail rail-slow"><span class="dot"></span></span>
+          <span class="rail rail-fast"><span class="dot"></span></span>
+        </span>
         <span class="head"></span>
       </span>
     </div>
@@ -79,17 +83,28 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
         border-top: 9px solid rgb(var(--c));
         margin-top: -1px;
       }
+      .rail {
+        position: absolute;
+        top: 0;
+        bottom: 6px;
+        left: 50%;
+        width: 0;
+        animation: arrow-down 2.4s var(--ease-in-out) infinite;
+      }
+      .rail-fast {
+        display: none;
+        animation-duration: 0.8s;
+      }
       .dot {
         position: absolute;
-        left: 50%;
         top: 0;
+        left: 0;
         width: 6px;
         height: 6px;
         margin-left: -3px;
         border-radius: 9999px;
         background: rgb(var(--c));
         box-shadow: 0 0 6px 2px rgb(var(--c) / 0.6);
-        animation: arrow-down 2.4s ease-in-out infinite;
       }
       .arrow.active .track {
         filter: drop-shadow(0 0 6px rgb(var(--c) / 0.85));
@@ -97,12 +112,15 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
       .arrow.active .label {
         color: rgb(var(--stone-100));
       }
-      .arrow.active .dot {
-        animation-duration: 0.8s;
+      .arrow.active .rail-slow {
+        visibility: hidden;
+      }
+      .arrow.active .rail-fast {
+        display: block;
       }
       @keyframes arrow-down {
         0% {
-          top: 0;
+          transform: translateY(0%);
           opacity: 0;
         }
         15%,
@@ -110,13 +128,13 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
           opacity: 1;
         }
         100% {
-          top: calc(100% - 6px);
+          transform: translateY(100%);
           opacity: 0;
         }
       }
       @keyframes arrow-right {
         0% {
-          left: 0;
+          transform: translateX(0%);
           opacity: 0;
         }
         15%,
@@ -124,12 +142,12 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
           opacity: 1;
         }
         100% {
-          left: calc(100% - 6px);
+          transform: translateX(100%);
           opacity: 0;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .dot {
+        .rail {
           animation: none;
           opacity: 0;
         }
@@ -157,6 +175,7 @@ function horizontalRules(root: string): string {
     ${root} .track { flex-direction: row; }
     ${root} .line { width: 3.5rem; height: 2px; background: linear-gradient(to right, rgb(var(--c) / 0.15), rgb(var(--c) / 0.7)); }
     ${root} .head { border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 0; border-left: 9px solid rgb(var(--c)); margin-top: 0; margin-left: -1px; }
-    ${root} .dot { left: 0; top: 50%; margin: -3px 0 0 0; animation-name: arrow-right; }
+    ${root} .rail { top: 50%; bottom: auto; left: 0; right: 6px; width: auto; height: 0; animation-name: arrow-right; }
+    ${root} .dot { margin: -3px 0 0 0; }
   `;
 }

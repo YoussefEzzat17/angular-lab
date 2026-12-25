@@ -40,18 +40,30 @@ export class LanguageService {
     return readStored<unknown>(LANGUAGE_STORAGE_KEY, 'en') === 'ar' ? this.use('ar') : Promise.resolve();
   }
 
+  /**
+   * Switches the language. A quick second switch wins over a first one still loading Arabic, and if the Arabic chunk
+   * cannot load the page simply stays in its current language.
+   */
   async use(lang: Lang): Promise<void> {
+    const request = ++this.requests;
     if (lang === 'ar') {
-      const { arabicBundle, addArabicFont } = await import('./arabic');
-      this.arabic.set(arabicBundle);
-      if (this.isBrowser) addArabicFont(this.document);
+      try {
+        const { arabicBundle, addArabicFont } = await import('./arabic');
+        this.arabic.set(arabicBundle);
+        if (this.isBrowser) addArabicFont(this.document);
+      } catch {
+        return;
+      }
     }
+    if (request !== this.requests) return;
     this.lang.set(lang);
     const root = this.document.documentElement;
     root.lang = lang;
     root.dir = this.dir();
     if (this.isBrowser) writeStored(LANGUAGE_STORAGE_KEY, lang);
   }
+
+  private requests = 0;
 
   toggle(): Promise<void> {
     return this.use(this.lang() === 'ar' ? 'en' : 'ar');

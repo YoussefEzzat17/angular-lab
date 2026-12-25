@@ -31,6 +31,16 @@ describe('AccountService', () => {
     expect(service.ready()).toBeTrue();
   });
 
+  it('restore() does not undo a sign-in that finished while it was waiting for a slow server', async () => {
+    const restoring = service.restore();
+    const login = service.login('ann@example.com', 'secret-pass');
+    http.expectOne('/api/auth/login').flush(ANN);
+    await login;
+    http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await restoring;
+    expect(service.user()).toEqual(ANN);
+  });
+
   it('restore() leaves the visitor a guest on 401, and also when the server cannot be reached', async () => {
     let done = service.restore();
     http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });

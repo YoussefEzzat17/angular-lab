@@ -10,6 +10,8 @@ function themeVarScale(prefix) {
 }
 
 module.exports = {
+  // Hover styles only on devices that really hover: a tap on a phone must not leave a card lifted or a row lit.
+  future: { hoverOnlyWhenSupported: true },
   content: ['./src/**/*.{html,ts}'],
   theme: {
     extend: {

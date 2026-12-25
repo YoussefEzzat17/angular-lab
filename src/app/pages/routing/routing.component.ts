@@ -22,7 +22,6 @@ interface MockRoute {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [CodeOutputComponent, CommonMistakeComponent, RecapComponent, RouteMatcherDemoComponent, PredictOutputComponent, FormsModule, CodeBlockDirective, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
   template: `
     <app-lesson-player [topicId]="'routing'" [section]="section()">

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal, WritableSignal, DestroyRef, inject } from '@angular/core';
 
 import { LessonPlayerComponent } from '../../learn/player/lesson-player.component';
 import { LessonSectionDirective } from '../../learn/player/lesson-section.directive';
@@ -19,7 +19,6 @@ import { StarRatingComponent } from './star-rating-demo.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeOutputComponent,
     CommonMistakeComponent,
@@ -299,6 +298,7 @@ export class ComponentCommunicationComponent {
   protected readonly titleFlowing = signal(false);
   protected readonly messageFlowing = signal(false);
   private readonly flashTimers = new Map<WritableSignal<boolean>, ReturnType<typeof setTimeout>>();
+  private readonly stopFlashes = inject(DestroyRef).onDestroy(() => this.flashTimers.forEach((timer) => clearTimeout(timer)));
 
   onTitleInput(event: Event): void {
     const title = (event.target as HTMLInputElement).value;
@@ -317,7 +317,8 @@ export class ComponentCommunicationComponent {
     this.log.update((lines) => [...lines, line].slice(-5));
   }
 
-  private flash(flag: WritableSignal<boolean>): void {
+  /** Lights the arrow for a moment; typing again restarts the moment instead of cutting it short. */
+  protected flash(flag: WritableSignal<boolean>): void {
     clearTimeout(this.flashTimers.get(flag));
     flag.set(true);
     this.flashTimers.set(flag, setTimeout(() => flag.set(false), 1400));

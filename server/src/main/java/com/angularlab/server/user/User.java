@@ -54,6 +54,14 @@ public class User {
         this.googleSub = googleSub;
     }
 
+    /**
+     * Removes the password. Used when Google proves who owns the email of an account that was registered with a
+     * password nobody verified: that password may have been set by someone else to wait for the real owner.
+     */
+    public void dropPassword() {
+        this.passwordHash = null;
+    }
+
     public String getGoogleSub() {
         return googleSub;
     }

@@ -18,7 +18,6 @@ interface Row {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CodeOutputComponent,
@@ -32,16 +31,21 @@ interface Row {
     RecapComponent,
   ],
   styles: `
-    .row-enter { animation: row-in 320ms ease-out; }
-    .row-leave { animation: row-out 260ms ease-in forwards; }
-    .fade { transition: opacity 400ms ease, transform 400ms ease; }
+    .row-enter { animation: row-in 320ms var(--ease-out); }
+    .row-leave { animation: row-out 200ms var(--ease-out) forwards; }
+    .fade { transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); }
     .fade-off { opacity: 0.25; transform: translateY(6px); }
     @keyframes row-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
     @keyframes row-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(16px); } }
+    /* Less motion, same feedback: rows still fade in and out, the card still dims; nothing slides. */
     @media (prefers-reduced-motion: reduce) {
-      .row-enter, .row-leave { animation-duration: 1ms; }
-      .fade { transition-duration: 1ms; }
+      .row-enter { animation: row-fade-in 200ms var(--ease-out); }
+      .row-leave { animation: row-fade-out 150ms var(--ease-out) forwards; }
+      .fade { transition: opacity 200ms var(--ease-out); }
+      .fade-off { transform: none; }
     }
+    @keyframes row-fade-in { from { opacity: 0; } }
+    @keyframes row-fade-out { to { opacity: 0; } }
   `,
   template: `
     <app-lesson-player [topicId]="'animations'" [section]="section()">
@@ -99,7 +103,7 @@ interface Row {
             <app-code-output class="mt-4 block" [code]="enterLeaveCode" caption="No animation library and no extra module: two attributes and your own CSS.">
               <ul class="min-h-24 space-y-2" aria-live="polite">
                 @for (row of rows(); track row.id) {
-                  <li animate.enter="row-enter" animate.leave="row-leave" class="flex items-center justify-between rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100" data-testid="row">
+                  <li animate.enter="row-enter" animate.leave="row-leave" data-motion-safe class="flex items-center justify-between rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100" data-testid="row">
                     {{ row.title }}
                     <button type="button" (click)="removeRow(row.id)" [attr.aria-label]="'Remove ' + row.title" class="grid h-11 w-11 place-items-center rounded-lg text-stone-300 hover:bg-stone-700">✕</button>
                   </li>
@@ -165,7 +169,7 @@ interface Row {
               <button type="button" [attr.aria-pressed]="dimmed()" (click)="dimmed.update(v => !v)" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">Toggle the card</button>
             </div>
             <app-code-output class="mt-4 block" [code]="transitionCode" caption="Adding and removing one class is all it takes. The browser fills in the steps.">
-              <div class="fade rounded-xl bg-stone-800 p-4 text-sm text-stone-100" [class.fade-off]="dimmed()">I fade and drop when the class is on.</div>
+              <div data-motion-safe class="fade rounded-xl bg-stone-800 p-4 text-sm text-stone-100" [class.fade-off]="dimmed()">I fade and drop when the class is on.</div>
             </app-code-output>
           </app-lesson-card>
 
@@ -195,7 +199,7 @@ interface Row {
           <app-lesson-card class="mt-5" label="HOW" heading="Keep the change, drop the movement">
             <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>Do not remove the feedback. A row should still appear and disappear, just without sliding.</li>
-              <li>Make animations nearly instant (<code class="text-gold-300">1ms</code>), or switch them off with <code class="text-gold-300">animation: none</code>. With nothing to wait for, Angular removes the element at once.</li>
+              <li>Swap the slide for a short fade (only <code class="text-gold-300">opacity</code> changes), so the change is still seen. To drop an exit completely, use <code class="text-gold-300">animation: none</code>: with nothing to wait for, Angular removes the element at once.</li>
               <li>This lesson's own animations follow the setting. Turn on "reduce motion" in your system to see rows change without sliding.</li>
             </ul>
           </app-lesson-card>
@@ -252,22 +256,26 @@ onLeave(event: AnimationCallbackEvent) {
 }
 
 .row-enter { animation: row-in 320ms ease-out; }
-.row-leave { animation: row-out 260ms ease-in forwards; }
+.row-leave { animation: row-out 200ms ease-out forwards; }
 
 @keyframes row-in  { from { opacity: 0; transform: translateX(-16px); } }
 @keyframes row-out { to   { opacity: 0; transform: translateX(16px); } }`;
 
-  protected readonly transitionCode = `.fade     { transition: opacity 400ms ease, transform 400ms ease; }
+  protected readonly transitionCode = `.fade     { transition: opacity 400ms ease-out, transform 400ms ease-out; }
 .fade-off { opacity: 0.25; transform: translateY(6px); }
 
 <div class="fade" [class.fade-off]="dimmed()">…</div>`;
 
   protected readonly motionCode = `@media (prefers-reduced-motion: reduce) {
-  .row-enter, .row-leave { animation-duration: 1ms; }
-}`;
+  /* Keep the feedback, drop the slide: a plain fade. */
+  .row-enter { animation: row-fade-in 200ms ease-out; }
+  .row-leave { animation: row-fade-out 150ms ease-out forwards; }
+}
+@keyframes row-fade-in  { from { opacity: 0; } }
+@keyframes row-fade-out { to   { opacity: 0; } }`;
 
   protected readonly mistakeLeaveWrong = `.row-leave { display: none; }     /* gone at once, nothing to watch */`;
-  protected readonly mistakeLeaveRight = `.row-leave { animation: row-out 260ms ease-in forwards; }`;
+  protected readonly mistakeLeaveRight = `.row-leave { animation: row-out 200ms ease-out forwards; }`;
   protected readonly mistakeLoopWrong = `.badge { animation: pulse 1s infinite; }`;
   protected readonly mistakeLoopRight = `.badge { animation: pulse 1s 3; }     /* a few times, then rest */`;
 

@@ -37,7 +37,6 @@ export class LifecycleLog {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lifecycle-probe',
-  standalone: true,
   template: `<p class="rounded-xl border border-gold-400/40 bg-stone-900 px-3 py-2 text-sm text-gold-200">{{ alivePrefix() }}<strong>{{ label() }}</strong></p>`,
 })
 export class LifecycleProbeComponent implements OnInit, OnDestroy {
@@ -64,7 +63,6 @@ export class LifecycleProbeComponent implements OnInit, OnDestroy {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ticker-demo',
-  standalone: true,
   template: `<p class="rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100">{{ secondsPrefix() }}<strong class="text-gold-300">{{ seconds() }}</strong></p>`,
 })
 export class TickerDemoComponent implements OnInit {
@@ -87,7 +85,6 @@ export class TickerDemoComponent implements OnInit {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-measure-demo',
-  standalone: true,
   template: `<p class="rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100">{{ measurePrefix() }}<strong class="text-gold-300">{{ width() }}</strong>{{ measureSuffix() }}</p>`,
 })
 export class MeasureDemoComponent {
@@ -105,7 +102,6 @@ export class MeasureDemoComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-change-demo',
-  standalone: true,
   template: `
     <div class="rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100">
       <p>{{ countLabel() }}<strong class="text-gold-300">{{ count() }}</strong></p>

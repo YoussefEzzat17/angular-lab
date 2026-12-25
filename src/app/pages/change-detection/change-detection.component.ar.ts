@@ -64,7 +64,6 @@ const UI = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CdTimerDemoComponent,
     CodeOutputComponent,

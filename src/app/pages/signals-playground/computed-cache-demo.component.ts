@@ -8,7 +8,6 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-computed-cache-demo',
-  standalone: true,
   template: `
     <div class="mt-4 grid gap-3 sm:grid-cols-3">
       <div class="rounded-xl bg-stone-950 p-3 text-sm text-stone-300">

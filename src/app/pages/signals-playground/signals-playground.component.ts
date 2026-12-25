@@ -20,7 +20,6 @@ import { LessonSectionDirective } from '../../learn/player/lesson-section.direct
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [CodeOutputComponent, CommonMistakeComponent, RecapComponent, ComputedCacheDemoComponent, InteropDemoComponent, OrderStepsComponent, PredictOutputComponent, TermComponent, CurrencyPipe, FlowDiagramComponent, CodeBlockDirective, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
   template: `
     <app-lesson-player [topicId]="'signals'" [section]="section()">

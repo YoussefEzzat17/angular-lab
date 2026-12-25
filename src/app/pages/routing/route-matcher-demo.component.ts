@@ -90,7 +90,6 @@ export function matchRoute(url: string, routes: RouteRule[]): MatchResult {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-route-matcher-demo',
-  standalone: true,
   template: `
     <label class="mt-4 block text-sm font-semibold text-stone-200" for="matcher-url">{{ urlLabel() }}</label>
     <input

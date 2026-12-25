@@ -49,7 +49,6 @@ export function backgroundKb(strategy: PreloadStrategy, routes: LazyRoute[] = LA
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-preloading-demo',
-  standalone: true,
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="strategyAria()">
       @for (s of strategies(); track s.id) {

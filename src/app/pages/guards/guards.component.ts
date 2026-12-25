@@ -20,7 +20,6 @@ import { GuardGateDemoComponent } from './guard-gate-demo.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CommonMistakeComponent,
     RecapComponent,

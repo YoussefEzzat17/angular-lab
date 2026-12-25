@@ -56,7 +56,6 @@ export const BINDINGS: BindingInfo[] = [
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-binding-decoder-demo',
-  standalone: true,
   template: `
     <div class="mt-4 grid gap-2 sm:grid-cols-2" role="group" [attr.aria-label]="groupAria()">
       @for (b of list(); track b.id) {

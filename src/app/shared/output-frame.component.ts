@@ -7,7 +7,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-output-frame',
-  standalone: true,
   host: { class: 'block min-w-0' },
   template: `
     <div class="overflow-hidden rounded-xl border border-stone-700 bg-stone-950 shadow-card" role="group" [attr.aria-label]="label()">

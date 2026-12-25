@@ -3,6 +3,7 @@ import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 
 import { BookmarkService } from '../services/bookmark.service';
+import { GamificationService } from '../services/gamification.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
 import { ReviewService } from '../review/review.service';
@@ -33,6 +34,7 @@ export class ProgressSyncService {
   private readonly reviews = inject(ReviewService);
   private readonly toast = inject(ToastService);
   private readonly language = inject(LanguageService);
+  private readonly gamification = inject(GamificationService);
 
   readonly status = signal<SyncStatus>('idle');
   /** True once the first merge after sign-in has succeeded. Until then nothing is pushed, so nothing is overwritten. */
@@ -40,7 +42,8 @@ export class ProgressSyncService {
 
   private lastSynced = '';
   private wasSignedIn = false;
-  private inFlight = false;
+  /** The merge that is out right now, if any. */
+  private running: Promise<void> | null = null;
   private again = false;
   private reportedFailure = false;
   private timer?: ReturnType<typeof setTimeout>;
@@ -77,13 +80,23 @@ export class ProgressSyncService {
     }
   }
 
-  /** Uploads anything pending, then signs out and clears this browser's copy (it now lives in the account). */
+  /**
+   * Uploads anything pending, then signs out. This browser's copy is cleared only when the account holds all of it;
+   * if the last upload did not get through, the progress stays here instead of being lost.
+   */
   async signOut(): Promise<void> {
     if (this.account.signedIn() && this.merged()) {
       clearTimeout(this.timer);
-      await this.syncNow().catch(() => undefined);
+      if (this.running) await this.settle();
+      await this.syncNow();
+      if (this.running) await this.settle();
     }
     await this.account.logout();
+  }
+
+  /** Waits until no merge is out, including the follow-up a merge may start for changes made while it was out. */
+  private async settle(): Promise<void> {
+    while (this.running) await this.running;
   }
 
   private onSignedIn(): void {
@@ -98,17 +111,25 @@ export class ProgressSyncService {
 
   private onSignedOut(): void {
     clearTimeout(this.timer);
+    this.again = false;
     this.merged.set(false);
     this.status.set('idle');
     this.reportedFailure = false;
-    // Only a real sign-out clears the browser: a guest's own progress must stay.
+    // Only a real sign-out clears the browser: a guest's own progress must stay. And only what the account already
+    // holds is cleared: progress that never reached it is kept on this device until the next sign-in merges it.
     if (this.wasSignedIn) {
       this.wasSignedIn = false;
-      this.progress.clearLocal();
-      this.bookmarks.clearLocal();
-      this.reviews.clearLocal();
+      const inAccount = this.lastSynced !== '' && fingerprint(this.localRequest()) === this.lastSynced;
+      if (inAccount) {
+        this.progress.clearLocal();
+        this.bookmarks.clearLocal();
+        this.reviews.clearLocal();
+      } else {
+        this.toast.info(this.language.t('toast.signedOutTitle'), this.language.t('toast.keptOnDevice'));
+      }
       this.profile.clearIdentity();
     }
+    this.lastSynced = '';
   }
 
   /** Everything this browser would upload: progress, bookmarks, the streak's days, the review queue and the first-use flags. */
@@ -126,17 +147,31 @@ export class ProgressSyncService {
     this.timer = setTimeout(() => void this.syncNow(), delay);
   }
 
-  private async syncNow(): Promise<void> {
-    if (this.inFlight) {
+  /** Starts a merge, or asks the one that is out to run again when it is done. Never rejects. */
+  private syncNow(): Promise<void> {
+    if (!this.account.signedIn()) return Promise.resolve();
+    if (this.running) {
       this.again = true;
-      return;
+      return this.running;
     }
-    this.inFlight = true;
+    this.running = this.merge().finally(() => {
+      this.running = null;
+      if (this.again && this.status() !== 'error') {
+        this.again = false;
+        void this.syncNow();
+      }
+    });
+    return this.running;
+  }
+
+  private async merge(): Promise<void> {
     this.status.set('syncing');
     const request = this.localRequest();
     const sent = fingerprint(request);
     try {
       const snapshot = await firstValueFrom(this.http.post<Snapshot>('/api/progress/merge', request).pipe(timeout(REQUEST_TIMEOUT_MS)));
+      // Signed out (or signed in as someone else) while the request was out: this reply is not for this browser any more.
+      if (!this.account.signedIn()) return;
       const changedMeanwhile = fingerprint(this.localRequest()) !== sent;
       if (changedMeanwhile) {
         // Something changed while the request was out. Adopting the reply now would erase it, so upload again first.
@@ -149,6 +184,7 @@ export class ProgressSyncService {
         this.reviews.adoptRemote(remote.reviews);
         if (remote.flags.tourDone) this.profile.finishTour();
         if (remote.flags.placementDone) this.profile.finishPlacement();
+        this.gamification.recordQuietly();
         this.lastSynced = fingerprint(this.localRequest());
       }
       this.merged.set(true);
@@ -156,12 +192,6 @@ export class ProgressSyncService {
       this.reportedFailure = false;
     } catch (error) {
       this.fail(error);
-    } finally {
-      this.inFlight = false;
-      if (this.again && this.status() !== 'error') {
-        this.again = false;
-        void this.syncNow();
-      }
     }
   }
 
@@ -174,6 +204,7 @@ export class ProgressSyncService {
   }
 
   private fail(error: unknown): void {
+    if (!this.account.signedIn()) return;
     if (error instanceof HttpErrorResponse && error.status === 401) {
       // The session ended (it lasts two weeks). Keep what is in the browser; signing in again will merge it.
       this.wasSignedIn = false;

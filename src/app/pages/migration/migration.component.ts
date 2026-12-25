@@ -153,7 +153,6 @@ readonly orderId = input.required<number>();
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CommonMistakeComponent,

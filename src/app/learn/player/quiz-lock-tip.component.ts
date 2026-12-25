@@ -12,7 +12,6 @@ import { lessonEn } from './lesson.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-quiz-lock-tip',
-  standalone: true,
   imports: [IconComponent, TopicTextPipe],
   template: `
     <p class="flex items-center gap-2 font-semibold text-stone-100">

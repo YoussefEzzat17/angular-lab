@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 
 import { readStored, writeStored } from '../core/services/safe-storage';
 import { CheckpointResult, mergeCheckpoint } from './checkpoint';
@@ -85,8 +85,16 @@ export class WorkspaceService {
       this.reset();
     }
     if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && this.flush());
-      addEventListener('pagehide', () => this.flush());
+      const onHidden = () => document.visibilityState === 'hidden' && this.flush();
+      const onPageHide = () => this.flush();
+      document.addEventListener('visibilitychange', onHidden);
+      addEventListener('pagehide', onPageHide);
+      // A page that provides its own copy (the Capstone) destroys it on leave: save the last edit and let go of the page.
+      inject(DestroyRef).onDestroy(() => {
+        document.removeEventListener('visibilitychange', onHidden);
+        removeEventListener('pagehide', onPageHide);
+        if (this.timer !== undefined) this.flush();
+      });
     }
   }
 
@@ -173,6 +181,7 @@ export class WorkspaceService {
   /** Writes now instead of waiting for the delay. */
   flush(): void {
     clearTimeout(this.timer);
+    this.timer = undefined;
     writeStored(this.config.storageKey, { files: this.files(), base: this.base(), active: this.active() } satisfies StoredWorkspace);
     this.saveState.set('saved');
   }

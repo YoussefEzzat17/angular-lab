@@ -23,7 +23,6 @@ const COPIED_FOR_MS = 2_500;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-certificate-page',
-  standalone: true,
   imports: [RouterLink, IconComponent, CertificateSheetComponent],
   template: `
     <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">

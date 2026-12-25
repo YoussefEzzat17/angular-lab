@@ -73,7 +73,6 @@ const SCENARIO_LABELS = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     ColdObservableDemoComponent,

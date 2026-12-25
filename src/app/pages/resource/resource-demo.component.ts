@@ -44,7 +44,6 @@ function fill(template: string, id: number): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-resource-demo',
-  standalone: true,
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="pickAria()">
       @for (u of users; track u.id) {

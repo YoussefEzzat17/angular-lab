@@ -214,7 +214,8 @@ describe('LessonPlayerComponent', () => {
     navButtons().at(-1)!.click();
     await arrive('property-binding');
 
-    expect(scrollIntoView).toHaveBeenCalledOnceWith({ block: 'start', behavior: 'smooth' });
+    // Instant: Next is pressed often, and a glide back up a long section would make every press wait.
+    expect(scrollIntoView).toHaveBeenCalledOnceWith({ block: 'start', behavior: 'auto' });
     const scrolled: unknown = scrollIntoView.calls.mostRecent().object;
     expect(scrolled).toBe(root.querySelector('header'));
   });
@@ -225,17 +226,6 @@ describe('LessonPlayerComponent', () => {
 
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(document.activeElement?.tagName).not.toBe('H1');
-  });
-
-  it('jumps instead of gliding when the learner prefers reduced motion', async () => {
-    spyOn(window, 'matchMedia').and.callFake((q: string) => ({ matches: true, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }) as MediaQueryList);
-    const { navButtons, scrollIntoView, arrive } = setup('interpolation');
-
-    navButtons().at(-1)!.click();
-    await arrive('property-binding');
-
-    expect(window.matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
-    expect(scrollIntoView).toHaveBeenCalledOnceWith({ block: 'start', behavior: 'auto' });
   });
 
   it('keeps focus on the bottom bar and announces the new section when Next is pressed there', async () => {

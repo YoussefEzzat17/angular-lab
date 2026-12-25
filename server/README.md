@@ -40,7 +40,7 @@ All settings come from environment variables. Nothing secret is stored in the re
 | `DATABASE_USER` | Database user | `angularlab` |
 | `DATABASE_PASSWORD` | Database password | `angularlab-dev` |
 | `FRONTEND_ORIGIN` | The one origin allowed by CORS | `http://localhost:4200` |
-| `COOKIE_SECURE` | Set to `true` in production (HTTPS only) | `false` |
+| `COOKIE_SECURE` | The session cookie is sent over HTTPS only. On by default so production cannot forget it; set `false` only for plain-HTTP local runs in a browser that refuses Secure cookies on `localhost` | `true` |
 | `PORT` | HTTP port | `8080` |
 
 Optional sign-in limits (each counted in a 15-minute window, `app.rate-limit.window`): `app.rate-limit.login-failures-per-email` (5), `app.rate-limit.login-failures-per-ip` (20) and `app.rate-limit.registrations-per-ip` (10). Past a limit the API answers 429 with a `Retry-After` header.
@@ -53,7 +53,7 @@ Build the image from `Dockerfile` (any host that runs Docker works):
 docker build -t angular-lab-server .
 ```
 
-Render: create a Web Service from this repository, set the root directory to `server`, choose the Docker runtime (Dockerfile path `server/Dockerfile`, build context `server/`), set the health check path to `/actuator/health/liveness` (it answers without opening a database connection, so a slow or sleeping Neon never makes Render restart the server), and set the variables above. Pick the same region as the database. Use a managed Postgres such as Neon for `DATABASE_*`. Neon gives a `postgres://user:password@host/db` string; split it into the three JDBC variables. Set `COOKIE_SECURE=true` and `FRONTEND_ORIGIN` to the Vercel URL.
+Render: create a Web Service from this repository, set the root directory to `server`, choose the Docker runtime (Dockerfile path `server/Dockerfile`, build context `server/`), set the health check path to `/actuator/health/liveness` (it answers without opening a database connection, so a slow or sleeping Neon never makes Render restart the server), and set the variables above. Pick the same region as the database. Use a managed Postgres such as Neon for `DATABASE_*`. Neon gives a `postgres://user:password@host/db` string; split it into the three JDBC variables. Leave `COOKIE_SECURE` unset (it defaults to `true`) and set `FRONTEND_ORIGIN` to the Vercel URL.
 
 The browser must reach the API through the frontend's own domain so the cookies are first-party. Add a rewrite on the frontend host (`/api/*` to this server) instead of calling the server's domain directly.
 

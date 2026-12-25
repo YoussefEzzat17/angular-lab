@@ -6,7 +6,6 @@ import { IconComponent } from './icon.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-recap',
-  standalone: true,
   imports: [IconComponent],
   host: { class: 'block min-w-0' },
   template: `

@@ -5,7 +5,6 @@ import { ChangeDetectionStrategy, Component, contentChildren, effect, input, sig
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fancy-card',
-  standalone: true,
   template: `
     <div class="rounded-2xl border border-gold-500/40 bg-gold-950/20 p-4" data-testid="fancy-card">
       <ng-content />
@@ -18,7 +17,6 @@ export class FancyCardComponent {}
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-slot-card',
-  standalone: true,
   template: `
     <article class="overflow-hidden rounded-2xl border border-stone-700 bg-stone-900" data-testid="slot-card">
       <header class="border-b border-stone-800 bg-stone-800/60 px-4 py-2 text-sm font-bold text-gold-300"><ng-content select="[card-title]" /></header>
@@ -33,7 +31,6 @@ export class SlotCardComponent {}
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-tab-panel',
-  standalone: true,
   template: `
     @if (active()) {
       <div role="tabpanel" class="text-sm text-stone-300"><ng-content /></div>
@@ -49,7 +46,6 @@ export class TabPanelComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-tabs',
-  standalone: true,
   template: `
     <div role="tablist" class="flex flex-wrap gap-2 border-b border-stone-800">
       @for (panel of panels(); track panel; let i = $index) {
@@ -91,7 +87,6 @@ export class TabsComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-counter-demo',
-  standalone: true,
   template: `
     <div class="flex items-center gap-3 rounded-xl bg-stone-950 p-3">
       <button type="button" data-testid="counter-add" (click)="increment()" class="min-h-11 rounded-lg border border-stone-600 px-3 text-sm font-semibold text-stone-100 hover:bg-stone-800">+1</button>

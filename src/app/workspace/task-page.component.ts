@@ -32,7 +32,6 @@ import { workspaceEn } from './workspace.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-task-page',
-  standalone: true,
   imports: [
     RouterLink,
     IconComponent,

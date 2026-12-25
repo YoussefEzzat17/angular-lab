@@ -5,7 +5,6 @@ import { ChangeDetectionStrategy, Component, input, TemplateRef } from '@angular
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-item-list-demo',
-  standalone: true,
   imports: [NgTemplateOutlet],
   template: `
     <ul class="space-y-2">

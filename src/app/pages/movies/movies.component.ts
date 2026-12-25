@@ -19,7 +19,6 @@ import { RecapComponent } from '../../shared/recap.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [RecapComponent, CodeBlockDirective, ColdObservableDemoComponent, HttpLabDemoComponent, OrderStepsComponent, PredictOutputComponent, FlowDiagramComponent, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
   template: `
     <app-lesson-player [topicId]="'http'" [section]="section()">

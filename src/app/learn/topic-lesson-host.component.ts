@@ -15,7 +15,6 @@ import { TOPIC_LOADERS } from './topic-loaders';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-topic-lesson-host',
-  standalone: true,
   imports: [NgComponentOutlet],
   template: `
     @if (lesson(); as cmp) {

@@ -350,11 +350,16 @@ public class ExamService {
         Map<String, BankQuestion> questions = bank.byIds(rows.stream().map(AttemptRow::questionId).distinct().toList());
         Grade grade = Grader.grade(rows, questions);
 
-        for (AttemptRow row : rows) {
-            jdbc.sql("UPDATE exam_attempt_questions SET is_correct = :c WHERE attempt_id = :a AND position = :p")
-                    .param("c", Grader.isCorrect(row, questions.get(row.questionId()))).param("a", attemptId)
-                    .param("p", row.position()).update();
-        }
+        // One statement for every question, not one per question.
+        String positions = rows.stream().map(row -> String.valueOf(row.position()))
+                .collect(java.util.stream.Collectors.joining(",", "{", "}"));
+        String correct = rows.stream().map(row -> Grader.isCorrect(row, questions.get(row.questionId())) ? "t" : "f")
+                .collect(java.util.stream.Collectors.joining(",", "{", "}"));
+        jdbc.sql("""
+                        UPDATE exam_attempt_questions q SET is_correct = v.c
+                        FROM unnest(CAST(:positions AS integer[]), CAST(:correct AS boolean[])) AS v(p, c)
+                        WHERE q.attempt_id = :a AND q.position = v.p""")
+                .param("positions", positions).param("correct", correct).param("a", attemptId).update();
         jdbc.sql("""
                         UPDATE exam_attempts SET status = 'graded', submitted_at = :now, correct_count = :correct,
                             percent = :percent, passed = :passed, distinction = :distinction,
@@ -377,7 +382,7 @@ public class ExamService {
                 .query((rs, n) -> new ResultView(attemptId, rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getBoolean(4),
                         rs.getBoolean(5), json.readValue(rs.getString(6), Breakdown.class),
                         rs.getTimestamp(7).toInstant(), nextAttemptAt(userId, attemptId),
-                        rs.getBoolean(4) ? certificateFor(userId, attemptId) : null))
+                        rs.getBoolean(4) ? certificateFor(userId, attemptId) : null, Instant.now()))
                 .single();
     }
 

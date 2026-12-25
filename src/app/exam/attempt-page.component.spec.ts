@@ -7,6 +7,7 @@ import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from 
 import { auditArabicScreen } from '../testing/arabic-audit';
 import { fakeAttempt, fakeQuestion, fakeResult } from '../testing/exam-fixtures';
 import { AttemptPageComponent } from './attempt-page.component';
+import { STEADY_NOW } from './exam-clock';
 import { ExamApiError, ExamApiService } from './exam-api.service';
 import type { AttemptView } from './exam.models';
 
@@ -53,7 +54,7 @@ describe('AttemptPageComponent', () => {
     else api.attempt.and.resolveTo(attempt);
     analytics = { track: jasmine.createSpy('track') };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: ExamApiService, useValue: api }, { provide: AnalyticsService, useValue: analytics }],
+      providers: [provideRouter([]), { provide: ExamApiService, useValue: api }, { provide: AnalyticsService, useValue: analytics }, { provide: STEADY_NOW, useValue: () => Date.now() }],
     });
     navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     fixture = TestBed.createComponent(AttemptPageComponent);

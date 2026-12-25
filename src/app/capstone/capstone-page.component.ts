@@ -120,7 +120,6 @@ const clamp = (value: unknown) => (typeof value === 'number' && Number.isInteger
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-capstone-page',
-  standalone: true,
   imports: [RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent],
   providers: [WorkspaceService, { provide: WORKSPACE_CONFIG, useValue: { storageKey: CAPSTONE_STORAGE_KEY, starter: CAPSTONE_START } }],
   template: `

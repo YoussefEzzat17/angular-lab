@@ -84,7 +84,6 @@ const RECIPE_BLURBS = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CodeOutputComponent,

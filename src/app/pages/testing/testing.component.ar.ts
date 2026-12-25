@@ -62,7 +62,6 @@ const DEMO_NAMES_AR = [
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CommonMistakeComponent,

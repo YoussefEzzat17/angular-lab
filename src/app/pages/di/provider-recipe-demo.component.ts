@@ -115,7 +115,6 @@ export function runRecipe(id: RecipeId, lang: Lang): RecipeResult {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-provider-recipe-demo',
-  standalone: true,
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="recipeAria()" dir="ltr">
       @for (r of recipes; track r.id) {

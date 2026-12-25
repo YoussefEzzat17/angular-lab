@@ -34,7 +34,6 @@ const STATIONS: StationOption[] = [
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-subject-radio-demo',
-  standalone: true,
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="stationAria()">
       @for (option of stations; track option.id) {

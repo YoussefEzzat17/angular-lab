@@ -24,7 +24,6 @@ export interface PredictChallenge {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-predict-output',
-  standalone: true,
   imports: [CodeBlockDirective],
   template: `
     <p class="mt-3 text-sm font-semibold text-stone-100" data-testid="predict-question">{{ challenge().question }}</p>

@@ -25,7 +25,6 @@ interface Mode {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CodeOutputComponent,
@@ -94,7 +93,7 @@ interface Mode {
                 <div>
                   <div class="flex justify-between text-xs text-stone-400"><span>{{ bar.name }}</span><span>{{ bar.ms }} ms</span></div>
                   <div class="mt-1 h-3 overflow-hidden rounded-full bg-stone-800">
-                    <div class="h-full rounded-full bg-gold-400 transition-[width] duration-500 motion-reduce:transition-none" [style.width.%]="bar.percent"></div>
+                    <div class="h-full w-full origin-left rtl:origin-right transition-transform duration-300 ease-in-out rounded-full bg-gold-400" [style.transform]="'scaleX(' + bar.percent / 100 + ')'"></div>
                   </div>
                 </div>
               }

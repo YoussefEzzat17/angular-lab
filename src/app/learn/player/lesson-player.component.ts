@@ -32,7 +32,6 @@ export const SECTION_END_SETTLE_MS = 600;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-player',
-  standalone: true,
   imports: [NgTemplateOutlet, RouterLink, IconComponent, SectionNavBarComponent, FeedbackPromptComponent, DataTextPipe, TopicTextPipe, RevealDirective, LessonTabsComponent],
   template: `
     <div class="flex min-h-[calc(100dvh-4rem)] flex-col">
@@ -335,12 +334,12 @@ export class LessonPlayerComponent {
    * A new section opens at its top, wherever the learner was. Moves from the tabs, the sidebar or a link put focus
    * on the new h1, so the next Tab starts in the new section; moves from the bottom bar leave focus on its button
    * (pressing Next again is the common next step) and announce the new section instead. The lesson layout scrolls
-   * its content column, not the window, so the header is scrolled into view. A JS smooth scroll ignores the CSS
-   * reduced-motion rule, so check it here.
+   * its content column, not the window, so the header is scrolled into view. The jump is instant: Next is pressed
+   * many times a lesson, a smooth scroll back up a long section would make every press wait, and the new section's
+   * own entrance already shows that something changed.
    */
   private onSectionChanged(): void {
-    const reduceMotion = this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    this.sectionTop()?.nativeElement.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    this.sectionTop()?.nativeElement.scrollIntoView({ block: 'start', behavior: 'auto' });
     this.revealCurrentTab();
 
     const focusLost = !this.document.activeElement || this.document.activeElement === this.document.body;

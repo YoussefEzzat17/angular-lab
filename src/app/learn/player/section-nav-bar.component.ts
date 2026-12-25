@@ -14,7 +14,6 @@ export interface SectionNavItem {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-section-nav-bar',
-  standalone: true,
   // Sticky lives on the host: a sticky element can only move inside its parent, and this host is the
   // flex item in the lesson column, so a sticky <nav> inside it (exactly as tall as itself) never moved.
   // bottom-0 is measured inside the scrolling column's padding, and below lg that padding already clears the

@@ -4,7 +4,6 @@ import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-star-rating',
-  standalone: true,
   template: `
     <div class="flex flex-wrap gap-1" role="group" aria-label="Rating">
       @for (star of stars; track star) {

@@ -59,7 +59,6 @@ const UI = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     ChangeDemoComponent,
     CodeBlockDirective,

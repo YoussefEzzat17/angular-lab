@@ -6,7 +6,7 @@ import { AccountService, SLOW_AFTER_MS } from '../core/auth/account.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { translator } from '../core/i18n/translator';
 import { IconComponent } from '../shared/icon.component';
-import { ExamClock, createExamClock } from './exam-clock';
+import { ExamClock, STEADY_NOW, createExamClock } from './exam-clock';
 import { ExamApiService, toExamError } from './exam-api.service';
 import { WaitUnits, formatClock, formatWait, isLatinName, normaliseName } from './exam-format';
 import { DEFAULT_RULES, type ExamStatus } from './exam.models';
@@ -22,7 +22,6 @@ type Phase = 'idle' | 'loading' | 'ready' | 'failed';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-exam-page',
-  standalone: true,
   imports: [RouterLink, IconComponent],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
@@ -177,6 +176,7 @@ type Phase = 'idle' | 'loading' | 'ready' | 'failed';
 })
 export class ExamPageComponent {
   private readonly api = inject(ExamApiService);
+  private readonly now = inject(STEADY_NOW);
   private readonly router = inject(Router);
   private readonly analytics = inject(AnalyticsService);
   private readonly language = inject(LanguageService);
@@ -267,8 +267,8 @@ export class ExamPageComponent {
   }
 
   private clockFor(status: ExamStatus): ExamClock | null {
-    if (status.openAttempt) return createExamClock(status.openAttempt.deadline, status.serverNow);
-    if (status.cooldownUntil) return createExamClock(status.cooldownUntil, status.serverNow);
+    if (status.openAttempt) return createExamClock(status.openAttempt.deadline, status.serverNow, this.now);
+    if (status.cooldownUntil) return createExamClock(status.cooldownUntil, status.serverNow, this.now);
     return null;
   }
 

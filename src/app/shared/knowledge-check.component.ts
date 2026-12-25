@@ -8,7 +8,6 @@ export interface KnowledgeCheckItem {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-knowledge-check',
-  standalone: true,
   template: `
     <article class="mt-5 rounded-2xl border border-[rgb(var(--panel-danger-heading))]/30 bg-[rgb(var(--panel-danger-bg))] p-6">
       <p class="text-xs font-bold tracking-wider text-[rgb(var(--panel-danger-heading))]" [class.uppercase]="eyebrow() === 'KNOWLEDGE CHECK'">{{ eyebrow() }}</p>
@@ -26,10 +25,11 @@ export interface KnowledgeCheckItem {
               class="flex w-full items-center justify-between gap-3 text-start"
             >
               <span class="font-semibold text-stone-100">{{ questionPrefix() }}{{ item.question }}</span>
-              <span class="shrink-0 text-[rgb(var(--panel-danger-heading))] transition" [class.rotate-180]="isOpen(i)">▾</span>
+              <span class="shrink-0 text-[rgb(var(--panel-danger-heading))] transition-transform duration-200 ease-in-out" [class.rotate-180]="isOpen(i)">▾</span>
             </button>
             @if (isOpen(i)) {
-              <div [id]="'kc-panel-' + i" [attr.aria-labelledby]="'kc-btn-' + i" role="region">
+              <!-- The answer fades in as the arrow turns, so opening reads as one motion. -->
+              <div [id]="'kc-panel-' + i" [attr.aria-labelledby]="'kc-btn-' + i" role="region" class="motion-fade-in" data-motion-safe>
                 <p class="mt-3 border-t border-stone-800 pt-3 text-sm text-stone-300">
                   <span class="font-semibold text-[rgb(var(--panel-danger-heading))]">{{ answerPrefix() }}</span> {{ item.answer }}
                 </p>

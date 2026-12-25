@@ -12,7 +12,6 @@ import { RouteEmergeDirective } from '../../shared/nav-origin';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-site-layout',
-  standalone: true,
   imports: [RouterOutlet, SaveProgressBannerComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, TopicsSheetComponent, RouteEmergeDirective],
   template: `
     <!-- The bottom padding sits below the footer so the fixed phone nav never covers it. dvh follows the visible viewport on phones. -->

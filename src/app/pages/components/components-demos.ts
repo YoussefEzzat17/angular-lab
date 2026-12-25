@@ -4,7 +4,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-greeting-demo',
-  standalone: true,
   template: `<p class="rounded-lg bg-stone-800 px-3 py-2 text-sm text-stone-100">Hello, <strong class="text-gold-300">{{ name() }}</strong>!</p>`,
 })
 export class GreetingDemoComponent {
@@ -15,7 +14,6 @@ export class GreetingDemoComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-scoped-demo',
-  standalone: true,
   template: `<span class="tag">{{ label() }}</span>`,
   styles: `
     .tag {
@@ -36,7 +34,6 @@ export class ScopedDemoComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-host-demo',
-  standalone: true,
   template: `<ng-content />`,
   styles: `
     :host {
@@ -53,7 +50,6 @@ export class HostDemoComponent {}
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-profile-card',
-  standalone: true,
   template: `
     <article class="rounded-xl border border-stone-700 bg-stone-900 p-4">
       <p class="font-bold text-stone-100">{{ name() }}</p>

@@ -28,7 +28,6 @@ export function safeReturnUrl(url: string | undefined | null): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-account-page',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink, IconComponent, LampComponent],
   host: { class: 'theme-dark-scope block' },
   styles: `
@@ -36,19 +35,30 @@ export function safeReturnUrl(url: string | undefined | null): string {
     .ambient {
       background: radial-gradient(46rem 34rem at 50% 14%, rgb(var(--gold-400) / 0.2), transparent 70%);
       opacity: 0;
-      transition: opacity 0.7s ease;
+      transition: opacity 0.7s var(--ease-out);
     }
     @media (min-width: 768px) {
       .ambient { background: radial-gradient(60rem 42rem at 24% 44%, rgb(var(--gold-400) / 0.2), transparent 70%); }
     }
     .lit .ambient { opacity: 1; }
 
+    /* Unlit, the panel sits in shadow: a dark layer on top whose opacity fades, instead of tweening a filter on the
+       whole panel (a filter repaints everything inside it on every frame). */
     .panel {
-      transition: filter 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease;
-      filter: brightness(0.66) saturate(0.85);
+      position: relative;
+      transition: box-shadow 0.6s var(--ease-out), border-color 0.6s var(--ease-out);
     }
+    .panel::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: rgb(var(--stone-950) / 0.36);
+      pointer-events: none;
+      transition: opacity 0.6s var(--ease-out);
+    }
+    .lit .panel::after { opacity: 0; }
     .lit .panel {
-      filter: none;
       border-color: rgb(var(--gold-500) / 0.5);
       box-shadow: 0 0 0 1px rgb(var(--gold-400) / 0.28), 0 28px 90px -28px rgb(var(--gold-400) / 0.45);
     }
@@ -65,7 +75,7 @@ export function safeReturnUrl(url: string | undefined | null): string {
       font-size: 0.875rem;
       color: rgb(var(--stone-100));
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s var(--ease-out);
     }
     .field.has-action { padding-inline-end: 3.25rem; }
     .field::placeholder { color: rgb(var(--stone-500)); }
@@ -91,8 +101,8 @@ export function safeReturnUrl(url: string | undefined | null): string {
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Reduced motion: the light still fades in (opacity), and the spinner turns slowly instead of stopping. */
     @media (prefers-reduced-motion: reduce) {
-      .ambient, .panel { transition: none; }
       .spinner { animation-duration: 2.4s; }
     }
   `,
@@ -181,7 +191,7 @@ export function safeReturnUrl(url: string | undefined | null): string {
             >
               @if (busy()) {
                 <span class="inline-flex items-center justify-center gap-2">
-                  <span class="spinner" aria-hidden="true"></span>
+                  <span class="spinner" aria-hidden="true" data-motion-safe></span>
                   {{ isRegister() ? tr('creating') : tr('signingIn') }}
                 </span>
               } @else {

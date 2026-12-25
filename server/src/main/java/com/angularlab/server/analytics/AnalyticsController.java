@@ -5,6 +5,7 @@ import com.angularlab.server.analytics.AnalyticsDtos.EventBatch;
 import com.angularlab.server.analytics.AnalyticsDtos.Summary;
 import com.angularlab.server.auth.AppUserPrincipal;
 import com.angularlab.server.auth.AuthRateLimiter;
+import com.angularlab.server.auth.ClientAddress;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.Arrays;
@@ -56,11 +57,14 @@ public class AnalyticsController {
     public void record(@Valid @RequestBody EventBatch body, @AuthenticationPrincipal AppUserPrincipal user,
                        HttpServletRequest request) {
         String visitorKey = "events-visitor:" + body.visitorId();
-        String ipKey = "events-ip:" + clientIp(request);
+        String ipKey = "events-ip:" + ClientAddress.of(request);
+        String peerKey = "events-peer:" + ClientAddress.peer(request);
         refuseIfLimited(visitorKey, batchesPerVisitor);
         refuseIfLimited(ipKey, batchesPerIp);
+        refuseIfLimited(peerKey, batchesPerIp * ClientAddress.PEER_FACTOR);
         limiter.record(visitorKey);
         limiter.record(ipKey);
+        limiter.record(peerKey);
         analytics.record(body.visitorId(), user == null ? null : user.id(), body.events());
     }
 
@@ -68,9 +72,12 @@ public class AnalyticsController {
     @PostMapping("/api/errors")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void recordError(@Valid @RequestBody ErrorReport body, HttpServletRequest request) {
-        String ipKey = "errors-ip:" + clientIp(request);
+        String ipKey = "errors-ip:" + ClientAddress.of(request);
+        String peerKey = "errors-peer:" + ClientAddress.peer(request);
         refuseIfLimited(ipKey, errorsPerIp);
+        refuseIfLimited(peerKey, errorsPerIp * ClientAddress.PEER_FACTOR);
         limiter.record(ipKey);
+        limiter.record(peerKey);
         analytics.recordError(body);
     }
 
@@ -95,14 +102,5 @@ public class AnalyticsController {
                 }
             };
         }
-    }
-
-    /** Same reading of the proxy header as sign-in (see AuthController.clientIp). */
-    private static String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

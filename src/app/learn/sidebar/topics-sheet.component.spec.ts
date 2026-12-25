@@ -103,14 +103,38 @@ describe('TopicsSheetComponent', () => {
       expect(state.drawerOpen()).toBeFalse();
     });
 
-    it('springs back after a short, slow pull', async () => {
+    it('springs back after a very short pull', async () => {
+      const { fixture, state, root } = await setup();
+      state.openDrawer();
+      fixture.detectChanges();
+      drag(root, 300, 315);
+      fixture.detectChanges();
+      expect(state.drawerOpen()).toBeTrue();
+      expect(root.querySelector<HTMLElement>('[role="dialog"]')!.style.transform).toBe('');
+    });
+
+    it('springs back when the finger stops before letting go, even after a medium pull', async () => {
+      const { fixture, state, root } = await setup();
+      state.openDrawer();
+      fixture.detectChanges();
+      const zone = root.querySelector<HTMLElement>('.cursor-grab')!;
+      spyOn(zone, 'setPointerCapture');
+      const fire = (type: string, clientY: number) => zone.dispatchEvent(new PointerEvent(type, { clientY, bubbles: true, pointerId: 1 }));
+      fire('pointerdown', 300);
+      fire('pointermove', 360);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      fire('pointerup', 360);
+      fixture.detectChanges();
+      expect(state.drawerOpen()).toBeTrue();
+    });
+
+    it('closes on a quick flick, measured over the last moment of the gesture', async () => {
       const { fixture, state, root } = await setup();
       state.openDrawer();
       fixture.detectChanges();
       drag(root, 300, 330);
       fixture.detectChanges();
-      expect(state.drawerOpen()).toBeTrue();
-      expect(root.querySelector<HTMLElement>('[role="dialog"]')!.style.transform).toBe('');
+      expect(state.drawerOpen()).toBeFalse();
     });
 
     it('does not start a drag from the close button', async () => {

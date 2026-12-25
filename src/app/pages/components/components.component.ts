@@ -14,7 +14,6 @@ import { GreetingDemoComponent, HostDemoComponent, ProfileCardComponent, ScopedD
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CodeOutputComponent,

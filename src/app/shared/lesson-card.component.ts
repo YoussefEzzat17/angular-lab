@@ -38,7 +38,6 @@ const LEADING_NUMBER = /^\s*\d+\s*·\s*/;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-card',
-  standalone: true,
   host: { class: 'block min-w-0' },
   template: `
     <article

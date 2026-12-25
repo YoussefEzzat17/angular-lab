@@ -7,7 +7,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lesson-figure',
-  standalone: true,
   host: { class: 'block min-w-0' },
   template: `
     <figure class="m-0 rounded-2xl border border-stone-800 bg-stone-900 p-4 shadow-card">
