@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, model, signal, viewChild } from '@angular/core';
+
+import { EASE_OUT } from '../shared/motion';
 
 /** The cord hangs this far below the shade (in SVG units) and can be pulled this much further. */
 const CORD_LENGTH = 104;
@@ -15,12 +17,11 @@ const VIEW_WIDTH = 240;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-lamp',
-  standalone: true,
   styles: `
     :host { display: block; }
     svg { display: block; width: 100%; height: auto; overflow: visible; }
 
-    .beam, .shade-glow, .rim-lit, .bulb { opacity: 0; transition: opacity 0.5s ease; }
+    .beam, .shade-glow, .rim-lit, .bulb { opacity: 0; transition: opacity 0.5s var(--ease-out); }
     .lit .beam { opacity: 1; }
     .lit .shade-glow { opacity: 1; }
     .lit .rim-lit { opacity: 1; }
@@ -29,27 +30,21 @@ const VIEW_WIDTH = 240;
     .cord-line { transform-origin: 156px 170px; transition: transform 0.32s var(--ease-out); }
     .handle { transition: transform 0.32s var(--ease-out); cursor: grab; touch-action: none; outline: none; }
     .dragging .cord-line, .dragging .handle { transition: none; cursor: grabbing; }
-    .handle-bead { fill: rgb(var(--gold-300)); transition: fill 0.3s ease; }
+    .handle-bead { fill: rgb(var(--gold-300)); transition: fill 0.3s var(--ease-out); }
     .handle:hover .handle-bead, .handle:focus-visible .handle-bead { fill: rgb(var(--gold-200)); }
     .handle:focus-visible .focus-ring { opacity: 1; }
     .focus-ring { opacity: 0; fill: none; stroke: rgb(var(--gold-400)); stroke-width: 2; }
 
-    .tug { animation: tug 0.5s ease-out; }
-    @keyframes tug {
-      0% { transform: translateY(0); }
-      30% { transform: translateY(14px); }
-      60% { transform: translateY(-3px); }
-      100% { transform: translateY(0); }
-    }
-    .hint-nudge { animation: nudge 1.6s ease-in-out 1.2s 2; }
+    .hint-nudge { animation: nudge 1.6s var(--ease-in-out) 1.2s 2; }
     @keyframes nudge {
       0%, 100% { transform: translateY(0); }
       40% { transform: translateY(9px); }
       70% { transform: translateY(2px); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .beam, .shade-glow, .rim-lit, .bulb, .cord-line, .handle { transition: none; }
-      .tug, .hint-nudge { animation: none; }
+      /* The light still fades on and off (that is the feedback); only the cord stops moving. */
+      .cord-line, .handle { transition: none; }
+      .hint-nudge { animation: none; }
     }
   `,
   template: `
@@ -105,7 +100,7 @@ const VIEW_WIDTH = 240;
           stroke="rgb(var(--gold-300))" stroke-width="2.5" stroke-linecap="round"
           [style.transform]="'scaleY(' + cordScale() + ')'"
         />
-        <g [class.tug]="tugging()">
+        <g #tugGroup>
           <g
             class="handle"
             [style.transform]="'translateY(' + cordPull() + 'px)'"
@@ -136,14 +131,13 @@ export class LampComponent {
   protected readonly cordLength = CORD_LENGTH;
   protected readonly dragging = signal(false);
   protected readonly cordPull = signal(0);
-  protected readonly tugging = signal(false);
+  private readonly tugGroup = viewChild.required<ElementRef<SVGGElement>>('tugGroup');
   /** True once the visitor has tried the cord, so the "pull me" nudge stops. */
   protected readonly touched = signal(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private startY = 0;
   private moved = 0;
-  private tugTimer?: ReturnType<typeof setTimeout>;
 
   protected cordScale(): number {
     return (CORD_LENGTH + this.cordPull()) / CORD_LENGTH;
@@ -152,11 +146,23 @@ export class LampComponent {
   toggle(): void {
     this.touched.set(true);
     this.lit.update((on) => !on);
-    this.tugging.set(false);
-    // Restart the tug animation even when it is triggered twice in a row.
-    queueMicrotask(() => this.tugging.set(true));
-    clearTimeout(this.tugTimer);
-    this.tugTimer = setTimeout(() => this.tugging.set(false), 520);
+    this.tug();
+  }
+
+  /** The cord jumps down and springs back. Web Animations, so a second pull restarts it instead of being lost. */
+  private tug(): void {
+    const group = this.tugGroup().nativeElement;
+    if (!group.animate || group.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    group.getAnimations().forEach((animation) => animation.cancel());
+    group.animate(
+      [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(14px)', offset: 0.3 },
+        { transform: 'translateY(-3px)', offset: 0.6 },
+        { transform: 'translateY(0)' },
+      ],
+      { duration: 500, easing: EASE_OUT },
+    );
   }
 
   protected onDown(event: PointerEvent): void {

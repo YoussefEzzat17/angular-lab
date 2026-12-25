@@ -21,8 +21,11 @@ public final class ExamDtos {
     public record StartRequest(@NotBlank @Size(max = 200) String confirmedName) {
     }
 
-    /** The choice positions picked for one question (positions into the order shown). An empty list clears the answer. */
-    public record SaveAnswerRequest(@NotNull List<Integer> choices) {
+    /**
+     * The choice positions picked for one question (positions into the order shown). An empty list clears the answer.
+     * No question has more than a handful of choices, so a longer list is refused before any work is done.
+     */
+    public record SaveAnswerRequest(@NotNull @Size(max = 8) List<@NotNull Integer> choices) {
     }
 
     /** A prompt and its choices (text only, in the order shown) in one language. */
@@ -58,11 +61,12 @@ public final class ExamDtos {
 
     /**
      * What the learner sees after an attempt is graded. `nextAttemptAt` is when a retake becomes possible (null after a
-     * pass); `certificateId` is the certificate this attempt earned, if any.
+     * pass); `certificateId` is the certificate this attempt earned, if any. `serverNow` lets the page count the wait
+     * by the server's clock, not the device's.
      */
     public record ResultView(UUID attemptId, int percent, int correctCount, int total, boolean passed,
                              boolean distinction, Breakdown breakdown, Instant submittedAt, Instant nextAttemptAt,
-                             String certificateId) {
+                             String certificateId, Instant serverNow) {
     }
 
     /** The attempt the learner can pick up again. */

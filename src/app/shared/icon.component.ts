@@ -17,7 +17,6 @@ export type IconName = (typeof ICON_NAMES)[number];
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-icon',
-  standalone: true,
   host: { class: 'block', 'aria-hidden': 'true' },
   template: `
     @switch (name()) {

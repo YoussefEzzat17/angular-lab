@@ -23,7 +23,6 @@ type Listener = 'A' | 'B';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cold-observable-demo',
-  standalone: true,
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="modeAria()">
       <button

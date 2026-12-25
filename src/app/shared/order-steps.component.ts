@@ -18,7 +18,6 @@ export function startingOrder(count: number): number[] {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-order-steps',
-  standalone: true,
   template: `
     <ol class="mt-4 space-y-2" data-testid="order-list">
       @for (stepIndex of order(); track stepIndex; let i = $index) {

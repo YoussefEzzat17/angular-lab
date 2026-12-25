@@ -67,6 +67,16 @@ export class GamificationService {
 
   private celebrated: Celebrated | null = null;
 
+  /**
+   * Progress that came from the account (signing in, another device) was celebrated where it was earned: note it
+   * without a toast or confetti, so signing in again does not replay every badge.
+   */
+  recordQuietly(): void {
+    const record: Celebrated = { version: 1, badges: this.badges().filter((b) => b.isEarned).map((b) => b.id), level: this.level().level.number };
+    this.celebrated = record;
+    writeStored(KEY, record);
+  }
+
   private celebrate(earned: BadgeState[], levelNumber: number): void {
     const stored = readStored<Celebrated | null>(KEY, null);
     const record = stored ?? this.celebrated;

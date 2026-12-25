@@ -17,7 +17,6 @@ function deepest(route: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-save-progress-banner',
-  standalone: true,
   imports: [RouterLink, TranslatePipe],
   template: `
     @if (prompt.visible() && pageAllows()) {

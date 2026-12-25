@@ -99,7 +99,6 @@ const AR_BINDINGS: BindingInfo[] = BINDINGS.map((b) => {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     AttributePropertyDemoComponent,
     BindingDecoderDemoComponent,

@@ -112,7 +112,9 @@ describe('HomeComponent', () => {
     it('is static: the home page asks the server for nothing', () => {
       setup();
 
-      TestBed.inject(HttpTestingController).expectNone(() => true);
+      const http = TestBed.inject(HttpTestingController);
+      http.expectNone(() => true);
+      expect(() => http.verify()).not.toThrow();
     });
 
     it('is written in Arabic when the interface is Arabic, with the certificate sample left in English', async () => {

@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { EASE_IN_OUT } from './motion';
 import { NavOrigin } from './nav-origin';
 
 import { RevealEntrance, RevealVisit } from './reveal-visit';
@@ -44,6 +45,8 @@ const FAIL_OPEN_MS = 1500;
 const QUICK: Partial<RevealOptions> = { variant: 'rise', delay: 0, stagger: 0, sheen: false, duration: 0.35, quick: true };
 /** The page came out of a navigation button: cards drop in after it, lightly, every time. */
 const FOLLOW: Partial<RevealOptions> = { variant: 'rise', delay: 180, stagger: 80, sheen: false, duration: 0.6, follow: true };
+/** Motion One wants the curve as four numbers; these are EASE_IN_OUT's. */
+const EASE_IN_OUT_POINTS = EASE_IN_OUT.slice(13, -1).split(',').map(Number);
 const SHEEN = 'linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%)';
 
 interface Waiting {
@@ -196,7 +199,7 @@ export class RevealService {
       element.style.overflow = overflow;
     };
     try {
-      motion.animate(layer, { transform: ['translateX(-120%)', 'translateX(120%)'] }, { duration: 0.9, ease: [0.77, 0, 0.175, 1] }).finished.then(done, done);
+      motion.animate(layer, { transform: ['translateX(-120%)', 'translateX(120%)'] }, { duration: 0.9, ease: EASE_IN_OUT_POINTS }).finished.then(done, done);
     } catch {
       done();
     }

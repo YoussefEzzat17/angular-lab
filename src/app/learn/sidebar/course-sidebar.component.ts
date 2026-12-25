@@ -9,7 +9,6 @@ import { learnEn } from '../learn.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-course-sidebar',
-  standalone: true,
   imports: [CurriculumTreeComponent, SidebarUserComponent, IconComponent],
   host: { class: 'flex flex-col h-full' },
   template: `

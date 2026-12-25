@@ -8,7 +8,6 @@ import { IconComponent } from './icon.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-feedback-prompt',
-  standalone: true,
   imports: [RouterLink, IconComponent, TranslatePipe],
   template: `
     <p class="mx-auto mt-8 flex w-full max-w-5xl flex-wrap items-center justify-center gap-x-2 gap-y-0 px-4 text-center text-sm text-stone-500 sm:px-6" data-testid="feedback-prompt">

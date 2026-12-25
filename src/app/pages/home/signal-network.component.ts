@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
 
 import { translator } from '../../core/i18n/translator';
 import { homeEn } from './home.en';
@@ -6,9 +7,8 @@ import { homeEn } from './home.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-signal-network',
-  standalone: true,
   template: `
-    <svg viewBox="0 0 520 420" class="h-full w-full [direction:ltr]" role="img" [attr.aria-label]="tr('hero.networkAria')">
+    <svg #svg viewBox="0 0 520 420" class="h-full w-full [direction:ltr]" role="img" [attr.aria-label]="tr('hero.networkAria')">
       <defs>
         <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#dbb877" stop-opacity="0.55" />
@@ -53,7 +53,7 @@ import { homeEn } from './home.en';
       />
 
       <!-- traveling data values -->
-      @if (animate) {
+      @if (animate()) {
         <circle r="5" fill="#e8d3a6">
           <animateMotion dur="4s" repeatCount="indefinite" rotate="auto">
             <mpath href="#stream-path" />
@@ -97,8 +97,42 @@ import { homeEn } from './home.en';
 export class SignalNetworkComponent {
   protected readonly tr = translator('home', homeEn);
 
-  /** SVG animations ignore the CSS media query, so the moving dots are left out for people who asked for less motion. */
-  protected readonly animate = !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /**
+   * SVG animations ignore the CSS media query, so the moving dots are added only in the browser, only without reduced
+   * motion (and they go if the setting changes). The build's HTML never has them, so nobody sees them before the check.
+   * They pause while the hero is off screen or the tab is hidden: nothing moves that nobody can see.
+   */
+  protected readonly animate = signal(false);
+  private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
+
+  constructor() {
+    const document = inject(DOCUMENT);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const view = document.defaultView;
+      const query = view?.matchMedia?.('(prefers-reduced-motion: reduce)');
+      const svg = this.svg().nativeElement;
+      let onScreen = true;
+      const sync = () => {
+        this.animate.set(!query?.matches);
+        if (onScreen && document.visibilityState === 'visible') svg.unpauseAnimations?.();
+        else svg.pauseAnimations?.();
+      };
+      sync();
+      query?.addEventListener?.('change', sync);
+      document.addEventListener('visibilitychange', sync);
+      const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        sync();
+      });
+      observer?.observe(svg);
+      destroyRef.onDestroy(() => {
+        query?.removeEventListener?.('change', sync);
+        document.removeEventListener('visibilitychange', sync);
+        observer?.disconnect();
+      });
+    });
+  }
 
   readonly nodes = [
     { x: 40, y: 210, r: 12, label: 'source$' },

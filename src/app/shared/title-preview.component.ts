@@ -4,7 +4,6 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-title-preview',
-  standalone: true,
   template: `
     <article class="rounded-2xl border border-gold-400/30 bg-stone-900 p-5" data-testid="title-preview">
       <p class="text-xs font-bold tracking-wider text-gold-300">{{ eyebrow() }}</p>

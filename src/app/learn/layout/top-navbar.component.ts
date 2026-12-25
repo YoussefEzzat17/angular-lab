@@ -15,7 +15,6 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-top-navbar',
-  standalone: true,
   imports: [RouterLink, RouterLinkActive, IconComponent, AccountMenuComponent, TranslatePipe, NavOriginDirective, LogoMarkComponent],
   // The host must not be a box of its own: a sticky header can only stick inside its parent, and the host is exactly as tall as the header.
   host: { class: 'contents' },

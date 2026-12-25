@@ -28,10 +28,9 @@ const RED_UNDER_MS = 60_000;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-attempt-page',
-  standalone: true,
   imports: [A11yModule, RouterLink, IconComponent, LogoMarkComponent, QuestionCardComponent, TranslatePipe],
   providers: [ExamAttemptStore],
-  host: { class: 'theme-dark-scope block' },
+  host: { class: 'theme-dark-scope block', '(window:beforeunload)': 'onBeforeUnload($event)' },
   template: `
     <div class="flex h-dvh min-h-0 flex-col bg-stone-950 text-stone-100">
       <header class="flex items-center gap-2 border-b border-stone-800 bg-stone-900 px-3 py-2 sm:gap-3 sm:px-4">
@@ -167,8 +166,8 @@ const RED_UNDER_MS = 60_000;
       }
 
       @if (timeUp()) {
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/90 p-4 backdrop-blur-sm" data-testid="attempt-timeup">
-          <div role="alertdialog" aria-modal="true" aria-labelledby="timeup-title" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" class="w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8">
+        <div class="motion-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-stone-950/90 p-4 backdrop-blur-sm" data-motion-safe data-testid="attempt-timeup">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="timeup-title" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" class="motion-modal-in w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8">
             <h2 id="timeup-title" class="text-xl font-bold text-stone-100">{{ tr('take.timeUp') }}</h2>
             @if (submitError()) {
               <p class="mt-3 text-sm leading-relaxed text-[rgb(var(--status-amber))]" role="alert" data-testid="attempt-submit-error">{{ tr('take.submitFailed') }}</p>
@@ -177,11 +176,11 @@ const RED_UNDER_MS = 60_000;
           </div>
         </div>
       } @else if (leaving()) {
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm" data-testid="attempt-leave">
+        <div class="motion-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm" data-motion-safe data-testid="attempt-leave">
           <div
             role="alertdialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-body"
             cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="closeLeave()"
-            class="w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8"
+            class="motion-modal-in w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8"
           >
             <h2 id="leave-title" class="text-xl font-bold text-stone-100">{{ tr('take.leave.title') }}</h2>
             <div id="leave-body" class="mt-3 space-y-3 text-sm leading-relaxed text-stone-300">
@@ -199,11 +198,11 @@ const RED_UNDER_MS = 60_000;
           </div>
         </div>
       } @else if (confirming()) {
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm" data-testid="attempt-confirm">
+        <div class="motion-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 p-4 backdrop-blur-sm" data-motion-safe data-testid="attempt-confirm">
           <div
             role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body"
             cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="closeConfirm()"
-            class="w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8"
+            class="motion-modal-in w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-float sm:p-8"
           >
             <h2 id="confirm-title" class="text-xl font-bold text-stone-100">{{ tr('take.confirm.title') }}</h2>
             <div id="confirm-body" class="mt-3 space-y-2 text-sm leading-relaxed text-stone-300">
@@ -366,6 +365,17 @@ export class AttemptPageComponent {
   protected goHome(): void {
     if (this.phase() === 'ready' && !this.timeUp()) this.leaving.set(true);
     else void this.router.navigateByUrl('/');
+  }
+
+  /** Closing or reloading the tab while an answer is still being saved: the browser asks first. */
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.store.hasUnsaved() && !this.timeUp()) event.preventDefault();
+  }
+
+  /** Any way out of the page (Back, a link, the logo) waits a few seconds at most for answers still being saved. */
+  async beforeLeave(): Promise<boolean> {
+    if (this.store.hasUnsaved()) await this.store.settle();
+    return true;
   }
 
   protected closeLeave(): void {

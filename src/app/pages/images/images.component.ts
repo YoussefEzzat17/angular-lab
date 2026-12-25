@@ -14,7 +14,6 @@ import { RecapComponent } from '../../shared/recap.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CodeOutputComponent,

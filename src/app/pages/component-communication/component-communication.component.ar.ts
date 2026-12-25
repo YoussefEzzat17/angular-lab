@@ -57,7 +57,6 @@ const UI = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeOutputComponent,
     CommonMistakeComponent,
@@ -416,15 +415,13 @@ export class ComponentCommunicationArComponent extends ComponentCommunicationCom
     const title = (event.target as HTMLInputElement).value;
     this.selectedTitle.set(title);
     this.log.update((lines) => [...lines, `↓ input: أرسل الأب «${title}» إلى الابن`].slice(-5));
-    this.titleFlowing.set(true);
-    setTimeout(() => this.titleFlowing.set(false), 1400);
+    this.flash(this.titleFlowing);
   }
 
   override receiveTitle(title: string): void {
     this.receivedMessage.set(`استلم الأب: ${title}`);
     this.log.update((lines) => [...lines, `↑ output: أصدر الابن «${title}» إلى الأب`].slice(-5));
-    this.messageFlowing.set(true);
-    setTimeout(() => this.messageFlowing.set(false), 1400);
+    this.flash(this.messageFlowing);
   }
 
   protected override readonly recapInput = [

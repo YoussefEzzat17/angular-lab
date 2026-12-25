@@ -51,7 +51,6 @@ const UI = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     RecapComponent,
     DeferHeavyWidgetComponent,

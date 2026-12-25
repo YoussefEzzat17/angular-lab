@@ -71,7 +71,6 @@ const ALL_DEFAULT: Record<string, CdStrategy> = Object.fromEntries(CD_TREE.map((
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cd-tree-demo',
-  standalone: true,
   template: `
     <p class="mt-3 rounded-lg bg-stone-950 px-3 py-2 text-xs text-stone-400">
       {{ intro() }}

@@ -7,7 +7,7 @@ export class CallCounts {
   pipe = 0;
 }
 
-@Pipe({ name: 'shout', standalone: true })
+@Pipe({ name: 'shout' })
 export class ShoutPipe implements PipeTransform {
   private readonly counts = inject(CallCounts);
 
@@ -26,7 +26,6 @@ const NAMES = ['castle in the sky', 'my neighbor totoro'];
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-call-counter-demo',
-  standalone: true,
   imports: [ShoutPipe],
   providers: [CallCounts],
   template: `

@@ -16,7 +16,7 @@ import { CallCounterDemoComponent } from './call-counter-demo.component';
 import { PipeChainDemoComponent } from './pipe-chain-demo.component';
 import { PipesComponent } from './pipes.component';
 
-@Pipe({ name: 'truncate', standalone: true })
+@Pipe({ name: 'truncate' })
 class TruncatePipe implements PipeTransform {
   transform(value: string, limit = 20): string {
     return value.length > limit ? value.slice(0, limit) + '...' : value;
@@ -75,7 +75,6 @@ const UI = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CallCounterDemoComponent,
     CodeBlockDirective,

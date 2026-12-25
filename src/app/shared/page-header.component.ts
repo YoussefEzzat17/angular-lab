@@ -10,7 +10,6 @@ import { IllustrationName, TopicIllustrationComponent } from './topic-illustrati
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-page-header',
-  standalone: true,
   imports: [TopicIllustrationComponent],
   host: { class: 'block' },
   template: `

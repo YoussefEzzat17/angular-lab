@@ -17,7 +17,6 @@ import type { QuestionView } from './exam.models';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-question-card',
-  standalone: true,
   imports: [IconComponent],
   template: `
     <article class="card" [attr.aria-labelledby]="promptId()">

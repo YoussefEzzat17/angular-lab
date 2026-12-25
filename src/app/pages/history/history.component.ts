@@ -25,7 +25,6 @@ import { progressEn } from '../progress.en';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [RouterLink, EmptyStateComponent],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">

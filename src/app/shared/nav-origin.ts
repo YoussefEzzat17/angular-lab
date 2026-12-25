@@ -1,5 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Directive, ElementRef, Injectable, Injector, PLATFORM_ID, afterNextRender, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, Injectable, Injector, PLATFORM_ID, afterNextRender, inject, input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 
 import { pagePath } from '../core/services/page-seo';
@@ -42,7 +43,7 @@ export class NavOrigin {
 }
 
 /** On a navigation button: `<a routerLink="/dashboard" appNavOrigin="/dashboard">`. */
-@Directive({ selector: '[appNavOrigin]', standalone: true, host: { '(click)': 'onClick($event)' } })
+@Directive({ selector: '[appNavOrigin]', host: { '(click)': 'onClick($event)' } })
 export class NavOriginDirective {
   readonly appNavOrigin = input.required<string>();
   private readonly origins = inject(NavOrigin);
@@ -60,7 +61,7 @@ export class NavOriginDirective {
  * of that button. Native Web Animations, so it starts at once without waiting for a library. Transform and opacity
  * only; nothing with reduced motion or in a background tab.
  */
-@Directive({ selector: '[appRouteEmerge]', standalone: true })
+@Directive({ selector: '[appRouteEmerge]' })
 export class RouteEmergeDirective {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly origins = inject(NavOrigin);
@@ -72,7 +73,8 @@ export class RouteEmergeDirective {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     // A layout that is created by this navigation (Home to Dashboard) missed its NavigationEnd: check once now.
     afterNextRender(() => this.emerge());
-    this.router.events.subscribe((event) => {
+    // The layouts that carry this directive come and go (Home to Learn and back), so the subscription goes with them.
+    this.router.events.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((event) => {
       if (event instanceof NavigationEnd) afterNextRender(() => this.emerge(), { injector: this.injector });
     });
   }

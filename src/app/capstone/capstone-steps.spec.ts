@@ -53,13 +53,16 @@ describe('Capstone steps', () => {
         for (const path of Object.keys(step.solution)) expect(step.files).withContext(path).toContain(path);
       });
 
-      it('hands the next step the solved project', () => {
-        if (i === CAPSTONE_STEPS.length - 1) return;
-        const next = projectAt(i + 1);
-        for (const [path, code] of Object.entries(step.solution)) {
-          if (!(path in CAPSTONE_STEPS[i + 1].starter)) expect(next[path]).withContext(path).toBe(code);
-        }
-      });
+      if (i < CAPSTONE_STEPS.length - 1) {
+        it('hands the next step the solved project', () => {
+          const next = projectAt(i + 1);
+          const nextStarter = CAPSTONE_STEPS[i + 1].starter;
+          // Every solved file reaches the next step as solved, unless the next step deliberately starts it over.
+          for (const [path, code] of Object.entries(step.solution)) {
+            expect(path in nextStarter || next[path] === code).withContext(path).toBeTrue();
+          }
+        });
+      }
     });
   }
 

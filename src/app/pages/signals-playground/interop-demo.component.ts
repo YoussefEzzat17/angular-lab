@@ -9,7 +9,6 @@ import { Subject } from 'rxjs';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-interop-demo',
-  standalone: true,
   template: `
     <div class="mt-4 grid gap-4 md:grid-cols-2">
       <div class="rounded-xl bg-stone-950 p-4">

@@ -15,7 +15,6 @@ import { ProgressSyncService } from './progress-sync.service';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-account-menu',
-  standalone: true,
   imports: [RouterLink, IconComponent, TranslatePipe],
   host: {
     class: 'relative flex min-w-[3.75rem] shrink-0 justify-end',
@@ -40,7 +39,7 @@ import { ProgressSyncService } from './progress-sync.service';
       >{{ initials() }}</button>
 
       @if (open()) {
-        <div role="menu" class="absolute end-0 top-11 z-40 w-64 rounded-2xl border border-stone-800 bg-stone-900 p-2 shadow-float">
+        <div role="menu" class="motion-pop-in absolute end-0 top-11 z-40 w-64 origin-top-right rtl:origin-top-left rounded-2xl border border-stone-800 bg-stone-900 p-2 shadow-float">
           <div class="px-3 py-2">
             <p dir="auto" class="truncate text-sm font-semibold text-stone-100">{{ account.name() }}</p>
             <p dir="ltr" class="truncate text-xs text-stone-400 rtl:text-end">{{ account.user()?.email }}</p>

@@ -59,6 +59,7 @@ export const ar: Translations<typeof en> = {
     signedOutTitle: 'تم تسجيل خروجك',
     signedOutProgress: 'سجّل الدخول مرة أخرى لتبقى تحفظ تقدمك.',
     signedOutCode: 'سجّل الدخول مرة أخرى لتبقى تحفظ الكود.',
+    keptOnDevice: 'لم يصل آخر تقدّمك إلى حسابك، لذلك بقي على هذا الجهاز. سجّل الدخول مرة أخرى لحفظه.',
     saveProgressFail: 'تعذّر حفظ تقدمك',
     saveCodeFail: 'تعذّر حفظ الكود',
     saveRetry: 'محفوظ على هذا الجهاز وسنحاول مرة أخرى بعد قليل.',

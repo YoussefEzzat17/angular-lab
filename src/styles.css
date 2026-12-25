@@ -140,7 +140,9 @@
 
 @layer base {
   html { @apply overflow-x-hidden; }
-  body { @apply m-0 bg-stone-950 font-sans text-stone-100 transition-colors duration-200; }
+  /* No colour transition here: a theme switch repaints everything at once, instead of some parts fading at one speed
+     and the rest snapping. */
+  body { @apply m-0 bg-stone-950 font-sans text-stone-100; }
   button, input { font: inherit; }
 
   /* One focus ring for every control that does not draw its own (inputs swap their border instead). */
@@ -183,13 +185,13 @@
      inside it). The movement is motion-safe only; the shadow and brass edge carry the state on their own. */
   .card { @apply rounded-2xl border border-stone-800 bg-stone-900 p-6 shadow-card; }
   .interactive-card {
-    @apply transition hover:border-gold-500/60 hover:shadow-card-lift focus-visible:border-gold-500/60 focus-visible:shadow-card-lift
+    @apply transition-[transform,box-shadow,border-color] duration-200 ease-out hover:border-gold-500/60 hover:shadow-card-lift focus-visible:border-gold-500/60 focus-visible:shadow-card-lift
       has-[:focus-visible]:border-gold-500/60 has-[:focus-visible]:shadow-card-lift
       motion-safe:hover:-translate-y-0.5 motion-safe:focus-visible:-translate-y-0.5;
   }
 
   /* The few cards that matter most: a gold edge and glow instead of the plain resting shadow. Use sparingly. */
-  .card-featured { @apply border-gold-400/50 shadow-featured transition hover:border-gold-400 hover:shadow-featured-lift motion-safe:hover:-translate-y-0.5; }
+  .card-featured { @apply border-gold-400/50 shadow-featured transition-[transform,box-shadow,border-color] duration-200 ease-out hover:border-gold-400 hover:shadow-featured-lift motion-safe:hover:-translate-y-0.5; }
 
   /* Surfaces set inside a card stay flat: a tile for a demo value or nested group, a well for code and logs. */
   .tile { @apply rounded-xl bg-stone-800 p-4; }
@@ -288,6 +290,36 @@
   to { stroke-dashoffset: 0; }
 }
 
+/* Shared motion pieces. Each starts from something visible (never from nothing) and uses the site's curve.
+   fade-in: content swapped in place (the sidebar). pop-in: menus and popovers, grown from their trigger (set the
+   side with origin-top-right and friends). modal-in / backdrop-in: dialogs. */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
+.motion-fade-in { animation: fade-in 150ms var(--ease-out); }
+.motion-pop-in { animation: pop-in 160ms var(--ease-out); }
+.motion-modal-in { animation: modal-in 220ms var(--ease-out); }
+.motion-backdrop-in { animation: fade-in 200ms var(--ease-out); }
+
+/* Progress that fills when it appears, then follows changes: set --fill (0 to 1) on a bar, or --offset and --full
+   (the dash offset now and when empty) on an SVG ring. Transform and dash offset only: nothing is laid out again. */
+.fill-bar { transform: scaleX(var(--fill, 0)); transform-origin: left; transition: transform 600ms var(--ease-out); }
+[dir='rtl'] .fill-bar { transform-origin: right; }
+.fill-ring { stroke-dashoffset: var(--offset); transition: stroke-dashoffset 700ms var(--ease-out); }
+@starting-style {
+  .fill-bar { transform: scaleX(0); }
+  .fill-ring { stroke-dashoffset: var(--full); }
+}
+
+/* Buttons built from utilities (solid gold, or the outlined secondary look) press like .btn-base: the same small
+   shrink at the same speed, so every button on the site feels the same under the finger. */
+:is(button, a):is([class~='bg-gold-solid'], [class~='rounded-xl'][class~='border-stone-700']) {
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+:is(button, a):is([class~='bg-gold-solid'], [class~='rounded-xl'][class~='border-stone-700']):not(:disabled):active { transform: scale(0.97); }
+
 /* "Reduce motion" means no movement, not no feedback: transforms and keyframe animations stop, while fades and colour
    changes stay, because they still say what changed. A component that already has its own gentle reduced-motion
    version (a fade) marks itself with data-motion-safe and keeps it. */
@@ -298,6 +330,9 @@
   }
   :not([data-motion-safe]), :not([data-motion-safe])::before, :not([data-motion-safe])::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
   }
+  /* Menus and dialogs still fade in, they just do not grow. */
+  .motion-pop-in, .motion-modal-in { animation-name: fade-in !important; animation-duration: 150ms !important; }
 }

@@ -13,6 +13,8 @@ export interface Toast {
   leaving: boolean;
   /** True while the pointer or keyboard focus is on it — the countdown stands still. */
   paused: boolean;
+  /** Goes up each time the same message is shown again: the card stays put and its countdown starts over. */
+  round: number;
 }
 
 interface Countdown {
@@ -22,7 +24,7 @@ interface Countdown {
 }
 
 /** Keep in step with the `toast-out` animation in ToastComponent. */
-export const TOAST_LEAVE_MS = 180;
+export const TOAST_LEAVE_MS = 200;
 const MAX_VISIBLE = 3;
 
 @Injectable({ providedIn: 'root' })
@@ -84,16 +86,20 @@ export class ToastService {
   }
 
   private push(kind: ToastKind, title: string, description: string | undefined, duration: number): void {
-    // Hammering the same button shouldn't stack identical cards: replace the old one instead.
+    // Hammering the same button shouldn't stack identical cards, or swap one out for a copy: the card that is already
+    // there stays where it is and simply starts its countdown again.
     const twin = this.toasts().find((t) => !t.leaving && t.kind === kind && t.title === title && t.description === description);
     if (twin) {
       clearTimeout(this.countdowns.get(twin.id)?.handle);
-      this.countdowns.delete(twin.id);
-      this.toasts.update((list) => list.filter((t) => t.id !== twin.id));
+      const again: Countdown = { startedAt: Date.now(), remaining: duration };
+      this.countdowns.set(twin.id, again);
+      this.patch(twin.id, { duration, paused: false, round: twin.round + 1 });
+      this.startCountdown(twin.id, again);
+      return;
     }
 
     const id = this.nextId++;
-    this.toasts.update((list) => [...list, { id, kind, title, description, duration, leaving: false, paused: false }]);
+    this.toasts.update((list) => [...list, { id, kind, title, description, duration, leaving: false, paused: false, round: 0 }]);
     const countdown: Countdown = { startedAt: Date.now(), remaining: duration };
     this.countdowns.set(id, countdown);
     this.startCountdown(id, countdown);

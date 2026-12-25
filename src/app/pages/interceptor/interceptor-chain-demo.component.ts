@@ -134,7 +134,6 @@ export function runChain(
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-interceptor-chain-demo',
-  standalone: true,
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="copy().orderAria">
       <button

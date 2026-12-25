@@ -33,7 +33,13 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-flatten-demo',
-  standalone: true,
+  styles: [`
+    .lane-empty { transform: scaleX(0); }
+    .lane-full { transform: scaleX(1); }
+    .lane-filling { animation-name: lane-fill; animation-timing-function: linear; animation-fill-mode: both; }
+    .lane-cut { animation-play-state: paused; }
+    @keyframes lane-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  `],
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="modeAria()" dir="ltr">
       @for (m of modes; track m.id) {
@@ -81,9 +87,12 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
             <span class="text-xs font-bold" [attr.data-testid]="'lane-status-' + lane.id" [class]="statusClass(lane.status)">{{ statusLabel(lane.status) }}</span>
           </div>
           <div class="mt-2 h-2 overflow-hidden rounded-full bg-stone-800">
+            <!-- The bar fills over the request's real duration on the GPU (scaleX), and a cancel freezes it where the
+                 request was cut off, so switchMap's cancelled requests show how far they got. -->
             <div
-              class="h-full rounded-full ease-linear motion-reduce:transition-none"
+              class="lane-bar h-full w-full origin-left rounded-full rtl:origin-right"
               [class]="barClass(lane.status)"
+              [style.animation-duration.ms]="requestMs"
             ></div>
           </div>
         </div>
@@ -145,16 +154,18 @@ export class FlattenDemoComponent {
     }
   }
 
+  protected readonly requestMs = REQUEST_MS;
+
   barClass(status: RequestStatus): string {
     switch (status) {
       case 'running':
-        return 'w-full bg-gold-400 transition-[width] duration-[1500ms]';
+        return 'lane-filling bg-gold-400';
       case 'done':
-        return 'w-full bg-emerald-400';
+        return 'lane-full bg-emerald-400';
       case 'cancelled':
-        return 'w-full bg-rose-500/40';
+        return 'lane-filling lane-cut bg-rose-500/60';
       default:
-        return 'w-0 bg-gold-400';
+        return 'lane-empty bg-gold-400';
     }
   }
 

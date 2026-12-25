@@ -33,7 +33,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 // Every test calls from localhost, so the per-address limits are raised here; the per-email limit keeps its default.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
 		"app.rate-limit.registrations-per-ip=1000", "app.rate-limit.login-failures-per-ip=1000",
-		"app.rate-limit.event-batches-per-ip=1000", "app.admin.emails=Admin@Example.com"})
+		"app.rate-limit.event-batches-per-ip=1000", "app.admin.emails=Admin@Example.com",
+		// The test client talks plain HTTP to localhost, so the session cookie cannot be Secure here (it is in production).
+		"server.servlet.session.cookie.secure=false"})
 class ApiIntegrationTests {
 
 	private static final String PASSWORD = TestBrowser.PASSWORD;
@@ -435,12 +437,16 @@ class ApiIntegrationTests {
 	}
 
 	@Test
-	void googleLinksToTheAccountWithTheSameVerifiedEmailAndThePasswordStillWorks() throws Exception {
+	void googleLinksToTheAccountWithTheSameVerifiedEmailAndRetiresItsUnverifiedPassword() throws Exception {
 		String email = uniqueEmail();
 		Browser first = new Browser();
 		String id = first.register(email).json("$.id");
-		assertEquals(id, new Browser().google(UUID.randomUUID().toString(), email.toUpperCase(), true).<String>json("$.id"));
-		assertEquals(200, new Browser().login(email, PASSWORD).status());
+		String sub = UUID.randomUUID().toString();
+		assertEquals(id, new Browser().google(sub, email.toUpperCase(), true).<String>json("$.id"));
+		// Whoever registered first chose that password without proving the email; it must not stay a way in.
+		assertEquals(401, new Browser().login(email, PASSWORD).status());
+		assertEquals(401, first.get("/api/auth/me").status(), "the session the password started has ended");
+		assertEquals(id, new Browser().google(sub, email, true).<String>json("$.id"));
 	}
 
 	@Test

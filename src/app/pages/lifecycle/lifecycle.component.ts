@@ -16,7 +16,6 @@ import { ChangeDemoComponent, LifecycleLog, LifecycleProbeComponent, MeasureDemo
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     ChangeDemoComponent,
     CodeBlockDirective,

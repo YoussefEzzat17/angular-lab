@@ -45,7 +45,6 @@ export class PrivateCounter {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-di-shared-counter',
-  standalone: true,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
       <p class="text-xs text-stone-400">Component · service instance <strong class="text-gold-300">#{{ counter.instanceId }}</strong></p>
@@ -63,7 +62,6 @@ export class DiSharedCounterComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-di-private-counter',
-  standalone: true,
   providers: [PrivateCounter],
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
@@ -81,7 +79,6 @@ export class DiPrivateCounterComponent {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [CodeOutputComponent, CommonMistakeComponent, RecapComponent, DiTreeDemoComponent, ProviderRecipeDemoComponent, OrderStepsComponent, PredictOutputComponent, TermComponent, DiSharedCounterComponent, DiPrivateCounterComponent, FlowDiagramComponent, CodeBlockDirective, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
   template: `
     <app-lesson-player [topicId]="'di'" [section]="section()">

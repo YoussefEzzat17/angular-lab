@@ -17,6 +17,11 @@ public class AuthRateLimiter {
 
     /** Old windows are swept once the map grows past this, so a flood of fake keys cannot exhaust memory. */
     private static final int SWEEP_ABOVE = 10_000;
+    /**
+     * If a flood inside one window still leaves more keys than this after the sweep, the counts are dropped, like a
+     * restart would: memory stays bounded, and the connecting-address limits fill up again within moments.
+     */
+    static final int HARD_CAP = 100_000;
 
     private record Window(long startedAt, int count) {
     }
@@ -49,6 +54,9 @@ public class AuthRateLimiter {
         long now = clock.millis();
         if (windows.size() > SWEEP_ABOVE) {
             windows.values().removeIf(w -> now - w.startedAt() >= windowMillis);
+            if (windows.size() > HARD_CAP) {
+                windows.clear();
+            }
         }
         windows.compute(key, (k, w) -> w == null || now - w.startedAt() >= windowMillis
                 ? new Window(now, 1)

@@ -44,6 +44,7 @@ export const routes: Routes = [
   {
     path: 'exam/attempt/:id',
     loadComponent: () => import('./exam/attempt-page.component').then((m) => m.AttemptPageComponent),
+    canDeactivate: [(page: { beforeLeave(): Promise<boolean> }) => page.beforeLeave()],
     title: 'Final exam',
   },
 

@@ -19,7 +19,6 @@ import { DEFAULT_RULES } from '../../exam/exam.models';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [RouterLink, SignalNetworkComponent, IconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe, RevealDirective],
   template: `
     <!-- ── Hero ───────────────────────────────────────────────────────── -->

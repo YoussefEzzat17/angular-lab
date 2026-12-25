@@ -115,7 +115,6 @@ const RADIO_BLURBS = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     AsyncPipe,
     CodeBlockDirective,

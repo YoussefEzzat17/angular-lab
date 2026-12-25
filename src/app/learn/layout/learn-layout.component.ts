@@ -36,7 +36,6 @@ export function scrollPageKey(url: string): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-learn-layout',
-  standalone: true,
   imports: [RouterOutlet, SaveProgressBannerComponent, CourseSidebarComponent, TopicsSheetComponent, IconComponent, TourComponent, PlacementOfferComponent, MobileNavComponent, TopNavbarComponent, LearnFooterComponent, DataTextPipe, RouteEmergeDirective],
   template: `
     <!-- First visit: no dialog in the way. Where to start is offered first, the tour after the first section, each in a small card. -->
@@ -60,16 +59,17 @@ export function scrollPageKey(url: string): string {
 
       <!-- Desktop sidebar -->
       <aside
-        class="hidden h-full lg:flex lg:flex-col lg:border-e lg:border-stone-800 lg:bg-stone-950 lg:transition-[width] lg:duration-300 lg:ease-out"
+        class="hidden h-full lg:flex lg:flex-col lg:border-e lg:border-stone-800 lg:bg-stone-950"
         [style.width]="sidebarState.collapsed() ? '72px' : '280px'"
         [style.overflow]="sidebarState.collapsed() ? 'visible' : 'hidden'"
       >
         @if (!sidebarState.collapsed()) {
-          <app-course-sidebar class="flex h-full w-[280px] flex-col" />
+          <!-- The width changes at once (tweening it would re-lay out the whole lesson every frame); the new content fades in. -->
+          <app-course-sidebar class="motion-fade-in flex h-full w-[280px] flex-col" data-motion-safe />
         } @else {
           <!-- Rail mode: one entry per curriculum group (icon in a ring that fills with the group's sections, topics done
                beneath). Hover or focus names it; a click opens the sidebar on that group. -->
-          <nav [attr.aria-label]="tr('layout.railAria')" class="flex h-full flex-col items-center gap-2 py-3">
+          <nav [attr.aria-label]="tr('layout.railAria')" class="motion-fade-in flex h-full flex-col items-center gap-2 py-3" data-motion-safe>
             <button
               type="button"
               (click)="sidebarState.toggleCollapsed()"

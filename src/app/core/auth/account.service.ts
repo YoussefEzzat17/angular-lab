@@ -38,14 +38,18 @@ export class AccountService {
     const u = this.user();
     return u ? u.displayName || u.email.split('@')[0] : '';
   });
+  /** Counts sign-ins and sign-outs, so a slow "who am I?" answer cannot undo one that happened while it was out. */
+  private changes = 0;
 
   /** Asks the server whether the session cookie is still good. A failure of any kind leaves the visitor a guest. */
   async restore(): Promise<void> {
     const slow = setTimeout(() => this.waking.set(true), SLOW_AFTER_MS);
+    const before = this.changes;
     try {
-      this.user.set(await firstValueFrom(this.http.get<Account>('/api/auth/me').pipe(timeout(REQUEST_TIMEOUT_MS))));
+      const account = await firstValueFrom(this.http.get<Account>('/api/auth/me').pipe(timeout(REQUEST_TIMEOUT_MS)));
+      if (this.changes === before) this.user.set(account);
     } catch {
-      this.user.set(null);
+      if (this.changes === before) this.user.set(null);
     } finally {
       clearTimeout(slow);
       this.waking.set(false);
@@ -72,12 +76,15 @@ export class AccountService {
     } catch {
       // Whether or not the server heard us, this browser stops acting as signed in.
     }
+    this.changes++;
     this.user.set(null);
   }
 
   private async signIn(request: () => Observable<Account>): Promise<AuthFailure | null> {
     try {
-      this.user.set(await firstValueFrom(request().pipe(timeout(REQUEST_TIMEOUT_MS))));
+      const account = await firstValueFrom(request().pipe(timeout(REQUEST_TIMEOUT_MS)));
+      this.changes++;
+      this.user.set(account);
       return null;
     } catch (error) {
       return toFailure(error);

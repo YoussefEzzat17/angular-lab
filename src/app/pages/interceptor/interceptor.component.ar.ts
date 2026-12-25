@@ -72,7 +72,6 @@ const CHAIN_COPY: ChainDemoCopy = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     InterceptorChainDemoComponent,

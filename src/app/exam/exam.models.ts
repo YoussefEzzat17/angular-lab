@@ -65,6 +65,8 @@ export interface ExamResult {
   nextAttemptAt: string | null;
   /** The certificate this attempt earned, or the one the learner already held. */
   certificateId: string | null;
+  /** The server's time when it answered, so the retake wait does not depend on the device clock. */
+  serverNow?: string;
 }
 
 export interface OpenAttempt {

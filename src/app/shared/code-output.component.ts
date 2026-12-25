@@ -12,7 +12,6 @@ import { OutputFrameComponent } from './output-frame.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-code-output',
-  standalone: true,
   imports: [CodeBlockDirective, OutputFrameComponent],
   host: { class: 'block min-w-0' },
   template: `

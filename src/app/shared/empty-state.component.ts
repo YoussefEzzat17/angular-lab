@@ -10,7 +10,6 @@ import { ICON_NAMES, IconComponent, IconName } from './icon.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-empty-state',
-  standalone: true,
   imports: [RouterLink, IconComponent],
   host: { class: 'block' },
   template: `

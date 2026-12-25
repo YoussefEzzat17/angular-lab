@@ -31,7 +31,6 @@ export const TOUR_STEPS: TourStep[] = [
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-tour',
-  standalone: true,
   host: { '(document:keydown.escape)': 'skip()' },
   template: `
     @if (visible() && !started()) {

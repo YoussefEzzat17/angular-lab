@@ -87,7 +87,6 @@ export function runOperator(inputMarble: string, id: OperatorId): Timeline {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-marble-demo',
-  standalone: true,
   template: `
     <div class="mt-4 flex flex-wrap gap-2" role="group" [attr.aria-label]="operatorAria()">
       @for (op of operators; track op.id) {

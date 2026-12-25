@@ -25,7 +25,6 @@ export class TrackStats {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-track-row',
-  standalone: true,
   template: `
     <li class="flex flex-wrap items-center gap-3 rounded-xl bg-stone-950 px-3 py-2" data-testid="track-row">
       <span class="w-44 shrink-0 text-sm font-semibold text-stone-100" data-testid="track-row-title"><bdi>{{ item().title }}</bdi></span>
@@ -59,7 +58,6 @@ export class TrackRowComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-track-demo',
-  standalone: true,
   imports: [TrackRowComponent],
   providers: [TrackStats],
   template: `

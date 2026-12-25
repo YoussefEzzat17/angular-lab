@@ -8,6 +8,11 @@ let nextId = 0;
 /** Space between the element and the tip, and between the tip and the edge of the screen. */
 const GAP = 10;
 const EDGE = 8;
+/** Hovering waits this long before a tip opens, so moving the pointer across the page does not flash tips. */
+const OPEN_DELAY_MS = 300;
+/** Right after one tip closed, the next opens at once and without animation: the learner is reading tip to tip. */
+const WARM_MS = 400;
+let lastClosedAt = -Infinity;
 
 /**
  * A rich tooltip: `<span [appTooltip]="tip" tabindex="0">…</span>` with `<ng-template #tip>…</ng-template>`.
@@ -16,9 +21,8 @@ const EDGE = 8;
  */
 @Directive({
   selector: '[appTooltip]',
-  standalone: true,
   host: {
-    '(mouseenter)': 'open()',
+    '(mouseenter)': 'hover()',
     '(mouseleave)': 'close()',
     '(focusin)': 'open()',
     '(focusout)': 'close()',
@@ -37,9 +41,31 @@ export class TooltipDirective implements OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly onScroll = () => this.close();
+  private openTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The panel that is fading out, kept so coming back to the element brings it back instead of drawing a second one. */
+  private leaving: { panel: HTMLElement; view: EmbeddedViewRef<unknown> | null; fade: Animation } | null = null;
 
-  open(): void {
+  /** The pointer arrived: open after a short wait, or at once when the learner just left another tip. */
+  protected hover(): void {
+    clearTimeout(this.openTimer);
+    if (performance.now() - lastClosedAt < WARM_MS) this.open(false);
+    else this.openTimer = setTimeout(() => this.open(), OPEN_DELAY_MS);
+  }
+
+  open(animate = true): void {
+    clearTimeout(this.openTimer);
     if (!this.browser || this.panel) return;
+    if (this.leaving) {
+      // Still fading out: cancel the fade and keep the same panel, at full opacity, where it is.
+      const { panel, view, fade } = this.leaving;
+      this.leaving = null;
+      fade.cancel();
+      this.panel = panel;
+      this.view = view;
+      this.anchor.setAttribute('aria-describedby', this.id);
+      this.document.addEventListener('scroll', this.onScroll, { capture: true, passive: true });
+      return;
+    }
     this.view = this.containers.createEmbeddedView(this.appTooltip());
     this.view.detectChanges();
 
@@ -57,7 +83,7 @@ export class TooltipDirective implements OnDestroy {
     this.place(panel, arrow);
 
     const still = this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    panel.animate?.(
+    if (animate) panel.animate?.(
       still
         ? [{ opacity: 0 }, { opacity: 1 }]
         : [
@@ -70,20 +96,25 @@ export class TooltipDirective implements OnDestroy {
   }
 
   close(): void {
+    clearTimeout(this.openTimer);
     const panel = this.panel;
     if (!panel) return;
     this.panel = null;
+    lastClosedAt = performance.now();
     this.anchor.removeAttribute('aria-describedby');
     this.document.removeEventListener('scroll', this.onScroll, { capture: true });
     const view = this.view;
     this.view = null;
     const remove = () => {
+      if (this.leaving?.panel === panel) this.leaving = null;
       panel.remove();
       view?.destroy();
     };
     const fade = panel.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: DURATION.tooltipOut, easing: EASE_OUT });
-    if (fade) fade.finished.then(remove, remove);
-    else remove();
+    if (!fade) return remove();
+    this.leaving = { panel, view, fade };
+    // A cancelled fade (the pointer came back) rejects: the panel is in use again, so it stays.
+    fade.finished.then(remove, () => undefined);
   }
 
   /** On a touch screen there is no hover: a tap opens the tip and a second tap closes it. */
@@ -94,6 +125,9 @@ export class TooltipDirective implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.openTimer);
+    this.leaving?.panel.remove();
+    this.leaving?.view?.destroy();
     this.panel?.remove();
     this.view?.destroy();
     this.document.removeEventListener('scroll', this.onScroll, { capture: true });

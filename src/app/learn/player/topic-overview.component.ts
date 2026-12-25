@@ -21,7 +21,6 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe, TooltipDirective, QuizLockTipComponent],
   template: `
     @if (topic(); as t) {

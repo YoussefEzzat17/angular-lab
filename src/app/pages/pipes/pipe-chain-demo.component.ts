@@ -50,7 +50,6 @@ export function chainTemplate(chosen: StepId[]): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-pipe-chain-demo',
-  standalone: true,
   template: `
     <label class="mt-4 block text-sm font-semibold text-stone-200" for="chain-input">{{ valueLabel() }}</label>
     <input

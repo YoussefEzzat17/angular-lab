@@ -11,7 +11,6 @@ import { quizEn } from './quiz.en';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-quiz-result',
-  standalone: true,
   imports: [RouterLink, ProgressRingComponent, IconComponent, TopicTextPipe],
   template: `
     <div>

@@ -20,7 +20,6 @@ export interface DemoUser {
 // Deliberately left on the Eager strategy (the old Default): this card is the "before" in the OnPush comparison lesson.
 @Component({
   selector: 'app-cd-default-card',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
@@ -37,7 +36,6 @@ export class CdDefaultCardComponent {
 
 @Component({
   selector: 'app-cd-onpush-card',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
@@ -62,7 +60,6 @@ export class TickService {
 
 @Component({
   selector: 'app-cd-signal-reader',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rounded-xl bg-stone-800 p-4">
@@ -82,7 +79,6 @@ const NAMES = ['Ada', 'Grace', 'Linus', 'Margaret', 'Alan'];
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cd-timer-demo',
-  standalone: true,
   template: `
     <div class="space-y-3 rounded-xl bg-stone-800 p-4 text-sm text-stone-200">
       <div class="flex flex-wrap items-center gap-3">
@@ -142,7 +138,6 @@ export class CdTimerDemoComponent {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [CdTimerDemoComponent, CodeOutputComponent, CommonMistakeComponent, RecapComponent, TermComponent, CdTreeDemoComponent, CdDefaultCardComponent, CdOnPushCardComponent, CdSignalReaderComponent, FlowDiagramComponent, CodeBlockDirective, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
   template: `
     <app-lesson-player [topicId]="'change-detection'" [section]="section()">

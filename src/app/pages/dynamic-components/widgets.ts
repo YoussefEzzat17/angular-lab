@@ -4,7 +4,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-chart-widget',
-  standalone: true,
   template: `
     <div class="rounded-xl border border-stone-700 bg-stone-900 p-3">
       <p class="text-xs font-bold tracking-wider text-gold-300">CHART</p>
@@ -25,7 +24,6 @@ export class ChartWidgetComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-table-widget',
-  standalone: true,
   template: `
     <div class="rounded-xl border border-stone-700 bg-stone-900 p-3">
       <p class="text-xs font-bold tracking-wider text-gold-300">TABLE</p>
@@ -44,7 +42,6 @@ export class TableWidgetComponent {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-note-widget',
-  standalone: true,
   template: `
     <div class="rounded-xl border border-stone-700 bg-stone-900 p-3">
       <p class="text-xs font-bold tracking-wider text-gold-300">NOTE</p>

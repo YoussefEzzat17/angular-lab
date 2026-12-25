@@ -173,7 +173,6 @@ readonly ready = computed(() => this.items().length > 0);`,
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CommonMistakeComponent,

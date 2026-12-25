@@ -15,7 +15,6 @@ import { CounterDemoComponent, FancyCardComponent, SlotCardComponent, TabPanelCo
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeOutputComponent,
     CommonMistakeComponent,

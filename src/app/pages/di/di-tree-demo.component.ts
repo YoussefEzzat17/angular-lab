@@ -55,7 +55,6 @@ const INSTANCE_STYLES = [
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-di-tree-demo',
-  standalone: true,
   template: `
     <p class="mt-3 rounded-lg bg-stone-950 px-3 py-2 text-xs text-stone-400">
       {{ introBefore() }} <code class="text-gold-300">CartService</code>. {{ introAfter() }}

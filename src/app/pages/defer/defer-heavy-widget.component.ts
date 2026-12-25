@@ -10,7 +10,6 @@ import { DeferStatsService } from './defer-stats.service';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-defer-heavy-widget',
-  standalone: true,
   template: `
     <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4" data-testid="defer-widget">
       <p class="text-sm font-semibold text-emerald-200">{{ title() }}</p>

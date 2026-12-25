@@ -363,12 +363,13 @@ class ExamApiTests extends ExamIntegrationTest {
 		Reply second = submit(browser, id);
 		assertEquals(200, second.status());
 		assertEquals(first.<String>json("$.submittedAt"), second.<String>json("$.submittedAt"), "the second call changes nothing");
-		assertEquals(first.body(), second.body());
+		// Identical apart from the server's clock, which is sent so the page can count the retake wait.
+		assertEquals(withoutClock(first.body()), withoutClock(second.body()));
 		assertEquals(1, jdbc.sql("SELECT count(*) FROM exam_attempts WHERE id = CAST(:a AS uuid) AND status = 'graded'")
 				.param("a", id).query(Integer.class).single());
 		assertEquals(50, jdbc.sql("SELECT count(*) FROM exam_attempt_questions WHERE attempt_id = CAST(:a AS uuid) AND is_correct")
 				.param("a", id).query(Integer.class).single());
-		assertEquals(first.body(), browser.get("/api/exam/attempts/" + id + "/result").body());
+		assertEquals(withoutClock(first.body()), withoutClock(browser.get("/api/exam/attempts/" + id + "/result").body()));
 	}
 
 	@Test
@@ -724,5 +725,10 @@ class ExamApiTests extends ExamIntegrationTest {
 		Reply result = submit(browser, id);
 		assertEquals(true, result.json("$.passed"));
 		assertNull(result.<Object>json("$.nextAttemptAt"));
+	}
+
+	/** A result without `serverNow`, the server's clock at the moment it answered, which differs on every call. */
+	private static String withoutClock(String body) {
+		return body.replaceAll("\"serverNow\":\"[^\"]*\"", "");
 	}
 }

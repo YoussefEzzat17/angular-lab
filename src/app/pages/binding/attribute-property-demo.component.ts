@@ -7,7 +7,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, input, signal, viewChil
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-attribute-property-demo',
-  standalone: true,
   template: `
     <label class="mt-4 block text-sm font-semibold text-stone-200" for="ap-field">{{ fieldLabel() }}</label>
     <input

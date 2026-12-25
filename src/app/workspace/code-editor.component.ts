@@ -30,6 +30,8 @@ function loadMonaco(): Promise<Monaco> {
     document.head.append(loader);
   }).catch((error) => {
     monacoLoading = undefined; // allow a retry after a network failure
+    // A retry adds its own tags: drop the failed ones so the page does not collect copies.
+    document.querySelectorAll(`link[href^="${MONACO_BASE}/editor/"], script[src="${MONACO_BASE}/loader.js"]`).forEach((el) => el.remove());
     throw error;
   });
   return monacoLoading;
@@ -108,7 +110,6 @@ function token(style: CSSStyleDeclaration, name: string, alpha = 1): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-code-editor',
-  standalone: true,
   // Monaco lays out from the left: in an RTL page it draws the text off screen, so the editor is always left to right.
   host: { class: 'relative block h-full min-h-0 w-full', dir: 'ltr' },
   template: `

@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-progress-ring',
-  standalone: true,
   template: `
     <svg
       [attr.width]="size()"

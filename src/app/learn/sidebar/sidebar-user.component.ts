@@ -12,7 +12,6 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-sidebar-user',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <a
@@ -32,7 +31,7 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
             cy="22"
             [attr.r]="radius"
             fill="none"
-            class="stroke-gold-400 transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none"
+            class="stroke-gold-400 transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none"
             stroke-width="3"
             stroke-linecap="round"
             [attr.stroke-dasharray]="ringLength"

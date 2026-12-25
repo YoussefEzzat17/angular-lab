@@ -19,7 +19,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 // that moves a deadline decides when grading happens.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
 		"app.rate-limit.registrations-per-ip=1000", "app.rate-limit.login-failures-per-ip=1000",
-		"app.rate-limit.event-batches-per-ip=1000", "app.exam.expiry-sweep=PT24H"})
+		"app.rate-limit.event-batches-per-ip=1000", "app.exam.expiry-sweep=PT24H",
+		// The test client talks plain HTTP to localhost, so the session cookie cannot be Secure here (it is in production).
+		"server.servlet.session.cookie.secure=false"})
 abstract class ExamIntegrationTest {
 
 	@LocalServerPort

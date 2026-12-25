@@ -6,7 +6,6 @@ import { DemoAuthService } from '../../core/services/demo-auth.service';
 /** The "protected" page behind membersGuard. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [RouterLink],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6">

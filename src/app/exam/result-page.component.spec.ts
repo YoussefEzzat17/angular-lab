@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { TOPICS } from '../core/data/topics';
 import { LanguageService } from '../core/i18n/language.service';
+import { FIRE_CONFETTI } from '../core/services/gamification.service';
 import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from '../testing/arabic';
 import { auditArabicScreen } from '../testing/arabic-audit';
 import { fakeResult } from '../testing/exam-fixtures';
@@ -33,6 +34,7 @@ describe('ResultPageComponent', () => {
   let fixture: ComponentFixture<ResultPageComponent>;
   let el: HTMLElement;
   let api: { result: jasmine.Spy };
+  let confetti: jasmine.Spy;
 
   const text = () => el.textContent!.replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
   const q = <T extends HTMLElement>(testId: string) => el.querySelector<T>(`[data-testid="${testId}"]`);
@@ -47,7 +49,8 @@ describe('ResultPageComponent', () => {
     api = { result: jasmine.createSpy('result') };
     if (result instanceof ExamApiError) api.result.and.rejectWith(result);
     else api.result.and.resolveTo(result);
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: ExamApiService, useValue: api }] });
+    confetti = jasmine.createSpy('confetti');
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: ExamApiService, useValue: api }, { provide: FIRE_CONFETTI, useValue: confetti }] });
     fixture = TestBed.createComponent(ResultPageComponent);
     fixture.componentRef.setInput('id', 'attempt-1');
     el = fixture.nativeElement;
@@ -116,8 +119,23 @@ describe('ResultPageComponent', () => {
     expect(rows[0].textContent).toContain('Fundamentals');
     expect(rows[0].textContent).toContain('6 of 10');
     expect(rows[1].textContent).toContain('Reactivity');
-    const scales = all('result-bar').map((bar) => bar.style.transform);
-    expect(scales).toEqual(['scaleX(0.6)', 'scaleX(0.9)', 'scaleX(0)']);
+    const scales = all('result-bar').map((bar) => bar.style.getPropertyValue('--fill'));
+    expect(scales).toEqual(['0.6', '0.9', '0']);
+  });
+
+  it('celebrates a pass with confetti once, and a fail not at all', async () => {
+    localStorage.removeItem('angular-lab:exam-celebrated:attempt-1');
+    await create(failed());
+    expect(confetti).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+
+    await create(failed({ passed: true }));
+    expect(confetti).toHaveBeenCalledTimes(1);
+    TestBed.resetTestingModule();
+
+    await create(failed({ passed: true }));
+    expect(confetti).not.toHaveBeenCalled();
+    localStorage.removeItem('angular-lab:exam-celebrated:attempt-1');
   });
 
   it('lists the topics to study, with links to the sections that were missed', async () => {

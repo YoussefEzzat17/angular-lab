@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -27,6 +28,8 @@ import org.springframework.security.core.context.SecurityContextHolderStrategy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -70,9 +73,11 @@ public class AuthController {
     private final int loginFailuresPerEmail;
     private final int loginFailuresPerIp;
     private final int registrationsPerIp;
+    private final ObjectProvider<FindByIndexNameSessionRepository<? extends Session>> sessions;
 
     public AuthController(UserRepository users, PasswordEncoder encoder, AuthenticationManager authenticationManager,
                           SecurityContextRepository contextRepository, AuthRateLimiter limiter, GoogleIdTokenVerifier google,
+                          ObjectProvider<FindByIndexNameSessionRepository<? extends Session>> sessions,
                           @Value("${app.rate-limit.login-failures-per-email:5}") int loginFailuresPerEmail,
                           @Value("${app.rate-limit.login-failures-per-ip:20}") int loginFailuresPerIp,
                           @Value("${app.rate-limit.registrations-per-ip:10}") int registrationsPerIp) {
@@ -85,6 +90,7 @@ public class AuthController {
         this.loginFailuresPerEmail = loginFailuresPerEmail;
         this.loginFailuresPerIp = loginFailuresPerIp;
         this.registrationsPerIp = registrationsPerIp;
+        this.sessions = sessions;
     }
 
     /** Touching this endpoint makes the server set the XSRF-TOKEN cookie before the first POST. */
@@ -97,9 +103,12 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request,
                                  HttpServletResponse response) {
-        String registerKey = "register-ip:" + clientIp(request);
+        String registerKey = "register-ip:" + ClientAddress.of(request);
+        String peerKey = "register-peer:" + ClientAddress.peer(request);
         refuseIfLimited(registerKey, registrationsPerIp);
+        refuseIfLimited(peerKey, registrationsPerIp * ClientAddress.PEER_FACTOR);
         limiter.record(registerKey);
+        limiter.record(peerKey);
         String email = UserRepository.normalize(body.email());
         if (users.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
@@ -121,10 +130,12 @@ public class AuthController {
                               HttpServletResponse response) {
         String email = UserRepository.normalize(body.email());
         String emailKey = "login-email:" + email;
-        String ipKey = "login-ip:" + clientIp(request);
+        String ipKey = "login-ip:" + ClientAddress.of(request);
+        String peerKey = "login-peer:" + ClientAddress.peer(request);
         // Checked before bcrypt runs, so a refused attempt costs the server nothing.
         refuseIfLimited(emailKey, loginFailuresPerEmail);
         refuseIfLimited(ipKey, loginFailuresPerIp);
+        refuseIfLimited(peerKey, loginFailuresPerIp * ClientAddress.PEER_FACTOR);
         Authentication authentication;
         try {
             authentication = authenticationManager.authenticate(
@@ -132,6 +143,7 @@ public class AuthController {
         } catch (AuthenticationException failed) {
             limiter.record(emailKey);
             limiter.record(ipKey);
+            limiter.record(peerKey);
             // One message for "no such user" and "wrong password", so the response does not reveal which emails exist.
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email or password is incorrect.");
         }
@@ -149,13 +161,16 @@ public class AuthController {
     @PostMapping("/google")
     public UserResponse google(@Valid @RequestBody GoogleRequest body, HttpServletRequest request,
                                HttpServletResponse response) {
-        String ipKey = "google-ip:" + clientIp(request);
+        String ipKey = "google-ip:" + ClientAddress.of(request);
+        String peerKey = "google-peer:" + ClientAddress.peer(request);
         refuseIfLimited(ipKey, loginFailuresPerIp);
+        refuseIfLimited(peerKey, loginFailuresPerIp * ClientAddress.PEER_FACTOR);
         GoogleIdentity identity;
         try {
             identity = google.verify(body.credential());
         } catch (InvalidGoogleToken invalid) {
             limiter.record(ipKey);
+            limiter.record(peerKey);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Google sign-in could not be verified. Please try again.");
         }
         User user = users.findByGoogleSub(identity.sub()).orElseGet(() -> linkOrCreate(identity));
@@ -177,8 +192,14 @@ public class AuthController {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "An account with this email already exists. Sign in with your password.");
             }
+            // Registering never proved the email, so the account's password may belong to whoever registered first,
+            // not to the person Google just vouched for. The password goes and so do any sessions it started: from now
+            // on the owner signs in with Google.
             existing.linkGoogle(identity.sub());
-            return users.saveAndFlush(existing);
+            existing.dropPassword();
+            User linked = users.saveAndFlush(existing);
+            endSessions(email);
+            return linked;
         }
         String name = identity.name().trim();
         try {
@@ -186,6 +207,14 @@ public class AuthController {
                     name.length() > DISPLAY_NAME_MAX ? name.substring(0, DISPLAY_NAME_MAX) : name));
         } catch (DataIntegrityViolationException raced) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This account was just created. Please try again.");
+        }
+    }
+
+    /** Signs the account out everywhere it is signed in. */
+    private void endSessions(String principalName) {
+        FindByIndexNameSessionRepository<? extends Session> repository = sessions.getIfAvailable();
+        if (repository != null) {
+            repository.findByPrincipalName(principalName).keySet().forEach(repository::deleteById);
         }
     }
 
@@ -219,18 +248,6 @@ public class AuthController {
         if (seconds > 0) {
             throw new TooManyAttempts(seconds);
         }
-    }
-
-    /**
-     * The visitor's address as the proxy in front of us saw it. Vercel and Render put it first in X-Forwarded-For. A
-     * caller that reaches Render directly can fake that header, which is why failures are also counted per email.
-     */
-    private static String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 
     /** A 429 that tells the client how long to wait. */

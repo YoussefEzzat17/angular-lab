@@ -25,7 +25,6 @@ import { downloadProject } from './zip';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-workspace-page',
-  standalone: true,
   imports: [FormsModule, RouterLink, IconComponent, CodeEditorComponent, ConfirmDialogComponent, PreviewPaneComponent, SaveStatusComponent, TranslatePipe, LogoMarkComponent],
   host: {
     class: 'theme-dark-scope block',
@@ -79,7 +78,7 @@ import { downloadProject } from './zip';
               <app-icon name="more" class="h-4 w-4" />
             </button>
             @if (moreOpen()) {
-              <div role="menu" class="absolute end-0 top-12 z-40 w-56 rounded-2xl border border-stone-800 bg-stone-900 p-1.5 shadow-float">
+              <div role="menu" class="motion-pop-in absolute end-0 top-12 z-40 w-56 origin-top-right rtl:origin-top-left rounded-2xl border border-stone-800 bg-stone-900 p-1.5 shadow-float">
                 <button type="button" role="menuitem" (click)="moreOpen.set(false); askResetFile()" data-testid="reset-file"
                         class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-start text-sm font-semibold text-stone-200 transition hover:bg-stone-800">
                   <app-icon name="refresh" class="h-4 w-4 shrink-0 text-stone-400" />{{ tr('resetFile') }}

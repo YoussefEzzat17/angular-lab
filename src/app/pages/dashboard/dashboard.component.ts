@@ -32,7 +32,6 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [RouterLink, IconComponent, TopicStatusIconComponent, DataTextPipe, TopicTextPipe, RevealDirective],
   template: `
     <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
@@ -69,9 +68,9 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
                 <span class="font-semibold text-gold-300"><bdi dir="ltr">{{ facade.completedCount() }}/{{ facade.totalCount }}</bdi></span>
               </div>
               <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-700">
-                <!-- scaleX, not width (no layout per frame), starting from 0 so it fills up instead of shrinking from full. At 0% a small stub still shows where the bar starts. -->
-                <div class="h-full w-full origin-left [transform:scaleX(0)] rounded-full bg-gold-500 transition-transform duration-500 ease-out rtl:origin-right"
-                     [style.transform]="'scaleX(' + (facade.percent() < 3 ? 3 : facade.percent()) / 100 + ')'"></div>
+                <!-- Fills from empty when the page opens (fill-bar). At 0% a small stub still shows where the bar starts. -->
+                <div class="fill-bar h-full w-full rounded-full bg-gold-500"
+                     [style.--fill]="(facade.percent() < 3 ? 3 : facade.percent()) / 100"></div>
               </div>
               <p class="mt-1 text-xs text-stone-500">{{ tr('dash.percentComplete', { percent: facade.percent() }) }}</p>
             </div>
@@ -114,8 +113,9 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
                           stroke-width="12"
                           stroke-linecap="round"
                           [attr.stroke-dasharray]="circumference"
-                          [attr.stroke-dashoffset]="dashOffset()"
-                          style="transition: stroke-dashoffset 0.8s ease"/>
+                          class="fill-ring"
+                          [style.--offset]="dashOffset()"
+                          [style.--full]="circumference"/>
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center rotate-0">
                   <span class="text-4xl font-bold text-stone-100 leading-none"><bdi dir="ltr">{{ facade.completedCount() }}</bdi></span>
@@ -183,7 +183,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
         </div>
       </a>
 
-      <a appReveal="tilt" revealSheen [revealDelay]="200" routerLink="/capstone" data-testid="open-capstone" class="card interactive-card mt-4 block p-5">
+      <a appReveal="tilt" [revealDelay]="200" routerLink="/capstone" data-testid="open-capstone" class="card interactive-card mt-4 block p-5">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p class="flex items-center gap-2 text-lg font-bold text-stone-100">
             <app-icon name="layers" class="h-5 w-5 text-gold-400" />
@@ -193,7 +193,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
         </div>
       </a>
 
-      <a appReveal="tilt" revealSheen [revealDelay]="200" routerLink="/journey" data-testid="open-journey" class="card interactive-card mt-4 block p-5">
+      <a appReveal="tilt" [revealDelay]="200" routerLink="/journey" data-testid="open-journey" class="card interactive-card mt-4 block p-5">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p class="text-lg font-bold text-stone-100">
             {{ tr('dash.levelLine', { number: game.level().level.number }) }}
@@ -202,7 +202,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
           <p class="text-sm text-stone-400">{{ tr('dash.xpBadges', { xp: game.xp(), done: game.earnedCount(), total: game.badges().length, count: game.badges().length }) }}</p>
         </div>
         <div class="mt-3 h-2 overflow-hidden rounded-full bg-stone-700" aria-hidden="true">
-          <div class="h-full min-w-2 rounded-full bg-gold-400" [style.width.%]="game.level().percent"></div>
+          <div class="fill-bar h-full w-full rounded-full bg-gold-400" [style.--fill]="levelBar()"></div>
         </div>
         <p class="mt-3 flex items-center gap-1 text-sm font-semibold text-gold-300">
           {{ tr('dash.openJourney') }} <app-icon name="chevron-right" class="h-4 w-4 rtl:-scale-x-100" />
@@ -228,7 +228,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
               </span>
             </div>
             <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-800" aria-hidden="true">
-              <div class="h-full rounded-full bg-gold-500" [style.width.%]="groupSectionPercent(group.id)"></div>
+              <div class="fill-bar h-full w-full rounded-full bg-gold-500" [style.--fill]="groupSectionPercent(group.id) / 100"></div>
             </div>
             <ul class="-mx-2 mt-3 space-y-0.5">
               @for (topic of group.topics; track topic.id) {
@@ -277,6 +277,8 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
 export class DashboardComponent {
   readonly facade = inject(LearningFacade);
   readonly game = inject(GamificationService);
+  /** The level bar as a scale, never quite empty so the learner sees where it starts. */
+  protected readonly levelBar = computed(() => Math.max(this.game.level().percent, 3) / 100);
   protected readonly language = inject(LanguageService);
   protected readonly tr = translator('progress', progressEn);
   private readonly progress = inject(ProgressService);

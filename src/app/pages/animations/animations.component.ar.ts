@@ -46,7 +46,6 @@ const UI = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CodeOutputComponent,
@@ -60,16 +59,21 @@ const UI = {
     RecapComponent,
   ],
   styles: `
-    .row-enter { animation: row-in 320ms ease-out; }
-    .row-leave { animation: row-out 260ms ease-in forwards; }
-    .fade { transition: opacity 400ms ease, transform 400ms ease; }
+    .row-enter { animation: row-in 320ms var(--ease-out); }
+    .row-leave { animation: row-out 200ms var(--ease-out) forwards; }
+    .fade { transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); }
     .fade-off { opacity: 0.25; transform: translateY(6px); }
-    @keyframes row-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
-    @keyframes row-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(16px); } }
+    @keyframes row-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+    @keyframes row-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-16px); } }
+    /* Less motion, same feedback: rows still fade in and out, the card still dims; nothing slides. */
     @media (prefers-reduced-motion: reduce) {
-      .row-enter, .row-leave { animation-duration: 1ms; }
-      .fade { transition-duration: 1ms; }
+      .row-enter { animation: row-fade-in 200ms var(--ease-out); }
+      .row-leave { animation: row-fade-out 150ms var(--ease-out) forwards; }
+      .fade { transition: opacity 200ms var(--ease-out); }
+      .fade-off { transform: none; }
     }
+    @keyframes row-fade-in { from { opacity: 0; } }
+    @keyframes row-fade-out { to { opacity: 0; } }
   `,
   template: `
     <app-lesson-player [topicId]="'animations'" [section]="section()">
@@ -135,7 +139,7 @@ const UI = {
             <app-code-output class="mt-4 block" [code]="enterLeaveCode" caption="بلا مكتبة حركة وبلا وحدة إضافية: سمتان وCSS خاص بك." [codeLabel]="ui.code" [seesLabel]="ui.sees">
               <ul class="min-h-24 space-y-2" aria-live="polite">
                 @for (row of rows(); track row.id) {
-                  <li animate.enter="row-enter" animate.leave="row-leave" class="flex items-center justify-between rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100" data-testid="row">
+                  <li animate.enter="row-enter" animate.leave="row-leave" data-motion-safe class="flex items-center justify-between rounded-xl bg-stone-800 px-3 py-2 text-sm text-stone-100" data-testid="row">
                     {{ row.title }}
                     <button type="button" (click)="removeRow(row.id)" [attr.aria-label]="ui.removeAria + row.title" class="grid h-11 w-11 place-items-center rounded-lg text-stone-300 hover:bg-stone-700">✕</button>
                   </li>
@@ -211,7 +215,7 @@ const UI = {
               <button type="button" [attr.aria-pressed]="dimmed()" (click)="dimmed.update(v => !v)" class="min-h-11 rounded-xl bg-gold-solid px-4 text-sm font-semibold text-white hover:bg-gold-solid-hover">{{ ui.toggleCard }}</button>
             </div>
             <app-code-output class="mt-4 block" [code]="transitionCode" caption="إضافة فئة واحدة وإزالتها يكفيان. المتصفح يملأ الخطوات." [codeLabel]="ui.code" [seesLabel]="ui.sees">
-              <div class="fade rounded-xl bg-stone-800 p-4 text-sm text-stone-100" [class.fade-off]="dimmed()">{{ ui.fadeText }}</div>
+              <div data-motion-safe class="fade rounded-xl bg-stone-800 p-4 text-sm text-stone-100" [class.fade-off]="dimmed()">{{ ui.fadeText }}</div>
             </app-code-output>
           </app-lesson-card>
 
@@ -249,7 +253,7 @@ const UI = {
           <app-lesson-card class="mt-5" label="كيف" heading="أبقِ التغيير، أسقط الحركة">
             <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-stone-300">
               <li>لا تزل التغذية الراجعة. يجب أن يظهر الصف ويختفي، دون انزلاق فقط.</li>
-              <li>اجعل الحركات شبه فورية (<code class="text-gold-300" dir="ltr">1ms</code>)، أو أوقفها بـ <code class="text-gold-300" dir="ltr">animation: none</code>. وعندما لا يجد Angular ما ينتظره يزيل العنصر فورًا.</li>
+              <li>استبدل الانزلاق بتلاشٍ قصير (تتغيّر <code class="text-gold-300" dir="ltr">opacity</code> فقط)، فيبقى التغيير مرئيًا. ولإلغاء الخروج تمامًا استخدم <code class="text-gold-300" dir="ltr">animation: none</code>: وعندما لا يجد Angular ما ينتظره يزيل العنصر فورًا.</li>
               <li>حركات هذا الدرس تتبع الإعداد. فعّل «تقليل الحركة» في نظامك لترى الصفوف تتغيّر دون انزلاق.</li>
             </ul>
           </app-lesson-card>

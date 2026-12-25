@@ -147,6 +147,20 @@ describe('ExamAttemptStore', () => {
     expect(store.saveState().get(0)).toBe('saved');
   });
 
+  it('sends a waiting answer once when the page goes away, and schedules nothing after that', async () => {
+    api.saveAnswer.and.rejectWith(new ExamApiError(0, 'unreachable'));
+    store.answer(0, [1]);
+    await flush();
+    expect(store.hasUnsaved()).toBeTrue();
+
+    store.ngOnDestroy();
+    await flush();
+    expect(api.saveAnswer).toHaveBeenCalledTimes(2);
+    jasmine.clock().tick(60_000);
+    await flush();
+    expect(api.saveAnswer).toHaveBeenCalledTimes(2);
+  });
+
   it('sends a waiting save at once when the connection comes back', async () => {
     api.saveAnswer.and.rejectWith(new ExamApiError(0, 'unreachable'));
     store.answer(0, [1]);

@@ -145,6 +145,44 @@ describe('ProgressSyncService', () => {
     expect(profile.name()).toBe('');
   });
 
+  it('keeps progress on this device when the last upload before sign-out fails', async () => {
+    await signIn();
+    progress.completeSection('binding', 'events');
+    TestBed.tick();
+
+    const done = TestBed.inject(ProgressSyncService).signOut();
+    await flush();
+    http.expectOne('/api/progress/merge').flush({}, { status: 503, statusText: 'Service Unavailable' });
+    await flush();
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await done;
+    TestBed.tick();
+
+    expect(account.signedIn()).toBeFalse();
+    expect(progress.isSectionDone('binding', 'events')).toBeTrue();
+  });
+
+  it('waits for a merge that is already out before signing out', async () => {
+    await signIn();
+    progress.completeSection('binding', 'events');
+    TestBed.tick();
+    await new Promise<void>((resolve) => setTimeout(resolve, 1600));
+    const first = http.expectOne('/api/progress/merge');
+
+    const done = TestBed.inject(ProgressSyncService).signOut();
+    await flush();
+    http.expectNone('/api/auth/logout');
+    first.flush({ topics: { binding: { sectionsDone: ['events'], attempts: [] } }, bookmarks: [] });
+    await flush();
+    http.match('/api/progress/merge').forEach((r) => r.flush({ topics: { binding: { sectionsDone: ['events'], attempts: [] } }, bookmarks: [] }));
+    await flush();
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await done;
+    TestBed.tick();
+
+    expect(progress.isSectionDone('binding', 'events')).toBeFalse();
+  });
+
   it('keeps the browser\'s copy and reports it when the server cannot be reached', async () => {
     progress.completeSection('binding', 'interpolation');
     account.user.set(ANN);

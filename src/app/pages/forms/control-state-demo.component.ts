@@ -35,7 +35,6 @@ export function snapshotOf(control: AbstractControl): ControlSnapshot {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-control-state-demo',
-  standalone: true,
   imports: [ReactiveFormsModule],
   template: `
     <label for="state-email" class="mt-4 block text-sm font-medium text-stone-200">{{ fieldLabel() }}</label>

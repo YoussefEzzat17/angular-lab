@@ -58,7 +58,6 @@ const UI = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CommonMistakeComponent,
     RecapComponent,
@@ -173,7 +172,7 @@ export const routes: Routes = [
         <div class="mt-5 rounded-xl bg-stone-900 p-4">
           <p class="text-xs text-stone-400">الحزمة الابتدائية عند بدء التطبيق</p>
           <div class="mt-2 h-3 w-full overflow-hidden rounded-full bg-stone-800">
-            <div class="h-full rounded-full bg-gold-500 transition-all duration-500" [style.width.%]="initialBundlePercent()"></div>
+            <div class="h-full w-full origin-left rtl:origin-right transition-transform duration-300 ease-in-out rounded-full bg-gold-500" [style.transform]="'scaleX(' + initialBundlePercent() / 100 + ')'"></div>
           </div>
           <p class="mt-2 text-sm text-stone-300">
             <strong class="text-gold-300">{{ initialBundleKb() }} KB</strong> في الحزمة الرئيسية

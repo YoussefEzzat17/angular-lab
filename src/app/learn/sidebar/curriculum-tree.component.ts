@@ -17,7 +17,6 @@ import type { TopicId } from '../../core/models/learning.models';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-curriculum-tree',
-  standalone: true,
   imports: [RouterLink, IconComponent, TopicStatusIconComponent, TranslatePipe, DataTextPipe, TopicTextPipe],
   template: `
     <!-- relative: keeps the absolutely positioned sr-only labels inside the scrolling list. -->
@@ -38,12 +37,12 @@ import type { TopicId } from '../../core/models/learning.models';
                 <bdi dir="ltr"> {{ group.completedCount }}/{{ group.topics.length }} </bdi>
                 <span class="sr-only">{{ 'sidebar.topicsCompleted' | t }}</span>
               </span>
-              <app-icon name="chevron-down" class="h-4 w-4 shrink-0 text-stone-500 transition" [class.rotate-180]="isExpanded(group.id)" />
+              <app-icon name="chevron-down" class="h-4 w-4 shrink-0 text-stone-500 transition-transform duration-200 ease-in-out" [class.rotate-180]="isExpanded(group.id)" />
             </button>
 
             @if (isExpanded(group.id)) {
               <!-- A line runs down from the group's icon (the icon's centre is 19px in), and each topic hangs off it on a short branch. -->
-              <ul [id]="'curriculum-group-' + group.id" class="ms-[1.1875rem] mt-0.5 space-y-0.5 border-s border-stone-800 pb-1" data-testid="curriculum-branch">
+              <ul [id]="'curriculum-group-' + group.id" class="motion-fade-in ms-[1.1875rem] mt-0.5 space-y-0.5 border-s border-stone-800 pb-1" data-motion-safe data-testid="curriculum-branch">
                 @for (topic of group.topics; track topic.id) {
                   <li class="relative ps-3.5">
                     <span aria-hidden="true" class="absolute start-0 top-[22px] w-3 border-t border-stone-800"></span>

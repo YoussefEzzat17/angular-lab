@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { RouterLink } from '@angular/router';
 
 import { SLOW_AFTER_MS } from '../core/auth/account.service';
+import { FIRE_CONFETTI } from '../core/services/gamification.service';
 import { TOPICS, TOPIC_GROUPS, type Topic } from '../core/data/topics';
 import { LanguageService } from '../core/i18n/language.service';
 import { TopicTextPipe } from '../core/i18n/topic-text.pipe';
@@ -29,7 +30,6 @@ interface StudyItem {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-result-page',
-  standalone: true,
   imports: [RouterLink, IconComponent, TopicTextPipe],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
@@ -113,9 +113,11 @@ interface StudyItem {
                     <span class="text-stone-400">{{ tr('result.groups.score', { correct: g.correct, total: g.total }) }}</span>
                   </div>
                   <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-700" aria-hidden="true">
+                    <!-- Each bar fills from empty as the result appears, one shortly after the other. -->
                     <div
-                      class="h-full w-full origin-left rounded-full bg-gold-500 transition-transform duration-500 ease-out rtl:origin-right"
-                      [style.transform]="'scaleX(' + g.percent / 100 + ')'"
+                      class="fill-bar h-full w-full rounded-full bg-gold-500"
+                      [style.--fill]="g.percent / 100"
+                      [style.transition-delay.ms]="$index * 70"
                       data-testid="result-bar"
                     ></div>
                   </div>
@@ -167,6 +169,7 @@ interface StudyItem {
 export class ResultPageComponent {
   private readonly api = inject(ExamApiService);
   private readonly language = inject(LanguageService);
+  private readonly fireConfetti = inject(FIRE_CONFETTI);
   protected readonly tr = translator('exam', examEn);
 
   /** The attempt's id, from the route. */
@@ -179,9 +182,13 @@ export class ResultPageComponent {
   /** When the result arrived, for working out how long is left to wait. */
   private readonly loadedAt = signal(0);
 
+  /** By the server's clock when it says what time it is (a device clock can be hours off), else by this device's. */
   protected readonly waitMs = computed(() => {
-    const next = this.result()?.nextAttemptAt;
-    return next ? Date.parse(next) - this.loadedAt() : 0;
+    const result = this.result();
+    const next = result?.nextAttemptAt;
+    if (!next) return 0;
+    const now = result.serverNow ? Date.parse(result.serverNow) : this.loadedAt();
+    return Math.max(0, Date.parse(next) - now);
   });
 
   protected readonly groups = computed(() =>
@@ -217,6 +224,18 @@ export class ResultPageComponent {
     });
   }
 
+  /** A pass gets confetti once (FIRE_CONFETTI skips it under reduced motion), not again on every later visit. */
+  private celebrateOnce(attemptId: string): void {
+    const key = `angular-lab:exam-celebrated:${attemptId}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
+    } catch {
+      // Storage blocked: celebrate anyway; at worst it happens again on a later visit.
+    }
+    this.fireConfetti();
+  }
+
   protected async load(id: string = this.id()): Promise<void> {
     this.phase.set('loading');
     this.slow.set(false);
@@ -226,6 +245,7 @@ export class ResultPageComponent {
       this.loadedAt.set(Date.now());
       this.result.set(result);
       this.phase.set('ready');
+      if (result.passed) this.celebrateOnce(result.attemptId);
     } catch (error) {
       this.loadError.set(toExamError(error).code);
       this.phase.set('failed');

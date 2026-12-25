@@ -16,7 +16,7 @@ import { KnowledgeCheckComponent, KnowledgeCheckItem } from '../../shared/knowle
 import { LessonPlayerComponent } from '../../learn/player/lesson-player.component';
 import { LessonSectionDirective } from '../../learn/player/lesson-section.directive';
 
-@Pipe({ name: 'truncate', standalone: true })
+@Pipe({ name: 'truncate' })
 class TruncatePipe implements PipeTransform {
   transform(value: string, limit = 20): string {
     return value.length > limit ? value.slice(0, limit) + '...' : value;
@@ -33,7 +33,6 @@ interface PipeOption {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [CodeOutputComponent, CommonMistakeComponent, RecapComponent, CallCounterDemoComponent, PipeChainDemoComponent, PredictOutputComponent, FormsModule, CurrencyPipe, DatePipe, UpperCasePipe, LowerCasePipe, PercentPipe, SlicePipe, TruncatePipe, CodeBlockDirective, KnowledgeCheckComponent, LessonPlayerComponent, LessonSectionDirective, PageHeaderComponent, LessonCardComponent],
   template: `
     <app-lesson-player [topicId]="'pipes'" [section]="section()">

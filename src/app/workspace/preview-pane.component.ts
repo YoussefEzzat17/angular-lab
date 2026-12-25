@@ -43,7 +43,6 @@ type RunnerMessage =
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-preview-pane',
-  standalone: true,
   imports: [RouterLink],
   host: { class: 'flex h-full min-h-0 flex-col gap-2' },
   template: `

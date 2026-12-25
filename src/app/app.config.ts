@@ -2,7 +2,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { ApplicationConfig, ErrorHandler, Injector, PLATFORM_ID, afterNextRender, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { provideClientHydration } from '@angular/platform-browser';
-import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
+import { NavigationError, provideRouter, TitleStrategy, withComponentInputBinding, withNavigationErrorHandler } from '@angular/router';
 
 import { routes } from './app.routes';
 import { AccountService } from './core/auth/account.service';
@@ -34,18 +34,40 @@ export const appConfig: ApplicationConfig = {
       const early: ProgressMilestone[] = [];
       const holding = progress.milestones.subscribe((m) => early.push(m));
       const injector = inject(Injector);
-      void import('./core/analytics/analytics.service').then(({ AnalyticsService }) => {
-        holding.unsubscribe();
-        injector.get(AnalyticsService).start(early);
-      });
+      void import('./core/analytics/analytics.service').then(
+        ({ AnalyticsService }) => {
+          holding.unsubscribe();
+          injector.get(AnalyticsService).start(early);
+        },
+        () => holding.unsubscribe(),
+      );
       inject(WorkspaceSyncService);
       void inject(AccountService).restore();
       const language = inject(LanguageService);
       afterNextRender(() => void language.restore());
     }),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(routes, withComponentInputBinding(), withNavigationErrorHandler(reloadOnStaleChunk)),
     // Picks up the HTML the build wrote for the public pages instead of drawing them again.
     provideClientHydration(),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
   ]
 };
+
+const RELOADED_KEY = 'angular-lab:reloaded-for';
+
+/**
+ * A tab opened before a deploy asks for page chunks that no longer exist, and the link does nothing. Loading the page
+ * fresh picks up the new build. Once per address, so a chunk that is really missing cannot cause a reload loop.
+ */
+export function reloadOnStaleChunk(error: NavigationError): void {
+  const message = String((error.error as { message?: unknown } | null)?.message ?? error.error);
+  if (!/dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk/i.test(message)) return;
+  if (typeof location === 'undefined') return;
+  try {
+    if (sessionStorage.getItem(RELOADED_KEY) === error.url) return;
+    sessionStorage.setItem(RELOADED_KEY, error.url);
+  } catch {
+    // Storage blocked: reload anyway. Each further reload needs another click, so it cannot loop on its own.
+  }
+  location.assign(error.url);
+}

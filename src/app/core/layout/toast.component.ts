@@ -33,12 +33,20 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-toast',
-  standalone: true,
   imports: [IconComponent, TranslatePipe],
   styles: `
     .toast {
       --from: translate(1.5rem, 0);
+      margin-bottom: 0.75rem;
       animation: toast-in 240ms var(--ease-out) both;
+    }
+    .toast-slot {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 200ms var(--ease-out);
+    }
+    .toast-slot-leave {
+      grid-template-rows: 0fr;
     }
     .toast-leave {
       animation: toast-out 180ms var(--ease-out) forwards;
@@ -99,11 +107,18 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
       .toast-leave {
         animation: toast-fade-out 150ms var(--ease-out) forwards;
       }
+      /* Under reduced motion the bar does not drain: the toast still leaves on time. */
+      .toast-bar {
+        animation: none;
+      }
     }
   `,
   template: `
-    <div class="pointer-events-none fixed inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 flex flex-col gap-3 sm:inset-x-auto sm:bottom-auto sm:end-5 sm:top-24 sm:w-96">
+    <div class="pointer-events-none fixed inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 flex flex-col sm:inset-x-auto sm:bottom-auto sm:end-5 sm:top-24 sm:w-96">
       @for (t of toast.toasts(); track t.id) {
+        <!-- The slot closes its space while the card leaves, so the others glide into place instead of jumping. -->
+        <div class="toast-slot" [class.toast-slot-leave]="t.leaving">
+        <div class="min-h-0">
         <div
           data-motion-safe
           class="toast pointer-events-auto overflow-hidden rounded-2xl border shadow-float"
@@ -135,13 +150,19 @@ const KINDS: Record<ToastKind, { card: string; badge: string; bar: string; icon:
             </button>
           </div>
           <div class="h-1 w-full bg-stone-100/10">
-            <div
-              class="toast-bar h-full"
-              [class]="kinds[t.kind].bar"
-              [style.animation-duration.ms]="t.duration"
-              [style.animation-play-state]="t.paused ? 'paused' : 'running'"
-            ></div>
+            <!-- Re-created when the same message comes again, so its countdown visibly starts over. -->
+            @for (round of [t.round]; track round) {
+              <div
+                data-motion-safe
+                class="toast-bar h-full"
+                [class]="kinds[t.kind].bar"
+                [style.animation-duration.ms]="t.duration"
+                [style.animation-play-state]="t.paused ? 'paused' : 'running'"
+              ></div>
+            }
           </div>
+        </div>
+        </div>
         </div>
       }
     </div>

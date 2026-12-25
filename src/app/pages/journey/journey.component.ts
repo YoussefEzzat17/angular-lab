@@ -14,7 +14,6 @@ import { progressEn } from '../progress.en';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [RouterLink, IconComponent, DataTextPipe, TopicTextPipe],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
@@ -40,7 +39,7 @@ import { progressEn } from '../progress.en';
           aria-valuemax="100"
           [attr.aria-valuenow]="game.level().percent"
         >
-          <div class="h-full min-w-3 rounded-full bg-gold-400 transition-[width] duration-500 motion-reduce:transition-none" [style.width.%]="game.level().percent"></div>
+          <div class="fill-bar h-full w-full rounded-full bg-gold-400" [style.--fill]="levelBar()"></div>
         </div>
       </div>
 
@@ -162,6 +161,8 @@ import { progressEn } from '../progress.en';
 export class JourneyComponent {
   private readonly facade = inject(LearningFacade);
   readonly game = inject(GamificationService);
+  /** The level bar as a scale, never quite empty so the learner sees where it starts. */
+  protected readonly levelBar = computed(() => Math.max(this.game.level().percent, 3) / 100);
   protected readonly language = inject(LanguageService);
   protected readonly tr = translator('progress', progressEn);
 
@@ -196,6 +197,7 @@ export class JourneyComponent {
     if (status === 'in-progress') {
       return 'border-gold-400 text-gold-300';
     }
-    return isNext ? 'border-gold-400 motion-safe:animate-pulse' : 'border-stone-700';
+    // The next step pulses three times to catch the eye, then rests: an endless pulse is noise on a page read often.
+    return isNext ? 'border-gold-400 motion-safe:[animation:pulse_2s_cubic-bezier(0.4,0,0.6,1)_3]' : 'border-stone-700';
   }
 }

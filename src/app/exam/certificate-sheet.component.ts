@@ -18,7 +18,6 @@ const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', y
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-certificate-sheet',
-  standalone: true,
   host: { class: 'block' },
   styles: `
     /* Self-hosted, Latin only, loaded when the sheet is first drawn. All four are under the SIL Open Font License. */

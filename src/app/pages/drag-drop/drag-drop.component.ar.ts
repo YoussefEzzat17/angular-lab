@@ -47,7 +47,6 @@ const UI = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CdkDrag,
     CdkDragHandle,
@@ -67,8 +66,8 @@ const UI = {
   styles: `
     .cdk-drag-preview { box-sizing: border-box; border-radius: 0.75rem; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
     .cdk-drag-placeholder { opacity: 0.35; }
-    .cdk-drag-animating { transition: transform 200ms cubic-bezier(0, 0, 0.2, 1); }
-    .list.cdk-drop-list-dragging .item:not(.cdk-drag-placeholder) { transition: transform 200ms cubic-bezier(0, 0, 0.2, 1); }
+    .cdk-drag-animating { transition: transform 200ms var(--ease-out); }
+    .list.cdk-drop-list-dragging .item:not(.cdk-drag-placeholder) { transition: transform 200ms var(--ease-out); }
     @media (prefers-reduced-motion: reduce) {
       .cdk-drag-animating, .list.cdk-drop-list-dragging .item:not(.cdk-drag-placeholder) { transition-duration: 1ms; }
     }

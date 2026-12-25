@@ -81,7 +81,6 @@ const AR_GATE_MESSAGES: GateMessages = {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
   imports: [
     CodeBlockDirective,
     CommonMistakeComponent,

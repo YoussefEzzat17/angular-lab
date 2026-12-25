@@ -25,7 +25,6 @@ const PLOT_H = 200;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin',
-  standalone: true,
   host: { class: 'block' },
   // Chart pieces only this page uses stay here rather than in the global Tailwind CSS every page downloads.
   styles: `
@@ -45,9 +44,9 @@ const PLOT_H = 200;
     .steps { background: rgb(var(--stone-950) / 0.4); }
     .step { display: grid; grid-template-columns: minmax(0, 15rem) 1fr auto; align-items: center; gap: 0.75rem; }
     .step-value { min-width: 6.5rem; text-align: end; }
-    .chevron { transition: transform 0.15s; }
+    .chevron { transition: transform 150ms var(--ease-in-out); }
     .chevron.open { transform: rotate(180deg); }
-    .fade { transition: opacity 0.15s; }
+    .fade { transition: opacity 150ms var(--ease-out); }
     .bar { min-width: 0.25rem; }
     .kpi-last { grid-column: span 2; }
     @media (min-width: 1024px) { .kpi-last { grid-column: auto; } }

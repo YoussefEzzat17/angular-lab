@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, PendingTasks, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { hasArabicQuiz } from '../../core/data/quizzes/arabic-quizzes';
@@ -109,12 +109,15 @@ export class ReviewPageComponent implements OnInit {
   /** The language the questions were loaded in, so a switch while the page is open can load their text again. */
   private loadedLang: string | null = null;
 
+  /** The reload after a language switch counts as work in progress, so the app is not "stable" until it is done. */
+  private readonly pending = inject(PendingTasks);
+
   constructor() {
     // The question text comes from the quiz banks in the language of the moment. After a switch on this page the cards
     // keep their place, their answer and their choice order, and only their words change.
     effect(() => {
       const lang = this.language.lang();
-      if (this.loadedLang !== null && lang !== this.loadedLang) void this.translateCards(lang);
+      if (this.loadedLang !== null && lang !== this.loadedLang) void this.pending.run(() => this.translateCards(lang));
     });
   }
 
