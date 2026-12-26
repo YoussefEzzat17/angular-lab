@@ -43,6 +43,20 @@ export const lessonAr: Translations<typeof lessonEn> = {
     take: 'ابدأ الاختبار',
     lockedBadge: 'مقفل',
   },
+  video: {
+    title: 'شاهد الشرح المختصر',
+    meta: {
+      zero: '{{count}} دقيقة · بالعامية المصرية على YouTube',
+      one: 'دقيقة واحدة · بالعامية المصرية على YouTube',
+      two: 'دقيقتان · بالعامية المصرية على YouTube',
+      few: '{{count}} دقائق · بالعامية المصرية على YouTube',
+      many: '{{count}} دقيقة · بالعامية المصرية على YouTube',
+      other: '{{count}} دقيقة · بالعامية المصرية على YouTube',
+    },
+    soon: 'فيديو قصير لهذا الدرس قادم على قناتنا في YouTube.',
+    channel: 'زُر القناة',
+    newTab: ' (يفتح YouTube في تبويب جديد)',
+  },
   player: {
     sectionOf: 'القسم {{number}} من {{count}}',
     minutes: {

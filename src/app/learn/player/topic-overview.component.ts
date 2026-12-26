@@ -17,11 +17,12 @@ import { TooltipDirective } from '../../shared/tooltip.directive';
 import { BuildProgressService } from '../../workspace/build-progress.service';
 import { hasTask } from '../../workspace/task-topics';
 import { QuizLockTipComponent } from './quiz-lock-tip.component';
+import { TopicVideoComponent } from './topic-video.component';
 import type { TopicId, TopicObjective } from '../../core/models/learning.models';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe, TooltipDirective, QuizLockTipComponent],
+  imports: [RouterLink, ProgressRingComponent, IconComponent, TopicStatusIconComponent, TopicIllustrationComponent, TranslatePipe, DataTextPipe, TopicTextPipe, TooltipDirective, QuizLockTipComponent, TopicVideoComponent],
   template: `
     @if (topic(); as t) {
       <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -44,6 +45,7 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
           <a routerLink="/whats-new" data-testid="topic-version" [attr.aria-label]="tr('overview.versionLabel')" [title]="tr('overview.versionLabel')"
              class="rounded-full border border-gold-400/40 px-3 py-1 text-xs font-semibold text-gold-300 transition hover:bg-gold-400/10">{{ tr('overview.version') }}</a>
         </p>
+        <app-topic-video [topicId]="t.id" />
         <!-- Before you start -->
         @if (prerequisites().length) {
           <div class="card mt-6 p-5" data-testid="prerequisites">

@@ -27,6 +27,13 @@ export const lessonEn = {
     take: 'Take the quiz',
     lockedBadge: 'Locked',
   },
+  video: {
+    title: 'Watch the short explainer',
+    meta: { other: '{{count}} min · in Egyptian Arabic, on YouTube' },
+    soon: 'A short video for this lesson is coming to our YouTube channel.',
+    channel: 'Visit the channel',
+    newTab: ' (opens YouTube in a new tab)',
+  },
   player: {
     sectionOf: 'Section {{number}} of {{count}}',
     minutes: { other: '~{{count}} min' },
