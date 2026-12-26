@@ -48,4 +48,8 @@ describe('TOPIC_VIDEOS', () => {
   it('links the Signals lesson to its published explainer', () => {
     expect(TOPIC_VIDEOS.signals).toEqual({ id: 'WJ-51Lg0-Go', minutes: 2 });
   });
+
+  it('links the Dependency Injection lesson to its published explainer', () => {
+    expect(TOPIC_VIDEOS.di).toEqual({ id: 'pJCmE1F_n4s', minutes: 2 });
+  });
 });
