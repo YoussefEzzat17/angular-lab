@@ -86,6 +86,7 @@ export const en = {
     tagline: 'A hands-on playground for learning Angular.',
     madeBy: 'Made by',
     privacy: 'Privacy',
+    youtubeAria: 'Angular Lab on YouTube (opens in a new tab)',
   },
   whatsNew: {
     title: "What's new",
