@@ -12,10 +12,15 @@ describe('TopicVideoComponent', () => {
     return fixture.nativeElement;
   }
 
-  afterEach(() => delete TOPIC_VIDEOS.signals);
+  const published = { ...TOPIC_VIDEOS };
+  afterEach(() => {
+    for (const key of Object.keys(TOPIC_VIDEOS) as TopicId[]) delete TOPIC_VIDEOS[key];
+    Object.assign(TOPIC_VIDEOS, published);
+  });
 
   it('points to the channel in a new tab while the topic has no video', () => {
-    const link = render('signals').querySelector('[data-testid="topic-video-channel"]')!;
+    delete TOPIC_VIDEOS.binding;
+    const link = render('binding').querySelector('[data-testid="topic-video-channel"]')!;
 
     expect(link.getAttribute('href')).toBe(YOUTUBE_CHANNEL_URL);
     expect(link.getAttribute('target')).toBe('_blank');
@@ -36,5 +41,11 @@ describe('TopicVideoComponent', () => {
     expect(link.querySelector('img')?.getAttribute('alt')).toBe('');
     expect(link.textContent).toContain('Watch the short explainer');
     expect(link.textContent).toContain('3 min');
+  });
+});
+
+describe('TOPIC_VIDEOS', () => {
+  it('links the Signals lesson to its published explainer', () => {
+    expect(TOPIC_VIDEOS.signals).toEqual({ id: 'WJ-51Lg0-Go', minutes: 2 });
   });
 });

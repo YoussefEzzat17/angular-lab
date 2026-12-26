@@ -11,7 +11,9 @@ export interface TopicVideo {
 }
 
 /** One video per topic, added as each is published. A topic without one links to the channel instead. */
-export const TOPIC_VIDEOS: Partial<Record<TopicId, TopicVideo>> = {};
+export const TOPIC_VIDEOS: Partial<Record<TopicId, TopicVideo>> = {
+  signals: { id: 'WJ-51Lg0-Go', minutes: 2 },
+};
 
 export function videoUrl(video: TopicVideo): string {
   return `https://www.youtube.com/watch?v=${video.id}`;
