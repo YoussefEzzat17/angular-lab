@@ -6,6 +6,7 @@ import { BookmarkService } from '../services/bookmark.service';
 import { GamificationService } from '../services/gamification.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
+import { DrillProgressService } from '../../drills/drill-progress.service';
 import { StudyPlanService } from '../plan/study-plan.service';
 import { ReviewService } from '../review/review.service';
 import { LanguageService } from '../i18n/language.service';
@@ -34,6 +35,7 @@ export class ProgressSyncService {
   private readonly profile = inject(ProfileService);
   private readonly reviews = inject(ReviewService);
   private readonly studyPlan = inject(StudyPlanService);
+  private readonly drills = inject(DrillProgressService);
   private readonly toast = inject(ToastService);
   private readonly language = inject(LanguageService);
   private readonly gamification = inject(GamificationService);
@@ -65,6 +67,7 @@ export class ProgressSyncService {
       this.profile.placementDone();
       this.reviews.items();
       this.studyPlan.plan();
+      this.drills.solved();
       if (this.account.signedIn() && this.merged()) untracked(() => this.schedule(PUSH_DELAY_MS));
     });
 
@@ -128,6 +131,7 @@ export class ProgressSyncService {
         this.bookmarks.clearLocal();
         this.reviews.clearLocal();
         this.studyPlan.clearLocal();
+        this.drills.clearLocal();
       } else {
         this.toast.info(this.language.t('toast.signedOutTitle'), this.language.t('toast.keptOnDevice'));
       }
@@ -136,12 +140,12 @@ export class ProgressSyncService {
     this.lastSynced = '';
   }
 
-  /** Everything this browser would upload: progress, bookmarks, the streak's days, the review queue, the study plan and the first-use flags. */
+  /** Everything this browser would upload: progress, bookmarks, the streak's days, the review queue, the study plan, the solved drills and the first-use flags. */
   private localRequest() {
     return toMergeRequest(this.progress.snapshot(), this.bookmarks.all(), this.profile.activeDays(), this.reviews.items(), {
       tourDone: this.profile.tourDone(),
       placementDone: this.profile.placementDone(),
-    }, this.studyPlan.plan());
+    }, this.studyPlan.plan(), this.drills.solved());
   }
 
   private schedule(delay: number): void {
@@ -187,6 +191,7 @@ export class ProgressSyncService {
         this.profile.adoptActiveDays(remote.activeDays);
         this.reviews.adoptRemote(remote.reviews);
         this.studyPlan.adoptRemote(remote.plan);
+        this.drills.adoptRemote(remote.drillsSolved);
         if (remote.flags.tourDone) this.profile.finishTour();
         if (remote.flags.placementDone) this.profile.finishPlacement();
         this.gamification.recordQuietly();

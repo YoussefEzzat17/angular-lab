@@ -6,6 +6,7 @@ import { BookmarkService } from '../services/bookmark.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
 import { AccountService } from './account.service';
+import { DrillProgressService } from '../../drills/drill-progress.service';
 import { StudyPlanService } from '../plan/study-plan.service';
 import { ProgressSyncService } from './progress-sync.service';
 
@@ -19,6 +20,7 @@ describe('ProgressSyncService', () => {
   let bookmarks: BookmarkService;
   let profile: ProfileService;
   let plans: StudyPlanService;
+  let drills: DrillProgressService;
 
   beforeEach(() => {
     localStorage.clear();
@@ -29,6 +31,7 @@ describe('ProgressSyncService', () => {
     bookmarks = TestBed.inject(BookmarkService);
     profile = TestBed.inject(ProfileService);
     plans = TestBed.inject(StudyPlanService);
+    drills = TestBed.inject(DrillProgressService);
     TestBed.inject(ProgressSyncService);
     TestBed.tick();
   });
@@ -265,5 +268,55 @@ describe('ProgressSyncService', () => {
     TestBed.tick();
 
     expect(plans.plan()).not.toBeNull();
+  });
+
+  it('uploads the solved drills with the rest of the progress', async () => {
+    drills.markSolved('drill-leak');
+    account.user.set(ANN);
+    TestBed.tick();
+
+    const req = http.expectOne('/api/progress/merge');
+    expect(req.request.body.drillsSolved).toEqual(['drill-leak']);
+    req.flush({ topics: {}, bookmarks: [] });
+    await flush();
+  });
+
+  it('adopts the account\'s solved drills after a merge: both devices end with both, counted once', async () => {
+    drills.markSolved('drill-no-provider');
+    await signIn({ topics: {}, bookmarks: [], drillsSolved: ['drill-leak', 'drill-no-provider'] });
+
+    expect(drills.solved()).toEqual(['drill-leak', 'drill-no-provider']);
+    expect(drills.solvedCount()).toBe(2);
+  });
+
+  it('clears the solved drills from this browser on sign-out once the account holds them', async () => {
+    drills.markSolved('drill-leak');
+    await signIn({ topics: {}, bookmarks: [], drillsSolved: ['drill-leak'] });
+
+    const done = TestBed.inject(ProgressSyncService).signOut();
+    http.match('/api/progress/merge').forEach((r) => r.flush({ topics: {}, bookmarks: [], drillsSolved: ['drill-leak'] }));
+    await flush();
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await done;
+    TestBed.tick();
+
+    expect(drills.solvedCount()).toBe(0);
+    expect(localStorage.getItem('angular-lab:drills:v1')).toBeNull();
+  });
+
+  it('keeps the solved drills on this device when the last upload before sign-out fails', async () => {
+    await signIn();
+    drills.markSolved('drill-leak');
+    TestBed.tick();
+
+    const done = TestBed.inject(ProgressSyncService).signOut();
+    await flush();
+    http.expectOne('/api/progress/merge').flush({}, { status: 503, statusText: 'Service Unavailable' });
+    await flush();
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await done;
+    TestBed.tick();
+
+    expect(drills.solvedCount()).toBe(1);
   });
 });

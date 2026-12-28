@@ -105,4 +105,18 @@ describe('progress mapping', () => {
     expect(fromSnapshot({ topics: {}, bookmarks: [], plan: { ...plan, pace: 5 } as unknown as StudyPlan }).plan).toBeNull();
     expect(fromSnapshot({ topics: {}, bookmarks: [], plan: { ...plan, stopped: null } as unknown as StudyPlan }).plan).toBeNull();
   });
+
+  it('sends the solved drills, leaves out ids the server would reject, and sends at most 50', () => {
+    const ids = ['drill-leak', 'drill-no-provider', 'Drill-Upper', 'drill-', 'quiz-1', 'drill-' + 'a'.repeat(59)];
+    expect(toMergeRequest(state({}), [], [], [], undefined, null, ids).drillsSolved).toEqual(['drill-leak', 'drill-no-provider']);
+    expect(toMergeRequest(state({}), []).drillsSolved).toEqual([]);
+
+    const many = Array.from({ length: 60 }, (_, i) => `drill-n${i}`);
+    expect(toMergeRequest(state({}), [], [], [], undefined, null, many).drillsSolved).toEqual(many.slice(0, 50));
+  });
+
+  it('reads the solved drills from a snapshot, and gives [] when a server that predates them sends none', () => {
+    expect(fromSnapshot({ topics: {}, bookmarks: [], drillsSolved: ['drill-leak'] }).drillsSolved).toEqual(['drill-leak']);
+    expect(fromSnapshot({ topics: {}, bookmarks: [] }).drillsSolved).toEqual([]);
+  });
 });
