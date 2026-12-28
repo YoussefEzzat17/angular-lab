@@ -108,7 +108,7 @@ import { workspaceEn } from './workspace.en';
           }
 
           <div class="mt-4 flex flex-wrap gap-2">
-            <button type="button" (click)="showHint.set(!showHint())" [attr.aria-expanded]="showHint()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="hint-toggle">
+            <button type="button" (click)="toggleHint()" [attr.aria-expanded]="showHint()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="hint-toggle">
               {{ showHint() ? tr('hideHint') : tr('showHint') }}
             </button>
             <button type="button" (click)="toggleSolution()" [attr.aria-expanded]="showSolution()" [attr.aria-disabled]="unlocked() ? null : 'true'" [class.opacity-60]="!unlocked()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="solution-toggle">
@@ -273,10 +273,20 @@ export class TaskPageComponent {
   /** The first time the solution is shown on this page load, for the analytics. */
   private readonly solutionReported = new Set<string>();
 
+  /** The hint and the solution take turns: opening one closes the other, so the page never holds both. */
+  protected toggleHint(): void {
+    this.showHint.set(!this.showHint());
+    if (this.showHint()) {
+      this.showSolution.set(false);
+      this.compare.set(false);
+    }
+  }
+
   protected toggleSolution(): void {
     if (!this.unlocked()) return;
     this.showSolution.set(!this.showSolution());
     this.compare.set(false);
+    if (this.showSolution()) this.showHint.set(false);
     this.reportSolution();
   }
 
@@ -296,6 +306,7 @@ export class TaskPageComponent {
     }
     this.showSolution.set(true);
     this.compare.set(true);
+    this.showHint.set(false);
     this.reportSolution();
     this.analytics.track('compare_used', this.topicId());
   }
