@@ -1,3 +1,4 @@
+import { type StudyPlan, isStudyPlan } from '../plan/study-plan';
 import type { ReviewItem } from '../review/review-schedule';
 import type { ActivityEntry, Bookmark, ProgressStateV2, QuizAttempt, TopicId, TopicProgress } from '../models/learning.models';
 
@@ -47,6 +48,8 @@ export interface MergeRequest {
   /** Once true on any device, the guided tour and the where-to-start questions are not offered again. */
   tourDone: boolean;
   placementDone: boolean;
+  /** The study plan's settings, or null for none. The server keeps the one with the newer `updatedAt`. */
+  plan: StudyPlan | null;
 }
 
 /** What the learner has already been through on first use. The server only ever turns these on. */
@@ -64,6 +67,8 @@ export interface Snapshot {
   /** Missing from a server that predates them. */
   tourDone?: boolean;
   placementDone?: boolean;
+  /** Null when the account has no plan; missing from a server that predates it. */
+  plan?: StudyPlan | null;
 }
 
 const MAX_ACTIVE_DAYS = 400;
@@ -80,6 +85,7 @@ export function toMergeRequest(
   activeDays: readonly string[] = [],
   reviews: readonly ReviewItem[] = [],
   flags: OnboardingFlags = { tourDone: false, placementDone: false },
+  plan: StudyPlan | null = null,
 ): MergeRequest {
   const topics: Record<string, TopicProgressDto> = {};
   for (const [topicId, t] of Object.entries(state.topics)) {
@@ -117,7 +123,16 @@ export function toMergeRequest(
     reviews: reviews.filter((r) => SERVER_ID.test(r.questionId) && SERVER_ID.test(r.topicId)).slice(0, MAX_REVIEWS),
     tourDone: flags.tourDone,
     placementDone: flags.placementDone,
+    plan: isStudyPlan(plan) ? cleanPlan(plan) : null,
   };
+}
+
+/** The plan with only the fields it has: the server's validation rejects `stopped` or `shiftWeeks` sent as null. */
+function cleanPlan(plan: StudyPlan): StudyPlan {
+  const clean: StudyPlan = { pace: plan.pace, start: plan.start, from: plan.from, updatedAt: plan.updatedAt };
+  if (plan.stopped !== undefined) clean.stopped = plan.stopped;
+  if (plan.shiftWeeks !== undefined) clean.shiftWeeks = plan.shiftWeeks;
+  return clean;
 }
 
 /** The server's answer, back in the shape the app keeps. The server is the source of truth once signed in. */
@@ -127,6 +142,7 @@ export function fromSnapshot(snapshot: Snapshot): {
   activeDays: string[];
   reviews: ReviewItem[];
   flags: OnboardingFlags;
+  plan: StudyPlan | null;
 } {
   const topics: Partial<Record<TopicId, TopicProgress>> = {};
   for (const [topicId, t] of Object.entries(snapshot.topics ?? {})) {
@@ -148,6 +164,7 @@ export function fromSnapshot(snapshot: Snapshot): {
     activeDays: snapshot.activeDays ?? [],
     reviews: snapshot.reviews ?? [],
     flags: { tourDone: snapshot.tourDone === true, placementDone: snapshot.placementDone === true },
+    plan: isStudyPlan(snapshot.plan) ? snapshot.plan : null,
   };
 }
 

@@ -1,5 +1,6 @@
 import { TOPICS } from '../data/topics';
 import type { Bookmark, ProgressStateV2, QuizAttempt, TopicId } from '../models/learning.models';
+import type { StudyPlan } from '../plan/study-plan';
 import { SERVER_ID, fingerprint, fromSnapshot, toMergeRequest } from './progress-mapping';
 
 const attempt: QuizAttempt = {
@@ -78,5 +79,30 @@ describe('progress mapping', () => {
 
     expect(fromSnapshot({ topics: {}, bookmarks: [], tourDone: true, placementDone: true }).flags).toEqual({ tourDone: true, placementDone: true });
     expect(fromSnapshot({ topics: {}, bookmarks: [] }).flags).toEqual({ tourDone: false, placementDone: false });
+  });
+  it('sends a valid plan and leaves out an invalid one', () => {
+    const plan: StudyPlan = { pace: 8, start: '2027-01-04', from: 'reactivity', updatedAt: '2027-01-04T08:00:00.000Z' };
+    expect(toMergeRequest(state({}), [], [], [], undefined, plan).plan).toEqual(plan);
+    expect(toMergeRequest(state({}), []).plan).toBeNull();
+    expect(toMergeRequest(state({}), [], [], [], undefined, { ...plan, pace: 6 } as unknown as StudyPlan).plan).toBeNull();
+    expect(toMergeRequest(state({}), [], [], [], undefined, { ...plan, start: 'soon' }).plan).toBeNull();
+  });
+
+  it('never sends stopped or shiftWeeks as null: they are left out when absent', () => {
+    const plan: StudyPlan = { pace: 4, start: '2027-01-04', from: 'fundamentals', updatedAt: '2027-01-04T08:00:00.000Z', stopped: undefined, shiftWeeks: undefined };
+    const json = JSON.parse(JSON.stringify(toMergeRequest(state({}), [], [], [], undefined, plan)));
+    expect(json.plan).toEqual({ pace: 4, start: '2027-01-04', from: 'fundamentals', updatedAt: '2027-01-04T08:00:00.000Z' });
+    const pushed = JSON.parse(JSON.stringify(toMergeRequest(state({}), [], [], [], undefined, { ...plan, stopped: true, shiftWeeks: 2 })));
+    expect(pushed.plan.stopped).toBeTrue();
+    expect(pushed.plan.shiftWeeks).toBe(2);
+  });
+
+  it('reads the plan from a snapshot, and null when the server has none', () => {
+    const plan: StudyPlan = { pace: 8, start: '2027-01-04', from: 'fundamentals', updatedAt: '2027-01-04T08:00:00.000Z', shiftWeeks: 1 };
+    expect(fromSnapshot({ topics: {}, bookmarks: [], plan }).plan).toEqual(plan);
+    expect(fromSnapshot({ topics: {}, bookmarks: [], plan: null }).plan).toBeNull();
+    expect(fromSnapshot({ topics: {}, bookmarks: [] }).plan).toBeNull();
+    expect(fromSnapshot({ topics: {}, bookmarks: [], plan: { ...plan, pace: 5 } as unknown as StudyPlan }).plan).toBeNull();
+    expect(fromSnapshot({ topics: {}, bookmarks: [], plan: { ...plan, stopped: null } as unknown as StudyPlan }).plan).toBeNull();
   });
 });
