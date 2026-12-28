@@ -17,6 +17,8 @@ import { ARABIC_TASKS, hasArabicTask } from './arabic-tasks';
 import { BuildProgressService } from './build-progress.service';
 import { CodeEditorComponent } from './code-editor.component';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
+import { HintLadderComponent } from './hint-ladder.component';
+import { HintLadderService } from './hint-ladder.service';
 import { PreviewPaneComponent } from './preview-pane.component';
 import { SaveStatusComponent } from './save-status.component';
 import { SolutionDiffComponent } from './solution-diff.component';
@@ -37,6 +39,7 @@ import { workspaceEn } from './workspace.en';
     IconComponent,
     CodeEditorComponent,
     ConfirmDialogComponent,
+    HintLadderComponent,
     PreviewPaneComponent,
     SaveStatusComponent,
     SolutionDiffComponent,
@@ -108,20 +111,24 @@ import { workspaceEn } from './workspace.en';
             <button type="button" (click)="showHint.set(!showHint())" [attr.aria-expanded]="showHint()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="hint-toggle">
               {{ showHint() ? tr('hideHint') : tr('showHint') }}
             </button>
-            <button type="button" (click)="toggleSolution()" [attr.aria-expanded]="showSolution()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="solution-toggle">
+            <button type="button" (click)="toggleSolution()" [attr.aria-expanded]="showSolution()" [attr.aria-disabled]="unlocked() ? null : 'true'" [class.opacity-60]="!unlocked()" class="min-h-11 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="solution-toggle">
               {{ showSolution() ? tr('hideSolution') : tr('showSolution') }}
             </button>
-            <button type="button" (click)="toggleCompare()" [attr.aria-pressed]="comparing()" class="min-h-11 rounded-xl border border-gold-400/50 px-4 text-sm font-semibold text-gold-300 transition hover:bg-stone-800" data-testid="compare-toggle">
+            <button type="button" (click)="toggleCompare()" [attr.aria-pressed]="comparing()" [attr.aria-disabled]="unlocked() ? null : 'true'" [class.opacity-60]="!unlocked()" class="min-h-11 rounded-xl border border-gold-400/50 px-4 text-sm font-semibold text-gold-300 transition hover:bg-stone-800" data-testid="compare-toggle">
               {{ comparing() ? tr('compareOff') : tr('compare') }}
             </button>
             <a routerLink="/workspace" class="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-gold-300 hover:underline">{{ tr('openProject') }}</a>
           </div>
+          @if (!unlocked()) {
+            <p class="mt-2 text-xs text-stone-400" data-testid="solution-locked" [attr.lang]="pinEnglish() ? 'en' : null" [attr.dir]="pinEnglish() ? 'ltr' : null">{{ pinEnglish() ? 'Open hint 3 first' : tr('ladder.solutionLocked') }}</p>
+          }
           @if (showHint()) {
             <div class="mt-3 rounded-xl border border-stone-800 bg-stone-950 p-3 text-sm text-stone-300" data-testid="hint" [attr.lang]="pinEnglish() ? 'en' : null" [attr.dir]="pinEnglish() ? 'ltr' : null">
-              @if (nextIndex() >= 0) {
-                <p class="mb-2 font-semibold text-stone-100" data-testid="hint-next">{{ pinEnglish() ? 'Start with:' : tr('startWith') }} {{ results()[nextIndex()].label }}</p>
-              }
-              <p>{{ displayHint() }}</p>
+              <app-hint-ladder
+                [rung]="ladderRung()" [lessonLink]="lessonLink()" [lessonTitle]="lessonTitle()" [nudge]="displayNudge()"
+                [hint]="displayHint()" [startWith]="startWithLine()" [guess]="ladder.guess(topicId())" [english]="pinEnglish()"
+                (next)="openNextHint()" (guessChange)="ladder.setGuess(topicId(), $event)"
+              />
             </div>
           }
           @if (showSolution()) {
@@ -211,6 +218,7 @@ export class TaskPageComponent {
   protected readonly language = inject(LanguageService);
   private readonly build = inject(BuildProgressService);
   private readonly analytics = inject(AnalyticsService);
+  protected readonly ladder = inject(HintLadderService);
   private readonly progress = inject(ProgressService);
   private readonly toast = inject(ToastService);
   private readonly fireConfetti = inject(FIRE_CONFETTI);
@@ -228,6 +236,21 @@ export class TaskPageComponent {
   protected readonly displayTitle = computed(() => this.arabicCopy()?.title ?? this.task()?.title ?? '');
   protected readonly displayIntro = computed(() => this.arabicCopy()?.intro ?? this.task()?.intro ?? '');
   protected readonly displayHint = computed(() => this.arabicCopy()?.hint ?? this.task()?.hint ?? '');
+  protected readonly displayNudge = computed(() => this.arabicCopy()?.nudge ?? this.task()?.nudge ?? '');
+  protected readonly ladderRung = computed(() => this.ladder.rung(this.topicId()));
+  protected readonly unlocked = computed(() => this.ladder.solutionUnlocked(this.topicId()));
+  /** Rung 1 links to the section of the lesson that teaches this task. */
+  protected readonly lessonLink = computed(() => ['/learn', this.topicId(), this.task()?.lessonSection ?? '']);
+  protected readonly lessonTitle = computed(() => {
+    const section = this.topic()?.sections.find((s) => s.id === this.task()?.lessonSection);
+    if (!section) return '';
+    return this.pinEnglish() ? section.title : this.language.sectionTitle(this.topicId(), section.id, section.title);
+  });
+  /** "Start with: <first failing check>", or null when every check passes. */
+  protected readonly startWithLine = computed(() => {
+    const next = this.results()[this.nextIndex()];
+    return next ? `${this.pinEnglish() ? 'Start with:' : this.tr('startWith')} ${next.label}` : null;
+  });
 
   /** Files of this lesson's starter that were not applied because the learner had changed them. */
   protected readonly kept = signal<readonly string[]>([]);
@@ -237,19 +260,44 @@ export class TaskPageComponent {
   protected readonly compare = signal(false);
   protected readonly comparing = computed(() => this.showSolution() && this.compare());
 
+  /** Opens the next hint and tells the analytics, with the guess (never its text) when hint 2 opens. */
+  protected openNextHint(): void {
+    const id = this.topicId();
+    const before = this.ladder.rung(id);
+    const after = this.ladder.openNext(id);
+    if (after === before) return;
+    this.analytics.track('hint_step', id, undefined, String(after));
+    if (after === 2 && this.ladder.guess(id).trim()) this.analytics.track('guess_written', id);
+  }
+
+  /** The first time the solution is shown on this page load, for the analytics. */
+  private readonly solutionReported = new Set<string>();
+
   protected toggleSolution(): void {
+    if (!this.unlocked()) return;
     this.showSolution.set(!this.showSolution());
     this.compare.set(false);
+    this.reportSolution();
+  }
+
+  private reportSolution(): void {
+    const id = this.topicId();
+    if (!this.showSolution() || this.solutionReported.has(id)) return;
+    this.solutionReported.add(id);
+    this.analytics.track('solution_revealed', id);
   }
 
   /** Compare opens the solution panel when it is closed, so one click is enough from the start. */
   protected toggleCompare(): void {
+    if (!this.unlocked()) return;
     if (this.comparing()) {
       this.compare.set(false);
       return;
     }
     this.showSolution.set(true);
     this.compare.set(true);
+    this.reportSolution();
+    this.analytics.track('compare_used', this.topicId());
   }
   protected readonly confirm = signal<{ title: string; message: string; confirmLabel: string; action: () => void } | null>(null);
 

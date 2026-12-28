@@ -120,5 +120,13 @@ export const workspaceAr: Translations<typeof workspaceEn> = {
   errorHelpLook: 'أين تبحث:',
   errorHelpLesson: 'كيف تقرأ أي خطأ',
   nextStep: 'التالي',
-  startWith: 'ابدأ بـ:',
+  startWith: 'ابدأ بـ:',  ladder: {
+    title: 'تحتاج إلى مساعدة؟',
+    next: 'التلميح التالي',
+    lesson: 'ارجع إلى الدرس: {{title}}',
+    guessLabel: 'ما الذي تظنه خاطئًا؟ (اختياري)',
+    guessNote: 'أنت وحدك ترى هذا.',
+    step: 'التلميح {{n}} من 3',
+    solutionLocked: 'افتح التلميح 3 أولًا',
+  },
 };
