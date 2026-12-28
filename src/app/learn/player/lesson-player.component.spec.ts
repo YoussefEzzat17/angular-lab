@@ -77,6 +77,10 @@ describe('LessonPlayerComponent', () => {
 
   const realObserver = window.IntersectionObserver;
   beforeEach(() => {
+    // The player ignores "section end reached" in a background tab; the window that runs the suite may be one.
+    spyOnProperty(document, 'visibilityState').and.returnValue('visible');
+    // Focus left over from another spec would change which of the focus rules these tests meet.
+    (document.activeElement as HTMLElement | null)?.blur();
     FakeIntersectionObserver.instances = [];
     window.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver;
   });

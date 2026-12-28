@@ -8,6 +8,7 @@ import { auditArabicScreen } from '../testing/arabic-audit';
 import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from '../testing/arabic';
 import { Account, AccountService, SLOW_AFTER_MS } from '../core/auth/account.service';
 import { ExamApiError, ExamApiService } from './exam-api.service';
+import { STEADY_NOW } from './exam-clock';
 import { ExamPageComponent } from './exam-page.component';
 import type { ExamStatus } from './exam.models';
 
@@ -70,6 +71,8 @@ describe('ExamPageComponent', () => {
         { provide: AccountService, useClass: FakeAccount },
         { provide: ExamApiService, useValue: api },
         { provide: AnalyticsService, useValue: analytics },
+        // A frozen steady clock: the countdown shows exactly what the server said, however slow this machine is.
+        { provide: STEADY_NOW, useValue: () => 0 },
       ],
     });
     account = TestBed.inject(AccountService) as unknown as FakeAccount;
@@ -233,7 +236,7 @@ describe('ExamPageComponent', () => {
     await create(status({ canStart: false, serverNow: new Date(now).toISOString(), openAttempt: { id: 'a1', deadline: new Date(now + 30 * MIN).toISOString() } }));
     const resume = q<HTMLAnchorElement>('exam-resume')!;
     expect(resume.getAttribute('href')).toBe('/exam/attempt/a1');
-    expect(q('exam-time-left')!.textContent).toMatch(/30:00|29:5\d/);
+    expect(q('exam-time-left')!.textContent).toContain('30:00');
     expect(q('exam-start')).toBeNull();
   });
 

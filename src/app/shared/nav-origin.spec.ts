@@ -22,6 +22,8 @@ describe('NavOrigin', () => {
 
   beforeEach(() => {
     reduced = false;
+    // The page grows only in a visible tab; the window that runs the suite may be hidden or covered.
+    spyOnProperty(document, 'visibilityState').and.returnValue('visible');
     spyOn(window, 'matchMedia').and.callFake((q: string) => ({ matches: q.includes('reduce') && reduced, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }) as MediaQueryList);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: '', component: PageComponent }, { path: 'dashboard', component: PageComponent }, { path: 'journey', component: PageComponent }])],
@@ -37,10 +39,12 @@ describe('NavOrigin', () => {
 
   it('remembers the centre of the button that was pressed, for that page only', () => {
     const { button, origins } = setup();
+    // Where the button really is on this page: the host page's width, scrollbar or zoom can shift it.
+    const box = button.getBoundingClientRect();
 
     button.dispatchEvent(new MouseEvent('click', { button: 0, bubbles: true, cancelable: true }));
 
-    expect(origins.for('/dashboard')).toEqual({ path: '/dashboard', x: 140, y: 40 });
+    expect(origins.for('/dashboard')).toEqual({ path: '/dashboard', x: box.left + box.width / 2, y: box.top + box.height / 2 });
     expect(origins.for('/journey')).toBeNull();
   });
 
@@ -67,7 +71,11 @@ describe('NavOrigin', () => {
 
   it('grows the page out of the pressed button, with transform and opacity only', async () => {
     const { fixture, button, main } = setup();
-    const animate = spyOn(main, 'animate').and.callThrough();
+    // An animation that never finishes, so the transform origin is still there when it is read (the real one resets it).
+    const animate = spyOn(main, 'animate').and.returnValue({ finished: new Promise(() => undefined) } as unknown as Animation);
+    // Measured before the click, while nothing animates: the page's own animation scales the box it is measured on.
+    const buttonBox = button.getBoundingClientRect();
+    const mainBox = main.getBoundingClientRect();
 
     button.dispatchEvent(new MouseEvent('click', { button: 0, bubbles: true, cancelable: true }));
     await fixture.whenStable();
@@ -77,7 +85,10 @@ describe('NavOrigin', () => {
     expect(animate).toHaveBeenCalledTimes(1);
     const [keyframes] = animate.calls.mostRecent().args as [Keyframe[]];
     expect(keyframes).toEqual([{ opacity: 0, transform: 'scale(0.88)' }, { opacity: 1, transform: 'scale(1)' }]);
-    expect(main.style.transformOrigin).toBe('140px -60px');
+    // The button's centre, measured from the page's top left corner.
+    const [x, y] = main.style.transformOrigin.split(' ').map(parseFloat);
+    expect(x).toBeCloseTo(buttonBox.left + buttonBox.width / 2 - mainBox.left, 1);
+    expect(y).toBeCloseTo(buttonBox.top + buttonBox.height / 2 - mainBox.top, 1);
   });
 
   it('does not move the page when reduced motion is preferred', async () => {

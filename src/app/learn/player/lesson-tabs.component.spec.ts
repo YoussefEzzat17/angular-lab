@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { TOPICS } from '../../core/data/topics';
@@ -46,12 +46,12 @@ describe('LessonTabsComponent', () => {
     expect(labels.at(-1)).toContain('Quiz');
   });
 
-  it('explains the locked quiz in a tip on hover (after a short wait): progress, sections left and the next one', async () => {
+  it('explains the locked quiz in a tip on hover (after a short wait): progress, sections left and the next one', fakeAsync(() => {
     const { root } = setup(topic.sections[0].id, (p) => p.completeSection(topic.id, topic.sections[0].id));
     const locked = root.querySelector<HTMLElement>('[data-testid="quiz-tab-locked"]')!;
 
     locked.dispatchEvent(new MouseEvent('mouseenter'));
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    tick(350);
     const tip = document.querySelector<HTMLElement>('.tip-panel')!;
 
     expect(tip.getAttribute('role')).toBe('tooltip');
@@ -60,7 +60,7 @@ describe('LessonTabsComponent', () => {
     expect(text).toContain(`1 of ${topic.sections.length} sections done`);
     expect(text).toContain(`Finish ${topic.sections.length - 1} more sections to unlock the quiz`);
     expect(text).toContain(`Next: ${topic.sections[1].title}`);
-  });
+  }));
 
   it('opens the same tip from the keyboard, and closes it with Escape', () => {
     const { root } = setup(topic.sections[0].id);
