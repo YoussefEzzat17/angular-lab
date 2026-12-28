@@ -10,6 +10,8 @@ export interface ArabicTaskCopy {
   /** One string per English check, same order. */
   checks: string[];
   hint: string;
+  /** Rung 2 of the hint ladder: a question that points at the idea the first check needs. Never code. */
+  nudge?: string;
 }
 
 export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
