@@ -41,11 +41,11 @@
       "destination": "https://angular-lab-server.onrender.com/api/:path*"
     },
     {
-      "source": "/(login|register|workspace|capstone|admin|privacy|whats-new|dashboard|journey|history|bookmarks|review|placement|feedback|exam|learn)",
+      "source": "/(login|register|workspace|capstone|drills|admin|privacy|whats-new|dashboard|journey|history|bookmarks|review|placement|feedback|exam|learn)",
       "destination": "/index.csr.html"
     },
     {
-      "source": "/(exam|certificate)/(.*)",
+      "source": "/(exam|certificate|drills)/(.*)",
       "destination": "/index.csr.html"
     },
     {

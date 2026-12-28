@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
 
@@ -14,6 +14,21 @@ const RUNNER_URL = '/editor/runner/runner.html';
 /** If the sandbox has not reported back by then, stop waiting: the app probably never starts (or the network failed). */
 const WATCHDOG_MS = 20_000;
 const MAX_LOG_LINES = 200;
+
+/**
+ * The hint lines the runner adds under an error (HINTS in public/editor/runner/runner.html), word for word. A drill
+ * hides them, because they would give the fix away. Keep this list in step with the runner.
+ */
+export const RUNNER_HINT_LINES: readonly string[] = [
+  'A required input has no value. Give it one where the component is used, for example <app-task-card title="Write it" />, or make the input optional.',
+];
+
+export function withoutRunnerHints(text: string): string {
+  return text
+    .split('\n')
+    .filter((line) => !RUNNER_HINT_LINES.includes(line))
+    .join('\n');
+}
 
 export type RunStatus = 'idle' | 'running' | 'ready' | 'error';
 export interface ConsoleLine {
@@ -77,7 +92,7 @@ type RunnerMessage =
     </div>
 
     @if (error(); as message) {
-      <p role="alert" class="error-panel rounded-xl px-3 py-2.5 font-mono text-xs" data-testid="preview-error" lang="en" dir="ltr">{{ message }}</p>
+      <p role="alert" class="error-panel rounded-xl px-3 py-2.5 font-mono text-xs" data-testid="preview-error" lang="en" dir="ltr">{{ shown(message) }}</p>
     }
 
     <!-- A plain-words reading of the first error, so a beginner knows what it means and where to look. -->
@@ -98,7 +113,7 @@ type RunnerMessage =
         <p class="px-1 text-stone-500">{{ tr('consoleEmpty') }}</p>
       }
       @for (line of lines(); track $index) {
-        <p class="whitespace-pre-wrap break-words px-1 py-0.5" [class.text-stone-300]="line.level === 'log'" [class.log-warn]="line.level === 'warn'" [class.log-error]="line.level === 'error'" lang="en" dir="ltr">{{ line.text }}</p>
+        <p class="whitespace-pre-wrap break-words px-1 py-0.5" [class.text-stone-300]="line.level === 'log'" [class.log-warn]="line.level === 'warn'" [class.log-error]="line.level === 'error'" lang="en" dir="ltr">{{ shown(line.text) }}</p>
       }
     </div>
   `,
@@ -116,6 +131,9 @@ type RunnerMessage =
 export class PreviewPaneComponent {
   protected readonly tr = translator('workspace', workspaceEn);
   private readonly language = inject(LanguageService);
+
+  /** In a drill the pane keeps quiet about the fix: no plain-words explanation, no runner hint lines. */
+  readonly drill = input(false);
 
   readonly status = signal<RunStatus>('idle');
   readonly error = signal<string | null>(null);
@@ -136,12 +154,16 @@ export class PreviewPaneComponent {
 
   /** What the first error means, when it is one the explainer knows. Test runs show their own failures instead. */
   protected readonly help = computed(() => {
-    if (this.tests()) return null;
+    if (this.tests() || this.drill()) return null;
     const text = firstError(this.error(), this.lines());
     const lang = this.language.lang();
     const help = text ? explainError(text, lang) : null;
     return help && lang === 'ar' ? { ...help, means: isolateLatin(help.means), look: isolateLatin(help.look) } : help;
   });
+
+  protected shown(text: string): string {
+    return this.drill() ? withoutRunnerHints(text) : text;
+  }
 
   protected statusLabel(status: TestSpec['status']): string {
     if (status === 'passed') return this.tr('passed');

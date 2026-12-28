@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { PreviewPaneComponent } from './preview-pane.component';
+import { PreviewPaneComponent, RUNNER_HINT_LINES, withoutRunnerHints } from './preview-pane.component';
 
 function render() {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -46,5 +46,39 @@ describe('PreviewPaneComponent error help', () => {
     pane.tests.set([]);
     fixture.detectChanges();
     expect(root.querySelector('[data-testid="error-help"]')).toBeNull();
+  });
+});
+
+describe('PreviewPaneComponent drill mode', () => {
+  const NG0950 = "NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950";
+
+  function renderDrill(drill: boolean) {
+    const { fixture, pane, root } = render();
+    fixture.componentRef.setInput('drill', drill);
+    pane.error.set(NG0304);
+    pane.lines.set([{ level: 'error', text: `${NG0950}\n${RUNNER_HINT_LINES[0]}` }]);
+    fixture.detectChanges();
+    return { root };
+  }
+  const NG0304 = "NG0304: 'app-task-card' is not a known element (used in the 'App' component template):";
+
+  it('shows no explanation and no NG0950 hint line in a drill', () => {
+    const { root } = renderDrill(true);
+    expect(root.querySelector('[data-testid="error-help"]')).toBeNull();
+    const consoleText = root.querySelector('[data-testid="preview-console"]')!.textContent!;
+    expect(consoleText).toContain('NG0950');
+    expect(consoleText).not.toContain(RUNNER_HINT_LINES[0]);
+  });
+
+  it('keeps both outside a drill', () => {
+    const { root } = renderDrill(false);
+    expect(root.querySelector('[data-testid="error-help"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="preview-console"]')!.textContent).toContain(RUNNER_HINT_LINES[0]);
+  });
+
+  it('withoutRunnerHints drops only the hint line', () => {
+    const message = 'NG0950: Input is required';
+    expect(withoutRunnerHints(`${message}\n${RUNNER_HINT_LINES[0]}`)).toBe(message);
+    expect(withoutRunnerHints(message)).toBe(message);
   });
 });
