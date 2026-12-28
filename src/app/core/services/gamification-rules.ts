@@ -5,7 +5,7 @@ import type { TopicId, TopicProgress } from '../models/learning.models';
 export type TopicsState = Partial<Record<TopicId, TopicProgress>>;
 
 /** XP is worked out from saved progress, so there is nothing extra to store or migrate. */
-export const XP = { section: 10, quizPass: 50, perfectBonus: 25 } as const;
+export const XP = { section: 10, quizPass: 50, perfectBonus: 25, drill: 30 } as const;
 
 export interface Level {
   /** 1-based. */

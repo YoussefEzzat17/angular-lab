@@ -40,6 +40,15 @@ export function afterQuiz(items: readonly ReviewItem[], attempt: QuizAttempt, to
   return [...byId.values()];
 }
 
+/** A solved drill's "what caused it?" question first comes back after a week, then follows the usual intervals. */
+export const DRILL_FIRST_REVIEW_DAYS = 7;
+
+/** After a drill is solved: its question joins the queue at level 0, due in a week. One already in the queue is left alone. */
+export function afterDrill(items: readonly ReviewItem[], questionId: string, topicId: TopicId, today: string, now: string): ReviewItem[] {
+  if (items.some((item) => item.questionId === questionId)) return [...items];
+  return [...items, { questionId, topicId, level: 0, due: addDays(today, DRILL_FIRST_REVIEW_DAYS), updatedAt: now }];
+}
+
 /** After answering in a review: right moves it one level further apart (21 days, then mastered); wrong starts over. */
 export function afterReview(item: ReviewItem, right: boolean, today: string, now: string): ReviewItem {
   return at(right ? item.level + 1 : 0, today, now, item);

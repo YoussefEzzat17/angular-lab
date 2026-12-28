@@ -4,7 +4,7 @@ import { CLOCK, dayKey } from '../services/clock';
 import { ProgressService } from '../services/progress.service';
 import { readStored, writeStored } from '../services/safe-storage';
 import type { QuizAttempt, TopicId } from '../models/learning.models';
-import { MASTERED, type ReviewItem, afterQuiz, afterReview, dueToday, mergeItems } from './review-schedule';
+import { MASTERED, type ReviewItem, afterDrill, afterQuiz, afterReview, dueToday, mergeItems } from './review-schedule';
 
 const REVIEWS_KEY = 'angular-lab:reviews';
 const SEEDED_KEY = 'angular-lab:reviews-seeded';
@@ -49,6 +49,11 @@ export class ReviewService {
   /** Called when a lesson quiz is submitted. */
   recordQuiz(attempt: QuizAttempt): void {
     this.save(afterQuiz(this.state(), attempt, this.today(), this.now()));
+  }
+
+  /** Called when a drill is solved: its question comes back in a week. Solving it again changes nothing. */
+  addDrill(questionId: string, topicId: TopicId): void {
+    this.save(afterDrill(this.state(), questionId, topicId, this.today(), this.now()));
   }
 
   /** Called for each answer in a review session. */

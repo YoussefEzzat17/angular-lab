@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import type { QuizAttempt, TopicId } from '../models/learning.models';
 import { FIRE_CONFETTI, GamificationService } from './gamification.service';
+import { DrillProgressService } from '../../drills/drill-progress.service';
 import { ProgressService } from './progress.service';
 import { ToastService } from './toast.service';
 
@@ -93,5 +94,17 @@ describe('GamificationService', () => {
 
     expect(toast.toasts().length).toBe(before);
     expect(confetti).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds 30 XP for each solved drill', () => {
+    setup(() => progress.recordQuizAttempt(attempt('binding', 6)));
+    const before = service.xp();
+    const drills = TestBed.inject(DrillProgressService);
+
+    drills.markSolved('drill-leak');
+    drills.markSolved('drill-no-provider');
+    drills.markSolved('drill-no-provider');
+
+    expect(service.xp()).toBe(before + 60);
   });
 });

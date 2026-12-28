@@ -1,6 +1,7 @@
 import { InjectionToken, Injectable, computed, effect, inject, untracked } from '@angular/core';
 
-import { BADGES, BadgeContext, buildBadgeContext, computeXp, levelFor, topicXp } from './gamification-rules';
+import { DrillProgressService } from '../../drills/drill-progress.service';
+import { BADGES, BadgeContext, XP, buildBadgeContext, computeXp, levelFor, topicXp } from './gamification-rules';
 import type { BadgeDef } from './gamification-rules';
 import { ProfileService } from './profile.service';
 import { ProgressService } from './progress.service';
@@ -45,8 +46,9 @@ export class GamificationService {
   private readonly toast = inject(ToastService);
   private readonly language = inject(LanguageService);
   private readonly fireConfetti = inject(FIRE_CONFETTI);
+  private readonly drills = inject(DrillProgressService);
 
-  readonly xp = computed(() => computeXp(this.progress.topics()));
+  readonly xp = computed(() => computeXp(this.progress.topics()) + this.drills.solvedCount() * XP.drill);
   readonly level = computed(() => levelFor(this.xp()));
 
   private readonly context = computed<BadgeContext>(() => buildBadgeContext(this.progress.topics(), this.profile.streak()));
