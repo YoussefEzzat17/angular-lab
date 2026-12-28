@@ -35,11 +35,17 @@ Layout follows the Build-it task page (`task-page.component.ts`): the brief on t
 5. **Start over**: puts the broken files back (asks first, the existing `confirm-dialog`).
 6. **Solved**: a short "What happened" box: the cause in two lines and the rule to remember, plus a line that the question will come back in review in a week.
 
-**The error explainer under the preview is turned off in a drill** (it would name the cause and give the answer away); its text for that code is shown inside "What happened" after the drill is solved. *(My call.)*
+**The error explainer under the preview is turned off in a drill** (it would name the cause and give the answer away); its text for that code is shown inside "What happened" after the drill is solved. For the same reason the preview pane, in drill mode, **drops the extra hint line the runner adds to `NG0950`** (`HINTS` in `runner.html`, the only code it covers today); Angular's own message stays word for word, and the runner itself is not changed. *(My calls.)*
 
 ### When is a drill solved
 
-Both must hold, checked after a Run: **every check passes**, and **the last run of the preview finished without an error**. *(My call: the checks only read the code and can be fooled; the run proves the app now works.)* Solved stays solved, like a Build-it ✓, even if the learner edits again. Opening the solution diff does not stop it counting (same as Build-it).
+*(My calls, settled after the builder check.)* The preview does not report a clean app: the runner sends `done` once the entry module is imported, before bootstrap ends, and the starter's `main.ts` catches bootstrap failures with `console.error`. So the rule is:
+
+- **every check passes** on the current files, **and**
+- the latest Run **compiled and started** (the preview is not in its error state, so no compile error), **and**
+- for the six error drills, **the drill's own error code** (`NG0201`, `NG0203`, `NG0304`, `NG0950`, `NG0303`, `NG04002`) **has not appeared in that run's console**. Other console errors do not block: `catchError(err => { console.error(err); … })` is a valid fix for drill 12.
+
+It is evaluated whenever the checks or the preview's state change, and the drill is marked solved the first time all three hold. The checks carry the proof; the console rule is a safety net. For the behaviour drills the checks alone decide. Drills 3 and 10 only show their error after a click, so their report says which click shows it. Solved stays solved, like a Build-it ✓, even if the learner edits again. Opening the solution diff does not stop it counting (same as Build-it).
 
 ## The 12 drills
 
@@ -85,7 +91,7 @@ The question (one per drill, written in both languages next to the drill):
 
 ## Analytics
 
-Two new event types: `drill_opened` and `drill_solved`. The event's topic field carries the drill id (as `study-plan` does for the plan events); `drill_solved`'s detail is the number of Runs before it was solved (capped at 99). That gives the roadmap's "completion rate and average attempts". V14 also updates `analytics_events_type_check`; `AnalyticsDtos.TYPES`, `AnalyticsService.DETAIL_TYPES` and the client `AnalyticsEventType` add both. No `/admin` card yet (same rule as the plan events: a month of data first).
+Two new event types: `drill_opened` and `drill_solved`. The event's topic field carries the drill id (as `study-plan` does for the plan events); `drill_solved`'s detail is the number of Runs before it was solved (capped at 99). That gives the roadmap's "completion rate and average attempts". *(My calls, after the builder check:)* the Run count is kept per drill in the browser with the drill's code, so it survives leaving and coming back, and "Start over" does not reset it; the automatic run when the page opens does not count (the Build-it page's `run(false)`). `drill_opened` is sent once per visit to a drill page. Drill pages send **only** these two events, none of the Build-it page's (`editor_run`, `hint_step`, `check_failed`, `solution_revealed`, `compare_used`), so the `/admin` lesson cards stay about lessons. V14 also updates `analytics_events_type_check`; `AnalyticsDtos.TYPES`, `AnalyticsService.DETAIL_TYPES` and the client `AnalyticsEventType` add both. No `/admin` card yet (same rule as the plan events: a month of data first).
 
 ## Copy and languages
 
