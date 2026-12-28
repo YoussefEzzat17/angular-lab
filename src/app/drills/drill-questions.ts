@@ -111,7 +111,7 @@ export class Product {
       choices: [
         { id: 'a', text: 'track $index makes Angular recreate every row on each change, so the checkbox is reset on all the rows.' },
         { id: 'b', text: 'The checked state belongs to the item object, and remove(item.id) deletes the wrong object from items().' },
-        { id: 'c', text: 'Rows are tracked by position, so each row component stays at its place and receives the next item.' },
+        { id: 'c', text: 'Rows are tracked by position, so after a removal each row component stays at its place and receives the next item.' },
       ],
       correct: ['c'],
       explanation: 'With track $index the identity of a row is its position. Removing an item moves the others up, but the state of each row component stays at its position. Track by item.id instead.',
@@ -122,9 +122,9 @@ export class Product {
   <app-cart-row [item]="item" (removed)="remove(item.id)" />
 }`,
       choices: [
-        { id: 'a', text: 'يجعل track $index الـ Angular يعيد إنشاء كل صف عند كل تغيير، فتُصفَّر الخانة في كل الصفوف.' },
+        { id: 'a', text: 'يجعل track $index الـ Angular يعيد إنشاء كل صف عند كل تغيير، فتُصفَّر الخانة في كل الصفوف المعروضة.' },
         { id: 'b', text: 'حالة الاختيار تخص كائن العنصر، ويحذف remove(item.id) الكائن الخطأ من items().' },
-        { id: 'c', text: 'تُتتبَّع الصفوف بموضعها، فيبقى كل مكوّن صف في مكانه ويستلم العنصر التالي.' },
+        { id: 'c', text: 'تُتتبَّع الصفوف بموضعها، فبعد الحذف يبقى كل مكوّن صف في مكانه ويستلم العنصر التالي مع حالته القديمة.' },
       ],
       correct: ['c'],
       explanation: 'مع track $index تكون هوية الصف هي موضعه. حذف عنصر يرفع الباقين، لكن حالة كل مكوّن صف تبقى مع موضعه. تتبّع بـ item.id بدلًا من ذلك.',
@@ -149,7 +149,7 @@ export class PriceTag {
       choices: [
         { id: 'a', text: 'amount must be declared with @Input({ required: true }), because input.required() cannot be read in a template.' },
         { id: 'b', text: 'amount() must be read inside an effect(), because a required input has no value during the first render.' },
-        { id: 'c', text: 'The Cart uses the tag without giving a value to the required input, so reading amount() throws.' },
+        { id: 'c', text: 'The Cart uses the tag without giving a value to the required input, so reading amount() in the template throws NG0950.' },
       ],
       correct: ['c'],
       explanation: 'A required input has no value until the parent sets it. Reading amount() before that throws NG0950. Every parent must pass it.',
@@ -169,7 +169,7 @@ export class PriceTag {
       choices: [
         { id: 'a', text: 'يجب إعلان amount بـ @Input({ required: true }) لأن input.required() لا يمكن قراءته داخل القالب.' },
         { id: 'b', text: 'يجب قراءة amount() داخل effect() لأن الـ input المطلوب لا قيمة له أثناء أول عرض.' },
-        { id: 'c', text: 'يستخدم Cart الوسم دون أن يمنح قيمة للـ input المطلوب، فتفشل قراءة amount().' },
+        { id: 'c', text: 'يستخدم Cart الوسم دون أن يمنح قيمة للـ input المطلوب، فتفشل قراءة amount() في القالب برمي الخطأ NG0950.' },
       ],
       correct: ['c'],
       explanation: 'لا قيمة للـ input المطلوب حتى يضبطه المكوّن الأب. قراءة amount() قبل ذلك ترمي NG0950. على كل أب أن يمرّرها.',
@@ -191,9 +191,9 @@ export class Coupon {
   coupon = '';
 }`,
       choices: [
-        { id: 'a', text: 'The component does not list FormsModule in its imports: [ ], so ngModel is not known in its template.' },
+        { id: 'a', text: 'The component does not list FormsModule in its imports: [ ] array, so ngModel is not known in its template.' },
         { id: 'b', text: 'ngModel works only inside a <form> element, so the bare input needs a parent form before it can be bound.' },
-        { id: 'c', text: 'The component needs ReactiveFormsModule in imports: [ ], since [(ngModel)] is the syntax of reactive forms.' },
+        { id: 'c', text: 'The component needs ReactiveFormsModule in imports: [ ], since [(ngModel)] is the main syntax of reactive forms.' },
       ],
       correct: ['a'],
       explanation: 'ngModel comes from FormsModule. A standalone component must list it in imports: [ ] before its template can use ngModel.',
@@ -210,7 +210,7 @@ export class Coupon {
   coupon = '';
 }`,
       choices: [
-        { id: 'a', text: 'لا يدرج المكوّن FormsModule في imports: [ ] الخاصة به، فلا يعرف قالبه ngModel.' },
+        { id: 'a', text: 'لا يدرج المكوّن FormsModule في مصفوفة imports: [ ] الخاصة به، فلا يعرف قالبه الخاص ngModel.' },
         { id: 'b', text: 'لا يعمل ngModel إلا داخل عنصر <form>، فيحتاج الـ input المنفرد إلى form أب قبل أن يُربط.' },
         { id: 'c', text: 'يحتاج المكوّن إلى ReactiveFormsModule في imports: [ ] لأن [(ngModel)] هي صيغة النماذج التفاعلية.' },
       ],
@@ -233,7 +233,7 @@ export class Coupon {
 // <a routerLink="/order">Orders</a>`,
       choices: [
         { id: 'a', text: 'The Orders component is missing from the imports: [ ] of the menu, so the link cannot create the page.' },
-        { id: 'b', text: 'The link points to /order, but the route path is orders, and the router matches paths exactly.' },
+        { id: 'b', text: 'The link points to /order, but the route path is orders, and the router matches paths exactly, letter by letter.' },
         { id: 'c', text: 'The route with an empty path matches every URL first, so it must be moved after the orders route.' },
       ],
       correct: ['b'],
@@ -314,7 +314,7 @@ export class Coupon {
       choices: [
         { id: 'a', text: 'The timer must be started in ngOnInit() instead of the constructor, because the constructor runs only once per route.' },
         { id: 'b', text: 'reload() is called with the wrong this, so it must be written as an arrow function to reach the component.' },
-        { id: 'c', text: 'Nothing ends the subscription, so each old Orders keeps running after it is destroyed.' },
+        { id: 'c', text: 'Nothing ends the subscription to interval(), so each old Orders keeps running and reloading after it is destroyed.' },
       ],
       correct: ['c'],
       explanation: 'A new component is created on every visit, and each one starts a subscription that never ends. Add takeUntilDestroyed() to the pipe so that it ends with the component.',
@@ -333,7 +333,7 @@ export class Coupon {
       choices: [
         { id: 'a', text: 'يجب بدء المؤقت في ngOnInit() بدلًا من constructor لأن constructor يعمل مرة واحدة فقط لكل route.' },
         { id: 'b', text: 'يُستدعى reload() بقيمة this خاطئة، فيجب كتابته على هيئة arrow function ليصل إلى المكوّن.' },
-        { id: 'c', text: 'لا شيء ينهي الاشتراك، فيواصل كل Orders قديم عمله بعد هدمه.' },
+        { id: 'c', text: 'لا شيء ينهي الاشتراك في interval()، فيواصل كل Orders قديم عمله وإعادة التحميل بعد هدمه تمامًا.' },
       ],
       correct: ['c'],
       explanation: 'يُنشأ مكوّن جديد في كل زيارة، ويبدأ كل واحد اشتراكًا لا ينتهي. أضف takeUntilDestroyed() إلى الـ pipe لينتهي الاشتراك مع المكوّن.',
@@ -357,7 +357,7 @@ export class Reports {
   private reports = inject(ReportService);
 }`,
       choices: [
-        { id: 'a', text: 'ReportService has @Injectable() with no providedIn, and no component lists it in providers.' },
+        { id: 'a', text: 'ReportService has @Injectable() with no providedIn, and no component lists it in providers, so nothing can create it.' },
         { id: 'b', text: 'inject() can only be used in a constructor, so the field initializer in Reports runs too early for ReportService.' },
         { id: 'c', text: 'ReportService must be added to the imports: [ ] of Reports, the same way a standalone component is.' },
       ],
@@ -378,7 +378,7 @@ export class Reports {
   private reports = inject(ReportService);
 }`,
       choices: [
-        { id: 'a', text: 'لدى ReportService الـ @Injectable() بلا providedIn، ولا يدرجه أي مكوّن في providers.' },
+        { id: 'a', text: 'لدى ReportService الـ @Injectable() بلا providedIn، ولا يدرجه أي مكوّن في providers، فلا يستطيع أحد إنشاءه.' },
         { id: 'b', text: 'لا يعمل inject() إلا داخل constructor، فيعمل مُهيِّئ الحقل في Reports مبكرًا جدًا على ReportService.' },
         { id: 'c', text: 'يجب إضافة ReportService إلى imports: [ ] الخاصة بـ Reports، كما يُفعل مع المكوّن المستقل.' },
       ],
@@ -411,7 +411,7 @@ export class Badge {
   cart = inject(CartService);
 }`,
       choices: [
-        { id: 'a', text: 'Badge must receive the count with input() from CartList, since two components cannot share one signal.' },
+        { id: 'a', text: 'Badge must receive the count with input() from CartList, since two components can never share one signal.' },
         { id: 'b', text: 'providers: [CartService] gives CartList a second instance, so the two components use different stores.' },
         { id: 'c', text: 'A service with providedIn: root is created again for each component that calls inject(CartService).' },
       ],
@@ -439,7 +439,7 @@ export class Badge {
   cart = inject(CartService);
 }`,
       choices: [
-        { id: 'a', text: 'يجب أن تتلقى Badge العدد عبر input() من CartList لأن مكوّنين لا يستطيعان مشاركة signal واحد.' },
+        { id: 'a', text: 'يجب أن تتلقى Badge العدد عبر input() من CartList لأن مكوّنين لا يستطيعان أبدًا مشاركة signal واحد.' },
         { id: 'b', text: 'يمنح providers: [CartService] المكوّن CartList نسخة ثانية، فيستخدم المكوّنان storeين مختلفين.' },
         { id: 'c', text: 'تُنشأ الخدمة ذات providedIn: root من جديد لكل مكوّن يستدعي inject(CartService).' },
       ],
@@ -478,7 +478,7 @@ export class Badge {
       choices: [
         { id: 'a', text: 'لا تُوفَّر OrderService في root، فيفشل inject() حين يُستدعى بعد تحميل الصفحة.' },
         { id: 'b', text: 'يحتاج inject() داخل دالة إلى استيراد runInInjectionContext() قبل أن يجد OrderService.' },
-        { id: 'c', text: 'يعمل inject() عند النقر، بعد أن أنشأ Angular المكوّن، فلا يوجد injection context.' },
+        { id: 'c', text: 'يعمل inject() عند النقر بعد إنشاء المكوّن، فلا يوجد injection context.' },
       ],
       correct: ['c'],
       explanation: 'لا يعمل inject() إلا أثناء إنشاء Angular للكلاس: في حقل أو constructor أو factory. احفظ الخدمة في حقل واستخدمها في pay().',

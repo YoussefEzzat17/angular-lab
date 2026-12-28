@@ -40,6 +40,22 @@ describe('drills', () => {
     expect(drillsForTopic('components').map((d) => d.id)).toEqual(['drill-unknown-element']);
   });
 
+  it('the right answer is neither usually the shortest nor usually the longest', () => {
+    let shortest = 0;
+    let longest = 0;
+    for (const drill of DRILLS) {
+      for (const lang of ['en', 'ar'] as const) {
+        const q = drillQuestion(drill.id, lang)!;
+        const right = q.choices.find((c) => c.id === q.correct[0])!.text.length;
+        const wrong = q.choices.filter((c) => c.id !== q.correct[0]).map((c) => c.text.length);
+        if (right < Math.min(...wrong)) shortest++;
+        if (right > Math.max(...wrong)) longest++;
+      }
+    }
+    expect(shortest).withContext('strictly the shortest').toBeLessThanOrEqual(10);
+    expect(longest).withContext('strictly the longest').toBeLessThanOrEqual(10);
+  });
+
   for (const drill of DRILLS) {
     describe(drill.id, () => {
       const solved = (): ProjectFiles => ({ ...drill.start, ...drill.solution });
