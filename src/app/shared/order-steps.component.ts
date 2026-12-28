@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, signal } from '@angular/core';
 
+import { IconComponent } from './icon.component';
+
 /** A starting order that is never already solved: rotate by two (swap, for a pair). */
 export function startingOrder(count: number): number[] {
   if (count < 2) {
@@ -14,10 +16,13 @@ export function startingOrder(count: number): number[] {
 /**
  * "Put the steps in order": the steps start shuffled, the learner moves them with the arrow buttons
  * (keyboard and touch friendly) and checks. A wrong check only says how many are in the right place.
+ * From the second wrong check on, one right step is placed and locked for the learner (never leaving
+ * fewer than two free rows). Nothing is saved.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-order-steps',
+  imports: [IconComponent],
   template: `
     <ol class="mt-4 space-y-2" data-testid="order-list">
       @for (stepIndex of order(); track stepIndex; let i = $index) {
@@ -28,22 +33,28 @@ export function startingOrder(count: number): number[] {
         >
           <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-stone-800 text-xs font-bold text-stone-300" aria-hidden="true">{{ i + 1 }}</span>
           <span class="min-w-0 flex-1 text-sm text-stone-100" data-testid="order-text">{{ steps()[stepIndex] }}</span>
-          <span class="flex shrink-0 gap-1">
-            <button
-              type="button"
-              [attr.data-testid]="'order-up-' + i"
-              [attr.aria-label]="moveUpAria() + steps()[stepIndex]"
-              (click)="move(i, -1)"
-              class="grid h-11 w-11 place-items-center rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
-            >↑</button>
-            <button
-              type="button"
-              [attr.data-testid]="'order-down-' + i"
-              [attr.aria-label]="moveDownAria() + steps()[stepIndex]"
-              (click)="move(i, 1)"
-              class="grid h-11 w-11 place-items-center rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
-            >↓</button>
-          </span>
+          @if (isLocked(i)) {
+            <span class="grid h-11 w-11 shrink-0 place-items-center text-emerald-300" [attr.data-testid]="'order-locked-' + i">
+              <app-icon name="lock" class="h-4 w-4" />
+            </span>
+          } @else {
+            <span class="flex shrink-0 gap-1">
+              <button
+                type="button"
+                [attr.data-testid]="'order-up-' + i"
+                [attr.aria-label]="moveUpAria() + steps()[stepIndex]"
+                (click)="move(i, -1)"
+                class="grid h-11 w-11 place-items-center rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
+              >↑</button>
+              <button
+                type="button"
+                [attr.data-testid]="'order-down-' + i"
+                [attr.aria-label]="moveDownAria() + steps()[stepIndex]"
+                (click)="move(i, 1)"
+                class="grid h-11 w-11 place-items-center rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
+              >↓</button>
+            </span>
+          }
         </li>
       }
     </ol>
@@ -66,6 +77,10 @@ export function startingOrder(count: number): number[] {
         {{ resetLabel() }}
       </button>
     </div>
+
+    @if (locked().size > 0) {
+      <p class="mt-3 text-sm text-stone-300" role="status" data-testid="order-helped">{{ helpedLabel() }}</p>
+    }
 
     @if (checked()) {
       <div
@@ -99,16 +114,28 @@ export class OrderStepsComponent {
   readonly partialHint = input('The green ones are right. Move the others and check again.');
   readonly moveUpAria = input('Move up: ');
   readonly moveDownAria = input('Move down: ');
+  /** Shown once a step was placed for the learner. */
+  readonly helpedLabel = input('We placed one step for you. Order the rest.');
 
   /** `order()[position]` is the index into `steps()` currently shown at that position. */
   protected readonly order = linkedSignal(() => startingOrder(this.steps().length));
   protected readonly checked = signal(false);
+  private readonly failedChecks = signal(0);
+  /** Positions holding a step that was placed for the learner. They cannot be moved. */
+  protected readonly locked = signal<ReadonlySet<number>>(new Set());
 
   protected readonly rightCount = computed(() => this.order().filter((stepIndex, position) => stepIndex === position).length);
   protected readonly solved = computed(() => this.rightCount() === this.steps().length);
 
   move(position: number, delta: -1 | 1): void {
-    const target = position + delta;
+    if (this.locked().has(position)) {
+      return;
+    }
+    // The nearest free row in that direction: locked rows are jumped over, never changed.
+    let target = position + delta;
+    while (this.locked().has(target)) {
+      target += delta;
+    }
     if (target < 0 || target >= this.order().length) {
       return;
     }
@@ -122,11 +149,38 @@ export class OrderStepsComponent {
 
   check(): void {
     this.checked.set(true);
+    if (!this.solved()) {
+      this.failedChecks.update((count) => count + 1);
+      if (this.failedChecks() >= 2) {
+        this.placeOneStep();
+      }
+    }
   }
 
   reset(): void {
     this.order.set(startingOrder(this.steps().length));
+    this.failedChecks.set(0);
+    this.locked.set(new Set());
     this.checked.set(false);
+  }
+
+  protected isLocked(position: number): boolean {
+    return this.locked().has(position);
+  }
+
+  /** Puts the right step in the topmost wrong row and locks it, unless only two rows are still wrong. */
+  private placeOneStep(): void {
+    const order = this.order();
+    const wrong = order.map((_, position) => position).filter((position) => order[position] !== position);
+    if (wrong.length <= 2) {
+      return;
+    }
+    const position = wrong[0];
+    const next = [...order];
+    const from = next.indexOf(position);
+    [next[position], next[from]] = [next[from], next[position]];
+    this.order.set(next);
+    this.locked.update((set) => new Set(set).add(position));
   }
 
   protected rowClass(position: number): string {

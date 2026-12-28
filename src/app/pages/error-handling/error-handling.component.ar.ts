@@ -34,6 +34,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -218,6 +219,7 @@ const UI = {
               explanation="لا شيء يلتقط الخطأ قرب النقر، فيلتقطه Angular، ويعطيه لـ ErrorHandler، وتستمر بقية الصفحة."
               [checkLabel]="ui.checkOrder"
               [resetLabel]="ui.startOver"
+              [helpedLabel]="ui.orderHelped"
               [rightOrderLabel]="ui.rightOrder"
               [partialLabel]="ui.partialOrder"
               [partialHint]="ui.partialHint"

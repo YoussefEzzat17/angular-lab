@@ -37,6 +37,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -386,6 +387,7 @@ const UI = {
               explanation="الابن يُصدر فقط. معالج الأب يعمل بالقيمة كـ $event، فيغيّر بيانات الأب، ويعرض الـ template الرسالة الجديدة. الابن لم يلمس الأب أبدًا."
               [checkLabel]="ui.checkOrder"
               [resetLabel]="ui.startOver"
+              [helpedLabel]="ui.orderHelped"
               [rightOrderLabel]="ui.rightOrder"
               [partialLabel]="ui.partialOrder"
               [partialHint]="ui.partialHint"

@@ -38,6 +38,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -447,6 +448,7 @@ export class NumbersOnlyDirective &#123;
               explanation="المتصفح يطلق keydown أولًا. يعمل مستمع المضيف في التوجيهة، وللمفتاح غير الرقمي يستدعي preventDefault() ويُصدِر blocked. لأن الإجراء الافتراضي أُلغي، لا يصل الحرف إلى الحقل، فلا تتغيّر القيمة."
               [checkLabel]="ui.checkOrder"
               [resetLabel]="ui.startOver"
+              [helpedLabel]="ui.orderHelped"
               [rightOrderLabel]="ui.rightOrder"
               [partialLabel]="ui.partialOrder"
               [partialHint]="ui.partialHint"
