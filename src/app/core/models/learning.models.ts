@@ -11,6 +11,9 @@ export type TopicId =
 // ─── Lesson Sections ──────────────────────────────────────────────────────────
 export type SectionKind = 'concept' | 'try-it' | 'reference';
 
+/** How soon a beginner needs a section. Tags only inform; nothing is hidden or locked. */
+export type SectionPriority = 'now' | 'later' | 'when-seen';
+
 export interface LessonSection {
   /** Stable kebab-case id — bookmarks and progress are keyed on this. Never 'quiz' or 'complete'. */
   id: string;
@@ -18,6 +21,12 @@ export interface LessonSection {
   kind: SectionKind;
   /** Estimated reading/interaction time in minutes. */
   minutes: number;
+  /** How soon a beginner needs this section. Every concept and reference section sets it; try-it sections leave it out and count as now. */
+  priority?: SectionPriority;
+}
+
+export function sectionPriority(section: LessonSection): SectionPriority {
+  return section.priority ?? 'now';
 }
 
 export interface TopicObjective {

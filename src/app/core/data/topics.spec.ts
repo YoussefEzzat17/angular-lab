@@ -1,4 +1,5 @@
 import { routes } from '../../app.routes';
+import { SectionPriority, sectionPriority } from '../models/learning.models';
 import { GROUPED_TOPICS, TOPICS, TOPIC_GROUPS } from './topics';
 
 describe('topics data', () => {
@@ -70,5 +71,94 @@ describe('topics data', () => {
         if (objective.sectionId) expect(sectionIds).withContext(`${topic.id}: ${objective.text}`).toContain(objective.sectionId);
       }
     }
+  });
+
+  it('every concept and reference section has a priority', () => {
+    for (const topic of TOPICS) {
+      for (const s of topic.sections.filter((x) => x.kind !== 'try-it')) {
+        expect(s.priority).withContext(`${topic.id}/${s.id}`).toBeDefined();
+      }
+    }
+  });
+
+  it('try-it sections have no priority and count as now', () => {
+    for (const topic of TOPICS) {
+      for (const s of topic.sections.filter((x) => x.kind === 'try-it')) {
+        expect(s.priority).withContext(`${topic.id}/${s.id}`).toBeUndefined();
+        expect(sectionPriority(s)).toBe('now');
+      }
+    }
+  });
+
+  it('matches the approved tags', () => {
+    const approved: Record<string, SectionPriority> = {
+      'pipes/custom': 'later',
+      'directives/attribute': 'later',
+      'template-tools/container': 'later',
+      'template-tools/template': 'later',
+      'template-tools/let': 'later',
+      'content-projection/slots': 'later',
+      'content-projection/queries': 'later',
+      'lifecycle/render': 'later',
+      'forms/template-driven': 'later',
+      'routing/guards-preview': 'later',
+      'signals/effects': 'later',
+      'signal-forms/model': 'later',
+      'signal-forms/validation': 'later',
+      'signal-forms/submit': 'later',
+      'rxjs/subjects': 'later',
+      'di/scope': 'later',
+      'resource/http-rx': 'later',
+      'interceptor/error-handling': 'later',
+      'facade/problem': 'later',
+      'facade/services-overview': 'later',
+      'facade/building': 'later',
+      'facade/wiring': 'later',
+      'state-management/async': 'later',
+      'state-management/choose': 'later',
+      'change-detection/default': 'later',
+      'change-detection/signals-cd': 'later',
+      'lazy-loading/preloading': 'later',
+      'defer/basics': 'later',
+      'defer/triggers': 'later',
+      'images/why': 'later',
+      'images/priority': 'later',
+      'testing/component': 'later',
+      'security/practices': 'later',
+      'error-handling/global': 'later',
+      'animations/why': 'later',
+      'animations/css': 'later',
+      'animations/motion': 'later',
+      'i18n/why': 'later',
+      'i18n/translate': 'later',
+      'ssr/why': 'later',
+      'pipes/pure-impure': 'when-seen',
+      'directives/built-in': 'when-seen',
+      'template-tools/outlet': 'when-seen',
+      'lifecycle/changes': 'when-seen',
+      'forms/comparison': 'when-seen',
+      'guards/five-kinds': 'when-seen',
+      'interceptor/chaining': 'when-seen',
+      'facade/patterns': 'when-seen',
+      'facade/knowledge-check': 'when-seen',
+      'lazy-loading/devtools': 'when-seen',
+      'defer/prefetch': 'when-seen',
+      'dynamic-components/why': 'when-seen',
+      'dynamic-components/when': 'when-seen',
+      'drag-drop/why': 'when-seen',
+      'drag-drop/a11y': 'when-seen',
+      'ssr/routes': 'when-seen',
+      'migration/why': 'when-seen',
+      'migration/plan': 'when-seen',
+    };
+    const seen = new Set<string>();
+    for (const topic of TOPICS) {
+      for (const s of topic.sections.filter((x) => x.kind !== 'try-it')) {
+        const key = `${topic.id}/${s.id}`;
+        seen.add(key);
+        expect(s.priority).withContext(key).toBe(approved[key] ?? 'now');
+      }
+    }
+    for (const key of Object.keys(approved)) expect(seen.has(key)).withContext(`unknown section ${key}`).toBeTrue();
   });
 });
