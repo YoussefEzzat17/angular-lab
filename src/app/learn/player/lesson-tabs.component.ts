@@ -5,7 +5,7 @@ import { TOPICS } from '../../core/data/topics';
 import { DataTextPipe } from '../../core/i18n/data-text.pipe';
 import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { translator } from '../../core/i18n/translator';
-import type { TopicId } from '../../core/models/learning.models';
+import { sectionPriority, type LessonSection, type SectionPriority, type TopicId } from '../../core/models/learning.models';
 import { ProgressService } from '../../core/services/progress.service';
 import { IconComponent } from '../../shared/icon.component';
 import { SECTION_KIND_ICONS, SECTION_KIND_LABELS } from '../../shared/learning-icons';
@@ -43,8 +43,12 @@ import { QuizLockTipComponent } from './quiz-lock-tip.component';
                 } @else {
                   <app-icon [name]="kindIcons[s.kind]" class="h-4 w-4 opacity-70" />
                 }
+                @if (priorityOf(s) !== 'now') {
+                  <span aria-hidden="true" [attr.data-priority]="priorityOf(s)" class="h-1.5 w-1.5 shrink-0 rounded-full"
+                        [class]="priorityOf(s) === 'later' ? 'bg-gold-400/60' : 'bg-stone-500'"></span>
+                }
                 {{ s.title | topicText: t.id : s.id }}
-                <span class="sr-only">({{ kindLabels[s.kind] | data: 'sectionKinds' : s.kind }}{{ isDone(s.id) ? tr('player.doneSuffix') : '' }})</span>
+                <span class="sr-only">({{ kindLabels[s.kind] | data: 'sectionKinds' : s.kind }}{{ priorityNote(s) }}{{ isDone(s.id) ? tr('player.doneSuffix') : '' }})</span>
               </a>
             </li>
           }
@@ -136,6 +140,17 @@ export class LessonTabsComponent {
       for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown']) row.addEventListener(type, stop, { once: true, passive: true });
       destroyRef.onDestroy(stop);
     });
+  }
+
+  protected priorityOf(section: LessonSection): SectionPriority {
+    return sectionPriority(section);
+  }
+
+  /** What a screen reader adds after the kind: nothing for a now section, the tag for the others. */
+  protected priorityNote(section: LessonSection): string {
+    const priority = sectionPriority(section);
+    if (priority === 'now') return '';
+    return this.tr('priority.suffix', { label: this.tr(priority === 'later' ? 'priority.later' : 'priority.whenSeen') });
   }
 
   protected isDone(sectionId: string): boolean {

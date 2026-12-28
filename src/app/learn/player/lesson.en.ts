@@ -27,6 +27,13 @@ export const lessonEn = {
     take: 'Take the quiz',
     lockedBadge: 'Locked',
   },
+  priority: {
+    later: 'Later',
+    whenSeen: 'When you meet it',
+    suffix: ', {{label}}',
+    mixedLine: 'Start with the sections without a tag; the others can wait.',
+    allLaterLine: 'This whole lesson can wait until the basics feel solid. Come back when a project needs it.',
+  },
   video: {
     title: 'Watch the short explainer',
     meta: { other: '{{count}} min · in Egyptian Arabic, on YouTube' },
