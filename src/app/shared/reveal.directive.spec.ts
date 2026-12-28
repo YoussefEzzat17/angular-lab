@@ -38,16 +38,30 @@ class FakeObserver {
   enter(...els: Element[]) { this.callback(els.map((target) => ({ target, isIntersecting: true }))); }
 }
 
-const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-
 describe('RevealDirective', () => {
   let calls: { el: Element; keyframes: Record<string, string[]>; options: Record<string, unknown> }[];
   let realObserver: typeof IntersectionObserver;
   let reduced: boolean;
   let dir: string;
+  let visibility: DocumentVisibilityState;
+  let frames: FrameRequestCallback[];
+
+  /**
+   * Runs the animation frames the service asked for, then lets the promises that follow them finish. The browser's own
+   * frames are not used: a window that is hidden, covered or busy delays or pauses them, which made these tests flaky.
+   */
+  const frame = async () => {
+    frames.splice(0).forEach((callback) => callback(performance.now()));
+    await new Promise((resolve) => setTimeout(resolve));
+  };
 
   beforeEach(() => {
     calls = [];
+    frames = [];
+    visibility = 'visible';
+    spyOn(window, 'requestAnimationFrame').and.callFake((callback: FrameRequestCallback) => frames.push(callback));
+    // The service shows everything at once in a background tab; the window that runs the suite may be one.
+    spyOnProperty(document, 'visibilityState').and.callFake(() => visibility);
     reduced = false;
     dir = document.documentElement.dir;
     realObserver = window.IntersectionObserver;
@@ -161,7 +175,7 @@ describe('RevealDirective', () => {
   });
 
   it('does nothing in a background tab, which gets no frames to reveal it', () => {
-    spyOnProperty(document, 'visibilityState').and.returnValue('hidden');
+    visibility = 'hidden';
     const { el } = setup();
     expect(el('a').style.opacity).toBe('');
   });
