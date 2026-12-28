@@ -304,6 +304,8 @@ export class TaskPageComponent {
     const files = this.workspace.files();
     this.lastRun.set(files);
     pane.run(files, this.task()?.mode ?? 'app');
+    // Only the first failing check, and only for a Run the learner pressed (not the automatic one on opening).
+    if (byLearner && this.nextIndex() >= 0) this.analytics.checkFailed(this.topicId(), this.nextIndex());
   }
 
   protected askResetFile(): void {
