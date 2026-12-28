@@ -125,4 +125,25 @@ describe('TaskPageComponent hint ladder', () => {
       ARABIC_TASKS[ID] = saved;
     }
   });
+
+  it('opens the hint and the solution in turns, so only one panel is open at a time', () => {
+    const { q, click } = open();
+    click('hint-toggle');
+    click('ladder-next');
+    click('ladder-next');
+    click('ladder-next');
+
+    click('solution-toggle');
+    expect(q('solution')).not.toBeNull();
+    expect(q('hint')).toBeNull();
+
+    click('hint-toggle');
+    expect(q('hint')).not.toBeNull();
+    expect(q('solution')).toBeNull();
+
+    click('compare-toggle');
+    expect(q('solution')).not.toBeNull();
+    expect(q('compare-toggle')!.textContent).toContain('Hide the comparison');
+    expect(q('hint')).toBeNull();
+  });
 });
