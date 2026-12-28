@@ -30,9 +30,9 @@ export class Cart {
   total = 40;
 }`,
       choices: [
-        { id: 'a', text: 'PriceTag is imported in the file, but it is not listed in the imports: [ ] of Cart.' },
-        { id: 'b', text: 'The selector of a component must start with ng-, not app-.' },
-        { id: 'c', text: 'total must be a signal, so that the template can read it.' },
+        { id: 'a', text: 'PriceTag is imported at the top of the file, but it is missing from the imports: [ ] of Cart.' },
+        { id: 'b', text: 'Cart needs schemas: [CUSTOM_ELEMENTS_SCHEMA], because app-price-tag is a custom element that Angular cannot check.' },
+        { id: 'c', text: 'total is a plain property, so the template cannot read it until it is changed to a signal.' },
       ],
       correct: ['a'],
       explanation: 'A standalone component only knows the components listed in its own imports: [ ]. The import line at the top of the file is not enough.',
@@ -50,9 +50,9 @@ export class Cart {
   total = 40;
 }`,
       choices: [
-        { id: 'a', text: 'PriceTag مستورد في الملف لكنه غير مدرج في imports: [ ] الخاصة بـ Cart.' },
-        { id: 'b', text: 'يجب أن يبدأ selector المكوّن بـ ng- وليس app-.' },
-        { id: 'c', text: 'يجب أن تكون total من نوع signal ليتمكن القالب من قراءتها.' },
+        { id: 'a', text: 'PriceTag مستورد في أعلى الملف لكنه غير مدرج في imports: [ ] الخاصة بـ Cart.' },
+        { id: 'b', text: 'يحتاج Cart إلى schemas: [CUSTOM_ELEMENTS_SCHEMA] لأن app-price-tag عنصر مخصص لا يستطيع Angular فحصه.' },
+        { id: 'c', text: 'total خاصية عادية، فلا يستطيع القالب قراءتها إلى أن تُحوَّل إلى signal.' },
       ],
       correct: ['a'],
       explanation: 'المكوّن المستقل لا يعرف إلا المكوّنات المدرجة في imports: [ ] الخاصة به. سطر الاستيراد في أعلى الملف لا يكفي.',
@@ -73,9 +73,9 @@ export class Product {
   price = 25;
 }`,
       choices: [
-        { id: 'a', text: 'The template needs a pipe to show a string.' },
-        { id: 'b', text: 'The template reads nmae, but the class property is name.' },
-        { id: 'c', text: 'Properties of a component must be private to be shown.' },
+        { id: 'a', text: 'The interpolation needs the uppercase pipe, because {{ }} shows a string only after a pipe has formatted it.' },
+        { id: 'b', text: 'The template reads nmae, but the class property is name, and Angular shows nothing for an unknown name.' },
+        { id: 'c', text: 'name must be declared with the @Input() decorator, because a template can only show decorated properties.' },
       ],
       correct: ['b'],
       explanation: 'A template that reads a name the class does not have shows nothing, and here Angular does not report it. Check the spelling against the class.',
@@ -91,9 +91,9 @@ export class Product {
   price = 25;
 }`,
       choices: [
-        { id: 'a', text: 'يحتاج القالب إلى pipe لعرض نص.' },
-        { id: 'b', text: 'يقرأ القالب nmae بينما خاصية الكلاس اسمها name.' },
-        { id: 'c', text: 'يجب أن تكون خصائص المكوّن private كي تُعرض.' },
+        { id: 'a', text: 'يحتاج الـ interpolation إلى pipe من نوع uppercase لأن {{ }} لا تعرض نصًا إلا بعد أن تنسّقه pipe.' },
+        { id: 'b', text: 'يقرأ القالب nmae بينما خاصية الكلاس اسمها name، ولا يعرض Angular شيئًا لاسم غير موجود.' },
+        { id: 'c', text: 'يجب إعلان name بالـ decorator المسمّى @Input() لأن القالب لا يعرض إلا الخصائص المزخرفة.' },
       ],
       correct: ['b'],
       explanation: 'القالب الذي يقرأ اسمًا غير موجود في الكلاس لا يعرض شيئًا، ولا يبلّغ Angular عن ذلك هنا. قارن الإملاء بالكلاس.',
@@ -109,9 +109,9 @@ export class Product {
   <app-cart-row [item]="item" (removed)="remove(item.id)" />
 }`,
       choices: [
-        { id: 'a', text: 'The rows must be wrapped in an @if.' },
-        { id: 'b', text: 'remove() must be called from ngOnDestroy.' },
-        { id: 'c', text: 'The rows are tracked by position, so each row component stays at its place and receives the next item.' },
+        { id: 'a', text: 'track $index makes Angular recreate every row on each change, so the checkbox is reset on all the rows.' },
+        { id: 'b', text: 'The checked state belongs to the item object, and remove(item.id) deletes the wrong object from items().' },
+        { id: 'c', text: 'Rows are tracked by position, so each row component stays at its place and receives the next item.' },
       ],
       correct: ['c'],
       explanation: 'With track $index the identity of a row is its position. Removing an item moves the others up, but the state of each row component stays at its position. Track by item.id instead.',
@@ -122,8 +122,8 @@ export class Product {
   <app-cart-row [item]="item" (removed)="remove(item.id)" />
 }`,
       choices: [
-        { id: 'a', text: 'يجب لفّ الصفوف داخل @if.' },
-        { id: 'b', text: 'يجب استدعاء remove() من ngOnDestroy.' },
+        { id: 'a', text: 'يجعل track $index الـ Angular يعيد إنشاء كل صف عند كل تغيير، فتُصفَّر الخانة في كل الصفوف.' },
+        { id: 'b', text: 'حالة الاختيار تخص كائن العنصر، ويحذف remove(item.id) الكائن الخطأ من items().' },
         { id: 'c', text: 'تُتتبَّع الصفوف بموضعها، فيبقى كل مكوّن صف في مكانه ويستلم العنصر التالي.' },
       ],
       correct: ['c'],
@@ -147,9 +147,9 @@ export class PriceTag {
 // in the Cart template:
 // <app-price-tag />`,
       choices: [
-        { id: 'a', text: 'amount must be changed to a plain property.' },
-        { id: 'b', text: 'The Cart must import the input function.' },
-        { id: 'c', text: 'The Cart uses the tag without giving a value to the required input.' },
+        { id: 'a', text: 'amount must be declared with @Input({ required: true }), because input.required() cannot be read in a template.' },
+        { id: 'b', text: 'amount() must be read inside an effect(), because a required input has no value during the first render.' },
+        { id: 'c', text: 'The Cart uses the tag without giving a value to the required input, so reading amount() throws.' },
       ],
       correct: ['c'],
       explanation: 'A required input has no value until the parent sets it. Reading amount() before that throws NG0950. Every parent must pass it.',
@@ -167,9 +167,9 @@ export class PriceTag {
 // in the Cart template:
 // <app-price-tag />`,
       choices: [
-        { id: 'a', text: 'يجب تحويل amount إلى خاصية عادية.' },
-        { id: 'b', text: 'يجب أن يستورد Cart الدالة input.' },
-        { id: 'c', text: 'يستخدم Cart الوسم دون أن يمنح قيمة للـ input المطلوب.' },
+        { id: 'a', text: 'يجب إعلان amount بـ @Input({ required: true }) لأن input.required() لا يمكن قراءته داخل القالب.' },
+        { id: 'b', text: 'يجب قراءة amount() داخل effect() لأن الـ input المطلوب لا قيمة له أثناء أول عرض.' },
+        { id: 'c', text: 'يستخدم Cart الوسم دون أن يمنح قيمة للـ input المطلوب، فتفشل قراءة amount().' },
       ],
       correct: ['c'],
       explanation: 'لا قيمة للـ input المطلوب حتى يضبطه المكوّن الأب. قراءة amount() قبل ذلك ترمي NG0950. على كل أب أن يمرّرها.',
@@ -191,9 +191,9 @@ export class Coupon {
   coupon = '';
 }`,
       choices: [
-        { id: 'a', text: 'The component does not import FormsModule, so ngModel is not known in its template.' },
-        { id: 'b', text: 'ngModel can only be used inside a <form> tag.' },
-        { id: 'c', text: 'The coupon property must be a signal.' },
+        { id: 'a', text: 'The component does not list FormsModule in its imports: [ ], so ngModel is not known in its template.' },
+        { id: 'b', text: 'ngModel works only inside a <form> element, so the bare input needs a parent form before it can be bound.' },
+        { id: 'c', text: 'The component needs ReactiveFormsModule in imports: [ ], since [(ngModel)] is the syntax of reactive forms.' },
       ],
       correct: ['a'],
       explanation: 'ngModel comes from FormsModule. A standalone component must list it in imports: [ ] before its template can use ngModel.',
@@ -210,9 +210,9 @@ export class Coupon {
   coupon = '';
 }`,
       choices: [
-        { id: 'a', text: 'لا يستورد المكوّن FormsModule، فلا يعرف قالبه ngModel.' },
-        { id: 'b', text: 'لا يعمل ngModel إلا داخل وسم <form>.' },
-        { id: 'c', text: 'يجب أن تكون الخاصية coupon من نوع signal.' },
+        { id: 'a', text: 'لا يدرج المكوّن FormsModule في imports: [ ] الخاصة به، فلا يعرف قالبه ngModel.' },
+        { id: 'b', text: 'لا يعمل ngModel إلا داخل عنصر <form>، فيحتاج الـ input المنفرد إلى form أب قبل أن يُربط.' },
+        { id: 'c', text: 'يحتاج المكوّن إلى ReactiveFormsModule في imports: [ ] لأن [(ngModel)] هي صيغة النماذج التفاعلية.' },
       ],
       correct: ['a'],
       explanation: 'ngModel يأتي من FormsModule. على المكوّن المستقل أن يدرجه في imports: [ ] قبل أن يستخدمه قالبه.',
@@ -232,9 +232,9 @@ export class Coupon {
 // in the menu:
 // <a routerLink="/order">Orders</a>`,
       choices: [
-        { id: 'a', text: 'The Orders component is missing from the imports: [ ] of the menu.' },
-        { id: 'b', text: 'The link points to /order, but the route path is orders.' },
-        { id: 'c', text: 'A route with an empty path must come last.' },
+        { id: 'a', text: 'The Orders component is missing from the imports: [ ] of the menu, so the link cannot create the page.' },
+        { id: 'b', text: 'The link points to /order, but the route path is orders, and the router matches paths exactly.' },
+        { id: 'c', text: 'The route with an empty path matches every URL first, so it must be moved after the orders route.' },
       ],
       correct: ['b'],
       explanation: 'The router compares the link with the route paths exactly. order does not match orders, so it finds no route.',
@@ -249,9 +249,9 @@ export class Coupon {
 // in the menu:
 // <a routerLink="/order">Orders</a>`,
       choices: [
-        { id: 'a', text: 'مكوّن Orders غير موجود في imports: [ ] الخاصة بالقائمة.' },
-        { id: 'b', text: 'يشير الرابط إلى /order بينما مسار الـ route هو orders.' },
-        { id: 'c', text: 'يجب أن يأتي الـ route ذو المسار الفارغ في الأخير.' },
+        { id: 'a', text: 'مكوّن Orders غير موجود في imports: [ ] الخاصة بالقائمة، فلا يستطيع الرابط إنشاء الصفحة.' },
+        { id: 'b', text: 'يشير الرابط إلى /order بينما مسار الـ route هو orders، ويطابق الـ router المسارات مطابقة تامة.' },
+        { id: 'c', text: 'يطابق الـ route ذو المسار الفارغ كل عنوان أولًا، فيجب نقله بعد الـ route الخاص بـ orders.' },
       ],
       correct: ['b'],
       explanation: 'يقارن الـ router الرابط بمسارات الـ routes مقارنة تامة. order لا يطابق orders، فلا يجد route.',
@@ -271,9 +271,9 @@ export class Coupon {
   }
 }`,
       choices: [
-        { id: 'a', text: 'A signal can only hold numbers and strings.' },
+        { id: 'a', text: 'A signal can only hold primitive values, so an array must be kept in a plain property or in a computed().' },
         { id: 'b', text: 'push() changes the array in place, so the signal never learns that its value changed.' },
-        { id: 'c', text: 'The button needs an arrow function in its (click) binding.' },
+        { id: 'c', text: 'The change runs outside the NgZone, so the screen needs ChangeDetectorRef.detectChanges() after push().' },
       ],
       correct: ['b'],
       explanation: 'A signal notices a change only when it is given a new value. Use items.update((list) => [...list, "Pen"]) so that the signal gets a new array.',
@@ -288,9 +288,9 @@ export class Coupon {
   }
 }`,
       choices: [
-        { id: 'a', text: 'لا يستطيع الـ signal حمل إلا الأرقام والنصوص.' },
+        { id: 'a', text: 'لا يحمل الـ signal إلا القيم البسيطة، فيجب حفظ المصفوفة في خاصية عادية أو في computed().' },
         { id: 'b', text: 'يغيّر push() المصفوفة في مكانها، فلا يعرف الـ signal أن قيمته تغيّرت.' },
-        { id: 'c', text: 'يحتاج الزر إلى arrow function في ربط (click).' },
+        { id: 'c', text: 'يجري التغيير خارج NgZone، فتحتاج الشاشة إلى ChangeDetectorRef.detectChanges() بعد push().' },
       ],
       correct: ['b'],
       explanation: 'لا يلاحظ الـ signal التغيير إلا حين تُعطيه قيمة جديدة. استخدم items.update((list) => [...list, "Pen"]) ليحصل على مصفوفة جديدة.',
@@ -312,8 +312,8 @@ export class Coupon {
   }
 }`,
       choices: [
-        { id: 'a', text: 'interval() cannot be used in a constructor.' },
-        { id: 'b', text: 'reload() must be written as an arrow function.' },
+        { id: 'a', text: 'The timer must be started in ngOnInit() instead of the constructor, because the constructor runs only once per route.' },
+        { id: 'b', text: 'reload() is called with the wrong this, so it must be written as an arrow function to reach the component.' },
         { id: 'c', text: 'Nothing ends the subscription, so each old Orders keeps running after it is destroyed.' },
       ],
       correct: ['c'],
@@ -331,8 +331,8 @@ export class Coupon {
   }
 }`,
       choices: [
-        { id: 'a', text: 'لا يمكن استخدام interval() داخل constructor.' },
-        { id: 'b', text: 'يجب كتابة reload() على هيئة arrow function.' },
+        { id: 'a', text: 'يجب بدء المؤقت في ngOnInit() بدلًا من constructor لأن constructor يعمل مرة واحدة فقط لكل route.' },
+        { id: 'b', text: 'يُستدعى reload() بقيمة this خاطئة، فيجب كتابته على هيئة arrow function ليصل إلى المكوّن.' },
         { id: 'c', text: 'لا شيء ينهي الاشتراك، فيواصل كل Orders قديم عمله بعد هدمه.' },
       ],
       correct: ['c'],
@@ -358,8 +358,8 @@ export class Reports {
 }`,
       choices: [
         { id: 'a', text: 'ReportService has @Injectable() with no providedIn, and no component lists it in providers.' },
-        { id: 'b', text: 'inject() can only be used in a constructor.' },
-        { id: 'c', text: 'ReportService must be a standalone component.' },
+        { id: 'b', text: 'inject() can only be used in a constructor, so the field initializer in Reports runs too early for ReportService.' },
+        { id: 'c', text: 'ReportService must be added to the imports: [ ] of Reports, the same way a standalone component is.' },
       ],
       correct: ['a'],
       explanation: 'A class marked @Injectable() with no options is not provided anywhere. Add providedIn: "root" for one shared instance, or list it in providers.',
@@ -379,8 +379,8 @@ export class Reports {
 }`,
       choices: [
         { id: 'a', text: 'لدى ReportService الـ @Injectable() بلا providedIn، ولا يدرجه أي مكوّن في providers.' },
-        { id: 'b', text: 'لا يعمل inject() إلا داخل constructor.' },
-        { id: 'c', text: 'يجب أن يكون ReportService مكوّنًا مستقلًا (standalone).' },
+        { id: 'b', text: 'لا يعمل inject() إلا داخل constructor، فيعمل مُهيِّئ الحقل في Reports مبكرًا جدًا على ReportService.' },
+        { id: 'c', text: 'يجب إضافة ReportService إلى imports: [ ] الخاصة بـ Reports، كما يُفعل مع المكوّن المستقل.' },
       ],
       correct: ['a'],
       explanation: 'الكلاس المعلَّم بـ @Injectable() بلا خيارات غير موفَّر في أي مكان. أضف providedIn: "root" لنسخة مشتركة واحدة، أو أدرجه في providers.',
@@ -411,9 +411,9 @@ export class Badge {
   cart = inject(CartService);
 }`,
       choices: [
-        { id: 'a', text: 'Badge must receive the count with input().' },
+        { id: 'a', text: 'Badge must receive the count with input() from CartList, since two components cannot share one signal.' },
         { id: 'b', text: 'providers: [CartService] gives CartList a second instance, so the two components use different stores.' },
-        { id: 'c', text: 'A service provided in root is created again for each component.' },
+        { id: 'c', text: 'A service with providedIn: root is created again for each component that calls inject(CartService).' },
       ],
       correct: ['b'],
       explanation: 'A service listed in a component\'s providers gets a new instance for that component. Remove it from providers so that both use the root instance.',
@@ -439,9 +439,9 @@ export class Badge {
   cart = inject(CartService);
 }`,
       choices: [
-        { id: 'a', text: 'يجب أن تتلقى Badge العدد عبر input().' },
+        { id: 'a', text: 'يجب أن تتلقى Badge العدد عبر input() من CartList لأن مكوّنين لا يستطيعان مشاركة signal واحد.' },
         { id: 'b', text: 'يمنح providers: [CartService] المكوّن CartList نسخة ثانية، فيستخدم المكوّنان storeين مختلفين.' },
-        { id: 'c', text: 'تُنشأ الخدمة الموفَّرة في root من جديد لكل مكوّن.' },
+        { id: 'c', text: 'تُنشأ الخدمة ذات providedIn: root من جديد لكل مكوّن يستدعي inject(CartService).' },
       ],
       correct: ['b'],
       explanation: 'الخدمة المدرجة في providers الخاصة بمكوّن تحصل على نسخة جديدة لذلك المكوّن. احذفها من providers ليستخدم المكوّنان نسخة الـ root.',
@@ -460,9 +460,9 @@ export class Badge {
   }
 }`,
       choices: [
-        { id: 'a', text: 'OrderService must be created with the new keyword.' },
-        { id: 'b', text: 'pay() must be an async method.' },
-        { id: 'c', text: 'inject() runs when the button is clicked, after Angular has created the component, so there is no injection context.' },
+        { id: 'a', text: 'OrderService is not provided in root, so inject() fails once it is called after the page has loaded.' },
+        { id: 'b', text: 'inject() inside a method needs the runInInjectionContext() helper to be imported before it can find OrderService.' },
+        { id: 'c', text: 'inject() runs on click, after Angular has created the component, so there is no injection context.' },
       ],
       correct: ['c'],
       explanation: 'inject() only works while Angular creates the class: in a field, the constructor or a factory. Store the service in a field and use it in pay().',
@@ -476,9 +476,9 @@ export class Badge {
   }
 }`,
       choices: [
-        { id: 'a', text: 'يجب إنشاء OrderService بكلمة new.' },
-        { id: 'b', text: 'يجب أن تكون pay() دالة async.' },
-        { id: 'c', text: 'يعمل inject() عند النقر على الزر، بعد أن أنشأ Angular المكوّن، فلا يوجد injection context.' },
+        { id: 'a', text: 'لا تُوفَّر OrderService في root، فيفشل inject() حين يُستدعى بعد تحميل الصفحة.' },
+        { id: 'b', text: 'يحتاج inject() داخل دالة إلى استيراد runInInjectionContext() قبل أن يجد OrderService.' },
+        { id: 'c', text: 'يعمل inject() عند النقر، بعد أن أنشأ Angular المكوّن، فلا يوجد injection context.' },
       ],
       correct: ['c'],
       explanation: 'لا يعمل inject() إلا أثناء إنشاء Angular للكلاس: في حقل أو constructor أو factory. احفظ الخدمة في حقل واستخدمها في pay().',
@@ -495,9 +495,9 @@ export class Badge {
   this.loading.set(false);
 });`,
       choices: [
-        { id: 'a', text: 'Nothing handles the error, so after a failure loading is never set back to false.' },
-        { id: 'b', text: 'get() retries a 404 forever.' },
-        { id: 'c', text: 'subscribe() must be called inside ngOnDestroy.' },
+        { id: 'a', text: 'Nothing handles the error, so after a failure the code that sets loading back to false never runs.' },
+        { id: 'b', text: 'get() retries a failed request again and again, so the success callback never runs and loading stays true.' },
+        { id: 'c', text: 'subscribe() must be called inside ngOnInit, otherwise a 404 response is dropped before it reaches the callback.' },
       ],
       correct: ['a'],
       explanation: 'A 404 skips the success callback. Add an error handler (or catchError) that sets loading to false and shows a message.',
@@ -509,9 +509,9 @@ export class Badge {
   this.loading.set(false);
 });`,
       choices: [
-        { id: 'a', text: 'لا شيء يعالج الخطأ، فلا يعود loading إلى false بعد الفشل.' },
-        { id: 'b', text: 'يعيد get() المحاولة مع الخطأ 404 إلى الأبد.' },
-        { id: 'c', text: 'يجب استدعاء subscribe() داخل ngOnDestroy.' },
+        { id: 'a', text: 'لا شيء يعالج الخطأ، فبعد الفشل لا يعمل الكود الذي يعيد loading إلى false.' },
+        { id: 'b', text: 'يعيد get() الطلب الفاشل مرة بعد مرة، فلا تعمل دالة النجاح أبدًا ويظل loading على true.' },
+        { id: 'c', text: 'يجب استدعاء subscribe() داخل ngOnInit وإلا سقطت استجابة 404 قبل أن تصل إلى الدالة.' },
       ],
       correct: ['a'],
       explanation: 'الخطأ 404 يتخطى دالة النجاح. أضف معالج error (أو catchError) يعيد loading إلى false ويعرض رسالة.',

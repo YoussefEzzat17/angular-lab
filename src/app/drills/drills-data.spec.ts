@@ -94,6 +94,15 @@ describe('drills', () => {
         expect(ar!.choices.map((c) => c.id)).toEqual(en!.choices.map((c) => c.id));
         expect(ar!.correct).toEqual(en!.correct);
       });
+
+      it('does not give the answer away by its length', () => {
+        for (const lang of ['en', 'ar'] as const) {
+          const q = drillQuestion(drill.id, lang)!;
+          const right = q.choices.find((c) => c.id === q.correct[0])!.text.length;
+          const longestWrong = Math.max(...q.choices.filter((c) => c.id !== q.correct[0]).map((c) => c.text.length));
+          expect(right).withContext(`${drill.id} ${lang}`).toBeLessThanOrEqual(longestWrong * 1.1);
+        }
+      });
     });
   }
 });
