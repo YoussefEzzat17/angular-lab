@@ -42,7 +42,7 @@ Nothing is locked or hidden by the plan, and progress, XP, badges and the exam d
 - **Too few lessons:** a pace is offered only when at least `W` lessons are open (so with 4–7 open only "4 weeks"); with fewer than 4 open the plan card is not shown at all (the learner is nearly done). The Capstone and the exam belong to the last week (shown in its label, not counted in its bar). *(My call: deterministic, needs no stored schedule, and the phone and the laptop always agree.)*
 - **Current week:** `k = floor(days(start → today) / 7) + 1` (never below 1, because the start is never in the future); `k > W` → ended.
 - **Behind:** the number of not-completed lessons scheduled in weeks `< k` (so it can only appear from week 2 on, and only at a week boundary). Lessons of the current week never count as behind.
-- **Push back:** one press catches up however late the learner is. With `j` = the week (under the current start) of the first plan lesson not completed, `start = start + 7 × (k − j)` days, so this week becomes week `j` and every later week moves by the same amount. Shown only when behind > 0 or the plan ended with lessons left; so `k > j` always holds and the start never moves past today. *(My call: a learner back after five weeks presses once, not five times, and the button never looks broken after the plan ended.)*
+- **Push back:** one press catches up however late the learner is. With `j` = the week (under the current start) of the first plan lesson not completed, `shiftWeeks` grows by `k − j` (the dated schedule begins on `start + 7 × shiftWeeks`; `start` itself never moves, so the lessons left out stay the same), so this week becomes week `j` and every later week moves by the same amount. Shown only when behind > 0 or the plan ended with lessons left; so `k > j` always holds and the start never moves past today. *(My call: a learner back after five weeks presses once, not five times, and the button never looks broken after the plan ended.)*
 - **Change plan** starts a new plan from today with the other pace and the same `from` world (a `plan_started` event), over the lessons still open. **Stop plan** sets `stopped`.
 - **Reset progress** also stops the plan, and **signing out** treats the plan like the rest of the progress (cleared from this browser only when the account holds it). *(My call: a reset in week 5 must not leave 20 lessons "behind".)*
 
@@ -52,12 +52,12 @@ A lesson added later lands in its place by order; past weeks can shift slightly.
 
 - Client type (in `src/app/core/models/` next to the progress models):
   ```ts
-  export interface StudyPlan { pace: 4 | 8; start: string /* YYYY-MM-DD */; from: TopicGroup; updatedAt: string /* ISO time */; stopped?: boolean }
+  export interface StudyPlan { pace: 4 | 8; start: string /* YYYY-MM-DD */; from: TopicGroup; shiftWeeks?: number /* weeks pushed, 0–520 */; updatedAt: string /* ISO time */; stopped?: boolean }
   ```
   "Stop plan" keeps the object with `stopped: true` and a new `updatedAt`, so a stop on one device wins over an older plan on another.
 - **Guests:** kept in the browser with the rest of the progress profile.
 - **Signed in:** `Snapshot` (`src/app/core/auth/progress-mapping.ts`) and the server's merge request gain an optional `plan`. Merge rule: **the newer `updatedAt` wins** (like review items); a server that predates it simply has none.
-- **Server:** Flyway `V13__study_plan.sql`: `ALTER TABLE users ADD COLUMN study_plan JSONB` (nullable). `ProgressDtos` gets a validated `StudyPlanDto` (`pace` 4 or 8, `start` matching the day pattern, `from` one of the seven group ids, `updatedAt` an ISO instant, `stopped` boolean), `ProgressService` reads it in the snapshot and writes it on merge only when the incoming `updatedAt` is newer. `ProgressService.reset` also sets `study_plan` to null.
+- **Server:** Flyway `V13__study_plan.sql`: `ALTER TABLE users ADD COLUMN study_plan JSONB` (nullable). `ProgressDtos` gets a validated `StudyPlanDto` (`pace` 4 or 8, `start` matching the day pattern, `from` one of the seven group ids, `shiftWeeks` 0–520 or missing, `updatedAt` an ISO instant, `stopped` boolean), `ProgressService` reads it in the snapshot and writes it on merge only when the incoming `updatedAt` is newer. `ProgressService.reset` also sets `study_plan` to null.
 - **Analytics:** two new event types, `plan_started` (detail `4` or `8`) and `plan_pushed` (detail = the number of weeks it moved, 1–2 digits). Same V13 migration updates `analytics_events_type_check`; `AnalyticsDtos.TYPES` and the client `AnalyticsEventType` add both. No `/admin` card yet: after a month of data we decide what to show. *(My call.)*
 
 ## Copy
