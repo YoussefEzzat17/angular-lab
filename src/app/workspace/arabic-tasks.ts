@@ -19,6 +19,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل التطبيق لك',
     intro:
       'يبدأ كل تطبيق Angular بمكوّن (component) وقالب (template). غيّر هذا المكوّن وراقب المعاينة تتبعك.',
+    nudge: 'أي سطر في كلاس App يحمل نص العنوان الذي تعرضه المعاينة، وبماذا ستستبدله؟',
     hint:
       'خاصية في الكلاس سطر مثل  subtitle = "Things to do today";  والقالب يقرأها بـ {{ subtitle }}. اضغط Run بعد كل تغيير.',
     checks: [
@@ -31,6 +32,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابنِ بطاقة مهمة',
     intro:
       'المكوّن (component) هو كلاس وقالب وselector. ابنِ واحدًا لمهمة واحدة، ثم استخدمه مرتين.',
+    nudge: 'أي جزء من إعدادات المكوّن يحمل القالب الذي تعرضه البطاقة، وماذا يكتب فيه الآن؟',
     hint:
       'الـ selector في task-card.ts هو "app-task-card"، فهذا هو الوسم الذي تكتبه في app.ts. لا يمكن استخدام المكوّن في قالب إلا بعد إدراجه في imports الخاصة بالمكوّن الذي يستخدمه.',
     checks: [
@@ -43,6 +45,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أحيِ البطاقة',
     intro:
       'الـ binding يُبقي الشاشة والبيانات متزامنتين. امنح بطاقة المهمة عنوانًا وحالة done وزرًا يغيّرها.',
+    nudge: 'كيف يعرض القالب قيمة خاصية من الكلاس، وأي خاصية تحتاجها البطاقة أولًا؟',
     hint:
       'زر يقلب قيمة يبدو هكذا  <button (click)="toggle()">  مع method  toggle() { this.done = !this.done; }  في الكلاس. لأن القالب يقرأ done، تتحدّث البطاقة تلقائيًا.',
     checks: [
@@ -55,6 +58,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'نسّق شكل البطاقة',
     intro:
       'الـ pipe يغيّر طريقة عرض القيمة دون تغيير القيمة نفسها. اعرض تاريخ استحقاق بـ pipe مدمج، ثم اكتب pipe خاصًا بك يقصّر العناوين الطويلة.',
+    nudge: 'ما نوع القيمة التي يتوقعها pipe التاريخ، وكيف تُنشئ واحدة في الكلاس؟',
     hint:
       'يُستخدم الـ pipe في القالب بعد شريط:  {{ due | date: "mediumDate" }}.  المكوّن الـ standalone يجب أن يدرج كل pipe يستخدمه في imports: [ ]، كما يفعل مع المكوّنات. في الـ pipe الخاص بك، text.slice(0, max) يعطيك أول max حرف.',
     checks: [
@@ -70,6 +74,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اعرض اللوحة كلها',
     intro:
       'الـ directives تضيف منطقًا وسلوكًا إلى القالب. كرّر قائمة مهام بـ @for، عالج القائمة الفارغة، ثم اكتب directive يظلّل المهمة عندما يمر مؤشر الفأرة فوقها.',
+    nudge: 'ما الذي تحتاجه الحلقة في القالب لتدور عليه، وكيف سيبدو عنصر واحد في قائمتك؟',
     hint:
       'داخل host يمكنك الربط بالعنصر الذي تقع عليه الـ directive:  "(mouseenter)": "active.set(true)"  و  "[class.highlight]": "active()".  يحتاج الكلاس إلى signal اسمه active:  active = signal(false);  لرؤية @empty، اجعل tasks قائمة فارغة واضغط Run.',
     checks: [
@@ -85,6 +90,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل البطاقة قابلة لإعادة الاستخدام',
     intro:
       'حاليًا تعرض كل بطاقة النص نفسه. حوّل البطاقة إلى مكوّن يتحكم فيه الأب: يستقبل عنوانًا، يحتفظ بحالة done يمكن للأب مشاركتها، ويُبلّغ الأب عند التبديل.',
+    nudge: 'كيف يعلن المكوّن الابن عن قيمة يجب أن يمررها له الأب؟',
     hint:
       'input و model و output دوال تستوردها من @angular/core. يُقرأ الـ signal input باستدعائه، فيقول القالب title() و done(). يُغيَّر الـ model بـ done.update(...) أو done.set(...). داخل الكلاس، this.toggled.emit(this.done()) يرسل القيمة إلى الأب.',
     checks: [
@@ -100,6 +106,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'رتّب الملخص',
     intro:
       'الملخص أدناه يصفّي القائمة نفسها مرتين ويكرّر markup الصف. سمِّ كل نتيجة مرة واحدة بـ @let، ثم عرّف الصف مرة كقالب وارسمه حيثما تحتاج.',
+    nudge: 'كيف تُسمّي نتيجة محسوبة داخل القالب حتى تُحسب مرة واحدة فقط؟',
     hint:
       'يُرسم القالب بـ  <ng-container *ngTemplateOutlet="row; context: { $implicit: task }"></ng-container>.  داخل القالب، let-task يستقبل قيمة $implicit. يعمل @let مثل const في القالب:  @let open = tasks.filter((t) => !t.done);  ثم يُقرأ كـ open عادي.',
     checks: [
@@ -114,6 +121,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابنِ لوحة قابلة لإعادة الاستخدام',
     intro:
       'يجب أن تلفّ اللوحة ما يضعه الأب داخلها. اجعل اللوحة تعرض عنوانًا ومحتواها، واستخدم contentChild لتلاحظ متى لم يُمرَّر عنوان.',
+    nudge: 'أي عنصر يحدّد للمكوّن المكان الذي يُوضع فيه ما يكتبه الأب بين وسوم المكوّن؟',
     hint:
       'المحتوى بين <app-panel> و </app-panel> يظهر فقط إذا وُجد ng-content له في اللوحة. يذهب العنصر إلى الفتحة المسماة عندما يطابق select، مثل السمة panel-title. يعثر contentChild("heading") على العنصر المعلَّم بـ #heading فيما عُرض؛ استدعِ heading() لقراءته، ويكون undefined عندما لا يُمرَّر شيء.',
     checks: [
@@ -129,6 +137,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'شغّل العداد وأوقفه',
     intro:
       'يُنشأ المكوّن، يعيش فترة، ثم يُدمَّر. اصنع عدادًا يبدأ العد عند إنشائه وينظّف نفسه عند إزالته، ثم أضف زرًا يزيله حتى تراقب ذلك.',
+    nudge: 'في أي لحظة من حياة المكوّن يُناسب بدء المؤقت، وأي واجهة تضيف هذه الدالة إلى الكلاس؟',
     hint:
       'احتفظ بمعرّف المؤقّت في حقل:  private timer?: ReturnType<typeof setInterval>;  يخزّن ngOnInit() قيمة setInterval(...) فيه، ويستدعي ngOnDestroy() دالة clearInterval(this.timer). اضغط زر Hide واقرأ لوحة الـ console: تظهر رسالة التدمير في لحظة إزالة المكوّن.',
     checks: [
@@ -144,6 +153,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أضف نموذج مهمة',
     intro:
       'يُبنى النموذج التفاعلي (reactive form) في الكلاس ثم يُربط بالقالب. أنشئ نموذجًا بحقل مطلوب واحد، اعرض رسالة عند غيابه، وأضف العنوان إلى قائمة عندما يكون النموذج صالحًا.',
+    nudge: 'ما الكائن الذي يمثّل النموذج كاملًا في الكلاس، وما الذي يمثّل حقلًا واحدًا داخله؟',
     hint:
       'تُبقي عناصر التحكم المكتوبة القيمة سلسلة:  new FormControl("", { nonNullable: true, validators: [Validators.required] }).  في add()، توقّف عندما يكون النموذج غير صالح واستدعِ this.form.markAllAsTouched() حتى تظهر الرسالة، وإلا اقرأ this.form.controls.title.value وأضفه إلى قائمة signal.',
     checks: [
@@ -160,6 +170,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أضف صفحتين',
     intro:
       'يعرض الـ router مكوّنًا مختلفًا لكل عنوان URL. عرّف مسارين، مرّرهما إلى الـ router، ثم أضف روابط وموضعًا لعرض الصفحة. تحتفظ المعاينة باسم الصفحة بعد # لأنها تعمل بلا خادم.',
+    nudge: 'ما الشيئان اللذان يربطهما كل route ببعضهما، وأي path يطابق الصفحة المعروضة على العنوان الأساسي؟',
     hint:
       'المسار كائن:  { path: "about", component: About }.  يوضع provideRouter في providers الخاصة بـ bootstrapApplication:  bootstrapApplication(App, { providers: [provideRouter(routes, withHashLocation())] }).  تبدو الروابط هكذا  <a routerLink="/about">About</a>.',
     checks: [
@@ -174,6 +185,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'احمِ صفحة الإدارة',
     intro:
       'يقرّر الـ guard ما إذا كان المسار يجوز فتحه. صفحة الإدارة أدناه تفتح لأي زائر. اجعلها تفتح فقط عندما يكون الزائر مسجّل الدخول، وأرسل الباقين إلى الصفحة الرئيسية. إذا لم يكن في app.ts رابط Admin أو زر Log in، اضغط Reset file عليه.',
+    nudge: 'كيف تحصل دالة الحارس على الخدمة التي تعرف ما إذا كان الزائر قد سجّل دخوله؟',
     hint:
       'الـ guard دالة تُرجع true للسماح للزائر، أو UrlTree لإعادة التوجيه. استدعِ inject(...) داخل الدالة للحصول على الخدمات. يُحمى المسار بإضافة  canActivate: [authGuard]  إلى كائنه، ويجب استيراد authGuard هناك.',
     checks: [
@@ -187,6 +199,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل اللوحة تفاعلية',
     intro:
       'يحمل الـ signal قيمة ويُخبر Angular عند تغيّرها. أضف مهامًا وبدّلها بتحديث signal واحد، استخرج عدد المهام المفتوحة بـ computed()، وسجّله بـ effect().',
+    nudge: 'كيف تغيّر signal يحمل قائمة بحيث تُبنى القائمة الجديدة من القديمة؟',
     hint:
       'لا تُغيَّر الـ signals في مكانها. يأخذ update() القائمة القديمة ويُرجع جديدة:  this.tasks.update((list) => [...list, newTask]).  يقرأ computed الـ signals باستدعائها:  computed(() => this.tasks().filter((t) => !t.done).length).  يوضع effect() في الـ constructor.',
     checks: [
@@ -202,6 +215,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابنِ نموذج تسجيل',
     intro:
       'يلفّ نموذج الـ signal قيمة signal تحمل بياناتك. حوّل حقول الإدخال العادية أدناه إلى حقول نموذج واحد، أضف القواعد في مكان واحد، واعرض الرسائل التي ينتجها كل حقل.',
+    nudge: 'ما الذي يلفّه النموذج المبني على signals، وأي دالة تحوّله إلى نموذج ذي حقول؟',
     hint:
       'يُرجع form() شجرة حقول: f.email هو الحقل، و f.email() حالته، و f.email().errors() تسرد القواعد المخالفة. امنح قاعدة رسالة بـ required(path.email, { message: "Enter your email" }). يجب أن تأتي خاصية الكلاس التي تحمل النموذج بعد النموذج الذي تلفّه.',
     checks: [
@@ -217,6 +231,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابحث بمجرى أحداث',
     intro:
       'الكتابة مجرى أحداث. أرسل كل ضغطة مفتاح إلى Subject، انتظر حتى يتوقف المستخدم، تجاهل التكرار، وحدّث النتائج من المجرى. توقّف عن الاستماع عند تدمير المكوّن.',
+    nudge: 'أي نوع من التدفقات (streams) يسمح لشيفرتك بدفع القيم إليه، قيمة لكل ضغطة مفتاح؟',
     hint:
       'الـ Subject مجرى تدفع إليه قيمًا بـ next(). ابنِ السلسلة مرة واحدة في الـ constructor:  this.typed.pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed()).subscribe((text) => { ... }).  يعمل takeUntilDestroyed في الـ constructor لأنه سياق حقن.',
     checks: [
@@ -233,6 +248,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'شارك مخزنًا واحدًا',
     intro:
       'الخدمة كلاس تنشئه Angular مرة وتسلّمه لمن يطلبه. حوّل الكلاس الفارغ إلى مخزن مشترك، ثم دع مكوّنين منفصلين يستخدمان النسخة نفسها.',
+    nudge: 'ما الذي يجعل الكلاس خدمة ينشئها Angular مرة واحدة ويشاركها، وأين تحدّد نطاق توفرها؟',
     hint:
       'الكلاس المعلَّم بـ @Injectable({ providedIn: "root" }) له نسخة مشتركة واحدة للتطبيق كله. اطلبه بحقل:  private store = inject(TaskStore);  يحصل المكوّنان على الكائن نفسه، فيظهر التغيير الذي يجريه أحدهما لدى الآخر.',
     checks: [
@@ -248,6 +264,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجلب بيانات حقيقية',
     intro:
       'يتحدث HttpClient إلى خادم ويُرجع observable. فعّله للتطبيق، اطلب من واجهة عامة ثلاثة todos عند بدء المكوّن، واعرض رسالة تحميل أو القائمة أو خطأ.',
+    nudge: 'ما الذي يجب تفعيله في التطبيق كله قبل أن يطلب أي كلاس HttpClient، وأين تُوضع المزوّدات (providers) العامة؟',
     hint:
       'ترد الواجهة بـ { todos: [...] }، فعرّف النوع:  this.http.get<{ todos: Todo[] }>(url).subscribe({ next: (res) => ..., error: () => ... }).  نفّذ الطلب في ngOnInit (أو الـ constructor)، واضبط loading إلى false في كلا المعالجين. في main.ts توضع الـ providers في الوسيط الثاني لـ bootstrapApplication.',
     checks: [
@@ -262,6 +279,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'حمّل مستخدمًا بـ resource()',
     intro:
       'يشغّل الـ resource محمّلًا غير متزامن كلما تغيّرت الـ signals التي يقرأها، ويحتفظ بحالات التحميل والخطأ والقيمة لك. حمّل المستخدم المختار، اعرض كل حالة، وأضف زر إعادة تحميل.',
+    nudge: 'ما الجزآن اللذان يصفان الـ resource: الذي يحدد ما يُراقَب والذي يحدد كيفية الجلب؟',
     hint:
       'يستقبل المحمّل { params }، وهي القيمة التي أرجعتها دالة params:  loader: async ({ params }) => { await wait(400); return USERS.find((u) => u.id === params)!; }.  تكون value() غير معرّفة حتى أول إجابة، فاقرأها بـ ?. في القالب.',
     checks: [
@@ -278,6 +296,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اختم كل طلب',
     intro:
       'يرى الـ interceptor كل طلب قبل مغادرته. يتحدث التطبيق أدناه إلى خادم وهمي يبلّغ عن ترويسة Authorization التي استلمها. اكتب interceptor يضيف الترويسة ويسجّل كل طلب، وسجّله قبل الخادم الوهمي.',
+    nudge: 'لماذا لا يستطيع المعترِض (interceptor) تعديل الطلب الذي يستلمه مباشرة، وكيف تحصل على نسخة معدّلة منه؟',
     hint:
       'الطلبات غير قابلة للتعديل، فانسخ واحدًا مع تغييرات:  const authed = req.clone({ setHeaders: { Authorization: "Bearer demo-token" } });  ثم أرجع next(authed). تعمل الـ interceptors بترتيب المصفوفة، ويجيب fakeBackend عن الطلب، فيجب أن يكون أخيرًا ليرى الترويسة.',
     checks: [
@@ -292,6 +311,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابنِ store صغيرًا',
     intro:
       'القائمة أدناه تعمل، لكن حالتها مفتوحة للجميع: يغيّر العرض الـ signal مباشرة، والعدد مخزَّن يدويًا. حوّل TodoStore إلى store حقيقي. أبقِ الحالة في signal خاص واحد، وأظهرها عبر قيم computed، ولا تغيّرها إلا عبر طرق تصنع كائنات جديدة. ويجب أن يظل العرض يعمل دون تعديل. (المحرر هنا لا يعرف إلا Angular، فتبني الـ store بيدك. أما SignalStore فهو الفكرة نفسها مكتوبة بـ withState وwithComputed وwithMethods.)',
+    nudge: 'من يجب أن يملك حق تغيير الحالة، وكيف يحتفظ المخزن بهذا الحق لنفسه بينما يقرأ الآخرون فقط؟',
     hint:
       'ابدأ بالشكل:  private readonly state = signal<{ todos: Todo[] }>({ todos: [] });  ثم  todos = computed(() => this.state().todos);  و  remaining = computed(() => this.state().todos.filter((t) => !t.done).length);.  وتغيّر الطريقة الحالة بـ  this.state.update((s) => ({ ...s, todos: [...s.todos, newTodo] })).  وفي toggle مرّ على المهام بـ map وأعد { ...t, done: !t.done } للمهمة ذات المعرّف المطابق. وأعطِ كل مهمة جديدة معرّفًا، مثل Date.now() أو الطول زائد واحد.',
     checks: [
@@ -308,6 +328,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'امنح اللوحة بابًا واحدًا',
     intro:
       'يجب ألا يعرف العرض أدناه شيئًا عن الواجهة أو المُنبّه. اكتب facade: خدمة واحدة تتحدث إلى الاثنين، وتعرض المهام فقط وطريقتين.',
+    nudge: 'ما الخدمتان اللتان لا ينبغي أن تعرفهما الواجهة بعد الآن، وكيف يحصل الـ facade عليهما؟',
     hint:
       'يحتفظ الـ facade بالخدمات الأخرى في حقول خاصة:  private api = inject(TaskApi);  private notifier = inject(Notifier);.  تُنفَّذ الحقول بالترتيب، فالحقل الذي يقرأ this.notifier يجب أن يأتي بعد الحقل الذي ينشئه. بعد  await this.api.create(title)  حدّث القائمة واستدعِ this.notifier.show("Added " + title).',
     checks: [
