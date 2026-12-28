@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { AccountService } from '../../core/auth/account.service';
 import { TOPICS } from '../../core/data/topics';
+import { CLOCK } from '../../core/services/clock';
 import { ExamApiError, ExamApiService } from '../../exam/exam-api.service';
 import type { ExamStatus } from '../../exam/exam.models';
 import { RAW_KEY, physicalClasses, resetLanguage, useArabic, visibleText } from '../../testing/arabic';
@@ -34,6 +35,20 @@ describe('DashboardComponent', () => {
     expect(text('h1')).toContain('Your learning');
     expect(root.querySelector('svg[role="progressbar"]')?.getAttribute('aria-valuetext')).toBe(`1 of ${TOPICS.length} topics complete`);
     expect(root.querySelector(`a[href="${TOPICS[1].path}/${TOPICS[1].sections[0].id}"]`)?.textContent).toContain('Continue');
+  });
+
+  it('shows the study plan card above the review card only once a plan exists', () => {
+    expect(setup().root.querySelector('app-study-plan-card')?.textContent?.trim()).toBe('');
+
+    TestBed.resetTestingModule();
+    localStorage.setItem('angular-lab:study-plan:v1', JSON.stringify({ pace: 8, start: '2027-01-04', from: 'fundamentals', updatedAt: '2027-01-04T08:00:00.000Z' }));
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: CLOCK, useValue: { now: () => new Date(2027, 0, 5, 9, 0) } }] });
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('[data-testid="plan-title"]')?.textContent).toContain('Your plan: 8 weeks');
+    expect(root.querySelector('[data-testid="plan-offer"]')).toBeNull();
   });
 
   it('writes out each topic status for screen readers', () => {

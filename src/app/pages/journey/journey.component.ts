@@ -6,15 +6,18 @@ import { DataTextPipe } from '../../core/i18n/data-text.pipe';
 import { TopicTextPipe } from '../../core/i18n/topic-text.pipe';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
+import { scheduleStart, weekRange } from '../../core/plan/study-plan';
+import { StudyPlanService } from '../../core/plan/study-plan.service';
 import { GamificationService } from '../../core/services/gamification.service';
 import { LearningFacade } from '../../core/services/learning.facade';
 import { IconComponent } from '../../shared/icon.component';
-import type { TopicStatus } from '../../core/models/learning.models';
+import type { TopicId, TopicStatus } from '../../core/models/learning.models';
 import { progressEn } from '../progress.en';
+import { StudyPlanCardComponent, formatRange } from './study-plan-card.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent, DataTextPipe, TopicTextPipe],
+  imports: [RouterLink, IconComponent, DataTextPipe, TopicTextPipe, StudyPlanCardComponent],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <h1 class="text-3xl font-bold text-stone-100 [text-wrap:balance]">{{ tr('journey.title') }}</h1>
@@ -43,6 +46,9 @@ import { progressEn } from '../progress.en';
         </div>
       </div>
 
+      <!-- The study plan: an offer to start one, or this week and the next lesson. -->
+      <app-study-plan-card class="mt-6" />
+
       <!-- Worlds and nodes -->
       @for (group of worlds(); track group.id; let w = $index) {
         <div class="mt-10">
@@ -56,6 +62,9 @@ import { progressEn } from '../progress.en';
 
           <ol class="relative mt-4 space-y-4 border-s-2 border-stone-800 ps-6">
             @for (topic of group.topics; track topic.id; let i = $index) {
+              @if (weekLabels().get(topic.id); as label) {
+                <li class="text-xs text-stone-400" [attr.data-testid]="'plan-week-' + label.week + (label.continued ? '-cont' : '')">{{ label.text }}</li>
+              }
               <li class="relative" [class]="i % 2 === 1 ? 'sm:ms-10' : ''">
                 <span
                   class="absolute -start-[2.15rem] top-4 grid h-6 w-6 place-items-center rounded-full border-2 bg-stone-950 text-xs font-bold"
@@ -169,8 +178,37 @@ export class JourneyComponent {
   readonly levelLabel = LEVEL_LABEL;
   readonly worlds = this.facade.groups;
 
-  /** The first topic that is not complete yet: where the learner should go next. */
-  readonly nextTopicId = computed(() => this.worlds().flatMap((g) => g.topics).find((t) => t.status !== 'completed')?.id);
+  private readonly studyPlan = inject(StudyPlanService);
+
+  /** Where the learner should go next: the plan's next lesson while a plan runs, otherwise the first topic not complete yet. */
+  readonly nextTopicId = computed(
+    () => this.studyPlan.state()?.nextTopicId ?? this.worlds().flatMap((g) => g.topics).find((t) => t.status !== 'completed')?.id,
+  );
+
+  /**
+   * The week label to show before a topic, while a plan runs: before the first lesson of each week, and again before
+   * the first lesson of a week that goes on in the next world (`continued`). Topics outside the plan have none.
+   */
+  protected readonly weekLabels = computed(() => {
+    const plan = this.studyPlan.plan();
+    const state = this.studyPlan.state();
+    const labels = new Map<TopicId, { week: number; continued: boolean; text: string }>();
+    if (!plan || !state) return labels;
+    const start = scheduleStart(plan);
+    const locale = this.language.lang() === 'ar' ? 'ar' : 'en-GB';
+    const groupOf = new Map(this.worlds().flatMap((g) => g.topics.map((t) => [t.id, g.id] as const)));
+    state.lessons.forEach((lesson, i) => {
+      const previous = state.lessons[i - 1];
+      const starts = !previous || previous.week !== lesson.week;
+      const continued = !starts && groupOf.get(previous.topicId) !== groupOf.get(lesson.topicId);
+      if (!starts && !continued) return;
+      const { from, to } = weekRange(start, lesson.week);
+      const range = formatRange(from, to, locale);
+      const extra = lesson.week === plan.pace ? this.tr('plan.lastWeekExtra') : '';
+      labels.set(lesson.topicId, { week: lesson.week, continued, text: this.tr('plan.weekLabel', { week: lesson.week, range }) + extra });
+    });
+    return labels;
+  });
 
   readonly xpText = computed(() => {
     this.language.lang();
