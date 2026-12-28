@@ -280,6 +280,66 @@ class ApiIntegrationTests {
 		assertEquals(true, old.json("$.placementDone"));
 	}
 
+	private static String plan(int pace, String updatedAt, boolean stopped) {
+		return "{\"pace\":" + pace + ",\"start\":\"2027-01-04\",\"from\":\"reactivity\",\"updatedAt\":\"" + updatedAt + "\""
+				+ (stopped ? ",\"stopped\":true" : "") + "}";
+	}
+
+	@Test
+	void theStudyPlanFollowsTheAccountAndTheNewerWins() throws Exception {
+		Browser laptop = registeredBrowser();
+		org.junit.jupiter.api.Assertions.assertNull(laptop.get("/api/progress").<Object>json("$.plan"));
+
+		Reply first = laptop.write("POST", "/api/progress/merge", "{\"plan\":" + plan(8, "2027-01-04T10:00:00Z", false) + "}");
+		assertEquals(200, first.status());
+		assertEquals(8, (int) first.json("$.plan.pace"));
+		assertEquals("reactivity", first.json("$.plan.from"));
+		assertEquals("2027-01-04", first.json("$.plan.start"));
+		// Exactly the client's fields: no `stopped` while it was never set, and no helper property.
+		assertEquals(java.util.Set.of("pace", "start", "from", "updatedAt"), first.<java.util.Map<String, Object>>json("$.plan").keySet());
+
+		// An older plan from a browser that merges late does not replace it, and a merge without a plan leaves it alone.
+		Reply older = laptop.write("POST", "/api/progress/merge", "{\"plan\":" + plan(4, "2027-01-03T10:00:00Z", false) + "}");
+		assertEquals(8, (int) older.json("$.plan.pace"));
+		Reply none = laptop.write("POST", "/api/progress/merge", "{\"topics\":{}}");
+		assertEquals(8, (int) none.json("$.plan.pace"));
+
+		// A stop made later on another device wins.
+		Reply stopped = laptop.write("POST", "/api/progress/merge", "{\"plan\":" + plan(8, "2027-01-05T10:00:00Z", true) + "}");
+		assertEquals(true, stopped.json("$.plan.stopped"));
+		assertEquals(true, laptop.get("/api/progress").json("$.plan.stopped"));
+	}
+
+	@Test
+	void aStudyPlanWithAnUnknownPaceIsRejected() throws Exception {
+		Browser browser = registeredBrowser();
+		assertEquals(400, browser.write("POST", "/api/progress/merge", "{\"plan\":" + plan(6, "2027-01-04T10:00:00Z", false) + "}").status());
+		assertEquals(400, browser.write("POST", "/api/progress/merge",
+				"{\"plan\":{\"pace\":8,\"start\":\"2027-01-04\",\"from\":\"nowhere\",\"updatedAt\":\"2027-01-04T10:00:00Z\"}}").status());
+		org.junit.jupiter.api.Assertions.assertNull(browser.get("/api/progress").<Object>json("$.plan"));
+	}
+
+	@Test
+	void resetAlsoClearsTheStudyPlan() throws Exception {
+		Browser browser = registeredBrowser();
+		browser.write("POST", "/api/progress/merge", "{\"plan\":" + plan(8, "2027-01-04T10:00:00Z", false) + "}");
+		assertEquals(8, (int) browser.get("/api/progress").json("$.plan.pace"));
+		assertEquals(204, browser.write("DELETE", "/api/progress", null).status());
+		org.junit.jupiter.api.Assertions.assertNull(browser.get("/api/progress").<Object>json("$.plan"));
+	}
+
+	@Test
+	void thePlanEventsAreAccepted() throws Exception {
+		String visitor = UUID.randomUUID().toString();
+		String started = "{\"type\":\"plan_started\",\"topicId\":\"study-plan\",\"detail\":\"8\"}";
+		String pushed = "{\"type\":\"plan_pushed\",\"topicId\":\"study-plan\",\"detail\":\"12\"}";
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(visitor, started, pushed)).status());
+		assertEquals("8", jdbc.sql("SELECT detail FROM analytics_events WHERE visitor_id = CAST(:v AS uuid) AND type = 'plan_started'")
+				.param("v", visitor).query(String.class).single());
+		assertEquals("12", jdbc.sql("SELECT detail FROM analytics_events WHERE visitor_id = CAST(:v AS uuid) AND type = 'plan_pushed'")
+				.param("v", visitor).query(String.class).single());
+	}
+
 	@Test
 	void aReviewItemWithAnImpossibleLevelIsRejected() throws Exception {
 		Browser browser = registeredBrowser();

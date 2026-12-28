@@ -17,10 +17,12 @@ public final class AnalyticsDtos {
      * Every kind of event the app records. Anything else is refused, so the table only ever holds these. The three exam
      * events always carry the topic id "final-exam" (the column cannot be empty); the lesson funnels ignore them. The
      * five hint events belong to a Build it task and carry its topic id; `hint_step` and `check_failed` add a detail.
+     * The two plan events carry the topic id "study-plan" and a detail: the pace (4 or 8), or the weeks pushed back.
      */
     public static final String TYPES = "visit|topic_started|section_completed|quiz_passed|quiz_failed|editor_run|build_done"
             + "|exam_started|exam_submitted|certificate_viewed"
-            + "|hint_step|guess_written|solution_revealed|compare_used|check_failed";
+            + "|hint_step|guess_written|solution_revealed|compare_used|check_failed"
+            + "|plan_started|plan_pushed";
     static final int EVENTS_PER_BATCH = 20;
 
     private AnalyticsDtos() {
@@ -29,7 +31,7 @@ public final class AnalyticsDtos {
     /**
      * A lesson event names its lesson. A visit names none; it carries the referring site's name (never the address),
      * a device class and the language instead, and those fields are ignored on every other type. The detail is a
-     * number (the hint step reached, the failing check's index) and is kept only for `hint_step` and `check_failed`.
+     * number (the hint step reached, the failing check's index) and is kept only for `hint_step`, `check_failed` and the two plan events.
      */
     public record EventDto(@NotBlank @Pattern(regexp = TYPES) String type,
                            @Pattern(regexp = ProgressDtos.ID) String topicId,
