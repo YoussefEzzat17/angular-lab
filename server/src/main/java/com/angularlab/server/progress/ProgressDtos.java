@@ -84,10 +84,14 @@ public final class ProgressDtos {
 
     public static final int MAX_ACTIVE_DAYS = 400;
 
+    /** A drill id: `drill-` plus a slug, so it also fits the review id pattern (ID) used for its review question. */
+    public static final String DRILL_ID = "drill-[a-z0-9-]{1,58}";
+    public static final int MAX_DRILLS = 50;
+
     /**
-     * `activeDays`, `reviews`, `tourDone`, `placementDone` and `plan` are optional, so a browser that predates them can
+     * `activeDays`, `reviews`, `tourDone`, `placementDone`, `plan` and `drillsSolved` are optional, so a browser that predates them can
      * still merge. The two flags can only be turned on: false or missing leaves the account as it is. The plan replaces
-     * the account's only when its `updatedAt` is newer.
+     * the account's only when its `updatedAt` is newer. `drillsSolved` is united with the account's ids, never replaced.
      */
     public record MergeRequest(
             @Size(max = 100) Map<@Pattern(regexp = ID) String, @Valid TopicProgressDto> topics,
@@ -96,11 +100,12 @@ public final class ProgressDtos {
             @Size(max = 1000) List<@Valid ReviewItemDto> reviews,
             Boolean tourDone,
             Boolean placementDone,
-            @Valid StudyPlanDto plan) {
+            @Valid StudyPlanDto plan,
+            @Size(max = MAX_DRILLS) List<@Pattern(regexp = DRILL_ID) String> drillsSolved) {
     }
 
     public record Snapshot(Map<String, TopicProgressDto> topics, List<BookmarkDto> bookmarks, List<LocalDate> activeDays,
                            List<ReviewItemDto> reviews, boolean tourDone, boolean placementDone,
-                           StudyPlanDto plan) {
+                           StudyPlanDto plan, List<String> drillsSolved) {
     }
 }

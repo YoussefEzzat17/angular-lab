@@ -103,7 +103,7 @@ public class ProgressService {
                 .param("u", userId)
                 .query((rs, n) -> new boolean[] {rs.getBoolean(1), rs.getBoolean(2)})
                 .optional().orElse(new boolean[] {false, false});
-        return new Snapshot(topics, bookmarks, days, reviews, flags[0], flags[1], readPlan(userId));
+        return new Snapshot(topics, bookmarks, days, reviews, flags[0], flags[1], readPlan(userId), readDrills(userId));
     }
 
     /** Folds local data into the account. Used on first login and as the recovery path after a failed save. */
@@ -134,6 +134,9 @@ public class ProgressService {
         if (request.plan() != null) {
             saveStudyPlan(userId, request.plan());
         }
+        if (request.drillsSolved() != null && !request.drillsSolved().isEmpty()) {
+            uniteDrills(userId, request.drillsSolved());
+        }
         return snapshot(userId);
     }
 
@@ -150,6 +153,36 @@ public class ProgressService {
                         WHERE id = :u AND (study_plan IS NULL OR (study_plan->>'updatedAt')::timestamptz < :t)""")
                 .param("u", userId).param("p", text).param("t", ts(plan.updatedAt()))
                 .update();
+    }
+
+    /** A drill solved on any device stays solved: the stored ids and the incoming ones, each once, sorted, at most 50. */
+    private void uniteDrills(UUID userId, List<String> ids) {
+        jdbc.sql("""
+                        UPDATE users SET drills_solved = (
+                            SELECT COALESCE(jsonb_agg(d ORDER BY d), '[]'::jsonb) FROM (
+                                SELECT d FROM (
+                                    SELECT jsonb_array_elements_text(COALESCE(users.drills_solved, '[]'::jsonb)) AS d
+                                    UNION SELECT unnest(CAST(:ids AS text[]))) all_ids
+                                ORDER BY d LIMIT :max) kept)
+                        WHERE id = :u""")
+                .param("u", userId).param("ids", arrayLiteral(ids)).param("max", ProgressDtos.MAX_DRILLS)
+                .update();
+    }
+
+    /** The solved drill ids, never null. */
+    private List<String> readDrills(UUID userId) {
+        String text = jdbc.sql("SELECT drills_solved::text FROM users WHERE id = :u")
+                .param("u", userId)
+                .query((rs, n) -> rs.getString(1))
+                .list().stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
+        if (text == null) {
+            return List.of();
+        }
+        try {
+            return json.readValue(text, new TypeReference<List<String>>() { });
+        } catch (JacksonException e) {
+            return List.of();
+        }
     }
 
     private StudyPlanDto readPlan(UUID userId) {
@@ -249,13 +282,13 @@ public class ProgressService {
                 .param("u", userId).param("t", topicId).param("s", sectionId).update();
     }
 
-    /** Wipes this user's progress, bookmarks, streak days, review queue and study plan (the app's "reset progress"). The account stays. */
+    /** Wipes this user's progress, bookmarks, streak days, review queue and study plan and solved drills (the app's "reset progress"). The account stays. */
     @Transactional
     public void reset(UUID userId) {
         for (String table : List.of("section_completions", "quiz_attempts", "bookmarks", "topic_progress", "active_days", "review_items")) {
             jdbc.sql("DELETE FROM " + table + " WHERE user_id = :u").param("u", userId).update();
         }
-        jdbc.sql("UPDATE users SET study_plan = NULL WHERE id = :u").param("u", userId).update();
+        jdbc.sql("UPDATE users SET study_plan = NULL, drills_solved = NULL WHERE id = :u").param("u", userId).update();
     }
 
     private void addAttempt(UUID userId, String topicId, QuizAttemptDto a) {

@@ -18,11 +18,12 @@ public final class AnalyticsDtos {
      * events always carry the topic id "final-exam" (the column cannot be empty); the lesson funnels ignore them. The
      * five hint events belong to a Build it task and carry its topic id; `hint_step` and `check_failed` add a detail.
      * The two plan events carry the topic id "study-plan" and a detail: the pace (4 or 8), or the weeks pushed back.
+     * The two drill events carry the drill id as the topic id; `drill_solved` adds a detail: the Runs it took (1 or 2 digits).
      */
     public static final String TYPES = "visit|topic_started|section_completed|quiz_passed|quiz_failed|editor_run|build_done"
             + "|exam_started|exam_submitted|certificate_viewed"
             + "|hint_step|guess_written|solution_revealed|compare_used|check_failed"
-            + "|plan_started|plan_pushed";
+            + "|plan_started|plan_pushed|drill_opened|drill_solved";
     static final int EVENTS_PER_BATCH = 20;
 
     private AnalyticsDtos() {
