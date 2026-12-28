@@ -23,9 +23,9 @@ export interface TopicTask {
   checks: TaskCheck[];
   hint: string;
   /** A section id of this task's lesson: rung 1 of the hint ladder links to it. */
-  lessonSection?: string;
+  lessonSection: string;
   /** Rung 2 of the hint ladder: a question that points at the idea the first check needs. Never code. */
-  nudge?: string;
+  nudge: string;
   /** One possible answer, for the files in `files` that the task asks the learner to change. */
   solution: ProjectFiles;
 }

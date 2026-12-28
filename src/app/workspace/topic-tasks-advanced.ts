@@ -22,6 +22,8 @@ export class Notifier {
 export const ADVANCED_MORE_TASKS: Partial<Record<TopicId, TopicTask>> = {
   'drag-drop': {
     topicId: 'drag-drop',
+    lessonSection: 'list',
+    nudge: 'Which two CDK building blocks make a container a drop target and an item draggable, and where must the component list them?',
     title: 'Drag tasks between columns',
     intro: 'The board has two columns, and nothing moves. Use the CDK to reorder tasks inside a column and move them between columns, then add buttons so people who cannot use a mouse can reorder too.',
     files: ['board-dnd.ts', 'app.ts'],
@@ -116,6 +118,8 @@ export class BoardDnd {
 
   i18n: {
     topicId: 'i18n',
+    lessonSection: 'formats',
+    nudge: 'Why does the date pipe not know German by default, and what must be registered before it can use it?',
     title: 'Show the board in three locales',
     intro: 'A date, a price and a count look different to every reader. The card below shows them one way only. Register German and Arabic, show each value in the chosen locale, pick the right plural, and switch the page direction for right-to-left text.',
     files: ['localized.ts', 'app.ts'],
@@ -198,6 +202,8 @@ export class Localized {
 
   devtools: {
     topicId: 'devtools',
+    lessonSection: 'style',
+    nudge: 'How does the style guide ask a class to receive a service, instead of listing it as a constructor parameter?',
     title: 'Bring a card up to the style guide',
     intro: 'This card works, but it is written the old way. Rewrite it the way the Angular style guide recommends today, without changing what it does: the preview must look and behave exactly the same before and after.',
     files: ['messy-card.ts', 'app.ts'],
@@ -315,6 +321,8 @@ export class MessyCard {
 
   ssr: {
     topicId: 'ssr',
+    lessonSection: 'browser-only',
+    nudge: 'Which hook runs only in the browser after the page has rendered, and what do you import to use it?',
     title: 'Make the page server-safe',
     intro: 'On a server there is no window and no navigator, so code that reads them while a component is created crashes the page. The preview pretends to be a server (see server-sim.ts and the SIMULATE_SERVER switch in main.ts), so the card below starts with an error in the console. Move the browser-only reads to where they only run in a browser, and show a placeholder until they are known.',
     files: ['viewport-info.ts', 'main.ts', 'app.ts'],
@@ -429,6 +437,8 @@ export class ViewportInfo {
 
   testing: {
     topicId: 'testing',
+    lessonSection: 'anatomy',
+    nudge: 'How do you group related tests under one name, and how do you name each single test?',
     title: 'Test the card and find the bug',
     mode: 'tests',
     intro: 'Write tests for the pricing helpers and for the task card, then press Run tests. One of your tests will fail because pricing.ts has a bug. Read the failure message, find the line, and fix the code until every test passes.',
@@ -513,6 +523,8 @@ describe('TaskCard', () => {
 
   deploy: {
     topicId: 'deploy',
+    lessonSection: 'config',
+    nudge: 'Which file does the production build use for its settings, and where should the address in it point?',
     title: 'Keep the settings out of the code',
     intro: 'The card below shows where the app sends its requests, and it has the development address written into the code. That works on your machine and breaks the day you deploy. Move the values into the two environment files, and read them from there. ng build uses environment.ts and ng serve uses environment.development.ts; the preview cannot swap files for you, so it imports environment.ts. Change that import to ./environment.development to see the other values.',
     files: ['api-status.ts', 'environment.ts', 'environment.development.ts'],
@@ -580,6 +592,8 @@ export class ApiStatus {
 
   migration: {
     topicId: 'migration',
+    lessonSection: 'zoneless',
+    nudge: 'Without zone.js, what tells Angular that a value changed so the screen is drawn again?',
     title: 'Make an old component work without zone.js',
     intro: 'This order card was written for an older Angular app that used zone.js. Press Refresh: it says "Loading…" and never moves on. The preview, like a new Angular app, runs without zone.js, so nothing redraws the screen when the pretend server answers. Move the card to modern Angular: signals for what changes, input() and computed() instead of @Input() and ngOnChanges, inject() and @if. Then Refresh works.',
     files: ['order-status.ts', 'order-api.ts', 'app.ts'],

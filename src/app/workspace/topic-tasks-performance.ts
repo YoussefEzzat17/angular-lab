@@ -35,6 +35,8 @@ export class Reports {}
 export const PERFORMANCE_TASKS: Partial<Record<TopicId, TopicTask>> = {
   'change-detection': {
     topicId: 'change-detection',
+    lessonSection: 'onpush',
+    nudge: 'Which setting makes a component get re-checked only when it has a reason to, and where does it come from?',
     title: 'Make the price tag OnPush',
     intro: 'By default Angular re-checks a component whenever anything might have changed. An OnPush component is re-checked only when an input gets a new value, an event happens inside it, or a signal it reads changes. Switch the tag to OnPush, then make the app change the price the OnPush way.',
     files: ['price-tag.ts', 'app.ts'],
@@ -117,6 +119,8 @@ export class App {
 
   'lazy-loading': {
     topicId: 'lazy-loading',
+    lessonSection: 'basics',
+    nudge: 'Why does a normal import at the top of the routes file load the page code together with the app?',
     title: 'Load the reports page later',
     intro: 'The Reports page is imported at the top of the routes file, so its code is loaded with the app even if nobody visits it. Load it only when the route is opened. Watch the console: the "reports file loaded" line should appear when you open the page, not when the app starts.',
     files: ['app.routes.ts', 'app.ts'],
@@ -181,6 +185,8 @@ export const routes: Routes = [
 
   defer: {
     topicId: 'defer',
+    lessonSection: 'triggers',
+    nudge: 'Which block delays creating its content, and what decides when it starts loading?',
     title: 'Defer the heavy chart',
     intro: 'The chart below is created as soon as the app starts, even though nobody needs it yet. Wrap it in an @defer block that loads after a short wait, with a placeholder while it waits and a loading message while it loads. Watch the console for when the chart is created.',
     files: ['app.ts'],
@@ -238,6 +244,8 @@ export class App {
 
   images: {
     topicId: 'images',
+    lessonSection: 'ngsrc',
+    nudge: 'Which directive replaces a plain image to give you size warnings and lazy loading, and how does a component get to use it?',
     title: 'Optimize the cover image',
     intro: 'A plain <img> without a size makes the page jump when the image arrives, and loads late even when it is the first thing people see. Use NgOptimizedImage: give it the size, and mark the cover as a priority. Angular may then warn (NG02956) that there is no preconnect link: in a real app you add <link rel="preconnect" href="https://dummyjson.com"> to index.html. The preview has no index.html, so you can leave that warning.',
     files: ['gallery.ts', 'app.ts'],

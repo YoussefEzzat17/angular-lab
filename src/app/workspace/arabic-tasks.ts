@@ -11,7 +11,7 @@ export interface ArabicTaskCopy {
   checks: string[];
   hint: string;
   /** Rung 2 of the hint ladder: a question that points at the idea the first check needs. Never code. */
-  nudge?: string;
+  nudge: string;
 }
 
 export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
@@ -344,6 +344,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل بطاقة السعر OnPush',
     intro:
       'افتراضيًا تعيد Angular فحص المكوّن كلما أمكن أن شيئًا تغيّر. يُعاد فحص مكوّن OnPush فقط عندما يحصل إدخال على قيمة جديدة، أو يقع حدث داخله، أو يتغيّر signal يقرأه. حوّل البطاقة إلى OnPush، ثم اجعل التطبيق يغيّر السعر بطريقة OnPush.',
+    nudge: 'أي إعداد يجعل المكوّن يُفحص فقط عند وجود سبب لذلك، ومن أين يُستورد؟',
     hint:
       'يقارن مكوّن OnPush الإدخال بالمرجع، فتغيير خاصية داخل الكائن نفسه يبدو كـ "لم يتغيّر شيء". استبدل الكائن:  this.item = { ...this.item, price: this.item.price + 1 };  جرّب الضغط على الزر بعد الخطوة 2 وقبل الخطوة 4 لترى السبب.',
     checks: [
@@ -357,6 +358,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'حمّل صفحة التقارير لاحقًا',
     intro:
       'تُستورد صفحة Reports في أعلى ملف المسارات، فيُحمَّل كودها مع التطبيق حتى إن لم يزرها أحد. حمّلها فقط عند فتح المسار. راقب الـ console: يجب أن يظهر سطر "reports file loaded" عند فتح الصفحة، لا عند بدء التطبيق.',
+    nudge: 'لماذا يجعل الاستيراد العادي في أعلى ملف المسارات شيفرة الصفحة تُحمَّل مع التطبيق؟',
     hint:
       'المسار الكسول بلا مفتاح component:. فيه  loadComponent: () => import("./reports").then((m) => m.Reports).  استدعاء import(...) هو ما يجعل المتصفح يجلب الملف فقط عند فتح المسار. عندما لا تُستورد Reports في الأعلى، يجب حذف سطر الاستيراد أيضًا.',
     checks: [
@@ -369,6 +371,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أجّل الرسم البياني الثقيل',
     intro:
       'يُنشأ الرسم أدناه فور بدء التطبيق، رغم أن أحدًا لا يحتاجه بعد. لفّه داخل كتلة @defer تُحمّله بعد انتظار قصير، مع عنصر نائب أثناء الانتظار ورسالة تحميل أثناء التحميل. راقب الـ console لمعرفة متى يُنشأ الرسم.',
+    nudge: 'أي كتلة تؤجّل إنشاء محتواها، وما الذي يحدد متى يبدأ تحميله؟',
     hint:
       'يأخذ @defer مُحفّزًا:  @defer (on timer(1s)) { <app-heavy-chart /> } @placeholder { <p>Chart coming…</p> } @loading { <p>Loading the chart…</p> }.  مُحفّزات أخرى: on viewport و on idle و on interaction و on hover. يُنشأ المكوّن فقط عند إطلاق المُحفّز.',
     checks: [
@@ -381,6 +384,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'حسّن صورة الغلاف',
     intro:
       'وسم <img> عادي بلا حجم يجعل الصفحة تقفز عند وصول الصورة، ويُحمَّل متأخرًا حتى عندما يكون أول ما يراه الزائر. استخدم NgOptimizedImage: امنحه الحجم، وعلِّم الغلاف كأولوية. وقد ينبّهك Angular بعدها (NG02956) إلى غياب رابط preconnect: في تطبيق حقيقي تضيف <link rel="preconnect" href="https://dummyjson.com"> إلى index.html. وليس في المعاينة ملف index.html، فاترك هذا التنبيه.',
+    nudge: 'أي directive يحل محل الصورة العادية ليمنحك تحذيرات الحجم والتحميل الكسول، وكيف يستطيع المكوّن استخدامه؟',
     hint:
       'يستبدل NgOptimizedImage السمة src بـ ngSrc ويحتاج الحجم الحقيقي حتى يحجز المتصفح المساحة:  <img ngSrc="..." width="300" height="200" alt="..." />.  الصورة الظاهرة أولًا فقط تحصل على priority، لأن priority يحمّلها بشغف. الأخرى تبقى تُحمَّل بكسل تلقائيًا.',
     checks: [
@@ -394,6 +398,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل اللوحة قابلة للاستخدام بلا فأرة',
     intro:
       'اللوحة أدناه تعمل فقط لمن يستطيع النقر بالفأرة ورؤية الشاشة. استخدم أزرارًا حقيقية، امنح الزر الذي يحمل أيقونة فقط اسمًا، سمِّ حقل الإدخال، وأعلن التغييرات لقارئات الشاشة.',
+    nudge: 'أي عنصر يعامله المتصفح أصلًا على أنه قابل للنقر ويمكن الوصول إليه بلوحة المفاتيح، فلا يحتاج div إلى التظاهر بذلك؟',
     hint:
       'الـ <button type="button"> قابل للتركيز ويعمل مع Enter و Space مجانًا؛ أما <div> فلا يفعل أيًّا منهما. العنصر الذي يحمل أيقونة فقط يحتاج aria-label حتى تجد قارئة الشاشة ما تقوله. الـ placeholder ليس تسمية: يختفي عند الكتابة. يجعل aria-live المتصفح يقرأ التغييرات على ذلك العنصر.',
     checks: [
@@ -408,6 +413,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أغلق ثغرة السكربت',
     intro:
       'التعليق أدناه يأتي من مستخدم، ويحتوي هجومًا مخفيًا: صورة يشغّل onerror فيها كودًا. يعطّل المكوّن حماية Angular بـ bypassSecurityTrustHtml، فينجح الهجوم (تضبط المعاينة window.pwned). أعد الحماية واعرض التعليق بأمان.',
+    nudge: 'ما الحماية التي يمنحها Angular عادةً تلقائيًا وقد عطّلها استدعاء التجاوز؟',
     hint:
       'تنظّف Angular أي شيء مربوط بـ [innerHTML]: تبقي <b> وتحذف onerror و script. يقول bypassSecurityTrustHtml لـ Angular "أثق بهذا"، وهذا صحيح فقط لـ HTML كتبته بنفسك. يعرض {{ raw }} النص كما كُتب، بما فيه الوسوم، لأن الاستيفاء يهربه.',
     checks: [
@@ -421,6 +427,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'عالج الأخطاء حيث تنتمي',
     intro:
       'زرّان يتعمّدان الفشل. التقط الخطأ الأول حيث يحدث وقل ما الخطأ. لكل ما لم تتوقعه، اكتب معالج أخطاء عامًا واحدًا يسجّل الخطأ ويخبر المستخدم برسالة ودّية، وسجّله للتطبيق كله.',
+    nudge: 'أي عبارة تجعل الشيفرة تتابع عملها عند فشل تحليل النص، وأين تذكر ما الذي حدث؟',
     hint:
       'التقط الأخطاء التي يمكنك توقعها قرب موضع حدوثها:  try { ... } catch { this.info.set("That data is not valid JSON.") }.  تصل الأخطاء التي لم يلتقطها أحد إلى ErrorHandler في Angular. استبدله بتوفير خاص بك:  providers: [{ provide: ErrorHandler, useClass: AppErrorHandler }]  في bootstrapApplication، واستورد ErrorHandler من @angular/core هناك.',
     checks: [
@@ -436,6 +443,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'حرّك القائمة',
     intro:
       'تظهر العناصر أدناه وتختفي بقفزة. أضف animate.enter و animate.leave لكل عنصر، اكتب CSS يمنحها تلاشيًا قصيرًا، وأوقف الحركة لمن طلب نظامه حركة أقل.',
+    nudge: 'أي سمة تخبر Angular باسم الكلاس الذي يُضاف أثناء وصول العنصر؟',
     hint:
       'يضيف animate.enter صنفًا عند إدراج العنصر، ويبقي animate.leave العنصر في الصفحة حتى تنتهي حركة الصنف الذي يضيفه. في CSS:  .fade-in { animation: fade-in 300ms ease-out; }  و  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }.  في استعلام الوسائط للحركة المخفّضة، اضبط animation: none لكلا الصنفين.',
     checks: [
@@ -451,6 +459,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اختر الأداة وقت التشغيل',
     intro:
       'أي مكوّن يُعرض ليس معروفًا دائمًا عند كتابة القالب. احتفظ بالمكوّن المختار في signal، ارسمه بـ ngComponentOutlet، ومرّر إليه إدخالًا. أداتان جاهزتان لك في widgets.ts.',
+    nudge: 'أي نوع من القيم يمكن أن يحمله signal ليمثّل مكوّنًا كاملًا لا نصًا؟',
     hint:
       'يحمل الـ signal الكلاس نفسه لا نسخة:  widget = signal<Type<unknown>>(NotesWidget);  (Type يأتي من @angular/core). في القالب:  <ng-container *ngComponentOutlet="widget(); inputs: { title: \'Today\' }" />  أو الصيغة الطويلة بـ [ngComponentOutletInputs]. عندما يتغيّر الـ signal، تدمر Angular المكوّن القديم وتنشئ الجديد.',
     checks: [
@@ -465,6 +474,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اسحب المهام بين الأعمدة',
     intro:
       'اللوحة عمودان ولا شيء يتحرك. استخدم الـ CDK لإعادة ترتيب المهام داخل عمود ونقلها بين الأعمدة، ثم أضف أزرارًا حتى يعيد الترتيب من لا يستطيع استخدام الفأرة.',
+    nudge: 'ما اللبنتان في CDK اللتان تجعلان الحاوية هدفًا للإفلات والعنصر قابلًا للسحب، وأين يجب أن يسجّلهما المكوّن؟',
     hint:
       'يحصل drop(event: CdkDragDrop<string[]>) على القائمة التي خرج منها العنصر (event.previousContainer.data) والقائمة التي هبط فيها (event.container.data). القائمة نفسها: moveItemInArray(event.container.data, event.previousIndex, event.currentIndex). قائمتان مختلفتان: transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex). يمكن لزر استدعاء moveItemInArray(list, index, index - 1) مع فهرس الحلقة من @for (... ; track task; let i = $index).',
     checks: [
@@ -481,6 +491,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اعرض اللوحة بثلاث لغات محلية',
     intro:
       'يبدو التاريخ والسعر والعدد مختلفين لكل قارئ. البطاقة أدناه تعرضها بطريقة واحدة فقط. سجّل الألمانية والعربية، اعرض كل قيمة باللغة المحلية المختارة، اختر الجمع الصحيح، وبدّل اتجاه الصفحة للنص من اليمين إلى اليسار.',
+    nudge: 'لماذا لا يعرف pipe التاريخ اللغة الألمانية افتراضيًا، وما الذي يجب تسجيله قبل أن يستخدمها؟',
     hint:
       'يأخذ date pipe المعاملات (format, timezone, locale) ويأخذ currency pipe المعاملات (code, display, digits, locale)، فمرّر undefined أو قيمة للوسط:  due | date: "longDate" : undefined : locale().  يعطي computed(() => locale() === "ar" ? "rtl" : "ltr") الاتجاه. يجب تسجيل اللغة المحلية قبل أن يستخدمها pipe، والاستيراد يأتي من @angular/common/locales/de (تصدير افتراضي).',
     checks: [
@@ -496,6 +507,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ارفع البطاقة إلى دليل الأسلوب',
     intro:
       'هذه البطاقة تعمل، لكنها مكتوبة بالأسلوب القديم. أعد كتابتها كما يوصي دليل أسلوب Angular اليوم، دون تغيير ما تفعله: يجب أن تبدو المعاينة وتتصرف تمامًا كما كانت قبل وبعد.',
+    nudge: 'كيف يطلب دليل الأسلوب أن يحصل الكلاس على خدمة بدل أن يُدرجها معاملًا في المُنشئ؟',
     hint:
       'البطاقة نفسها بأسلوب جديد: title = input("") و tags = input<string[]>([]) تُقرآن كـ title() و tags(). تصبح علامة done إشارة، فمدخل host هو  "[class.is-done]": "done()"  والتحويم  "(mouseenter)": "onEnter()".  يحتاج @for إلى track:  @for (tag of tags(); track tag).  لا يتغيّر app.ts الذي يستخدم البطاقة.',
     checks: [
@@ -511,6 +523,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل الصفحة آمنة على الخادم',
     intro:
       'على الخادم لا يوجد window ولا navigator، فالكود الذي يقرأها أثناء إنشاء المكوّن يعطل الصفحة. تتظاهر المعاينة بأنها خادم (انظر server-sim.ts ومفتاح SIMULATE_SERVER في main.ts)، فتبدأ البطاقة أدناه بخطأ في الـ console. انقل القراءات الخاصة بالمتصفح إلى موضع يعمل في المتصفح فقط، واعرض عنصرًا نائبًا حتى تُعرف القيم.',
+    nudge: 'أي دالة تعمل في المتصفح فقط بعد أن تُرسم الصفحة، وماذا تستورد لتستخدمها؟',
     hint:
       'يعمل afterNextRender(() => { ... }) مرة واحدة، في المتصفح، بعد أول رسم، ولا يعمل أبدًا على خادم. ضع القراءات الثلاث فيه واكتب النتائج في signals تبدأ بـ null. حتى ذلك يمكن للقالب عرض "Measuring in the browser…". لرؤية القيم الحقيقية، اضبط SIMULATE_SERVER إلى false في main.ts واضغط Run.',
     checks: [
@@ -526,6 +539,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اختبر البطاقة واعثر على الخطأ',
     intro:
       'اكتب اختبارات لمساعدات التسعير ولبطاقة المهمة، ثم اضغط Run tests. سيفشل أحد اختباراتك لأن pricing.ts فيه خطأ. اقرأ رسالة الفشل، اعثر على السطر، وأصلح الكود حتى تنجح كل الاختبارات.',
+    nudge: 'كيف تجمع الاختبارات المتصلة تحت اسم واحد، وكيف تسمّي كل اختبار على حدة؟',
     hint:
       'للاختبار ثلاثة أجزاء: arrange، act، assert. شغّل اختبار التسعير أولًا واقرأ الفشل: يذكر ما كان متوقعًا وما أرجعته الدالة، وهذا يشير إلى السطر. خصم 10% من 50 هو 45 لا 40، فيجب أن يحسب withDiscount قيمة total * (1 - percent / 100). للبطاقة: أنشئها، استدعِ detectChanges() حتى ترسمها Angular، انقر الزر، استدعِ detectChanges() مجددًا، ثم اقرأ fixture.nativeElement.',
     checks: [
@@ -543,6 +557,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أبقِ الإعدادات خارج الكود',
     intro:
       'تعرض البطاقة أدناه إلى أين يرسل التطبيق طلباته، وعنوان التطوير مكتوب داخل الكود. هذا يعمل على جهازك ويتعطل يوم تنشر. انقل القيم إلى ملفي environment واقرأها من هناك. يستخدم ng build الملف environment.ts، ويستخدم ng serve الملف environment.development.ts؛ والمعاينة لا تستطيع تبديل الملفات عنك فتستورد environment.ts. غيّر هذا الاستيراد إلى ./environment.development لترى القيم الأخرى.',
+    nudge: 'أي ملف يستخدمه بناء الإنتاج لإعداداته، وإلى أين يجب أن يشير العنوان فيه؟',
     hint:
       'كل ملف environment يصدّر كائنًا واحدًا: export const environment = { production: true, apiUrl: "/api" }; وملف التطوير فيه production: false و apiUrl: "http://localhost:3000/api". في المكوّن استورد { environment } from "./environment" واجعله متاحًا للقالب، مثلًا apiUrl = environment.apiUrl; و mode = environment.production ? "production" : "development";. فلا يبقى في ملف المكوّن عنوان خاص به.',
     checks: [
@@ -558,6 +573,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أصلح التطبيق بقراءة أخطائه',
     intro:
       'في قائمة الطلبات هذه ثلاثة أخطاء، وتخبرك المعاينة بكل واحد منها. افتح الـ console تحت المعاينة، واقرأ الخطأ الأول، وأصلحه في الملف الذي يذكره. ثم اقرأ التالي. الأخطاء: مكوّن لم تستورده الصفحة (NG0304)، و pipe لم تستورده البطاقة (NG0302)، و method مستدعاة باسم خاطئ (TypeError: ... is not a function). وحين تصلح الثلاثة يظهر الطلبان والمجموع.',
+    nudge: 'ماذا يخبرك رمز الخطأ عن المكوّن الذي لم يتعرّف عليه Angular، وماذا يجب أن تفعل الصفحة قبل استخدامه؟',
     hint:
       'اقرأ كل خطأ إلى آخره. يذكر NG0304 اسم المكوّن ويقول أضفه إلى "@Component.imports": في order-page.ts أضف  OrderCard  إلى الاستيراد من "./order-card" وأضف  imports: [OrderCard]  إلى الـ decorator. ويقول NG0302 إن الـ pipe المسمى "currency" غير موجود: في order-card.ts اكتب  import { CurrencyPipe } from "@angular/common"  وأضف  imports: [CurrencyPipe].  ويذكر الـ TypeError اسم الدالة الناقصة: في الصنف total، والقالب يستدعي totl.',
     checks: [
@@ -570,6 +586,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل مكوّنًا قديمًا يعمل بلا zone.js',
     intro:
       'كُتبت بطاقة الطلب هذه لتطبيق Angular أقدم كان يستخدم zone.js. اضغط Refresh: تقول "Loading…" ولا تتقدم أبدًا. فالمعاينة، مثل أي تطبيق Angular جديد، تعمل بلا zone.js، فلا شيء يعيد رسم الشاشة عندما يجيب الخادم المزيّف. انقل البطاقة إلى Angular الحديث: signals لما يتغير، وinput() وcomputed() بدل @Input() وngOnChanges، وinject() و@if. وبعدها يعمل Refresh.',
+    nudge: 'من دون zone.js، ما الذي يُخبر Angular بأن قيمة تغيّرت حتى تُرسم الشاشة من جديد؟',
     hint:
       'ابدأ بالحقول:  loading = signal(false);  و  status = signal(\'\');  وفي الـ callback اكتب  this.loading.set(false); this.status.set(status);.  ويصبح الـ input  orderId = input(0)  وتقرؤه بـ this.orderId()، ويُحسب منه العنوان:  label = computed(() => \'Order #\' + this.orderId()).  واحصل على الخدمة بـ  private readonly api = inject(OrderApi).  وفي القالب استدعِ الـ signals:  {{ label() }}،  واستبدل *ngIf بـ  @if (loading()) { ... } @else if (status()) { ... }.',
     checks: [
