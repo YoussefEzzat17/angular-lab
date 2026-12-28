@@ -7,6 +7,8 @@ import { TOPICS } from '../../core/data/topics';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import type { TopicId } from '../../core/models/learning.models';
+import { ARABIC_TASKS } from '../../workspace/arabic-tasks';
+import { taskFor } from '../../workspace/topic-tasks';
 import { adminEn } from './admin.en';
 import { AnalyticsSummary, DayStats, FunnelStep, TopicFunnel, fillDays, niceScale, topicFunnel } from './admin-funnel';
 
@@ -301,6 +303,60 @@ const PLOT_H = 200;
           }
 
           <div class="mt-6 grid gap-4 lg:grid-cols-2">
+            <article class="rounded-2xl border border-stone-800 bg-stone-900 p-5 sm:p-6" data-testid="admin-failing-checks">
+              <h2 class="text-lg font-semibold text-stone-100">{{ tr('checks.title') }}</h2>
+              <p class="mt-1 text-sm text-stone-400">{{ tr('checks.sub') }}</p>
+              @if (failingChecks().length) {
+                <table class="mt-4 w-full text-sm">
+                  <thead><tr class="text-start text-xs text-stone-500">
+                    <th class="py-1 text-start font-medium">{{ tr('checks.check') }}</th>
+                    <th class="py-1 text-end font-medium">{{ tr('checks.people') }}</th>
+                  </tr></thead>
+                  <tbody>
+                    @for (c of failingChecks(); track c.key) {
+                      <tr class="border-t border-stone-800">
+                        <td class="py-2 text-stone-200">{{ c.label }}<span class="block text-xs text-stone-500">{{ c.lesson }}</span></td>
+                        <td class="py-2 text-end text-stone-300"><bdi dir="ltr">{{ c.people }}</bdi></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else {
+                <p class="mt-4 text-sm text-stone-500">{{ tr('checks.empty') }}</p>
+              }
+            </article>
+
+            <article class="rounded-2xl border border-stone-800 bg-stone-900 p-5 sm:p-6" data-testid="admin-help">
+              <h2 class="text-lg font-semibold text-stone-100">{{ tr('help.title') }}</h2>
+              <p class="mt-1 text-sm text-stone-400">{{ tr('help.sub') }}</p>
+              @if (help().length) {
+                <table class="mt-4 w-full text-sm">
+                  <thead><tr class="text-start text-xs text-stone-500">
+                    <th class="py-1 text-start font-medium">{{ tr('help.task') }}</th>
+                    <th class="py-1 text-end font-medium">{{ tr('help.cols.firstHint') }}</th>
+                    <th class="py-1 text-end font-medium">{{ tr('help.cols.thirdHint') }}</th>
+                    <th class="py-1 text-end font-medium">{{ tr('help.cols.solution') }}</th>
+                    <th class="py-1 text-end font-medium">{{ tr('help.cols.guesses') }}</th>
+                  </tr></thead>
+                  <tbody>
+                    @for (h of help(); track h.topicId) {
+                      <tr class="border-t border-stone-800">
+                        <td class="py-2 text-stone-200">{{ h.lesson }}</td>
+                        <td class="py-2 text-end text-stone-300"><bdi dir="ltr">{{ h.firstHint }}</bdi></td>
+                        <td class="py-2 text-end text-stone-300"><bdi dir="ltr">{{ h.thirdHint }}</bdi></td>
+                        <td class="py-2 text-end text-stone-300"><bdi dir="ltr">{{ h.solution }}</bdi></td>
+                        <td class="py-2 text-end text-stone-300"><bdi dir="ltr">{{ h.guesses }}</bdi></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else {
+                <p class="mt-4 text-sm text-stone-500">{{ tr('help.empty') }}</p>
+              }
+            </article>
+          </div>
+
+          <div class="mt-4 grid gap-4 lg:grid-cols-2">
             <article class="rounded-2xl border border-stone-800 bg-stone-900 p-5 sm:p-6" data-testid="admin-exam-questions">
               <h2 class="text-lg font-semibold text-stone-100">{{ tr('examQuestions.title') }}</h2>
               <p class="mt-1 text-sm text-stone-400">{{ tr('examQuestions.sub') }}</p>
@@ -386,6 +442,17 @@ export class AdminComponent {
   });
 
   protected readonly examQuestions = computed(() => this.summary()?.examQuestions ?? []);
+  /** The checks learners fail first, labelled from the task data; an index the task no longer has shows as #n. */
+  protected readonly failingChecks = computed(() =>
+    (this.summary()?.failingChecks ?? []).map((c) => {
+      const id = c.topicId as TopicId;
+      const label = this.language.lang() === 'ar' ? ARABIC_TASKS[id]?.checks[c.checkIndex] : taskFor(id)?.checks[c.checkIndex]?.label;
+      return { key: `${c.topicId}#${c.checkIndex}`, lesson: this.language.topicTitle(id, TOPICS.find((t) => t.id === id)?.title ?? c.topicId), label: label ?? `#${c.checkIndex + 1}`, people: c.people };
+    }),
+  );
+  protected readonly help = computed(() =>
+    (this.summary()?.help ?? []).map((h) => ({ ...h, lesson: this.language.topicTitle(h.topicId as TopicId, TOPICS.find((t) => t.id === h.topicId)?.title ?? h.topicId) })),
+  );
   protected readonly errors = computed(() => this.summary()?.errors ?? []);
 
   /** Whether learners come back, and how the final exam goes: the two numbers the learning changes are judged by. */
@@ -393,13 +460,13 @@ export class AdminComponent {
     const s = this.summary();
     if (!s) return [];
     // An API that predates these fields (Vercel can deploy before Render) shows dashes instead of failing.
-    const { cohort, returned } = s.retention ?? { cohort: 0, returned: 0 };
+    const { cohort, active } = s.firstWeek ?? { cohort: 0, active: 0 };
     const { started, submitted, passed } = s.exam ?? { started: 0, submitted: 0, passed: 0 };
     return [
       {
-        label: this.tr('outcome.returned'),
-        value: cohort ? `${this.percentOf(returned, cohort)}%` : '–',
-        note: cohort ? this.tr('outcome.returnedNote', { returned, cohort }) : this.tr('outcome.returnedTooSoon'),
+        label: this.tr('outcome.firstWeek'),
+        value: cohort ? `${this.percentOf(active, cohort)}%` : '–',
+        note: cohort ? this.tr('outcome.firstWeekNote', { active, cohort }) : this.tr('outcome.firstWeekTooSoon'),
       },
       {
         label: this.tr('outcome.exam'),

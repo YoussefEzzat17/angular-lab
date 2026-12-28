@@ -8,6 +8,8 @@ import {
 export const NAV_TASKS: Partial<Record<TopicId, TopicTask>> = {
   forms: {
     topicId: 'forms',
+    lessonSection: 'reactive',
+    nudge: 'Which object stands for the whole form in the class, and which one stands for a single field inside it?',
     title: 'Add a task form',
     intro: 'A reactive form is built in the class, then connected to the template. Create a form with one required field, show a message when it is missing, and add the title to a list when the form is valid.',
     files: ['task-form.ts', 'app.ts'],
@@ -80,6 +82,8 @@ export class TaskForm {
 
   routing: {
     topicId: 'routing',
+    lessonSection: 'basics',
+    nudge: 'What two things does each route connect, and which path matches the page shown at the bare address?',
     title: 'Add two pages',
     intro: 'The router shows a different component for each URL. Define two routes, hand them to the router, then add links and a place to show the page. The preview keeps the page name after a # because it runs without a server.',
     files: ['app.routes.ts', 'main.ts', 'app.ts'],
@@ -113,6 +117,8 @@ export const routes: Routes = [
 
   guards: {
     topicId: 'guards',
+    lessonSection: 'can-activate',
+    nudge: 'How does a guard function get hold of the service that knows whether the visitor is logged in?',
     title: 'Guard the admin page',
     intro: 'A guard decides whether a route may open. The admin page below opens for anyone. Make it open only when the visitor is logged in, and send everyone else to the home page. If app.ts has no Admin link or Log in button, press Reset file on it.',
     files: ['auth.guard.ts', 'app.routes.ts', 'app.ts'],
@@ -203,6 +209,8 @@ export const routes: Routes = [
 
   signals: {
     topicId: 'signals',
+    lessonSection: 'basics',
+    nudge: 'How do you change a signal that holds a list, so the new list is built from the old one?',
     title: 'Make the board reactive',
     intro: 'A signal holds a value and tells Angular when it changes. Add tasks and toggle them by updating one signal, derive the number of open tasks with computed(), and log it with effect().',
     files: ['board.ts', 'app.ts'],
@@ -289,6 +297,8 @@ export class Board {
 
   'signal-forms': {
     topicId: 'signal-forms',
+    lessonSection: 'model',
+    nudge: 'What does a signal form wrap, and which function turns that into a form with fields?',
     title: 'Build a sign-up form',
     intro: 'A signal form wraps a signal that holds your data. Turn the plain inputs below into fields of one form, add the rules in one place, and show the messages each field produces.',
     files: ['signup.ts', 'app.ts'],
@@ -357,6 +367,8 @@ export class Signup {
 
   rxjs: {
     topicId: 'rxjs',
+    lessonSection: 'subjects',
+    nudge: 'Which kind of stream lets your own code push values into it, one for each keystroke?',
     title: 'Search with a stream',
     intro: 'Typing is a stream of events. Send each keystroke into a Subject, wait until the user pauses, ignore repeats, and update the results from the stream. Stop listening when the component is destroyed.',
     files: ['search.ts', 'app.ts'],

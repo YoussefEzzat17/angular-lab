@@ -10,6 +10,8 @@ export interface ArabicTaskCopy {
   /** One string per English check, same order. */
   checks: string[];
   hint: string;
+  /** Rung 2 of the hint ladder: a question that points at the idea the first check needs. Never code. */
+  nudge: string;
 }
 
 export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
@@ -17,6 +19,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل التطبيق لك',
     intro:
       'يبدأ كل تطبيق Angular بمكوّن (component) وقالب (template). غيّر هذا المكوّن وراقب المعاينة تتبعك.',
+    nudge: 'أي سطر في كلاس App يحمل نص العنوان الذي تعرضه المعاينة، وبماذا ستستبدله؟',
     hint:
       'خاصية في الكلاس سطر مثل  subtitle = "Things to do today";  والقالب يقرأها بـ {{ subtitle }}. اضغط Run بعد كل تغيير.',
     checks: [
@@ -29,6 +32,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابنِ بطاقة مهمة',
     intro:
       'المكوّن (component) هو كلاس وقالب وselector. ابنِ واحدًا لمهمة واحدة، ثم استخدمه مرتين.',
+    nudge: 'أي جزء من إعدادات المكوّن يحمل القالب الذي تعرضه البطاقة، وماذا يكتب فيه الآن؟',
     hint:
       'الـ selector في task-card.ts هو "app-task-card"، فهذا هو الوسم الذي تكتبه في app.ts. لا يمكن استخدام المكوّن في قالب إلا بعد إدراجه في imports الخاصة بالمكوّن الذي يستخدمه.',
     checks: [
@@ -41,6 +45,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أحيِ البطاقة',
     intro:
       'الـ binding يُبقي الشاشة والبيانات متزامنتين. امنح بطاقة المهمة عنوانًا وحالة done وزرًا يغيّرها.',
+    nudge: 'كيف يعرض القالب قيمة خاصية من الكلاس، وأي خاصية تحتاجها البطاقة أولًا؟',
     hint:
       'زر يقلب قيمة يبدو هكذا  <button (click)="toggle()">  مع method  toggle() { this.done = !this.done; }  في الكلاس. لأن القالب يقرأ done، تتحدّث البطاقة تلقائيًا.',
     checks: [
@@ -53,6 +58,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'نسّق شكل البطاقة',
     intro:
       'الـ pipe يغيّر طريقة عرض القيمة دون تغيير القيمة نفسها. اعرض تاريخ استحقاق بـ pipe مدمج، ثم اكتب pipe خاصًا بك يقصّر العناوين الطويلة.',
+    nudge: 'ما نوع القيمة التي يتوقعها pipe التاريخ، وكيف تُنشئ واحدة في الكلاس؟',
     hint:
       'يُستخدم الـ pipe في القالب بعد شريط:  {{ due | date: "mediumDate" }}.  المكوّن الـ standalone يجب أن يدرج كل pipe يستخدمه في imports: [ ]، كما يفعل مع المكوّنات. في الـ pipe الخاص بك، text.slice(0, max) يعطيك أول max حرف.',
     checks: [
@@ -68,6 +74,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اعرض اللوحة كلها',
     intro:
       'الـ directives تضيف منطقًا وسلوكًا إلى القالب. كرّر قائمة مهام بـ @for، عالج القائمة الفارغة، ثم اكتب directive يظلّل المهمة عندما يمر مؤشر الفأرة فوقها.',
+    nudge: 'ما الذي تحتاجه الحلقة في القالب لتدور عليه، وكيف سيبدو عنصر واحد في قائمتك؟',
     hint:
       'داخل host يمكنك الربط بالعنصر الذي تقع عليه الـ directive:  "(mouseenter)": "active.set(true)"  و  "[class.highlight]": "active()".  يحتاج الكلاس إلى signal اسمه active:  active = signal(false);  لرؤية @empty، اجعل tasks قائمة فارغة واضغط Run.',
     checks: [
@@ -83,6 +90,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل البطاقة قابلة لإعادة الاستخدام',
     intro:
       'حاليًا تعرض كل بطاقة النص نفسه. حوّل البطاقة إلى مكوّن يتحكم فيه الأب: يستقبل عنوانًا، يحتفظ بحالة done يمكن للأب مشاركتها، ويُبلّغ الأب عند التبديل.',
+    nudge: 'كيف يعلن المكوّن الابن عن قيمة يجب أن يمررها له الأب؟',
     hint:
       'input و model و output دوال تستوردها من @angular/core. يُقرأ الـ signal input باستدعائه، فيقول القالب title() و done(). يُغيَّر الـ model بـ done.update(...) أو done.set(...). داخل الكلاس، this.toggled.emit(this.done()) يرسل القيمة إلى الأب.',
     checks: [
@@ -98,6 +106,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'رتّب الملخص',
     intro:
       'الملخص أدناه يصفّي القائمة نفسها مرتين ويكرّر markup الصف. سمِّ كل نتيجة مرة واحدة بـ @let، ثم عرّف الصف مرة كقالب وارسمه حيثما تحتاج.',
+    nudge: 'كيف تُسمّي نتيجة محسوبة داخل القالب حتى تُحسب مرة واحدة فقط؟',
     hint:
       'يُرسم القالب بـ  <ng-container *ngTemplateOutlet="row; context: { $implicit: task }"></ng-container>.  داخل القالب، let-task يستقبل قيمة $implicit. يعمل @let مثل const في القالب:  @let open = tasks.filter((t) => !t.done);  ثم يُقرأ كـ open عادي.',
     checks: [
@@ -112,6 +121,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابنِ لوحة قابلة لإعادة الاستخدام',
     intro:
       'يجب أن تلفّ اللوحة ما يضعه الأب داخلها. اجعل اللوحة تعرض عنوانًا ومحتواها، واستخدم contentChild لتلاحظ متى لم يُمرَّر عنوان.',
+    nudge: 'أي عنصر يحدّد للمكوّن المكان الذي يُوضع فيه ما يكتبه الأب بين وسوم المكوّن؟',
     hint:
       'المحتوى بين <app-panel> و </app-panel> يظهر فقط إذا وُجد ng-content له في اللوحة. يذهب العنصر إلى الفتحة المسماة عندما يطابق select، مثل السمة panel-title. يعثر contentChild("heading") على العنصر المعلَّم بـ #heading فيما عُرض؛ استدعِ heading() لقراءته، ويكون undefined عندما لا يُمرَّر شيء.',
     checks: [
@@ -127,6 +137,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'شغّل العداد وأوقفه',
     intro:
       'يُنشأ المكوّن، يعيش فترة، ثم يُدمَّر. اصنع عدادًا يبدأ العد عند إنشائه وينظّف نفسه عند إزالته، ثم أضف زرًا يزيله حتى تراقب ذلك.',
+    nudge: 'في أي لحظة من حياة المكوّن يُناسب بدء المؤقت، وأي واجهة تضيف هذه الدالة إلى الكلاس؟',
     hint:
       'احتفظ بمعرّف المؤقّت في حقل:  private timer?: ReturnType<typeof setInterval>;  يخزّن ngOnInit() قيمة setInterval(...) فيه، ويستدعي ngOnDestroy() دالة clearInterval(this.timer). اضغط زر Hide واقرأ لوحة الـ console: تظهر رسالة التدمير في لحظة إزالة المكوّن.',
     checks: [
@@ -142,6 +153,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أضف نموذج مهمة',
     intro:
       'يُبنى النموذج التفاعلي (reactive form) في الكلاس ثم يُربط بالقالب. أنشئ نموذجًا بحقل مطلوب واحد، اعرض رسالة عند غيابه، وأضف العنوان إلى قائمة عندما يكون النموذج صالحًا.',
+    nudge: 'ما الكائن الذي يمثّل النموذج كاملًا في الكلاس، وما الذي يمثّل حقلًا واحدًا داخله؟',
     hint:
       'تُبقي عناصر التحكم المكتوبة القيمة سلسلة:  new FormControl("", { nonNullable: true, validators: [Validators.required] }).  في add()، توقّف عندما يكون النموذج غير صالح واستدعِ this.form.markAllAsTouched() حتى تظهر الرسالة، وإلا اقرأ this.form.controls.title.value وأضفه إلى قائمة signal.',
     checks: [
@@ -158,6 +170,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أضف صفحتين',
     intro:
       'يعرض الـ router مكوّنًا مختلفًا لكل عنوان URL. عرّف مسارين، مرّرهما إلى الـ router، ثم أضف روابط وموضعًا لعرض الصفحة. تحتفظ المعاينة باسم الصفحة بعد # لأنها تعمل بلا خادم.',
+    nudge: 'ما الشيئان اللذان يربطهما كل route ببعضهما، وأي path يطابق الصفحة المعروضة على العنوان الأساسي؟',
     hint:
       'المسار كائن:  { path: "about", component: About }.  يوضع provideRouter في providers الخاصة بـ bootstrapApplication:  bootstrapApplication(App, { providers: [provideRouter(routes, withHashLocation())] }).  تبدو الروابط هكذا  <a routerLink="/about">About</a>.',
     checks: [
@@ -172,6 +185,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'احمِ صفحة الإدارة',
     intro:
       'يقرّر الـ guard ما إذا كان المسار يجوز فتحه. صفحة الإدارة أدناه تفتح لأي زائر. اجعلها تفتح فقط عندما يكون الزائر مسجّل الدخول، وأرسل الباقين إلى الصفحة الرئيسية. إذا لم يكن في app.ts رابط Admin أو زر Log in، اضغط Reset file عليه.',
+    nudge: 'كيف تحصل دالة الحارس على الخدمة التي تعرف ما إذا كان الزائر قد سجّل دخوله؟',
     hint:
       'الـ guard دالة تُرجع true للسماح للزائر، أو UrlTree لإعادة التوجيه. استدعِ inject(...) داخل الدالة للحصول على الخدمات. يُحمى المسار بإضافة  canActivate: [authGuard]  إلى كائنه، ويجب استيراد authGuard هناك.',
     checks: [
@@ -185,6 +199,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل اللوحة تفاعلية',
     intro:
       'يحمل الـ signal قيمة ويُخبر Angular عند تغيّرها. أضف مهامًا وبدّلها بتحديث signal واحد، استخرج عدد المهام المفتوحة بـ computed()، وسجّله بـ effect().',
+    nudge: 'كيف تغيّر signal يحمل قائمة بحيث تُبنى القائمة الجديدة من القديمة؟',
     hint:
       'لا تُغيَّر الـ signals في مكانها. يأخذ update() القائمة القديمة ويُرجع جديدة:  this.tasks.update((list) => [...list, newTask]).  يقرأ computed الـ signals باستدعائها:  computed(() => this.tasks().filter((t) => !t.done).length).  يوضع effect() في الـ constructor.',
     checks: [
@@ -200,6 +215,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابنِ نموذج تسجيل',
     intro:
       'يلفّ نموذج الـ signal قيمة signal تحمل بياناتك. حوّل حقول الإدخال العادية أدناه إلى حقول نموذج واحد، أضف القواعد في مكان واحد، واعرض الرسائل التي ينتجها كل حقل.',
+    nudge: 'ما الذي يلفّه النموذج المبني على signals، وأي دالة تحوّله إلى نموذج ذي حقول؟',
     hint:
       'يُرجع form() شجرة حقول: f.email هو الحقل، و f.email() حالته، و f.email().errors() تسرد القواعد المخالفة. امنح قاعدة رسالة بـ required(path.email, { message: "Enter your email" }). يجب أن تأتي خاصية الكلاس التي تحمل النموذج بعد النموذج الذي تلفّه.',
     checks: [
@@ -215,6 +231,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابحث بمجرى أحداث',
     intro:
       'الكتابة مجرى أحداث. أرسل كل ضغطة مفتاح إلى Subject، انتظر حتى يتوقف المستخدم، تجاهل التكرار، وحدّث النتائج من المجرى. توقّف عن الاستماع عند تدمير المكوّن.',
+    nudge: 'أي نوع من التدفقات (streams) يسمح لشيفرتك بدفع القيم إليه، قيمة لكل ضغطة مفتاح؟',
     hint:
       'الـ Subject مجرى تدفع إليه قيمًا بـ next(). ابنِ السلسلة مرة واحدة في الـ constructor:  this.typed.pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed()).subscribe((text) => { ... }).  يعمل takeUntilDestroyed في الـ constructor لأنه سياق حقن.',
     checks: [
@@ -231,6 +248,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'شارك مخزنًا واحدًا',
     intro:
       'الخدمة كلاس تنشئه Angular مرة وتسلّمه لمن يطلبه. حوّل الكلاس الفارغ إلى مخزن مشترك، ثم دع مكوّنين منفصلين يستخدمان النسخة نفسها.',
+    nudge: 'ما الذي يجعل الكلاس خدمة ينشئها Angular مرة واحدة ويشاركها، وأين تحدّد نطاق توفرها؟',
     hint:
       'الكلاس المعلَّم بـ @Injectable({ providedIn: "root" }) له نسخة مشتركة واحدة للتطبيق كله. اطلبه بحقل:  private store = inject(TaskStore);  يحصل المكوّنان على الكائن نفسه، فيظهر التغيير الذي يجريه أحدهما لدى الآخر.',
     checks: [
@@ -246,6 +264,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجلب بيانات حقيقية',
     intro:
       'يتحدث HttpClient إلى خادم ويُرجع observable. فعّله للتطبيق، اطلب من واجهة عامة ثلاثة todos عند بدء المكوّن، واعرض رسالة تحميل أو القائمة أو خطأ.',
+    nudge: 'ما الذي يجب تفعيله في التطبيق كله قبل أن يطلب أي كلاس HttpClient، وأين تُوضع المزوّدات (providers) العامة؟',
     hint:
       'ترد الواجهة بـ { todos: [...] }، فعرّف النوع:  this.http.get<{ todos: Todo[] }>(url).subscribe({ next: (res) => ..., error: () => ... }).  نفّذ الطلب في ngOnInit (أو الـ constructor)، واضبط loading إلى false في كلا المعالجين. في main.ts توضع الـ providers في الوسيط الثاني لـ bootstrapApplication.',
     checks: [
@@ -260,6 +279,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'حمّل مستخدمًا بـ resource()',
     intro:
       'يشغّل الـ resource محمّلًا غير متزامن كلما تغيّرت الـ signals التي يقرأها، ويحتفظ بحالات التحميل والخطأ والقيمة لك. حمّل المستخدم المختار، اعرض كل حالة، وأضف زر إعادة تحميل.',
+    nudge: 'ما الجزآن اللذان يصفان الـ resource: الذي يحدد ما يُراقَب والذي يحدد كيفية الجلب؟',
     hint:
       'يستقبل المحمّل { params }، وهي القيمة التي أرجعتها دالة params:  loader: async ({ params }) => { await wait(400); return USERS.find((u) => u.id === params)!; }.  تكون value() غير معرّفة حتى أول إجابة، فاقرأها بـ ?. في القالب.',
     checks: [
@@ -276,6 +296,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اختم كل طلب',
     intro:
       'يرى الـ interceptor كل طلب قبل مغادرته. يتحدث التطبيق أدناه إلى خادم وهمي يبلّغ عن ترويسة Authorization التي استلمها. اكتب interceptor يضيف الترويسة ويسجّل كل طلب، وسجّله قبل الخادم الوهمي.',
+    nudge: 'لماذا لا يستطيع المعترِض (interceptor) تعديل الطلب الذي يستلمه مباشرة، وكيف تحصل على نسخة معدّلة منه؟',
     hint:
       'الطلبات غير قابلة للتعديل، فانسخ واحدًا مع تغييرات:  const authed = req.clone({ setHeaders: { Authorization: "Bearer demo-token" } });  ثم أرجع next(authed). تعمل الـ interceptors بترتيب المصفوفة، ويجيب fakeBackend عن الطلب، فيجب أن يكون أخيرًا ليرى الترويسة.',
     checks: [
@@ -290,6 +311,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ابنِ store صغيرًا',
     intro:
       'القائمة أدناه تعمل، لكن حالتها مفتوحة للجميع: يغيّر العرض الـ signal مباشرة، والعدد مخزَّن يدويًا. حوّل TodoStore إلى store حقيقي. أبقِ الحالة في signal خاص واحد، وأظهرها عبر قيم computed، ولا تغيّرها إلا عبر طرق تصنع كائنات جديدة. ويجب أن يظل العرض يعمل دون تعديل. (المحرر هنا لا يعرف إلا Angular، فتبني الـ store بيدك. أما SignalStore فهو الفكرة نفسها مكتوبة بـ withState وwithComputed وwithMethods.)',
+    nudge: 'من يجب أن يملك حق تغيير الحالة، وكيف يحتفظ المخزن بهذا الحق لنفسه بينما يقرأ الآخرون فقط؟',
     hint:
       'ابدأ بالشكل:  private readonly state = signal<{ todos: Todo[] }>({ todos: [] });  ثم  todos = computed(() => this.state().todos);  و  remaining = computed(() => this.state().todos.filter((t) => !t.done).length);.  وتغيّر الطريقة الحالة بـ  this.state.update((s) => ({ ...s, todos: [...s.todos, newTodo] })).  وفي toggle مرّ على المهام بـ map وأعد { ...t, done: !t.done } للمهمة ذات المعرّف المطابق. وأعطِ كل مهمة جديدة معرّفًا، مثل Date.now() أو الطول زائد واحد.',
     checks: [
@@ -306,6 +328,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'امنح اللوحة بابًا واحدًا',
     intro:
       'يجب ألا يعرف العرض أدناه شيئًا عن الواجهة أو المُنبّه. اكتب facade: خدمة واحدة تتحدث إلى الاثنين، وتعرض المهام فقط وطريقتين.',
+    nudge: 'ما الخدمتان اللتان لا ينبغي أن تعرفهما الواجهة بعد الآن، وكيف يحصل الـ facade عليهما؟',
     hint:
       'يحتفظ الـ facade بالخدمات الأخرى في حقول خاصة:  private api = inject(TaskApi);  private notifier = inject(Notifier);.  تُنفَّذ الحقول بالترتيب، فالحقل الذي يقرأ this.notifier يجب أن يأتي بعد الحقل الذي ينشئه. بعد  await this.api.create(title)  حدّث القائمة واستدعِ this.notifier.show("Added " + title).',
     checks: [
@@ -321,6 +344,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل بطاقة السعر OnPush',
     intro:
       'افتراضيًا تعيد Angular فحص المكوّن كلما أمكن أن شيئًا تغيّر. يُعاد فحص مكوّن OnPush فقط عندما يحصل إدخال على قيمة جديدة، أو يقع حدث داخله، أو يتغيّر signal يقرأه. حوّل البطاقة إلى OnPush، ثم اجعل التطبيق يغيّر السعر بطريقة OnPush.',
+    nudge: 'أي إعداد يجعل المكوّن يُفحص فقط عند وجود سبب لذلك، ومن أين يُستورد؟',
     hint:
       'يقارن مكوّن OnPush الإدخال بالمرجع، فتغيير خاصية داخل الكائن نفسه يبدو كـ "لم يتغيّر شيء". استبدل الكائن:  this.item = { ...this.item, price: this.item.price + 1 };  جرّب الضغط على الزر بعد الخطوة 2 وقبل الخطوة 4 لترى السبب.',
     checks: [
@@ -334,6 +358,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'حمّل صفحة التقارير لاحقًا',
     intro:
       'تُستورد صفحة Reports في أعلى ملف المسارات، فيُحمَّل كودها مع التطبيق حتى إن لم يزرها أحد. حمّلها فقط عند فتح المسار. راقب الـ console: يجب أن يظهر سطر "reports file loaded" عند فتح الصفحة، لا عند بدء التطبيق.',
+    nudge: 'لماذا يجعل الاستيراد العادي في أعلى ملف المسارات شيفرة الصفحة تُحمَّل مع التطبيق؟',
     hint:
       'المسار الكسول بلا مفتاح component:. فيه  loadComponent: () => import("./reports").then((m) => m.Reports).  استدعاء import(...) هو ما يجعل المتصفح يجلب الملف فقط عند فتح المسار. عندما لا تُستورد Reports في الأعلى، يجب حذف سطر الاستيراد أيضًا.',
     checks: [
@@ -346,6 +371,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أجّل الرسم البياني الثقيل',
     intro:
       'يُنشأ الرسم أدناه فور بدء التطبيق، رغم أن أحدًا لا يحتاجه بعد. لفّه داخل كتلة @defer تُحمّله بعد انتظار قصير، مع عنصر نائب أثناء الانتظار ورسالة تحميل أثناء التحميل. راقب الـ console لمعرفة متى يُنشأ الرسم.',
+    nudge: 'أي كتلة تؤجّل إنشاء محتواها، وما الذي يحدد متى يبدأ تحميله؟',
     hint:
       'يأخذ @defer مُحفّزًا:  @defer (on timer(1s)) { <app-heavy-chart /> } @placeholder { <p>Chart coming…</p> } @loading { <p>Loading the chart…</p> }.  مُحفّزات أخرى: on viewport و on idle و on interaction و on hover. يُنشأ المكوّن فقط عند إطلاق المُحفّز.',
     checks: [
@@ -358,6 +384,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'حسّن صورة الغلاف',
     intro:
       'وسم <img> عادي بلا حجم يجعل الصفحة تقفز عند وصول الصورة، ويُحمَّل متأخرًا حتى عندما يكون أول ما يراه الزائر. استخدم NgOptimizedImage: امنحه الحجم، وعلِّم الغلاف كأولوية. وقد ينبّهك Angular بعدها (NG02956) إلى غياب رابط preconnect: في تطبيق حقيقي تضيف <link rel="preconnect" href="https://dummyjson.com"> إلى index.html. وليس في المعاينة ملف index.html، فاترك هذا التنبيه.',
+    nudge: 'أي directive يحل محل الصورة العادية ليمنحك تحذيرات الحجم والتحميل الكسول، وكيف يستطيع المكوّن استخدامه؟',
     hint:
       'يستبدل NgOptimizedImage السمة src بـ ngSrc ويحتاج الحجم الحقيقي حتى يحجز المتصفح المساحة:  <img ngSrc="..." width="300" height="200" alt="..." />.  الصورة الظاهرة أولًا فقط تحصل على priority، لأن priority يحمّلها بشغف. الأخرى تبقى تُحمَّل بكسل تلقائيًا.',
     checks: [
@@ -371,6 +398,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل اللوحة قابلة للاستخدام بلا فأرة',
     intro:
       'اللوحة أدناه تعمل فقط لمن يستطيع النقر بالفأرة ورؤية الشاشة. استخدم أزرارًا حقيقية، امنح الزر الذي يحمل أيقونة فقط اسمًا، سمِّ حقل الإدخال، وأعلن التغييرات لقارئات الشاشة.',
+    nudge: 'أي عنصر يعامله المتصفح أصلًا على أنه قابل للنقر ويمكن الوصول إليه بلوحة المفاتيح، فلا يحتاج div إلى التظاهر بذلك؟',
     hint:
       'الـ <button type="button"> قابل للتركيز ويعمل مع Enter و Space مجانًا؛ أما <div> فلا يفعل أيًّا منهما. العنصر الذي يحمل أيقونة فقط يحتاج aria-label حتى تجد قارئة الشاشة ما تقوله. الـ placeholder ليس تسمية: يختفي عند الكتابة. يجعل aria-live المتصفح يقرأ التغييرات على ذلك العنصر.',
     checks: [
@@ -385,6 +413,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أغلق ثغرة السكربت',
     intro:
       'التعليق أدناه يأتي من مستخدم، ويحتوي هجومًا مخفيًا: صورة يشغّل onerror فيها كودًا. يعطّل المكوّن حماية Angular بـ bypassSecurityTrustHtml، فينجح الهجوم (تضبط المعاينة window.pwned). أعد الحماية واعرض التعليق بأمان.',
+    nudge: 'ما الحماية التي يمنحها Angular عادةً تلقائيًا وقد عطّلها استدعاء التجاوز؟',
     hint:
       'تنظّف Angular أي شيء مربوط بـ [innerHTML]: تبقي <b> وتحذف onerror و script. يقول bypassSecurityTrustHtml لـ Angular "أثق بهذا"، وهذا صحيح فقط لـ HTML كتبته بنفسك. يعرض {{ raw }} النص كما كُتب، بما فيه الوسوم، لأن الاستيفاء يهربه.',
     checks: [
@@ -398,6 +427,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'عالج الأخطاء حيث تنتمي',
     intro:
       'زرّان يتعمّدان الفشل. التقط الخطأ الأول حيث يحدث وقل ما الخطأ. لكل ما لم تتوقعه، اكتب معالج أخطاء عامًا واحدًا يسجّل الخطأ ويخبر المستخدم برسالة ودّية، وسجّله للتطبيق كله.',
+    nudge: 'أي عبارة تجعل الشيفرة تتابع عملها عند فشل تحليل النص، وأين تذكر ما الذي حدث؟',
     hint:
       'التقط الأخطاء التي يمكنك توقعها قرب موضع حدوثها:  try { ... } catch { this.info.set("That data is not valid JSON.") }.  تصل الأخطاء التي لم يلتقطها أحد إلى ErrorHandler في Angular. استبدله بتوفير خاص بك:  providers: [{ provide: ErrorHandler, useClass: AppErrorHandler }]  في bootstrapApplication، واستورد ErrorHandler من @angular/core هناك.',
     checks: [
@@ -413,6 +443,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'حرّك القائمة',
     intro:
       'تظهر العناصر أدناه وتختفي بقفزة. أضف animate.enter و animate.leave لكل عنصر، اكتب CSS يمنحها تلاشيًا قصيرًا، وأوقف الحركة لمن طلب نظامه حركة أقل.',
+    nudge: 'أي سمة تخبر Angular باسم الكلاس الذي يُضاف أثناء وصول العنصر؟',
     hint:
       'يضيف animate.enter صنفًا عند إدراج العنصر، ويبقي animate.leave العنصر في الصفحة حتى تنتهي حركة الصنف الذي يضيفه. في CSS:  .fade-in { animation: fade-in 300ms ease-out; }  و  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }.  في استعلام الوسائط للحركة المخفّضة، اضبط animation: none لكلا الصنفين.',
     checks: [
@@ -428,6 +459,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اختر الأداة وقت التشغيل',
     intro:
       'أي مكوّن يُعرض ليس معروفًا دائمًا عند كتابة القالب. احتفظ بالمكوّن المختار في signal، ارسمه بـ ngComponentOutlet، ومرّر إليه إدخالًا. أداتان جاهزتان لك في widgets.ts.',
+    nudge: 'أي نوع من القيم يمكن أن يحمله signal ليمثّل مكوّنًا كاملًا لا نصًا؟',
     hint:
       'يحمل الـ signal الكلاس نفسه لا نسخة:  widget = signal<Type<unknown>>(NotesWidget);  (Type يأتي من @angular/core). في القالب:  <ng-container *ngComponentOutlet="widget(); inputs: { title: \'Today\' }" />  أو الصيغة الطويلة بـ [ngComponentOutletInputs]. عندما يتغيّر الـ signal، تدمر Angular المكوّن القديم وتنشئ الجديد.',
     checks: [
@@ -442,6 +474,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اسحب المهام بين الأعمدة',
     intro:
       'اللوحة عمودان ولا شيء يتحرك. استخدم الـ CDK لإعادة ترتيب المهام داخل عمود ونقلها بين الأعمدة، ثم أضف أزرارًا حتى يعيد الترتيب من لا يستطيع استخدام الفأرة.',
+    nudge: 'ما اللبنتان في CDK اللتان تجعلان الحاوية هدفًا للإفلات والعنصر قابلًا للسحب، وأين يجب أن يسجّلهما المكوّن؟',
     hint:
       'يحصل drop(event: CdkDragDrop<string[]>) على القائمة التي خرج منها العنصر (event.previousContainer.data) والقائمة التي هبط فيها (event.container.data). القائمة نفسها: moveItemInArray(event.container.data, event.previousIndex, event.currentIndex). قائمتان مختلفتان: transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex). يمكن لزر استدعاء moveItemInArray(list, index, index - 1) مع فهرس الحلقة من @for (... ; track task; let i = $index).',
     checks: [
@@ -458,6 +491,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اعرض اللوحة بثلاث لغات محلية',
     intro:
       'يبدو التاريخ والسعر والعدد مختلفين لكل قارئ. البطاقة أدناه تعرضها بطريقة واحدة فقط. سجّل الألمانية والعربية، اعرض كل قيمة باللغة المحلية المختارة، اختر الجمع الصحيح، وبدّل اتجاه الصفحة للنص من اليمين إلى اليسار.',
+    nudge: 'لماذا لا يعرف pipe التاريخ اللغة الألمانية افتراضيًا، وما الذي يجب تسجيله قبل أن يستخدمها؟',
     hint:
       'يأخذ date pipe المعاملات (format, timezone, locale) ويأخذ currency pipe المعاملات (code, display, digits, locale)، فمرّر undefined أو قيمة للوسط:  due | date: "longDate" : undefined : locale().  يعطي computed(() => locale() === "ar" ? "rtl" : "ltr") الاتجاه. يجب تسجيل اللغة المحلية قبل أن يستخدمها pipe، والاستيراد يأتي من @angular/common/locales/de (تصدير افتراضي).',
     checks: [
@@ -473,6 +507,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'ارفع البطاقة إلى دليل الأسلوب',
     intro:
       'هذه البطاقة تعمل، لكنها مكتوبة بالأسلوب القديم. أعد كتابتها كما يوصي دليل أسلوب Angular اليوم، دون تغيير ما تفعله: يجب أن تبدو المعاينة وتتصرف تمامًا كما كانت قبل وبعد.',
+    nudge: 'كيف يطلب دليل الأسلوب أن يحصل الكلاس على خدمة بدل أن يُدرجها معاملًا في المُنشئ؟',
     hint:
       'البطاقة نفسها بأسلوب جديد: title = input("") و tags = input<string[]>([]) تُقرآن كـ title() و tags(). تصبح علامة done إشارة، فمدخل host هو  "[class.is-done]": "done()"  والتحويم  "(mouseenter)": "onEnter()".  يحتاج @for إلى track:  @for (tag of tags(); track tag).  لا يتغيّر app.ts الذي يستخدم البطاقة.',
     checks: [
@@ -488,6 +523,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل الصفحة آمنة على الخادم',
     intro:
       'على الخادم لا يوجد window ولا navigator، فالكود الذي يقرأها أثناء إنشاء المكوّن يعطل الصفحة. تتظاهر المعاينة بأنها خادم (انظر server-sim.ts ومفتاح SIMULATE_SERVER في main.ts)، فتبدأ البطاقة أدناه بخطأ في الـ console. انقل القراءات الخاصة بالمتصفح إلى موضع يعمل في المتصفح فقط، واعرض عنصرًا نائبًا حتى تُعرف القيم.',
+    nudge: 'أي دالة تعمل في المتصفح فقط بعد أن تُرسم الصفحة، وماذا تستورد لتستخدمها؟',
     hint:
       'يعمل afterNextRender(() => { ... }) مرة واحدة، في المتصفح، بعد أول رسم، ولا يعمل أبدًا على خادم. ضع القراءات الثلاث فيه واكتب النتائج في signals تبدأ بـ null. حتى ذلك يمكن للقالب عرض "Measuring in the browser…". لرؤية القيم الحقيقية، اضبط SIMULATE_SERVER إلى false في main.ts واضغط Run.',
     checks: [
@@ -503,6 +539,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اختبر البطاقة واعثر على الخطأ',
     intro:
       'اكتب اختبارات لمساعدات التسعير ولبطاقة المهمة، ثم اضغط Run tests. سيفشل أحد اختباراتك لأن pricing.ts فيه خطأ. اقرأ رسالة الفشل، اعثر على السطر، وأصلح الكود حتى تنجح كل الاختبارات.',
+    nudge: 'كيف تجمع الاختبارات المتصلة تحت اسم واحد، وكيف تسمّي كل اختبار على حدة؟',
     hint:
       'للاختبار ثلاثة أجزاء: arrange، act، assert. شغّل اختبار التسعير أولًا واقرأ الفشل: يذكر ما كان متوقعًا وما أرجعته الدالة، وهذا يشير إلى السطر. خصم 10% من 50 هو 45 لا 40، فيجب أن يحسب withDiscount قيمة total * (1 - percent / 100). للبطاقة: أنشئها، استدعِ detectChanges() حتى ترسمها Angular، انقر الزر، استدعِ detectChanges() مجددًا، ثم اقرأ fixture.nativeElement.',
     checks: [
@@ -520,6 +557,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أبقِ الإعدادات خارج الكود',
     intro:
       'تعرض البطاقة أدناه إلى أين يرسل التطبيق طلباته، وعنوان التطوير مكتوب داخل الكود. هذا يعمل على جهازك ويتعطل يوم تنشر. انقل القيم إلى ملفي environment واقرأها من هناك. يستخدم ng build الملف environment.ts، ويستخدم ng serve الملف environment.development.ts؛ والمعاينة لا تستطيع تبديل الملفات عنك فتستورد environment.ts. غيّر هذا الاستيراد إلى ./environment.development لترى القيم الأخرى.',
+    nudge: 'أي ملف يستخدمه بناء الإنتاج لإعداداته، وإلى أين يجب أن يشير العنوان فيه؟',
     hint:
       'كل ملف environment يصدّر كائنًا واحدًا: export const environment = { production: true, apiUrl: "/api" }; وملف التطوير فيه production: false و apiUrl: "http://localhost:3000/api". في المكوّن استورد { environment } from "./environment" واجعله متاحًا للقالب، مثلًا apiUrl = environment.apiUrl; و mode = environment.production ? "production" : "development";. فلا يبقى في ملف المكوّن عنوان خاص به.',
     checks: [
@@ -535,6 +573,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'أصلح التطبيق بقراءة أخطائه',
     intro:
       'في قائمة الطلبات هذه ثلاثة أخطاء، وتخبرك المعاينة بكل واحد منها. افتح الـ console تحت المعاينة، واقرأ الخطأ الأول، وأصلحه في الملف الذي يذكره. ثم اقرأ التالي. الأخطاء: مكوّن لم تستورده الصفحة (NG0304)، و pipe لم تستورده البطاقة (NG0302)، و method مستدعاة باسم خاطئ (TypeError: ... is not a function). وحين تصلح الثلاثة يظهر الطلبان والمجموع.',
+    nudge: 'ماذا يخبرك رمز الخطأ عن المكوّن الذي لم يتعرّف عليه Angular، وماذا يجب أن تفعل الصفحة قبل استخدامه؟',
     hint:
       'اقرأ كل خطأ إلى آخره. يذكر NG0304 اسم المكوّن ويقول أضفه إلى "@Component.imports": في order-page.ts أضف  OrderCard  إلى الاستيراد من "./order-card" وأضف  imports: [OrderCard]  إلى الـ decorator. ويقول NG0302 إن الـ pipe المسمى "currency" غير موجود: في order-card.ts اكتب  import { CurrencyPipe } from "@angular/common"  وأضف  imports: [CurrencyPipe].  ويذكر الـ TypeError اسم الدالة الناقصة: في الصنف total، والقالب يستدعي totl.',
     checks: [
@@ -547,6 +586,7 @@ export const ARABIC_TASKS: Partial<Record<TopicId, ArabicTaskCopy>> = {
     title: 'اجعل مكوّنًا قديمًا يعمل بلا zone.js',
     intro:
       'كُتبت بطاقة الطلب هذه لتطبيق Angular أقدم كان يستخدم zone.js. اضغط Refresh: تقول "Loading…" ولا تتقدم أبدًا. فالمعاينة، مثل أي تطبيق Angular جديد، تعمل بلا zone.js، فلا شيء يعيد رسم الشاشة عندما يجيب الخادم المزيّف. انقل البطاقة إلى Angular الحديث: signals لما يتغير، وinput() وcomputed() بدل @Input() وngOnChanges، وinject() و@if. وبعدها يعمل Refresh.',
+    nudge: 'من دون zone.js، ما الذي يُخبر Angular بأن قيمة تغيّرت حتى تُرسم الشاشة من جديد؟',
     hint:
       'ابدأ بالحقول:  loading = signal(false);  و  status = signal(\'\');  وفي الـ callback اكتب  this.loading.set(false); this.status.set(status);.  ويصبح الـ input  orderId = input(0)  وتقرؤه بـ this.orderId()، ويُحسب منه العنوان:  label = computed(() => \'Order #\' + this.orderId()).  واحصل على الخدمة بـ  private readonly api = inject(OrderApi).  وفي القالب استدعِ الـ signals:  {{ label() }}،  واستبدل *ngIf بـ  @if (loading()) { ... } @else if (status()) { ... }.',
     checks: [

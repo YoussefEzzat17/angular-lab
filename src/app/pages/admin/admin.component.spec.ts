@@ -5,6 +5,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { Account, AccountService } from '../../core/auth/account.service';
 import { LanguageService } from '../../core/i18n/language.service';
+import { ARABIC_TASKS } from '../../workspace/arabic-tasks';
+import { taskFor } from '../../workspace/topic-tasks';
 import { AdminComponent } from './admin.component';
 import { AnalyticsSummary } from './admin-funnel';
 
@@ -31,7 +33,9 @@ const SUMMARY: AnalyticsSummary = {
   sources: [{ name: 'linkedin.com', visitors: 20 }, { name: 'direct', visitors: 10 }],
   devices: [{ name: 'mobile', visitors: 25 }, { name: 'desktop', visitors: 15 }],
   languages: [{ name: 'ar', visitors: 30 }, { name: 'en', visitors: 10 }],
-  retention: { cohort: 8, returned: 2 },
+  firstWeek: { cohort: 8, active: 2 },
+  failingChecks: [{ topicId: 'signals', checkIndex: 0, people: 4 }, { topicId: 'signals', checkIndex: 99, people: 1 }],
+  help: [{ topicId: 'signals', firstHint: 9, thirdHint: 6, solution: 3, guesses: 2 }],
   exam: { started: 5, submitted: 4, passed: 3 },
   examQuestions: [{ questionId: 'qa-signals-07', topicId: 'signals', difficulty: 'hard', seen: 10, right: 1 }],
   errors: [{ message: 'TypeError: x is undefined', count: 3, lastPath: '/learn/signals/intro', lastAt: '2026-12-12T09:00:00Z' }],
@@ -67,7 +71,7 @@ describe('AdminComponent', () => {
     expect(el.querySelector('[data-testid=admin-popular]')!.textContent).toContain('Data Binding');
   });
 
-  it('shows how many learners came back within a week and the exam pass rate', async () => {
+  it('shows how many learners were active 3 of their first 7 days and the exam pass rate', async () => {
     create();
     const fixture = TestBed.createComponent(AdminComponent);
     fixture.detectChanges();
@@ -76,6 +80,7 @@ describe('AdminComponent', () => {
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).querySelector('[data-testid=admin-outcomes]')!.textContent!;
     expect(text).toContain('25%');
+    expect(text).toContain('Active 3 of their first 7 days');
     expect(text).toContain('2 of 8 learners');
     expect(text).toContain('75%');
     expect(text).toContain('5 started, 4 finished, 3 passed');
@@ -93,14 +98,73 @@ describe('AdminComponent', () => {
     expect(el.querySelector('[data-testid=admin-errors]')!.textContent).toContain('3 times, last on /learn/signals/intro');
   });
 
-  it('says a week is too short to judge returns when nobody was first seen 8 or more days ago', async () => {
+  it('says a week is too short to judge the first week when nobody finished a section 7 or more days ago', async () => {
     create();
     const fixture = TestBed.createComponent(AdminComponent);
     fixture.detectChanges();
-    http.expectOne('/api/admin/analytics?days=30').flush({ ...SUMMARY, retention: { cohort: 0, returned: 0 } });
+    http.expectOne('/api/admin/analytics?days=30').flush({ ...SUMMARY, firstWeek: { cohort: 0, active: 0 } });
     await fixture.whenStable();
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid=admin-outcomes]')!.textContent).toContain('Pick a longer period');
+  });
+
+  it('lists the checks that fail most with their labels and the help used per task', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush(SUMMARY);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const label = taskFor('signals')!.checks[0].label;
+    const checks = el.querySelector('[data-testid=admin-failing-checks]')!.textContent!;
+    expect(checks).toContain('Checks that fail most');
+    expect(checks).toContain(label);
+    expect(checks).toContain('4');
+    const help = el.querySelector('[data-testid=admin-help]')!.textContent!;
+    expect(help).toContain('Help used per task');
+    expect(help).toContain('Signals');
+    expect(help).toMatch(/9\s*6\s*3\s*2/);
+  });
+
+  it('shows #n for a check index the task no longer has', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush(SUMMARY);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid=admin-failing-checks]')!.textContent).toContain('#100');
+  });
+
+  it('shows dashes and empty notes when the API has no first week, checks or help yet', async () => {
+    create();
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    const { firstWeek, failingChecks, help, ...older } = SUMMARY;
+    http.expectOne('/api/admin/analytics?days=30').flush(older);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const outcomes = el.querySelector('[data-testid=admin-outcomes]')!.textContent!;
+    expect(outcomes).toContain('–');
+    expect(outcomes).toContain('Pick a longer period');
+    expect(el.querySelector('[data-testid=admin-failing-checks]')!.textContent).toContain('No failing checks recorded');
+    expect(el.querySelector('[data-testid=admin-help]')!.textContent).toContain('No hints opened');
+  });
+
+  it('shows the checks and help in Arabic with Arabic check labels', async () => {
+    create();
+    await TestBed.inject(LanguageService).use('ar');
+    const fixture = TestBed.createComponent(AdminComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/admin/analytics?days=30').flush(SUMMARY);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid=admin-failing-checks]')!.textContent).toContain(ARABIC_TASKS['signals']!.checks[0]);
+    expect(el.querySelector('[data-testid=admin-help]')!.textContent).toContain('التلميح');
+    await TestBed.inject(LanguageService).use('en');
   });
 
   it('shows who started learning, and where visitors come from, on which devices and in which language', async () => {

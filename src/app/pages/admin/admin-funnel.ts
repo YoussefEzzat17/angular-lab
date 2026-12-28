@@ -45,8 +45,12 @@ export interface AnalyticsSummary {
   sources: Bucket[];
   devices: Bucket[];
   languages: Bucket[];
-  /** Learners first seen at least 8 days ago in the period, and how many came back on another day within a week. */
-  retention?: { cohort: number; returned: number };
+  /** Learners whose first section was 7 or more days ago, and how many were active on 3 of their first 7 days. */
+  firstWeek?: { cohort: number; active: number };
+  /** The first failing check after a Run, by people, most first. */
+  failingChecks?: { topicId: string; checkIndex: number; people: number }[];
+  /** People who used each rung of help, per task. */
+  help?: { topicId: string; firstHint: number; thirdHint: number; solution: number; guesses: number }[];
   /** Final exam attempts started in the period. */
   exam?: { started: number; submitted: number; passed: number };
   /** Exam questions right for fewer than 20% or more than 95% of at least 5 learners. */

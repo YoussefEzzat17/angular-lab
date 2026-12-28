@@ -10,6 +10,8 @@ const BASE = {
 export const QUALITY_TASKS: Partial<Record<TopicId, TopicTask>> = {
   accessibility: {
     topicId: 'accessibility',
+    lessonSection: 'semantic',
+    nudge: 'Which element does the browser already treat as clickable and reachable by keyboard, so a div does not have to pretend?',
     title: 'Make the board usable without a mouse',
     intro: 'The board below only works for people who can click with a mouse and see the screen. Use real buttons, give the icon-only button a name, label the input, and announce changes to screen readers.',
     files: ['a11y-board.ts', 'app.ts'],
@@ -83,6 +85,8 @@ export class A11yBoard {
 
   security: {
     topicId: 'security',
+    lessonSection: 'bypass',
+    nudge: 'What protection that Angular normally gives you for free did the bypass call switch off?',
     title: 'Close the script hole',
     intro: 'The comment below comes from a user, and it contains a hidden attack: an image whose onerror runs code. The component switches Angular\'s protection off with bypassSecurityTrustHtml, so the attack works (the preview sets window.pwned). Turn the protection back on and show the comment safely.',
     files: ['comments.ts', 'app.ts'],
@@ -131,6 +135,8 @@ export class Comments {
 
   'error-handling': {
     topicId: 'error-handling',
+    lessonSection: 'local',
+    nudge: 'Which statement lets the code keep going when parsing the text fails, and where do you say what went wrong?',
     title: 'Handle errors where they belong',
     intro: 'Two buttons break on purpose. Catch the first error where it happens and say what went wrong. For everything you did not expect, write one global error handler that logs the error and tells the user something friendly, and register it for the whole app.',
     files: ['risky.ts', 'app-error-handler.ts', 'main.ts'],
@@ -254,6 +260,8 @@ bootstrapApplication(App, { providers: [{ provide: ErrorHandler, useClass: AppEr
 
   'reading-errors': {
     topicId: 'reading-errors',
+    lessonSection: 'runtime',
+    nudge: 'What does the error code tell you about the component Angular could not recognise, and what must the page do before using it?',
     title: 'Fix the app by reading its errors',
     intro: 'This order list has three bugs, and the preview tells you about each one. Open the console under the preview, read the first error, and fix it in the file it names. Then read the next. The errors: a component the page has not imported (NG0304), a pipe the card has not imported (NG0302), and a method called by the wrong name (TypeError: ... is not a function). When all three are fixed, both orders and the total show.',
     files: ['order-page.ts', 'order-card.ts', 'app.ts'],
@@ -359,6 +367,8 @@ export class OrderPage {
   },
   animations: {
     topicId: 'animations',
+    lessonSection: 'enter-leave',
+    nudge: 'Which attribute tells Angular the name of the class to add while an item is arriving?',
     title: 'Animate the list',
     intro: 'Items below appear and disappear with a jump. Add animate.enter and animate.leave to each item, write the CSS that gives them a short fade, and turn the motion off for people who asked their system for less motion.',
     files: ['animated-list.ts', 'styles.css'],
@@ -456,6 +466,8 @@ export class AnimatedList {
 export const ADVANCED_TASKS: Partial<Record<TopicId, TopicTask>> = {
   'dynamic-components': {
     topicId: 'dynamic-components',
+    lessonSection: 'outlet',
+    nudge: 'What kind of value can a signal hold so that it stands for a whole component, not for text?',
     title: 'Pick the widget at run time',
     intro: 'Which component to show is not always known when you write the template. Keep the chosen component in a signal, draw it with ngComponentOutlet, and pass it an input. Two widgets are ready for you in widgets.ts.',
     files: ['widget-host.ts', 'app.ts'],

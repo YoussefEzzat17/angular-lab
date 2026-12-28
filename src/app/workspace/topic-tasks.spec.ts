@@ -1,8 +1,10 @@
 import { mergeCheckpoint } from './checkpoint';
 import { STARTER_PROJECT, ProjectFiles } from './starters';
+import { ARABIC_TASKS } from './arabic-tasks';
 import { TASK_TOPIC_IDS } from './task-topics';
 import { TOPIC_TASKS, taskFor } from './topic-tasks';
 import type { TopicId } from '../core/models/learning.models';
+import { TOPICS } from '../core/data/topics';
 
 const ORDER = TASK_TOPIC_IDS;
 
@@ -146,4 +148,22 @@ describe('mergeCheckpoint', () => {
     expect(twice.updated).toEqual([]);
     expect(twice.files).toEqual(once.files);
   });
+});
+
+describe('hint ladder content', () => {
+  for (const id of TASK_TOPIC_IDS) {
+    it(`${id}: points at a real section of its lesson and asks a guiding question in both languages`, () => {
+      const task = taskFor(id)!;
+      const sections = TOPICS.find((t) => t.id === id)!.sections.map((s) => s.id);
+      expect(sections).toContain(task.lessonSection);
+      const nudge = task.nudge;
+      expect(nudge.trim().length).toBeGreaterThan(10);
+      expect(nudge).not.toMatch(/[{};=]|=>/); // a question, not code
+      expect(nudge.trim().endsWith('?')).toBeTrue();
+      const ar = ARABIC_TASKS[id]!.nudge;
+      expect(ar.trim().length).toBeGreaterThan(10);
+      expect(ar).not.toMatch(/[{};=]|=>/);
+      expect(/[?؟]$/.test(ar.trim())).toBeTrue();
+    });
+  }
 });

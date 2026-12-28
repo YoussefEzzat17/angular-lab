@@ -16,13 +16,21 @@ export type AnalyticsEventType =
   /** The three exam events always use the topic id 'final-exam'. */
   | 'exam_started'
   | 'exam_submitted'
-  | 'certificate_viewed';
+  | 'certificate_viewed'
+  /** The hint ladder and the failing checks of a Build it task. Never carry anything the learner typed. */
+  | 'hint_step'
+  | 'guess_written'
+  | 'solution_revealed'
+  | 'compare_used'
+  | 'check_failed';
 
 export interface AnalyticsEvent {
   type: AnalyticsEventType;
   /** Every type but 'visit', which belongs to no lesson. */
   topicId?: string;
   sectionId?: string;
+  /** A small number as text: the rung of a 'hint_step', the check index of a 'check_failed'. */
+  detail?: string;
   /** Only on a 'visit': the referring site's name, a device class and the language. */
   source?: string;
   device?: DeviceClass;
@@ -52,6 +60,7 @@ export class AnalyticsService {
   private queue: AnalyticsEvent[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly once = new Set<string>();
+  private readonly failedChecks = new Set<string>();
   private started = false;
 
   /** Starts listening to progress, after sending on what happened before this code loaded. Browser only, once. */
@@ -74,9 +83,17 @@ export class AnalyticsService {
     });
   }
 
-  track(type: Exclude<AnalyticsEventType, 'visit'>, topicId: string, sectionId?: string): void {
+  track(type: Exclude<AnalyticsEventType, 'visit'>, topicId: string, sectionId?: string, detail?: string): void {
     if (!this.started) return;
-    this.enqueue(sectionId ? { type, topicId, sectionId } : { type, topicId });
+    this.enqueue({ type, topicId, ...(sectionId ? { sectionId } : {}), ...(detail ? { detail } : {}) });
+  }
+
+  /** A check the learner still fails after pressing Run: once per check and lesson on this page. */
+  checkFailed(topicId: string, checkIndex: number): void {
+    const key = `${topicId}#${checkIndex}`;
+    if (this.failedChecks.has(key)) return;
+    this.failedChecks.add(key);
+    this.track('check_failed', topicId, undefined, String(checkIndex));
   }
 
   private visit(win: Window): AnalyticsEvent {

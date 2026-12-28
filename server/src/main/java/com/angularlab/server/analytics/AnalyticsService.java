@@ -1,14 +1,16 @@
 package com.angularlab.server.analytics;
 
 import com.angularlab.server.analytics.AnalyticsDtos.Bucket;
+import com.angularlab.server.analytics.AnalyticsDtos.CheckStats;
 import com.angularlab.server.analytics.AnalyticsDtos.DayStats;
 import com.angularlab.server.analytics.AnalyticsDtos.ErrorReport;
 import com.angularlab.server.analytics.AnalyticsDtos.ErrorStats;
 import com.angularlab.server.analytics.AnalyticsDtos.ExamQuestionStats;
 import com.angularlab.server.analytics.AnalyticsDtos.EventDto;
 import com.angularlab.server.analytics.AnalyticsDtos.ExamStats;
+import com.angularlab.server.analytics.AnalyticsDtos.FirstWeek;
+import com.angularlab.server.analytics.AnalyticsDtos.HelpStats;
 import com.angularlab.server.analytics.AnalyticsDtos.Path;
-import com.angularlab.server.analytics.AnalyticsDtos.Retention;
 import com.angularlab.server.analytics.AnalyticsDtos.Summary;
 import com.angularlab.server.analytics.AnalyticsDtos.TopicStats;
 import java.sql.SQLException;
@@ -39,7 +41,7 @@ public class AnalyticsService {
      */
     private static final String EVENTS = """
             WITH ev AS (
-                SELECT e.type, e.topic_id, e.section_id, e.source, e.device, e.lang, e.created_at,
+                SELECT e.type, e.topic_id, e.section_id, e.detail, e.source, e.device, e.lang, e.created_at,
                        COALESCE(e.user_id::text, m.user_id::text, e.visitor_id::text) AS person,
                        COALESCE(e.user_id, m.user_id) IS NOT NULL AS signed_in
                 FROM analytics_events e
@@ -63,14 +65,15 @@ public class AnalyticsService {
         for (EventDto e : events) {
             boolean visit = e.isVisit();
             jdbc.sql("""
-                            INSERT INTO analytics_events (visitor_id, user_id, type, topic_id, section_id, source, device, lang)
-                            VALUES (:v, (SELECT id FROM users WHERE id = :u), :type, :topic, :section, :source, :device, :lang)""")
+                            INSERT INTO analytics_events (visitor_id, user_id, type, topic_id, section_id, source, device, lang, detail)
+                            VALUES (:v, (SELECT id FROM users WHERE id = :u), :type, :topic, :section, :source, :device, :lang, :detail)""")
                     .param("v", visitorId).param("u", userId).param("type", e.type())
                     .param("topic", visit ? null : e.topicId())
                     .param("section", e.type().equals("section_completed") ? e.sectionId() : null)
                     .param("source", visit ? e.source() : null)
                     .param("device", visit ? e.device() : null)
                     .param("lang", visit ? e.lang() : null)
+                    .param("detail", e.type().equals("hint_step") || e.type().equals("check_failed") ? e.detail() : null)
                     .update();
         }
     }
@@ -88,7 +91,7 @@ public class AnalyticsService {
                 buckets("COALESCE(source, 'direct')", "type = 'visit'", days, 8),
                 buckets("device", "type = 'visit' AND device IS NOT NULL", days, 3),
                 buckets("lang", "type = 'visit' AND lang IS NOT NULL", days, 2),
-                retention(days), exam(days), examQuestions(days), errors(days));
+                firstWeek(days), failingChecks(days), help(days), exam(days), examQuestions(days), errors(days));
     }
 
     /** At least this many graded answers before a question's rate means anything. */
@@ -131,18 +134,49 @@ public class AnalyticsService {
                 .update();
     }
 
-    /** Days count in UTC, like the daily chart. Any event on a later day counts as coming back, a plain visit too. */
-    private Retention retention(int days) {
+    /**
+     * Days count in UTC, like the daily chart. The first section's day is day 1; the learner is active when events fall
+     * on at least 3 different days of the 7 that start there. Any event counts, a plain visit too.
+     */
+    private FirstWeek firstWeek(int days) {
         return jdbc.sql(EVENTS + """
                         , firsts AS (SELECT person, date_trunc('day', min(created_at) AT TIME ZONE 'UTC') AS first_day
-                                     FROM ev WHERE type <> 'visit' GROUP BY person
-                                     HAVING min(created_at) < now() - interval '8 days')
-                        SELECT count(*), count(*) FILTER (WHERE EXISTS (
-                            SELECT 1 FROM ev later WHERE later.person = f.person
-                              AND later.created_at AT TIME ZONE 'UTC' >= f.first_day + interval '1 day'
-                              AND later.created_at AT TIME ZONE 'UTC' <  f.first_day + interval '8 days'))
+                                     FROM ev WHERE type = 'section_completed' GROUP BY person
+                                     HAVING min(created_at) < now() - interval '7 days')
+                        SELECT count(*), count(*) FILTER (WHERE (
+                            SELECT count(DISTINCT date_trunc('day', w.created_at AT TIME ZONE 'UTC'))
+                            FROM ev w WHERE w.person = f.person
+                              AND w.created_at AT TIME ZONE 'UTC' >= f.first_day
+                              AND w.created_at AT TIME ZONE 'UTC' <  f.first_day + interval '7 days') >= 3)
                         FROM firsts f""")
-                .param("d", days).query((rs, n) -> new Retention(rs.getLong(1), rs.getLong(2))).single();
+                .param("d", days).query((rs, n) -> new FirstWeek(rs.getLong(1), rs.getLong(2))).single();
+    }
+
+    /** The checks that stopped the most people (the first failing check after a Run), at most 10. */
+    private List<CheckStats> failingChecks(int days) {
+        return jdbc.sql(EVENTS + """
+                        SELECT topic_id, detail::int, count(DISTINCT person)
+                        FROM ev WHERE type = 'check_failed' AND detail IS NOT NULL
+                        GROUP BY topic_id, detail::int
+                        ORDER BY 3 DESC, topic_id, 2 LIMIT 10""")
+                .param("d", days).query((rs, n) -> new CheckStats(rs.getString(1), rs.getInt(2), rs.getLong(3))).list();
+    }
+
+    /** People who used each kind of help, per task, the tasks with most revealed solutions first, at most 10. */
+    private List<HelpStats> help(int days) {
+        return jdbc.sql(EVENTS + """
+                        SELECT topic_id,
+                               count(DISTINCT person) FILTER (WHERE type = 'hint_step' AND detail = '1'),
+                               count(DISTINCT person) FILTER (WHERE type = 'hint_step' AND detail = '3'),
+                               count(DISTINCT person) FILTER (WHERE type = 'solution_revealed'),
+                               count(DISTINCT person) FILTER (WHERE type = 'guess_written')
+                        FROM ev WHERE type IN ('hint_step', 'solution_revealed', 'guess_written')
+                        GROUP BY topic_id
+                        HAVING count(*) FILTER (WHERE type <> 'hint_step' OR detail IN ('1', '3')) > 0
+                        ORDER BY 4 DESC, topic_id LIMIT 10""")
+                .param("d", days)
+                .query((rs, n) -> new HelpStats(rs.getString(1), rs.getLong(2), rs.getLong(3), rs.getLong(4), rs.getLong(5)))
+                .list();
     }
 
     private ExamStats exam(int days) {

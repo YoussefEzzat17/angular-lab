@@ -93,6 +93,34 @@ describe('AnalyticsService', () => {
     expect(sentBodies()[0].events.length).toBe(2);
   });
 
+  it('sends hint_step with its rung as detail', async () => {
+    service.track('hint_step', 'signals', undefined, '2');
+    await service.flush();
+    expect(sentBodies()[0].events).toEqual([{ type: 'hint_step', topicId: 'signals', detail: '2' }]);
+  });
+
+  it('sends check_failed once per check and lesson however often Run is pressed', async () => {
+    service.checkFailed('signals', 1);
+    service.checkFailed('signals', 1);
+    service.checkFailed('signals', 1);
+    service.checkFailed('signals', 2);
+    await service.flush();
+    expect(sentBodies()[0].events).toEqual([
+      { type: 'check_failed', topicId: 'signals', detail: '1' },
+      { type: 'check_failed', topicId: 'signals', detail: '2' },
+    ]);
+  });
+
+  it('never puts a detail on an event that was not given one', async () => {
+    service.track('solution_revealed', 'signals');
+    service.track('compare_used', 'signals', undefined, undefined);
+    await service.flush();
+    expect(sentBodies()[0].events).toEqual([
+      { type: 'solution_revealed', topicId: 'signals' },
+      { type: 'compare_used', topicId: 'signals' },
+    ]);
+  });
+
   it('keeps events for later when the server cannot take them, and drops ones it refuses', async () => {
     fetchSpy.and.resolveTo(new Response(null, { status: 503 }));
     service.track('topic_started', 'binding');

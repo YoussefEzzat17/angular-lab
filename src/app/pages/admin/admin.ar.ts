@@ -36,9 +36,9 @@ export const adminAr: Translations<typeof adminEn> = {
     },
   },
   outcome: {
-    returned: 'رجعوا خلال أسبوع',
-    returnedNote: '{{returned}} من {{cohort}} متعلّمًا بدأوا قبل 8 أيام أو أكثر',
-    returnedTooSoon: 'يحتاج متعلّمين بدأوا قبل 8 أيام أو أكثر. اختر فترة أطول.',
+    firstWeek: 'نشطوا في 3 من أيامهم السبعة الأولى',
+    firstWeekNote: '{{active}} من {{cohort}} متعلّمًا أنهوا أول قسم لهم قبل 7 أيام أو أكثر',
+    firstWeekTooSoon: 'يحتاج متعلّمين أنهوا أول قسم لهم قبل 7 أيام أو أكثر. اختر فترة أطول.',
     exam: 'نسبة النجاح في الامتحان النهائي',
     examNote: 'بدأ {{started}}، وأنهى {{submitted}}، ونجح {{passed}}',
   },
@@ -131,5 +131,19 @@ export const adminAr: Translations<typeof adminEn> = {
       other: '{{count}} مرة، آخر مرة في {{path}}',
     },
     none: 'لم تُسجَّل أخطاء في هذه الفترة.',
+  },
+  checks: {
+    title: 'الفحوص الأكثر إخفاقًا',
+    sub: 'عدد من كان هذا أول فحص فاشل لهم بعد الضغط على Run.',
+    check: 'الفحص',
+    people: 'الأشخاص',
+    empty: 'لم تُسجَّل فحوص فاشلة في هذه الفترة.',
+  },
+  help: {
+    title: 'المساعدة المستخدمة في كل مهمة',
+    sub: 'عدد من فتح كل نوع من المساعدة في مهمة Build it.',
+    task: 'المهمة',
+    cols: { firstHint: 'التلميح 1', thirdHint: 'التلميح 3', solution: 'الحل', guesses: 'التخمينات' },
+    empty: 'لم يُفتح أي تلميح في هذه الفترة.',
   },
 };

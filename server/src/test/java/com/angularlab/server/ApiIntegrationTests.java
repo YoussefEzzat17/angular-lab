@@ -558,30 +558,73 @@ class ApiIntegrationTests {
 		org.junit.jupiter.api.Assertions.assertTrue(bucket(adminBrowser(), "sources", "direct") >= 1);
 	}
 
-	private long[] retention(Browser admin) throws Exception {
+	private long[] firstWeek(Browser admin) throws Exception {
 		Reply summary = admin.get("/api/admin/analytics?days=30");
-		return new long[] { ((Number) summary.json("$.retention.cohort")).longValue(), ((Number) summary.json("$.retention.returned")).longValue() };
+		return new long[] { ((Number) summary.json("$.firstWeek.cohort")).longValue(), ((Number) summary.json("$.firstWeek.active")).longValue() };
 	}
 
 	private void eventDaysAgo(UUID visitor, String type, int daysAgo) {
-		jdbc.sql("INSERT INTO analytics_events (visitor_id, type, topic_id, created_at) VALUES (:v, :t, 'signals', now() - make_interval(days => :d))")
-				.param("v", visitor).param("t", type).param("d", daysAgo).update();
+		eventDaysAgo(visitor, type, "signals", null, daysAgo);
+	}
+
+	private void eventDaysAgo(UUID visitor, String type, String topic, String detail, int daysAgo) {
+		jdbc.sql("INSERT INTO analytics_events (visitor_id, type, topic_id, detail, created_at) VALUES (:v, :t, :topic, :detail, now() - make_interval(days => :d))")
+				.param("v", visitor).param("t", type).param("topic", topic).param("detail", detail).param("d", daysAgo).update();
 	}
 
 	@Test
-	void aLearnerCountsAsReturnedOnlyWhenTheyCameBackOnAnotherDayWithinAWeek() throws Exception {
+	void aLearnerIsActiveInTheFirstWeekOnlyWithThreeDaysOutOfSeven() throws Exception {
 		Browser admin = adminBrowser();
-		long[] before = retention(admin);
-		UUID back = UUID.randomUUID();
-		eventDaysAgo(back, "topic_started", 12);
-		eventDaysAgo(back, "section_completed", 9);
-		UUID gone = UUID.randomUUID();
-		eventDaysAgo(gone, "topic_started", 20);
-		eventDaysAgo(gone, "quiz_passed", 5);   // came back, but after the first week
-		eventDaysAgo(UUID.randomUUID(), "topic_started", 3); // too recent to judge
-		long[] after = retention(admin);
+		long[] before = firstWeek(admin);
+		UUID active = UUID.randomUUID();
+		eventDaysAgo(active, "section_completed", 12);
+		eventDaysAgo(active, "visit", 11);      // a plain visit counts as activity
+		eventDaysAgo(active, "visit", 10);
+		UUID tooFew = UUID.randomUUID();
+		eventDaysAgo(tooFew, "section_completed", 15);
+		eventDaysAgo(tooFew, "visit", 14);
+		eventDaysAgo(tooFew, "visit", 3);       // two days in the week, the later day is outside it
+		eventDaysAgo(UUID.randomUUID(), "section_completed", 3); // too recent to judge
+		long[] after = firstWeek(admin);
 		assertEquals(2, after[0] - before[0]);
 		assertEquals(1, after[1] - before[1]);
+	}
+
+	@Test
+	void theChecksThatFailMostCountPeopleNotPresses() throws Exception {
+		String topic = "t-" + UUID.randomUUID().toString().substring(0, 8);
+		String detail = "\"detail\":\"0\"";
+		String failed = "{\"type\":\"check_failed\",\"topicId\":\"" + topic + "\"," + detail + "}";
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(UUID.randomUUID().toString(), failed, failed, failed)).status());
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(UUID.randomUUID().toString(), failed)).status());
+		java.util.List<java.util.Map<String, Object>> found = adminBrowser().get("/api/admin/analytics?days=7")
+				.json("$.failingChecks[?(@.topicId == '" + topic + "')]");
+		assertEquals(1, found.size());
+		assertEquals(0, ((Number) found.get(0).get("checkIndex")).intValue());
+		assertEquals(2, ((Number) found.get(0).get("people")).intValue());
+	}
+
+	@Test
+	void helpPerTaskCountsHintsSolutionsAndGuesses() throws Exception {
+		String topic = "t-" + UUID.randomUUID().toString().substring(0, 8);
+		String base = "{\"type\":\"%s\",\"topicId\":\"" + topic + "\"%s}";
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(UUID.randomUUID().toString(),
+				base.formatted("hint_step", ",\"detail\":\"1\""), base.formatted("hint_step", ",\"detail\":\"3\""),
+				base.formatted("guess_written", ""), base.formatted("solution_revealed", ""))).status());
+		java.util.List<java.util.Map<String, Object>> found = adminBrowser().get("/api/admin/analytics?days=7")
+				.json("$.help[?(@.topicId == '" + topic + "')]");
+		assertEquals(1, found.size());
+		for (String key : new String[] { "firstHint", "thirdHint", "solution", "guesses" }) {
+			assertEquals(1, ((Number) found.get(0).get(key)).intValue(), key);
+		}
+		assertEquals(0, (int) jdbc.sql("SELECT count(*) FROM analytics_events WHERE topic_id = :t AND type IN ('guess_written', 'solution_revealed') AND detail IS NOT NULL")
+				.param("t", topic).query(Integer.class).single());
+	}
+
+	@Test
+	void aDetailThatIsNotASmallNumberIsRefused() throws Exception {
+		String bad = "{\"type\":\"hint_step\",\"topicId\":\"signals\",\"detail\":\"abc\"}";
+		assertEquals(400, new Browser().write("POST", "/api/events", batch(UUID.randomUUID().toString(), bad)).status());
 	}
 
 	@Test

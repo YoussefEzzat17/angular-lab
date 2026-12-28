@@ -23,6 +23,8 @@ export const fakeBackend: HttpInterceptorFn = (req) =>
 export const DATA_TASKS: Partial<Record<TopicId, TopicTask>> = {
   'state-management': {
     topicId: 'state-management',
+    lessonSection: 'service',
+    nudge: 'Who should be allowed to change the state, and how can the store keep that power to itself while everyone else only reads?',
     title: 'Build a small store',
     intro: 'The list below works, but its state is open to everyone: the view changes the signal directly, and the count is stored by hand. Turn TodoStore into a proper store. Keep the state in one private signal, expose it through computed values, and change it only through methods that make new objects. The view should keep working without edits. (The editor here only knows Angular, so you build the store by hand. A SignalStore is the same idea written with withState, withComputed and withMethods.)',
     files: ['todo-store.ts', 'todo-list.ts', 'app.ts'],
@@ -118,6 +120,8 @@ export class TodoStore {
   },
   di: {
     topicId: 'di',
+    lessonSection: 'service',
+    nudge: 'What marks a class as something Angular creates once and shares, and where do you say it is available?',
     title: 'Share one store',
     intro: 'A service is a class Angular creates once and hands to anyone who asks. Turn the empty class into a shared store, then let two separate components use the very same one.',
     files: ['task-store.ts', 'panels.ts', 'app.ts'],
@@ -213,6 +217,8 @@ export class Counter {
 
   http: {
     topicId: 'http',
+    lessonSection: 'httpclient',
+    nudge: 'What must the whole app switch on before any class can ask for HttpClient, and where do app-wide providers live?',
     title: 'Fetch real data',
     intro: 'HttpClient talks to a server and returns an observable. Turn it on for the app, ask a public API for three todos when the component starts, and show a loading message, the list, or an error.',
     files: ['todos.ts', 'main.ts', 'app.ts'],
@@ -304,6 +310,8 @@ bootstrapApplication(App, { providers: [provideHttpClient()] }).catch((error) =>
 
   resource: {
     topicId: 'resource',
+    lessonSection: 'basics',
+    nudge: 'Which two pieces describe a resource: the one that says what to watch and the one that says how to fetch?',
     title: 'Load a user with resource()',
     intro: 'A resource runs an async loader whenever the signals it reads change, and keeps the loading, error and value state for you. Load the picked user, show each state, and add a reload button.',
     files: ['user-loader.ts', 'app.ts'],
@@ -398,6 +406,8 @@ export class UserLoader {
 
   interceptor: {
     topicId: 'interceptor',
+    lessonSection: 'auth-header',
+    nudge: 'Why can an interceptor not change the request it receives, and how do you get a changed copy of it?',
     title: 'Stamp every request',
     intro: 'An interceptor sees every request before it leaves. The app below talks to a pretend server that reports the Authorization header it received. Write an interceptor that adds the header and logs each request, and register it before the pretend server.',
     files: ['auth.interceptor.ts', 'main.ts', 'app.ts'],
@@ -475,6 +485,8 @@ bootstrapApplication(App, { providers: [provideHttpClient(withInterceptors([auth
 
   facade: {
     topicId: 'facade',
+    lessonSection: 'building',
+    nudge: 'Which two services should the view stop knowing about, and how does the facade get hold of them?',
     title: 'Give the board one front door',
     intro: 'The view below should not know about the API or the notifier. Write a facade: one service that talks to both, and exposes just the tasks and two methods.',
     files: ['task-facade.ts', 'facade-view.ts', 'app.ts'],

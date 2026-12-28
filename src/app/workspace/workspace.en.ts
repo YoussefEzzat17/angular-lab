@@ -107,5 +107,13 @@ export const workspaceEn = {
   errorHelpLook: 'Where to look:',
   errorHelpLesson: 'How to read any error',
   nextStep: 'Next',
-  startWith: 'Start with:',
+  startWith: 'Start with:',  ladder: {
+    title: 'Need help?',
+    next: 'Next hint',
+    lesson: 'Back to the lesson: {{title}}',
+    guessLabel: 'What do you think is wrong? (optional)',
+    guessNote: 'Only you see this.',
+    step: 'Hint {{n}} of 3',
+    solutionLocked: 'Open hint 3 first',
+  },
 };

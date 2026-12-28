@@ -15,6 +15,8 @@ import { ADVANCED_TASKS, QUALITY_TASKS } from './topic-tasks-quality';
 const FUNDAMENTALS_TASKS: Partial<Record<TopicId, TopicTask>> = {
   'getting-started': {
     topicId: 'getting-started',
+    lessonSection: 'first-change',
+    nudge: 'Which line in the App class holds the heading text that the preview shows, and what would you replace it with?',
     title: 'Make the app yours',
     intro: 'Every Angular app starts as a component with a template. Change this one and watch the preview follow.',
     files: ['app.ts'],
@@ -45,6 +47,8 @@ export class App {
 
   components: {
     topicId: 'components',
+    lessonSection: 'anatomy',
+    nudge: 'Which part of the component settings holds the markup the card displays, and what does it say right now?',
     title: 'Build a task card',
     intro: 'A component is a class, a template and a selector. Build one for a single task, then use it twice.',
     files: ['task-card.ts', 'app.ts'],
@@ -77,6 +81,8 @@ export class TaskCard {}
 
   binding: {
     topicId: 'binding',
+    lessonSection: 'interpolation',
+    nudge: 'How can a template show the value of a class property, and which property does the card need first?',
     title: 'Bring the card to life',
     intro: 'Binding keeps the screen and the data in step. Give the task card a title, a done state and a button that changes it.',
     files: ['task-card.ts'],
@@ -98,6 +104,8 @@ export class TaskCard {}
 
   pipes: {
     topicId: 'pipes',
+    lessonSection: 'builtin',
+    nudge: 'What kind of value does the date pipe expect to receive, and how would you create one in the class?',
     title: 'Format the card',
     intro: 'A pipe changes how a value is shown without changing the value. Show a due date with a built-in pipe, then write your own pipe that shortens long titles.',
     files: ['task-card.ts', 'shorten.pipe.ts'],
@@ -164,6 +172,8 @@ export class ShortenPipe implements PipeTransform {
 
   directives: {
     topicId: 'directives',
+    lessonSection: 'structural',
+    nudge: 'What does a loop in the template need to walk over, and what would one task in your list look like?',
     title: 'Show the whole board',
     intro: 'Directives add logic and behaviour to a template. Loop over a list of tasks with @for, handle an empty list, then write a directive that highlights a task when the mouse is over it.',
     files: ['app.ts', 'highlight.directive.ts'],
@@ -242,6 +252,8 @@ export class HighlightDirective {
 
   communication: {
     topicId: 'communication',
+    lessonSection: 'input',
+    nudge: 'How does a child component declare a value that its parent must hand to it?',
     title: 'Make the card reusable',
     intro: 'Right now every card shows the same text. Turn the card into a component the parent controls: it receives a title, keeps a done state the parent can share, and tells the parent when it is toggled.',
     files: ['task-card.ts', 'app.ts'],
@@ -309,6 +321,8 @@ export class App {
 
   'template-tools': {
     topicId: 'template-tools',
+    lessonSection: 'let',
+    nudge: 'How can you give a name to a result worked out inside the template, so it is calculated only once?',
     title: 'Tidy the summary',
     intro: 'The summary below filters the same list twice and repeats its row markup. Name each result once with @let, then define the row once as a template and draw it wherever you need it.',
     files: ['task-summary.ts', 'app.ts'],
@@ -399,6 +413,8 @@ export class App {
 
   'content-projection': {
     topicId: 'content-projection',
+    lessonSection: 'ng-content',
+    nudge: 'Which element tells a component where to place whatever its parent writes between the component tags?',
     title: 'Build a reusable panel',
     intro: 'A panel should wrap whatever its parent puts inside it. Let the panel project a title and its content, and use contentChild to notice when no title was given.',
     files: ['panel.ts', 'app.ts'],
@@ -484,6 +500,8 @@ export class App {
 
   lifecycle: {
     topicId: 'lifecycle',
+    lessonSection: 'init-destroy',
+    nudge: 'At which moment of a component life is it right to start a timer, and which interface adds that hook to the class?',
     title: 'Start and stop a ticker',
     intro: 'A component is created, lives for a while, and is destroyed. Make a ticker that starts counting when it is created and cleans up after itself when it is removed, then add a button that removes it so you can watch that happen.',
     files: ['ticker.ts', 'app.ts'],

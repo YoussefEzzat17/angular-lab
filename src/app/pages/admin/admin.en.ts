@@ -20,9 +20,9 @@ export const adminEn = {
     visitors: { one: '1 visitor', other: '{{count}} visitors' },
   },
   outcome: {
-    returned: 'Came back within a week',
-    returnedNote: '{{returned}} of {{cohort}} learners first seen 8 or more days ago',
-    returnedTooSoon: 'Needs learners first seen 8 or more days ago. Pick a longer period.',
+    firstWeek: 'Active 3 of their first 7 days',
+    firstWeekNote: '{{active}} of {{cohort}} learners who finished their first section 7 or more days ago',
+    firstWeekTooSoon: 'Needs learners who finished their first section 7 or more days ago. Pick a longer period.',
     exam: 'Final exam pass rate',
     examNote: '{{started}} started, {{submitted}} finished, {{passed}} passed',
   },
@@ -94,5 +94,19 @@ export const adminEn = {
     sub: 'The message and the page, nothing about the person. The most frequent first.',
     meta: { one: 'Once, last on {{path}}', other: '{{count}} times, last on {{path}}' },
     none: 'No errors reported in this period.',
+  },
+  checks: {
+    title: 'Checks that fail most',
+    sub: 'People whose first failing check after pressing Run was this one.',
+    check: 'Check',
+    people: 'People',
+    empty: 'No failing checks recorded in this period.',
+  },
+  help: {
+    title: 'Help used per task',
+    sub: 'People who opened each kind of help on a Build it task.',
+    task: 'Task',
+    cols: { firstHint: 'Hint 1', thirdHint: 'Hint 3', solution: 'Solution', guesses: 'Guesses' },
+    empty: 'No hints opened in this period.',
   },
 };
