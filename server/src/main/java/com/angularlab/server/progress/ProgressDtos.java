@@ -65,14 +65,15 @@ public final class ProgressDtos {
     public static final String GROUP = "fundamentals|forms-navigation|reactivity|services-data|performance|quality|advanced";
 
     /**
-     * The settings of the learner's study plan (the schedule is worked out in the browser). `stopped` is left out of the
-     * JSON when it was never set. The newer `updatedAt` wins on a merge.
+     * The settings of the learner's study plan (the schedule is worked out in the browser). `start` is the day the plan began; `shiftWeeks` (whole weeks pushed back)
+     * moves the dates. `stopped` and `shiftWeeks` are left out of the JSON when never set. The newer `updatedAt` wins on a merge.
      */
     public record StudyPlanDto(@NotNull Integer pace,
                                @NotNull LocalDate start,
                                @NotNull @Pattern(regexp = GROUP) String from,
                                @NotNull Instant updatedAt,
-                               @JsonInclude(JsonInclude.Include.NON_NULL) Boolean stopped) {
+                               @JsonInclude(JsonInclude.Include.NON_NULL) Boolean stopped,
+                               @Min(0) @Max(520) @JsonInclude(JsonInclude.Include.NON_NULL) Integer shiftWeeks) {
 
         /** Package-private so it is checked on a request but never written into a response. */
         @AssertTrue(message = "A plan lasts 4 or 8 weeks")

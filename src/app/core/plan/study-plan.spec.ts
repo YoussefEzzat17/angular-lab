@@ -10,6 +10,7 @@ import {
   pacesFor,
   planLessons,
   planState,
+  scheduleStart,
   splitWeeks,
   weekRange,
 } from './study-plan';
@@ -112,10 +113,34 @@ describe('study plan schedule', () => {
       expect(ended.ended).toBeTrue();
       expect(ended.pushWeeks).toBe(12);
 
-      const pushed = planState(plan({ start: addDays(START, 7 * ended.pushWeeks) }), TOPICS, {}, late);
+      const pushed = planState(plan({ shiftWeeks: ended.pushWeeks }), TOPICS, {}, late);
       expect(pushed.week).toBe(1);
       expect(pushed.ended).toBeFalse();
       expect(pushed.behind).toBe(0);
+    });
+
+    it('a push keeps the lessons finished in the skipped weeks in the plan', () => {
+      const before = planLessons(plan(), TOPICS, {});
+      const week1 = before.filter((l) => l.week === 1).map((l) => l.topicId);
+      const completed = completedAll(week1, `${START}T10:00:00`);
+      const today = addDays(START, 21);
+      const late = planState(plan(), TOPICS, completed, today);
+
+      expect(late.week).toBe(4);
+      expect(late.pushWeeks).toBe(2);
+      const pushed = planState(plan({ shiftWeeks: late.pushWeeks }), TOPICS, completed, today);
+
+      expect(pushed.week).toBe(2);
+      expect(pushed.ended).toBeFalse();
+      expect(pushed.behind).toBe(0);
+      expect(pushed.lessons).toEqual(before);
+      week1.forEach((id) => expect(pushed.lessons.some((l) => l.topicId === id)).toBeTrue());
+      expect(pushed.thisWeek.done).toBe(0);
+    });
+
+    it('scheduleStart adds the pushed weeks to the start day', () => {
+      expect(scheduleStart(plan())).toBe(START);
+      expect(scheduleStart(plan({ shiftWeeks: 3 }))).toBe(addDays(START, 21));
     });
 
     it('a push while behind moves the first open lesson into this week', () => {
@@ -181,6 +206,8 @@ describe('study plan schedule', () => {
     expect(isStudyPlan({ ...plan(), from: 'nonsense' })).toBeFalse();
     expect(isStudyPlan({ ...plan(), updatedAt: 'yesterday' })).toBeFalse();
     expect(isStudyPlan({ ...plan(), stopped: 'yes' })).toBeFalse();
+    expect(isStudyPlan(plan({ shiftWeeks: 520 }))).toBeTrue();
+    for (const bad of [-1, 521, 1.5, '2', null]) expect(isStudyPlan({ ...plan(), shiftWeeks: bad })).toBeFalse();
     expect(isStudyPlan(null)).toBeFalse();
     expect(isStudyPlan('plan')).toBeFalse();
   });

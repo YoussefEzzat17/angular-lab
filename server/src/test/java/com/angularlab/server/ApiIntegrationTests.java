@@ -308,6 +308,13 @@ class ApiIntegrationTests {
 		Reply stopped = laptop.write("POST", "/api/progress/merge", "{\"plan\":" + plan(8, "2027-01-05T10:00:00Z", true) + "}");
 		assertEquals(true, stopped.json("$.plan.stopped"));
 		assertEquals(true, laptop.get("/api/progress").json("$.plan.stopped"));
+
+		// The weeks pushed back make the round trip, and an impossible number is refused.
+		Reply shifted = laptop.write("POST", "/api/progress/merge",
+				"{\"plan\":" + plan(8, "2027-01-06T10:00:00Z", false).replace("}", ",\"shiftWeeks\":3}") + "}");
+		assertEquals(3, (int) shifted.json("$.plan.shiftWeeks"));
+		assertEquals(400, laptop.write("POST", "/api/progress/merge",
+				"{\"plan\":" + plan(8, "2027-01-07T10:00:00Z", false).replace("}", ",\"shiftWeeks\":521}") + "}").status());
 	}
 
 	@Test

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AnalyticsService } from '../analytics/analytics.service';
 import { TOPICS } from '../data/topics';
-import { CLOCK, addDays } from '../services/clock';
+import { CLOCK } from '../services/clock';
 import { ProgressService } from '../services/progress.service';
 import { type StudyPlan, planLessons } from './study-plan';
 import { StudyPlanService } from './study-plan.service';
@@ -101,7 +101,7 @@ describe('StudyPlanService', () => {
     expect(service.plan()?.stopped).toBeUndefined();
   });
 
-  it('push moves the start by the weeks behind and sends plan_pushed with that number', () => {
+  it('push shifts the weeks by the weeks behind, keeps the start, and sends plan_pushed with that number', () => {
     const service = create();
     service.start(8, 'fundamentals');
     track.calls.reset();
@@ -109,11 +109,25 @@ describe('StudyPlanService', () => {
     expect(service.state()?.pushWeeks).toBe(3);
     service.push();
 
-    expect(service.plan()?.start).toBe(addDays('2027-01-04', 21));
+    expect(service.plan()?.start).toBe('2027-01-04');
+    expect(service.plan()?.shiftWeeks).toBe(3);
     expect(service.plan()?.updatedAt).toBe(now.toISOString());
     expect(service.state()?.week).toBe(1);
     expect(service.state()?.behind).toBe(0);
     expect(track).toHaveBeenCalledOnceWith('plan_pushed', 'study-plan', undefined, '3');
+  });
+
+  it('a second push adds to the shift, and a new plan starts without one', () => {
+    const service = create();
+    service.start(8, 'fundamentals');
+    now = new Date(2027, 0, 18, 9, 0); // week 3
+    service.push();
+    now = new Date(2027, 1, 8, 9, 0); // three weeks after the first push: week 4 of the shifted schedule, nothing done
+    service.push();
+    expect(service.plan()?.shiftWeeks).toBe(2 + 3);
+    service.change(4);
+
+    expect(service.plan()?.shiftWeeks).toBeUndefined();
   });
 
   it('push does nothing when nothing is behind', () => {

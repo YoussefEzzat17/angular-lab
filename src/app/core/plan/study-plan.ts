@@ -7,7 +7,7 @@ export type PlanPace = 4 | 8;
 /** The settings of a plan. The schedule itself is never stored: it is worked out from these and the lesson order. */
 export interface StudyPlan {
   pace: PlanPace;
-  /** The first day of week 1, as a local `YYYY-MM-DD`. */
+  /** The day the plan began, as a local `YYYY-MM-DD`. It alone decides which lessons are left out; see `scheduleStart`. */
   start: string;
   /** The world the plan starts from; lessons before it are outside the plan. */
   from: TopicGroup;
@@ -15,6 +15,15 @@ export interface StudyPlan {
   updatedAt: string;
   /** "Stop plan" keeps the object with this set, so a stop on one device beats an older plan on another. */
   stopped?: boolean;
+  /** Whole weeks the schedule was pushed back (0 to 520). Missing means 0. */
+  shiftWeeks?: number;
+}
+
+export const MAX_SHIFT_WEEKS = 520;
+
+/** The first day of week 1: the start day plus the weeks pushed back. Every date of the schedule counts from here. */
+export function scheduleStart(plan: Pick<StudyPlan, 'start' | 'shiftWeeks'>): string {
+  return addDays(plan.start, 7 * (plan.shiftWeeks ?? 0));
 }
 
 /** Per topic, the ISO time it was completed (from ProgressStateV2.topics[id].completedAt). */
@@ -105,7 +114,7 @@ function daysBetween(earlier: string, later: string): number {
 
 export function planState(plan: StudyPlan, topics: readonly Topic[], completed: CompletedAt, today: string): PlanState {
   const lessons = planLessons(plan, topics, completed);
-  const week = Math.max(1, Math.floor(daysBetween(plan.start, today) / 7) + 1);
+  const week = Math.max(1, Math.floor(daysBetween(scheduleStart(plan), today) / 7) + 1);
   const ended = week > plan.pace;
   const open = lessons.filter((lesson) => !completed[lesson.topicId]);
   const current = lessons.filter((lesson) => lesson.week === week);
@@ -124,7 +133,7 @@ export function planState(plan: StudyPlan, topics: readonly Topic[], completed: 
   };
 }
 
-/** The seven days of a week of the plan, as day keys. */
+/** The seven days of a week of the plan, as day keys. Pass the schedule's start (`scheduleStart`), not the plan's start day. */
 export function weekRange(start: string, week: number): { from: string; to: string } {
   const from = addDays(start, 7 * (week - 1));
   return { from, to: addDays(from, 6) };
@@ -156,6 +165,8 @@ export function isStudyPlan(value: unknown): value is StudyPlan {
     typeof v['start'] === 'string' && DAY.test(v['start']) && dayKey(new Date(`${v['start']}T00:00:00`)) === v['start'] &&
     TOPIC_GROUPS.some((group) => group.id === v['from']) &&
     typeof v['updatedAt'] === 'string' && !Number.isNaN(Date.parse(v['updatedAt'])) &&
-    (v['stopped'] === undefined || typeof v['stopped'] === 'boolean')
+    (v['stopped'] === undefined || typeof v['stopped'] === 'boolean') &&
+    (v['shiftWeeks'] === undefined ||
+      (Number.isInteger(v['shiftWeeks']) && (v['shiftWeeks'] as number) >= 0 && (v['shiftWeeks'] as number) <= MAX_SHIFT_WEEKS))
   );
 }

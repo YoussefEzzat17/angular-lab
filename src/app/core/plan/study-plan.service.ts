@@ -2,7 +2,7 @@ import { Injectable, Signal, computed, inject, signal } from '@angular/core';
 
 import { AnalyticsService } from '../analytics/analytics.service';
 import { TOPICS, type TopicGroup } from '../data/topics';
-import { CLOCK, addDays, dayKey } from '../services/clock';
+import { CLOCK, dayKey } from '../services/clock';
 import { ProgressService } from '../services/progress.service';
 import { readStored, writeStored } from '../services/safe-storage';
 import {
@@ -11,6 +11,7 @@ import {
   type PlanState,
   type StudyPlan,
   defaultFrom,
+  MAX_SHIFT_WEEKS,
   isStudyPlan,
   openLessonCount,
   pacesFor,
@@ -79,12 +80,13 @@ export class StudyPlanService {
     if (plan) this.save({ ...plan, stopped: true, updatedAt: this.now() });
   }
 
-  /** Moves every week later so the first open lesson is in this week; one press, however late the learner is. */
+  /** Shifts every week later so the first open lesson is in this week; one press, however late the learner is. */
   push(): void {
     const plan = this.stored();
     const weeks = this.state()?.pushWeeks ?? 0;
     if (!plan || weeks <= 0) return;
-    this.save({ ...plan, start: addDays(plan.start, 7 * weeks), updatedAt: this.now() });
+    // `start` stays: it decides which lessons are outside the plan. Only the dates move.
+    this.save({ ...plan, shiftWeeks: Math.min((plan.shiftWeeks ?? 0) + weeks, MAX_SHIFT_WEEKS), updatedAt: this.now() });
     this.analytics.track('plan_pushed', PLAN_EVENT_TOPIC, undefined, String(Math.min(weeks, MAX_PUSH_DETAIL)));
   }
 
