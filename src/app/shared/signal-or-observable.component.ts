@@ -49,7 +49,7 @@ interface Pick {
   imports: [NgTemplateOutlet],
   host: { class: 'block min-w-0' },
   template: `
-    <ng-template #parts let-list>@for (part of list; track $index) { @if (part.code) { <code dir="ltr" class="[unicode-bidi:isolate]">{{ part.text }}</code> } @else { {{ part.text }} } }</ng-template>
+    <ng-template #parts let-list>@for (part of list; track $index) {@if (part.code) {<code dir="ltr" class="[unicode-bidi:isolate]">{{ part.text }}</code>} @else {<span>{{ part.text }}</span>}}</ng-template>
 
     <section class="rounded-2xl border border-stone-800 bg-stone-900 p-4 shadow-card sm:p-5">
       <p class="font-bold text-stone-100">{{ copy().title }}</p>
