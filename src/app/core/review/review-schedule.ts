@@ -45,12 +45,35 @@ export function afterReview(item: ReviewItem, right: boolean, today: string, now
   return at(right ? item.level + 1 : 0, today, now, item);
 }
 
-/** What is due today, oldest first, at most one session's worth. */
+/** What is due today, oldest first, at most one session's worth, with the lessons taking turns. */
 export function dueToday(items: readonly ReviewItem[], today: string, limit = SESSION_SIZE): ReviewItem[] {
-  return items
-    .filter((item) => item.level < MASTERED && item.due <= today)
-    .sort((a, b) => a.due.localeCompare(b.due) || a.questionId.localeCompare(b.questionId))
-    .slice(0, limit);
+  return interleaveByTopic(
+    items
+      .filter((item) => item.level < MASTERED && item.due <= today)
+      .sort((a, b) => a.due.localeCompare(b.due) || a.questionId.localeCompare(b.questionId))
+      .slice(0, limit),
+  );
+}
+
+/**
+ * Round-robin by lesson: the first item of each lesson in turn, then the second of each, and so on.
+ * Lessons take turns in the order they first appear; inside a lesson the incoming order is kept.
+ */
+export function interleaveByTopic(items: readonly ReviewItem[]): ReviewItem[] {
+  const byTopic = new Map<TopicId, ReviewItem[]>();
+  for (const item of items) {
+    const group = byTopic.get(item.topicId);
+    if (group) group.push(item);
+    else byTopic.set(item.topicId, [item]);
+  }
+  const groups = [...byTopic.values()];
+  const mixed: ReviewItem[] = [];
+  for (let round = 0; mixed.length < items.length; round++) {
+    for (const group of groups) {
+      if (round < group.length) mixed.push(group[round]);
+    }
+  }
+  return mixed;
 }
 
 /** Two copies of the queue (this browser and the account): per question, the newer write wins. */
