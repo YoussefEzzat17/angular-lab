@@ -30,6 +30,10 @@ describe('drills', () => {
     }
   });
 
+  it('has the twelve drills', () => {
+    expect(DRILLS.length).toBe(12);
+  });
+
   it('looks a drill up by id, and the drills of a lesson from the index', () => {
     expect(drillById('drill-unknown-element')?.topicId).toBe('components');
     expect(drillById('nope')).toBeUndefined();

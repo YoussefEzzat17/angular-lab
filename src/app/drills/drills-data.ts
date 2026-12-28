@@ -45,7 +45,7 @@ const UNKNOWN_ELEMENT: Drill = {
     'app.ts': UNKNOWN_ELEMENT_APP(''),
   }),
   checks: [
-    { label: 'In app.ts, add TaskCard to the imports: [ ] of the App component', passes: (f) => has(f, 'app.ts', /imports\s*:\s*\[[^\]]*\bTaskCard\b/) },
+    { label: 'The App component knows the TaskCard component', passes: (f) => has(f, 'app.ts', /imports\s*:\s*\[[^\]]*\bTaskCard\b/) },
     { label: 'Keep both <app-task-card /> tags in the template', passes: (f) => count(f, 'app.ts', /<app-task-card\b/g) >= 2 },
   ],
   lessonSection: 'anatomy',
@@ -89,8 +89,8 @@ const TYPO_PROPERTY: Drill = {
   files: ['task-card.ts', 'app.ts'],
   start: board({ 'task-card.ts': TYPO_CARD('titel'), 'app.ts': APP_AFTER_COMPONENTS }),
   checks: [
-    { label: 'In task-card.ts, show the title with {{ title }}', passes: (f) => has(f, 'task-card.ts', /\{\{\s*title\s*\}\}/) },
-    { label: 'The misspelled name is gone from the template', passes: (f) => !has(f, 'task-card.ts', /\btitel\b/) },
+    { label: 'The card template shows the task title', passes: (f) => has(f, 'task-card.ts', /\{\{\s*title\s*\}\}/) },
+    { label: 'The template reads only names that the class has', passes: (f) => !has(f, 'task-card.ts', /\btitel\b/) },
     { label: 'The Done button still calls toggle()', passes: (f) => has(f, 'task-card.ts', /\(click\)\s*=\s*"toggle\(\)"/) },
   ],
   lessonSection: 'interpolation',
@@ -175,8 +175,8 @@ const BAD_TRACK: Drill = {
     'app.ts': SHOW_IN_APP('app-board', 'Board', 'board'),
   }),
   checks: [
-    { label: 'In the @for of board.ts, track each task by its id: track task.id', passes: (f) => has(f, 'board.ts', /@for\s*\([^;]*;\s*track\s+\w+\.id\b/) },
-    { label: 'Stop tracking by position: track $index is gone', passes: (f) => !has(f, 'board.ts', /track\s+\$index/) },
+    { label: 'Each row is tracked by something that belongs to its task', passes: (f) => has(f, 'board.ts', /@for\s*\([^;]*;\s*track\s+\w+\.id\b/) },
+    { label: 'Rows are no longer tracked by their position', passes: (f) => !has(f, 'board.ts', /track\s+\$index/) },
     { label: 'The board still draws each task with <app-task-row>', passes: (f) => has(f, 'board.ts', /<app-task-row\b/) },
   ],
   lessonSection: 'track',
@@ -237,7 +237,7 @@ const REQUIRED_INPUT: Drill = {
   files: ['app.ts', 'task-card.ts'],
   start: board({ 'task-card.ts': REQUIRED_CARD, 'app.ts': REQUIRED_APP('', '') }),
   checks: [
-    { label: 'In app.ts, give each <app-task-card /> a title', passes: (f) => count(f, 'app.ts', /<app-task-card\b[^>]*\[?title\]?\s*=/g) >= 2 },
+    { label: 'Every card gets its title from the App template', passes: (f) => count(f, 'app.ts', /<app-task-card\b[^>]*\[?title\]?\s*=/g) >= 2 },
     { label: 'The card still asks for its title: input.required in task-card.ts', passes: (f) => has(f, 'task-card.ts', /\btitle\s*=\s*input\.required\b/) },
   ],
   lessonSection: 'input',
@@ -284,10 +284,10 @@ const NGMODEL_IMPORT: Drill = {
   }),
   checks: [
     {
-      label: 'In task-form.ts, import FormsModule from @angular/forms',
+      label: 'TaskForm gets ngModel from the package that provides it',
       passes: (f) => has(f, 'task-form.ts', /import\s*\{[^}]*\bFormsModule\b[^}]*\}\s*from\s*'@angular\/forms'/),
     },
-    { label: 'Add FormsModule to the imports: [ ] of TaskForm', passes: (f) => has(f, 'task-form.ts', /imports\s*:\s*\[[^\]]*\bFormsModule\b/) },
+    { label: 'The TaskForm template is allowed to use it', passes: (f) => has(f, 'task-form.ts', /imports\s*:\s*\[[^\]]*\bFormsModule\b/) },
     { label: 'The input keeps its two-way binding: [(ngModel)]="title"', passes: (f) => has(f, 'task-form.ts', /\[\(ngModel\)\]\s*=\s*"title"/) },
   ],
   lessonSection: 'template-driven',
@@ -340,8 +340,495 @@ const WRONG_ROUTE: Drill = {
   rule: 'A routerLink must match the path of a route exactly. When navigation fails, compare the link with the route list first.',
 };
 
+// ─── signals: the Add button that does nothing ─────────────────────────────────────────────────────────────────────
+
+const MUTATED_BOARD = (add: string) => `import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-board',
+  template: \`
+    <p class="hint">{{ tasks().length }} tasks</p>
+    <button type="button" (click)="add()">Add a task</button>
+    @for (task of tasks(); track task.id) {
+      <div class="card">{{ task.title }}</div>
+    }
+  \`,
+})
+export class Board {
+  tasks = signal([
+    { id: 1, title: 'Write the first component' },
+    { id: 2, title: 'Learn signals' },
+  ]);
+
+  add() {
+    ${add}
+  }
+}
+`;
+
+const MUTATED_SIGNAL: Drill = {
+  id: 'drill-mutated-signal',
+  topicId: 'signals',
+  minutes: 5,
+  title: 'The Add button that does nothing',
+  story: 'A teammate says: I press Add a task and nothing happens. No error either.',
+  report: { kind: 'behaviour', text: 'Pressing Add a task does not add a row, and the count above the list does not change. The console is empty.' },
+  files: ['board.ts', 'app.ts'],
+  start: board({
+    'board.ts': MUTATED_BOARD("this.tasks().push({ id: this.tasks().length + 1, title: 'New task ' + (this.tasks().length + 1) });"),
+    'app.ts': SHOW_IN_APP('app-board', 'Board', 'board'),
+  }),
+  checks: [
+    { label: 'add() changes the list through the signal itself', passes: (f) => has(f, 'board.ts', /\badd\s*\(\s*\)\s*\{\s*this\.tasks\.(update|set)\s*\(/) },
+    { label: 'Nothing pushes into the array the signal holds', passes: (f) => !has(f, 'board.ts', /this\.tasks\(\)\.push\s*\(/) },
+    { label: 'The button still calls add()', passes: (f) => has(f, 'board.ts', /\(click\)\s*=\s*"add\(\)"/) },
+  ],
+  lessonSection: 'basics',
+  nudge: 'How does a signal find out that its value has changed, and does pushing into the array it holds tell it?',
+  hint: 'A signal notices a change only when it is given a new value. Build a new list from the old one and hand it to the signal:  this.tasks.update((list) => [...list, newTask]).',
+  solution: {
+    'board.ts': MUTATED_BOARD(
+      "this.tasks.update((list) => [...list, { id: list.length + 1, title: 'New task ' + (list.length + 1) }]);",
+    ),
+  },
+  cause: 'add() calls push on the array that tasks() returns. The array changes in place, but the signal still holds the same array, so it never tells the template that anything changed.',
+  rule: 'Never change the value inside a signal. Give the signal a new value with set() or update().',
+};
+
+// ─── rxjs: the counter that runs too fast ──────────────────────────────────────────────────────────────────────────
+
+const TICKS = `import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class Ticks {
+  count = signal(0);
+
+  bump() {
+    this.count.update((n) => n + 1);
+  }
+}
+`;
+
+const LEAK_CLOCK = (pipe: string) => `import { Component, inject } from '@angular/core';
+${pipe ? "import { takeUntilDestroyed } from '@angular/core/rxjs-interop';\n" : ''}import { interval } from 'rxjs';
+import { Ticks } from './ticks';
+
+@Component({
+  selector: 'app-clock',
+  template: \`<div class="card">The clock panel is running</div>\`,
+})
+export class Clock {
+  private ticks = inject(Ticks);
+
+  constructor() {
+    interval(1000)${pipe}.subscribe(() => this.ticks.bump());
+  }
+}
+`;
+
+const LEAK_APP = `import { Component, inject, signal } from '@angular/core';
+import { Clock } from './clock';
+import { Ticks } from './ticks';
+
+@Component({
+  selector: 'app-root',
+  imports: [Clock],
+  template: \`
+    <h1>{{ title }}</h1>
+    <button type="button" (click)="shown.update((s) => !s)">{{ shown() ? 'Hide' : 'Show' }} the panel</button>
+    @if (shown()) {
+      <app-clock />
+    }
+    <p class="hint">{{ ticks.count() }} ticks counted</p>
+  \`,
+})
+export class App {
+  title = 'Task Board';
+  shown = signal(true);
+  ticks = inject(Ticks);
+}
+`;
+
+const LEAK: Drill = {
+  id: 'drill-leak',
+  topicId: 'rxjs',
+  minutes: 8,
+  title: 'The counter that runs too fast',
+  story: 'A teammate says: the tick counter is right at first, but after I hide and show the panel it counts faster and faster.',
+  report: {
+    kind: 'behaviour',
+    text: 'The counter goes up by 1 every second. Press Hide the panel and then Show the panel, and watch again: now it goes up by 2 every second. Each time you repeat it, it goes up by one more.',
+  },
+  files: ['clock.ts', 'app.ts', 'ticks.ts'],
+  start: board({ 'ticks.ts': TICKS, 'clock.ts': LEAK_CLOCK(''), 'app.ts': LEAK_APP }),
+  checks: [
+    {
+      label: 'The clock stops listening when its component is destroyed',
+      passes: (f) => has(f, 'clock.ts', /\btakeUntilDestroyed\s*\(/) || (has(f, 'clock.ts', /\bngOnDestroy\s*\(/) && has(f, 'clock.ts', /\.unsubscribe\s*\(/)),
+    },
+    {
+      label: 'The clock still counts: it subscribes to interval() and calls bump()',
+      passes: (f) => has(f, 'clock.ts', /\binterval\s*\(/) && has(f, 'clock.ts', /\.subscribe\s*\(/) && has(f, 'clock.ts', /\.bump\s*\(/),
+    },
+  ],
+  lessonSection: 'memory-leaks',
+  nudge: 'The panel is destroyed every time it is hidden. What happens to a subscription that nothing ever cancels?',
+  hint: 'A new Clock is created each time the panel is shown, and each one starts its own subscription. Make the subscription end together with the component, for example with takeUntilDestroyed() in the pipe (it works in the constructor), or by unsubscribing in ngOnDestroy.',
+  solution: { 'clock.ts': LEAK_CLOCK('.pipe(takeUntilDestroyed())') },
+  cause: 'Every Clock subscribes to interval() and never stops. Hiding the panel destroys the component, but the subscription lives on and keeps calling bump(). Showing the panel adds one more.',
+  rule: 'A subscription that is not tied to the component lives forever. End it with takeUntilDestroyed() or the async pipe.',
+};
+
+// ─── di: the three about services ──────────────────────────────────────────────────────────────────────────────────
+
+const PROVIDER_STORE = (decorator: string) => `import { Injectable, signal } from '@angular/core';
+
+${decorator}
+export class TaskStore {
+  tasks = signal<string[]>([]);
+
+  add(title: string) {
+    this.tasks.update((list) => [...list, title]);
+  }
+}
+`;
+
+const PROVIDER_PANELS = `import { Component, inject } from '@angular/core';
+import { TaskStore } from './task-store';
+
+@Component({
+  selector: 'app-adder',
+  template: \`<button type="button" (click)="addOne()">Add a task</button>\`,
+})
+export class Adder {
+  private store = inject(TaskStore);
+
+  addOne() {
+    this.store.add('Task ' + (this.store.tasks().length + 1));
+  }
+}
+
+@Component({
+  selector: 'app-counter',
+  template: \`<p class="hint">{{ store.tasks().length }} tasks in the store</p>\`,
+})
+export class Counter {
+  store = inject(TaskStore);
+}
+`;
+
+const PROVIDER_APP = `import { Component } from '@angular/core';
+import { Adder, Counter } from './panels';
+
+@Component({
+  selector: 'app-root',
+  imports: [Adder, Counter],
+  template: \`
+    <h1>{{ title }}</h1>
+    <app-adder />
+    <app-counter />
+  \`,
+})
+export class App {
+  title = 'Task Board';
+}
+`;
+
+const NO_PROVIDER: Drill = {
+  id: 'drill-no-provider',
+  topicId: 'di',
+  minutes: 6,
+  title: 'The board that will not start',
+  story: 'A teammate says: the board stays blank since I moved the tasks into a store, and the console has this:',
+  report: {
+    kind: 'error',
+    code: 'NG0201',
+    message: 'NG0201: No provider found for `TaskStore`. Path: Adder -> TaskStore. Find more at https://angular.dev/errors/NG0201',
+  },
+  files: ['task-store.ts', 'panels.ts', 'app.ts'],
+  start: board({ 'task-store.ts': PROVIDER_STORE('@Injectable()'), 'panels.ts': PROVIDER_PANELS, 'app.ts': PROVIDER_APP }),
+  checks: [
+    {
+      label: 'Angular knows how to create a TaskStore for the whole app',
+      passes: (f) => has(f, 'task-store.ts', /@Injectable\s*\(\s*\{[^}]*providedIn\s*:\s*['"]root['"]/) || has(f, 'app.ts', /providers\s*:\s*\[[^\]]*\bTaskStore\b/),
+    },
+    { label: 'Both panels still ask for the store with inject(TaskStore)', passes: (f) => count(f, 'panels.ts', /inject\s*\(\s*TaskStore\s*\)/g) >= 2 },
+  ],
+  lessonSection: 'service',
+  nudge: 'inject() asks an injector for the class. Where does this app tell any injector how to create a TaskStore?',
+  hint: 'A class marked  @Injectable()  with no options is only a class that could be injected. Give it a place to live: either providedIn: "root" in the decorator, or a providers: [ ] list on a component.',
+  solution: { 'task-store.ts': PROVIDER_STORE("@Injectable({ providedIn: 'root' })") },
+  cause: 'TaskStore has @Injectable() with no providedIn, and nothing lists it in providers. When Adder asks for it, no injector knows how to create it.',
+  rule: 'A service needs a provider. For one shared instance, use providedIn: "root".',
+};
+
+const STORE_ROOT = `import { Injectable, computed, signal } from '@angular/core';
+
+export interface Task {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
+export class TaskStore {
+  tasks = signal<Task[]>([
+    { id: 1, title: 'Write the first component', done: false },
+    { id: 2, title: 'Learn signals', done: false },
+  ]);
+  open = computed(() => this.tasks().filter((task) => !task.done).length);
+
+  toggle(id: number) {
+    this.tasks.update((list) => list.map((task) => (task.id === id ? { ...task, done: !task.done } : task)));
+  }
+}
+`;
+
+const STORES_PANELS = (providers: string) => `import { Component, inject } from '@angular/core';
+import { TaskStore } from './task-store';
+
+@Component({
+  selector: 'app-header',
+  template: \`<p class="hint">{{ store.open() }} tasks still open</p>\`,
+})
+export class Header {
+  store = inject(TaskStore);
+}
+
+@Component({
+  selector: 'app-task-list',${providers}
+  template: \`
+    @for (task of store.tasks(); track task.id) {
+      <div class="card" [class.done]="task.done">
+        {{ task.title }}
+        <button type="button" (click)="store.toggle(task.id)">{{ task.done ? 'Undo' : 'Done' }}</button>
+      </div>
+    }
+  \`,
+})
+export class TaskList {
+  store = inject(TaskStore);
+}
+`;
+
+const STORES_APP = `import { Component } from '@angular/core';
+import { Header, TaskList } from './panels';
+
+@Component({
+  selector: 'app-root',
+  imports: [Header, TaskList],
+  template: \`
+    <h1>{{ title }}</h1>
+    <app-header />
+    <app-task-list />
+  \`,
+})
+export class App {
+  title = 'Task Board';
+}
+`;
+
+const TWO_STORES: Drill = {
+  id: 'drill-two-stores',
+  topicId: 'di',
+  minutes: 7,
+  title: 'The count that never moves',
+  story: 'A teammate says: I mark tasks as done, the cards change, but the number at the top stays the same.',
+  report: { kind: 'behaviour', text: 'Pressing Done on a card crosses it out, but the header keeps saying 2 tasks still open.' },
+  files: ['panels.ts', 'task-store.ts', 'app.ts'],
+  start: board({ 'task-store.ts': STORE_ROOT, 'panels.ts': STORES_PANELS('\n  providers: [TaskStore],'), 'app.ts': STORES_APP }),
+  checks: [
+    { label: 'The header and the list share one TaskStore', passes: (f) => !has(f, 'panels.ts', /providers\s*:\s*\[[^\]]*\bTaskStore\b/) },
+    { label: 'TaskStore is still provided once for the whole app', passes: (f) => has(f, 'task-store.ts', /@Injectable\s*\(\s*\{[^}]*providedIn\s*:\s*['"]root['"]/) },
+    { label: 'Both components still get the store with inject(TaskStore)', passes: (f) => count(f, 'panels.ts', /inject\s*\(\s*TaskStore\s*\)/g) >= 2 },
+  ],
+  lessonSection: 'scope',
+  nudge: 'How many TaskStore objects exist on this page, and which components does each one belong to?',
+  hint: 'A service listed in a component\'s providers gets a new instance for that component and its children. Look at the settings of each component in panels.ts and ask whether it needs a store of its own.',
+  solution: { 'panels.ts': STORES_PANELS('') },
+  cause: 'The service is provided in root, but TaskList also lists TaskStore in its own providers. That creates a second store just for the list: the buttons change it, while the header reads the first one.',
+  rule: 'providers on a component means a new instance for it. For a shared service, provide it once, in root, and leave providers out of the components.',
+};
+
+const INJECT_STORE = `import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class TaskStore {
+  tasks = signal<string[]>([]);
+
+  add(title: string) {
+    this.tasks.update((list) => [...list, title]);
+  }
+}
+`;
+
+const INJECT_ADDER = (field: string, body: string) => `import { Component, inject, signal } from '@angular/core';
+import { TaskStore } from './task-store';
+
+@Component({
+  selector: 'app-adder',
+  template: \`
+    <button type="button" id="add-task" (click)="addOne()">Add a task</button>
+    <p class="hint">{{ added() }} tasks added</p>
+  \`,
+})
+export class Adder {${field}
+  added = signal(0);
+
+  addOne() {${body}
+  }
+}
+`;
+
+const INJECT_OUTSIDE: Drill = {
+  id: 'drill-inject-outside',
+  topicId: 'di',
+  minutes: 6,
+  title: 'The button that throws',
+  story: 'A teammate says: the page loads fine, but the Add a task button does nothing, and the console has this:',
+  report: {
+    kind: 'error',
+    code: 'NG0203',
+    message:
+      'NG0203: inject() must be called from an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`. Find more at https://angular.dev/errors/NG0203',
+    trigger: { text: 'Click Add a task in the preview.', selector: 'button#add-task' },
+  },
+  files: ['adder.ts', 'task-store.ts', 'app.ts'],
+  start: board({
+    'task-store.ts': INJECT_STORE,
+    'adder.ts': INJECT_ADDER(
+      '',
+      `
+    const store = inject(TaskStore);
+    store.add('Task ' + (store.tasks().length + 1));
+    this.added.set(store.tasks().length);`,
+    ),
+    'app.ts': SHOW_IN_APP('app-adder', 'Adder', 'adder'),
+  }),
+  checks: [
+    {
+      label: 'The store is obtained when the component is created, not when the button is clicked',
+      passes: (f) =>
+        has(f, 'adder.ts', /^ {2}(?:(?:private|protected|public|readonly)\s+)*\w+\s*=\s*inject\s*\(\s*TaskStore\s*\)/m) ||
+        has(f, 'adder.ts', /constructor\s*\([^)]*:\s*TaskStore\b/),
+    },
+    { label: 'addOne() still adds a task to the store', passes: (f) => has(f, 'adder.ts', /\baddOne\s*\(\s*\)\s*\{[\s\S]*\.add\s*\(/) },
+  ],
+  lessonSection: 'basics',
+  nudge: 'inject() only works while Angular is creating something. When does Angular create this component, and when does the click happen?',
+  hint: 'Move the call out of the method. A field of the class, such as  private store = inject(TaskStore);  is filled while the component is created, and the click handler can use it afterwards with this.store.',
+  solution: {
+    'adder.ts': INJECT_ADDER(
+      '\n  private store = inject(TaskStore);',
+      `
+    this.store.add('Task ' + (this.store.tasks().length + 1));
+    this.added.set(this.store.tasks().length);`,
+    ),
+  },
+  cause: 'inject() is called inside addOne(), which runs when the button is clicked. By then Angular has finished creating the component, so there is no injection context and it throws.',
+  rule: 'Call inject() while the class is being created: in a field, the constructor, or a factory. Never inside a method that runs later.',
+};
+
+// ─── http: loading forever ─────────────────────────────────────────────────────────────────────────────────────────
+
+const FAKE_BACKEND_DOWN = `import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { mergeMap, throwError, timer } from 'rxjs';
+
+/** A pretend server that is down: after a short wait, every request is answered with 404. */
+export const fakeBackend: HttpInterceptorFn = (req) =>
+  timer(300).pipe(
+    mergeMap(() => throwError(() => new HttpErrorResponse({ status: 404, statusText: 'Not Found', url: req.url }))),
+  );
+`;
+
+const HTTP_MAIN = `import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { App } from './app';
+import { fakeBackend } from './fake-backend';
+
+bootstrapApplication(App, { providers: [provideHttpClient(withInterceptors([fakeBackend]))] }).catch((error) => console.error(error));
+`;
+
+const HTTP_TODOS = (handlers: string) => `import { HttpClient } from '@angular/common/http';
+import { Component, inject, OnInit, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-todos',
+  template: \`
+    @if (loading()) {
+      <p class="hint">Loading…</p>
+    }
+    @if (failed()) {
+      <p class="error">Could not load the todos.</p>
+    }
+    @for (item of todos(); track item) {
+      <div class="card">{{ item }}</div>
+    }
+  \`,
+})
+export class Todos implements OnInit {
+  private http = inject(HttpClient);
+  todos = signal<string[]>([]);
+  loading = signal(true);
+  failed = signal(false);
+
+  ngOnInit() {
+    this.http.get<{ todos: string[] }>('/api/todos').subscribe({
+      next: (res) => {
+        this.todos.set(res.todos);
+        this.loading.set(false);
+      },${handlers}
+    });
+  }
+}
+`;
+
+const HTTP_ERROR: Drill = {
+  id: 'drill-http-error',
+  topicId: 'http',
+  minutes: 7,
+  title: 'Loading forever',
+  story: 'A teammate says: when the server has a problem, the board says Loading… and never changes.',
+  report: {
+    kind: 'behaviour',
+    text: 'The server answers 404. The page keeps showing Loading… forever, and the error message that the template has is never shown.',
+  },
+  files: ['todos.ts', 'fake-backend.ts', 'main.ts', 'app.ts'],
+  start: board({
+    'fake-backend.ts': FAKE_BACKEND_DOWN,
+    'main.ts': HTTP_MAIN,
+    'todos.ts': HTTP_TODOS(''),
+    'app.ts': SHOW_IN_APP('app-todos', 'Todos', 'todos'),
+  }),
+  checks: [
+    { label: 'The component reacts when the request fails', passes: (f) => has(f, 'todos.ts', /(\berror\s*:|\bcatchError\s*\()/) },
+    {
+      label: 'After a failure the page stops saying Loading… and shows the error message',
+      passes: (f) =>
+        has(f, 'todos.ts', /(\berror\s*:|\bcatchError\s*\()[\s\S]*\bfailed\.set\(\s*true\s*\)/) &&
+        has(f, 'todos.ts', /(\berror\s*:|\bcatchError\s*\()[\s\S]*\bloading\.set\(\s*false\s*\)/),
+    },
+    { label: 'The page still asks the server for the todos', passes: (f) => has(f, 'todos.ts', /\.get\s*(<[\s\S]*?>)?\s*\(/) },
+  ],
+  lessonSection: 'states',
+  nudge: 'The request can end in two ways. Which of them does this component handle, and where does it say what to do for the other?',
+  hint: 'subscribe() takes an object with a next handler for success and an error handler for failure. In the error handler, update the same signals that the template reads: loading goes back to false, and failed tells the template to show its message.',
+  solution: {
+    'todos.ts': HTTP_TODOS(`
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },`),
+  },
+  cause: 'The subscribe call only handles the successful answer. A 404 skips next, so loading is never set back to false and failed is never set to true.',
+  rule: 'Every request can fail. Handle the error as well as the answer, and make the screen leave the loading state in both cases.',
+};
+
 /** In lesson order, the same as DRILL_INDEX. */
-export const DRILLS: readonly Drill[] = [UNKNOWN_ELEMENT, TYPO_PROPERTY, BAD_TRACK, REQUIRED_INPUT, NGMODEL_IMPORT, WRONG_ROUTE];
+export const DRILLS: readonly Drill[] = [
+  UNKNOWN_ELEMENT, TYPO_PROPERTY, BAD_TRACK, REQUIRED_INPUT, NGMODEL_IMPORT, WRONG_ROUTE,
+  MUTATED_SIGNAL, LEAK, NO_PROVIDER, TWO_STORES, INJECT_OUTSIDE, HTTP_ERROR,
+];
 
 export function drillById(id: string): Drill | undefined {
   return DRILLS.find((drill) => drill.id === id);

@@ -257,6 +257,266 @@ export class Coupon {
       explanation: 'يقارن الـ router الرابط بمسارات الـ routes مقارنة تامة. order لا يطابق orders، فلا يجد route.',
     },
   ),
+
+  'drill-mutated-signal': entry(
+    'drill-mutated-signal',
+    'basics',
+    {
+      prompt: 'Pressing Add item in the cart does nothing on the screen, and there is no error. What is the cause?',
+      code: `export class Cart {
+  items = signal<string[]>(['Notebook']);
+
+  addItem() {
+    this.items().push('Pen');
+  }
+}`,
+      choices: [
+        { id: 'a', text: 'A signal can only hold numbers and strings.' },
+        { id: 'b', text: 'push() changes the array in place, so the signal never learns that its value changed.' },
+        { id: 'c', text: 'The button needs an arrow function in its (click) binding.' },
+      ],
+      correct: ['b'],
+      explanation: 'A signal notices a change only when it is given a new value. Use items.update((list) => [...list, "Pen"]) so that the signal gets a new array.',
+    },
+    {
+      prompt: 'الضغط على Add item في السلة لا يغيّر شيئًا على الشاشة، ولا يظهر خطأ. ما السبب؟',
+      code: `export class Cart {
+  items = signal<string[]>(['Notebook']);
+
+  addItem() {
+    this.items().push('Pen');
+  }
+}`,
+      choices: [
+        { id: 'a', text: 'لا يستطيع الـ signal حمل إلا الأرقام والنصوص.' },
+        { id: 'b', text: 'يغيّر push() المصفوفة في مكانها، فلا يعرف الـ signal أن قيمته تغيّرت.' },
+        { id: 'c', text: 'يحتاج الزر إلى arrow function في ربط (click).' },
+      ],
+      correct: ['b'],
+      explanation: 'لا يلاحظ الـ signal التغيير إلا حين تُعطيه قيمة جديدة. استخدم items.update((list) => [...list, "Pen"]) ليحصل على مصفوفة جديدة.',
+    },
+  ),
+
+  'drill-leak': entry(
+    'drill-leak',
+    'memory-leaks',
+    {
+      prompt: 'The Orders page reloads its data every 5 seconds. After the user opens the page three times, it reloads three times every 5 seconds. What is the cause?',
+      code: `export class Orders {
+  constructor() {
+    interval(5000).subscribe(() => this.reload());
+  }
+
+  reload() {
+    /* fetch the orders */
+  }
+}`,
+      choices: [
+        { id: 'a', text: 'interval() cannot be used in a constructor.' },
+        { id: 'b', text: 'reload() must be written as an arrow function.' },
+        { id: 'c', text: 'Nothing ends the subscription, so each old Orders keeps running after it is destroyed.' },
+      ],
+      correct: ['c'],
+      explanation: 'A new component is created on every visit, and each one starts a subscription that never ends. Add takeUntilDestroyed() to the pipe so that it ends with the component.',
+    },
+    {
+      prompt: 'تعيد صفحة Orders تحميل بياناتها كل 5 ثوانٍ. وبعد أن يفتح المستخدم الصفحة ثلاث مرات تعيد التحميل ثلاث مرات كل 5 ثوانٍ. ما السبب؟',
+      code: `export class Orders {
+  constructor() {
+    interval(5000).subscribe(() => this.reload());
+  }
+
+  reload() {
+    /* fetch the orders */
+  }
+}`,
+      choices: [
+        { id: 'a', text: 'لا يمكن استخدام interval() داخل constructor.' },
+        { id: 'b', text: 'يجب كتابة reload() على هيئة arrow function.' },
+        { id: 'c', text: 'لا شيء ينهي الاشتراك، فيواصل كل Orders قديم عمله بعد هدمه.' },
+      ],
+      correct: ['c'],
+      explanation: 'يُنشأ مكوّن جديد في كل زيارة، ويبدأ كل واحد اشتراكًا لا ينتهي. أضف takeUntilDestroyed() إلى الـ pipe لينتهي الاشتراك مع المكوّن.',
+    },
+  ),
+
+  'drill-no-provider': entry(
+    'drill-no-provider',
+    'service',
+    {
+      prompt: 'The app fails with: NG0201: No provider found for `ReportService`. What is the cause?',
+      code: `@Injectable()
+export class ReportService {
+  load() {
+    return ['Q1', 'Q2'];
+  }
+}
+
+@Component({ selector: 'app-reports', template: \`...\` })
+export class Reports {
+  private reports = inject(ReportService);
+}`,
+      choices: [
+        { id: 'a', text: 'ReportService has @Injectable() with no providedIn, and no component lists it in providers.' },
+        { id: 'b', text: 'inject() can only be used in a constructor.' },
+        { id: 'c', text: 'ReportService must be a standalone component.' },
+      ],
+      correct: ['a'],
+      explanation: 'A class marked @Injectable() with no options is not provided anywhere. Add providedIn: "root" for one shared instance, or list it in providers.',
+    },
+    {
+      prompt: 'يفشل التطبيق بالرسالة: NG0201: No provider found for `ReportService`. ما السبب؟',
+      code: `@Injectable()
+export class ReportService {
+  load() {
+    return ['Q1', 'Q2'];
+  }
+}
+
+@Component({ selector: 'app-reports', template: \`...\` })
+export class Reports {
+  private reports = inject(ReportService);
+}`,
+      choices: [
+        { id: 'a', text: 'لدى ReportService الـ @Injectable() بلا providedIn، ولا يدرجه أي مكوّن في providers.' },
+        { id: 'b', text: 'لا يعمل inject() إلا داخل constructor.' },
+        { id: 'c', text: 'يجب أن يكون ReportService مكوّنًا مستقلًا (standalone).' },
+      ],
+      correct: ['a'],
+      explanation: 'الكلاس المعلَّم بـ @Injectable() بلا خيارات غير موفَّر في أي مكان. أضف providedIn: "root" لنسخة مشتركة واحدة، أو أدرجه في providers.',
+    },
+  ),
+
+  'drill-two-stores': entry(
+    'drill-two-stores',
+    'scope',
+    {
+      prompt: 'The badge in the menu says 0 items, while the cart list shows 3 items. Both use CartService. What is the cause?',
+      code: `@Injectable({ providedIn: 'root' })
+export class CartService {
+  items = signal<string[]>([]);
+}
+
+@Component({
+  selector: 'app-cart-list',
+  providers: [CartService],
+  template: \`...\`,
+})
+export class CartList {
+  cart = inject(CartService);
+}
+
+@Component({ selector: 'app-badge', template: \`...\` })
+export class Badge {
+  cart = inject(CartService);
+}`,
+      choices: [
+        { id: 'a', text: 'Badge must receive the count with input().' },
+        { id: 'b', text: 'providers: [CartService] gives CartList a second instance, so the two components use different stores.' },
+        { id: 'c', text: 'A service provided in root is created again for each component.' },
+      ],
+      correct: ['b'],
+      explanation: 'A service listed in a component\'s providers gets a new instance for that component. Remove it from providers so that both use the root instance.',
+    },
+    {
+      prompt: 'تقول الشارة في القائمة 0 عناصر، بينما تعرض قائمة السلة 3 عناصر. كلاهما يستخدم CartService. ما السبب؟',
+      code: `@Injectable({ providedIn: 'root' })
+export class CartService {
+  items = signal<string[]>([]);
+}
+
+@Component({
+  selector: 'app-cart-list',
+  providers: [CartService],
+  template: \`...\`,
+})
+export class CartList {
+  cart = inject(CartService);
+}
+
+@Component({ selector: 'app-badge', template: \`...\` })
+export class Badge {
+  cart = inject(CartService);
+}`,
+      choices: [
+        { id: 'a', text: 'يجب أن تتلقى Badge العدد عبر input().' },
+        { id: 'b', text: 'يمنح providers: [CartService] المكوّن CartList نسخة ثانية، فيستخدم المكوّنان storeين مختلفين.' },
+        { id: 'c', text: 'تُنشأ الخدمة الموفَّرة في root من جديد لكل مكوّن.' },
+      ],
+      correct: ['b'],
+      explanation: 'الخدمة المدرجة في providers الخاصة بمكوّن تحصل على نسخة جديدة لذلك المكوّن. احذفها من providers ليستخدم المكوّنان نسخة الـ root.',
+    },
+  ),
+
+  'drill-inject-outside': entry(
+    'drill-inject-outside',
+    'basics',
+    {
+      prompt: 'Clicking Pay shows: NG0203: inject() must be called from an injection context. The page itself loads fine. What is the cause?',
+      code: `export class Checkout {
+  pay() {
+    const orders = inject(OrderService);
+    orders.send();
+  }
+}`,
+      choices: [
+        { id: 'a', text: 'OrderService must be created with the new keyword.' },
+        { id: 'b', text: 'pay() must be an async method.' },
+        { id: 'c', text: 'inject() runs when the button is clicked, after Angular has created the component, so there is no injection context.' },
+      ],
+      correct: ['c'],
+      explanation: 'inject() only works while Angular creates the class: in a field, the constructor or a factory. Store the service in a field and use it in pay().',
+    },
+    {
+      prompt: 'الضغط على Pay يعرض: NG0203: inject() must be called from an injection context. بينما تُحمَّل الصفحة نفسها بشكل سليم. ما السبب؟',
+      code: `export class Checkout {
+  pay() {
+    const orders = inject(OrderService);
+    orders.send();
+  }
+}`,
+      choices: [
+        { id: 'a', text: 'يجب إنشاء OrderService بكلمة new.' },
+        { id: 'b', text: 'يجب أن تكون pay() دالة async.' },
+        { id: 'c', text: 'يعمل inject() عند النقر على الزر، بعد أن أنشأ Angular المكوّن، فلا يوجد injection context.' },
+      ],
+      correct: ['c'],
+      explanation: 'لا يعمل inject() إلا أثناء إنشاء Angular للكلاس: في حقل أو constructor أو factory. احفظ الخدمة في حقل واستخدمها في pay().',
+    },
+  ),
+
+  'drill-http-error': entry(
+    'drill-http-error',
+    'states',
+    {
+      prompt: 'The server answers 404, and the Orders page keeps showing Loading… forever. What is the cause?',
+      code: `this.http.get<Order[]>('/api/orders').subscribe((orders) => {
+  this.orders.set(orders);
+  this.loading.set(false);
+});`,
+      choices: [
+        { id: 'a', text: 'Nothing handles the error, so after a failure loading is never set back to false.' },
+        { id: 'b', text: 'get() retries a 404 forever.' },
+        { id: 'c', text: 'subscribe() must be called inside ngOnDestroy.' },
+      ],
+      correct: ['a'],
+      explanation: 'A 404 skips the success callback. Add an error handler (or catchError) that sets loading to false and shows a message.',
+    },
+    {
+      prompt: 'يجيب الخادم بـ 404، وتظل صفحة Orders تعرض Loading… إلى الأبد. ما السبب؟',
+      code: `this.http.get<Order[]>('/api/orders').subscribe((orders) => {
+  this.orders.set(orders);
+  this.loading.set(false);
+});`,
+      choices: [
+        { id: 'a', text: 'لا شيء يعالج الخطأ، فلا يعود loading إلى false بعد الفشل.' },
+        { id: 'b', text: 'يعيد get() المحاولة مع الخطأ 404 إلى الأبد.' },
+        { id: 'c', text: 'يجب استدعاء subscribe() داخل ngOnDestroy.' },
+      ],
+      correct: ['a'],
+      explanation: 'الخطأ 404 يتخطى دالة النجاح. أضف معالج error (أو catchError) يعيد loading إلى false ويعرض رسالة.',
+    },
+  ),
 };
 
 export function drillQuestion(id: string, lang: 'en' | 'ar'): QuizQuestion | undefined {
