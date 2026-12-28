@@ -31,6 +31,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -368,6 +369,7 @@ const SCENARIO_LABELS = {
           explanation="الخدمة تبني الوصفة فقط. لا شيء يعبر الشبكة حتى subscribe(). عندما يرد الخادم، يعمل next()، يتغيّر الـ signal ويحدّث Angular ما يعتمد عليه فقط."
           [checkLabel]="ui.checkOrder"
           [resetLabel]="ui.startOver"
+          [helpedLabel]="ui.orderHelped"
           [rightOrderLabel]="ui.rightOrder"
           [partialLabel]="ui.partialOrder"
           [partialHint]="ui.partialHint"

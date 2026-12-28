@@ -42,6 +42,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -309,6 +310,7 @@ const RECIPE_BLURBS = {
           explanation="المكوّن يسمي الرمز فقط. الحاقن يبحث عن موفّر صاعدًا من المكوّن إلى الجذر. إن لم تكن هناك نسخة بعد ينشئ واحدة ويحتفظ بها، فكل طلب لاحق يحصل على نفس الكائن."
           [checkLabel]="ui.checkOrder"
           [resetLabel]="ui.startOver"
+          [helpedLabel]="ui.orderHelped"
           [rightOrderLabel]="ui.rightOrder"
           [partialLabel]="ui.partialOrder"
           [partialHint]="ui.partialHint"

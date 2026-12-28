@@ -32,6 +32,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -310,6 +311,7 @@ const CHAIN_COPY: ChainDemoCopy = {
           explanation="الـ interceptors تشكّل سلسلة. يمر الطلب بها بترتيب التسجيل، ويعود الرد بالعكس."
           [checkLabel]="ui.checkOrder"
           [resetLabel]="ui.startOver"
+          [helpedLabel]="ui.orderHelped"
           [rightOrderLabel]="ui.rightOrder"
           [partialLabel]="ui.partialOrder"
           [partialHint]="ui.partialHint"

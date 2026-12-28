@@ -41,6 +41,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -284,6 +285,7 @@ const AR_GATE_MESSAGES: GateMessages = {
               explanation="الـ router يجد أولًا المسار المطابق للـ URL، ثم يسأل guards الـ canActivate. الـ resolvers تعمل فقط بعد موافقة كل guard، ويُنشأ الـ component أخيرًا. الصفحة المرفوضة لا تُبنى أبدًا."
               [checkLabel]="ui.checkOrder"
               [resetLabel]="ui.startOver"
+              [helpedLabel]="ui.orderHelped"
               [rightOrderLabel]="ui.rightOrder"
               [partialLabel]="ui.partialOrder"
               [partialHint]="ui.partialHint"

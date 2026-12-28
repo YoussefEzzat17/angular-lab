@@ -40,6 +40,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -474,6 +475,7 @@ this.added.emit(this.price() * 2);</pre>
           explanation="set() يؤشر الأشياء فقط كقديمة. الـ computed يعمل لاحقًا عندما يقرأه شيء، والـ template (أو effect) هو من يقرأ، فالشاشة تحصل دائمًا على القيمة المشتقّة الجديدة."
           [checkLabel]="ui.checkOrder"
           [resetLabel]="ui.startOver"
+          [helpedLabel]="ui.orderHelped"
           [rightOrderLabel]="ui.rightOrder"
           [partialLabel]="ui.partialOrder"
           [partialHint]="ui.partialHint"

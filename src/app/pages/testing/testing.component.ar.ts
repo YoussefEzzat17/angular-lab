@@ -34,6 +34,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -252,6 +253,7 @@ const DEMO_NAMES_AR = [
               explanation="اقرأ الرسالة أولًا. تخبرك بالمتوقّع وما حصلت عليه. ثم اعثر على السطر الذي يعطي الجواب الخاطئ، أصلحه، وأعد تشغيل الاختبارات حتى تنجح."
               [checkLabel]="ui.checkOrder"
               [resetLabel]="ui.startOver"
+              [helpedLabel]="ui.orderHelped"
               [rightOrderLabel]="ui.rightOrder"
               [partialLabel]="ui.partialOrder"
               [partialHint]="ui.partialHint"

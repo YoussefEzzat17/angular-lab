@@ -43,6 +43,7 @@ const UI = {
   pickFirst: 'اختر إجابة أولًا.',
   checkOrder: 'تحقّق من الترتيب',
   startOver: 'ابدأ من جديد',
+  orderHelped: 'رتّبنا خطوة واحدة لك. رتّب الباقي.',
   rightOrder: 'هذا هو الترتيب الصحيح.',
   partialOrder: '{{right}} من {{total}} خطوات في مكانها الصحيح.',
   partialHint: 'الخضراء صحيحة. حرّك الباقي وتحقّق مرة أخرى.',
@@ -634,6 +635,7 @@ ngOnDestroy() &#123;
           explanation="الاشتراك يمسكه مؤقّت الـ interval لا مكوّنك، فتدمير المكوّن لا يوقفه. يستمر ويعيد إبقاء المكوّن في الذاكرة حتى يلغي أحد الاشتراك."
           [checkLabel]="ui.checkOrder"
           [resetLabel]="ui.startOver"
+          [helpedLabel]="ui.orderHelped"
           [rightOrderLabel]="ui.rightOrder"
           [partialLabel]="ui.partialOrder"
           [partialHint]="ui.partialHint"
