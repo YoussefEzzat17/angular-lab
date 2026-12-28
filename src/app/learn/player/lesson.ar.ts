@@ -43,6 +43,13 @@ export const lessonAr: Translations<typeof lessonEn> = {
     take: 'ابدأ الاختبار',
     lockedBadge: 'مقفل',
   },
+  priority: {
+    later: 'لاحقًا',
+    whenSeen: 'عندما تقابله',
+    suffix: '، {{label}}',
+    mixedLine: 'ابدأ بالأقسام التي بلا وسم؛ أما الأخرى فيمكنها الانتظار.',
+    allLaterLine: 'يمكن أن ينتظر هذا الدرس كله حتى تثبت الأساسيات عندك. ارجع إليه حين يحتاج إليه مشروع.',
+  },
   video: {
     title: 'شاهد الشرح المختصر',
     meta: {

@@ -18,7 +18,7 @@ import { BuildProgressService } from '../../workspace/build-progress.service';
 import { hasTask } from '../../workspace/task-topics';
 import { QuizLockTipComponent } from './quiz-lock-tip.component';
 import { TopicVideoComponent } from './topic-video.component';
-import type { TopicId, TopicObjective } from '../../core/models/learning.models';
+import { sectionPriority, type LessonSection, type SectionPriority, type TopicId, type TopicObjective } from '../../core/models/learning.models';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,6 +98,9 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
         <!-- Sections list -->
         <div class="mt-8">
           <h2 class="text-lg font-bold">{{ tr('overview.sections') }}</h2>
+          @if (priorityLine(); as line) {
+            <p data-testid="priority-line" class="mt-1 text-sm text-stone-400">{{ tr(line) }}</p>
+          }
           <div class="mt-3 space-y-2">
             @for (sec of t.sections; track sec.id; let i = $index) {
               <a [routerLink]="['/learn', t.id, sec.id]"
@@ -114,6 +117,11 @@ import type { TopicId, TopicObjective } from '../../core/models/learning.models'
                   <span class="block font-semibold text-stone-100">{{ sec.title | topicText: t.id : sec.id }}</span>
                   <span class="mt-0.5 flex items-center gap-1.5 text-xs text-stone-500">
                     <app-icon [name]="kindIcons[sec.kind]" class="h-3.5 w-3.5" />{{ kindLabels[sec.kind] | data: 'sectionKinds' : sec.kind }} · {{ 'common.minutes' | t: { count: sec.minutes } }}
+                    @if (priorityOf(sec) !== 'now') {
+                      <span data-testid="priority-chip" [attr.data-priority]="priorityOf(sec)"
+                            class="rounded-full border px-2 py-0.5 text-[11px] font-semibold"
+                            [class]="priorityOf(sec) === 'later' ? 'border-gold-500/30 text-gold-300/80' : 'border-stone-700 text-stone-400'">{{ tr(priorityOf(sec) === 'later' ? 'priority.later' : 'priority.whenSeen') }}</span>
+                    }
                   </span>
                 </span>
                 @if (isSectionDone(sec.id)) {
@@ -209,6 +217,18 @@ export class TopicOverviewComponent {
   protected readonly topic = computed(() => TOPICS.find((t) => t.id === this.topicId) ?? null);
 
   protected readonly kindIcons = SECTION_KIND_ICONS;
+
+  protected priorityOf(section: LessonSection): SectionPriority {
+    return sectionPriority(section);
+  }
+
+  /** The one line above the sections: only when some concept or reference sections can wait. Try-it sections do not count. */
+  protected readonly priorityLine = computed<'priority.mixedLine' | 'priority.allLaterLine' | null>(() => {
+    const reading = (this.topic()?.sections ?? []).filter((s) => s.kind !== 'try-it');
+    const now = reading.filter((s) => sectionPriority(s) === 'now').length;
+    if (reading.length === 0 || now === reading.length) return null;
+    return now === 0 ? 'priority.allLaterLine' : 'priority.mixedLine';
+  });
   protected readonly kindLabels = SECTION_KIND_LABELS;
   protected readonly groupTitle = computed(() => TOPIC_GROUPS.find((g) => g.id === this.topic()?.group)?.title ?? '');
   protected readonly groupIcon = computed(() => GROUP_ICONS[this.topic()?.group ?? 'fundamentals']);
