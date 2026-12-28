@@ -6,6 +6,8 @@ import { CodeBlockDirective } from '../../shared/code-block.directive';
 import { CodeOutputComponent } from '../../shared/code-output.component';
 import { CommonMistakeComponent } from '../../shared/common-mistake.component';
 import { RecapComponent } from '../../shared/recap.component';
+import { SignalOrObservableComponent } from '../../shared/signal-or-observable.component';
+import { SIGNAL_OR_OBSERVABLE_EN } from '../../shared/signal-or-observable.copy';
 import { LessonCardComponent } from '../../shared/lesson-card.component';
 import type { PredictChallenge } from '../../shared/predict-output.component';
 import { PredictOutputComponent } from '../../shared/predict-output.component';
@@ -37,7 +39,7 @@ import {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeOutputComponent, CommonMistakeComponent, RecapComponent, MarbleDemoComponent, OrderStepsComponent, PredictOutputComponent, TermComponent, FormsModule, AsyncPipe, FlattenDemoComponent, SubjectRadioDemoComponent, CodeBlockDirective, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
+  imports: [SignalOrObservableComponent, CodeOutputComponent, CommonMistakeComponent, RecapComponent, MarbleDemoComponent, OrderStepsComponent, PredictOutputComponent, TermComponent, FormsModule, AsyncPipe, FlattenDemoComponent, SubjectRadioDemoComponent, CodeBlockDirective, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
   template: `
     <app-lesson-player [topicId]="'rxjs'" [section]="section()">
       <ng-template appLessonSection="observables">
@@ -135,6 +137,7 @@ import {
           <li><strong class="text-stone-100">Using an Observable for simple local state.</strong> A <code class="text-gold-300">signal()</code> is less code for a counter or a toggle. Save Observables for streams of events over time.</li>
         </ul>
       </app-lesson-card>
+      <app-signal-or-observable class="mt-5 block" [copy]="signalOrObservable.copy" [situations]="signalOrObservable.situations" />
       <app-recap class="mt-5" [items]="recapObservables" />
       </section>
       </ng-template>
@@ -564,6 +567,7 @@ someStream$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(...);`;
   switchMap(term => this.http.get(url + term)),                  // cancels the old request
 ).subscribe(r => this.results = r);`;
 
+  protected readonly signalOrObservable = SIGNAL_OR_OBSERVABLE_EN;
   protected readonly recapObservables = [
     'An Observable is a stream of values over time; nothing runs until you subscribe.',
     'subscribe() starts it and returns a Subscription you can cancel.',

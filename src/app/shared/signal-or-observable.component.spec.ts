@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { SIGNAL_OR_OBSERVABLE_AR, SIGNAL_OR_OBSERVABLE_EN } from './signal-or-observable.copy';
 import { SignalOrObservableComponent, type SignalOrObservableCopy, type StateSituation } from './signal-or-observable.component';
 
 const COPY: SignalOrObservableCopy = {
@@ -94,5 +95,35 @@ describe('SignalOrObservableComponent', () => {
     const codes = Array.from(root.querySelectorAll('code'));
     expect(codes.map((c) => c.textContent)).toEqual(jasmine.arrayContaining(['signal', 'Observable', 'toSignal', 'debounceTime']));
     for (const code of codes) expect(code.getAttribute('dir')).toBe('ltr');
+  });
+});
+
+describe('Signal or Observable copy', () => {
+  it('the English and Arabic copy have the same six situations with the same answers', () => {
+    const en = SIGNAL_OR_OBSERVABLE_EN.situations;
+    const ar = SIGNAL_OR_OBSERVABLE_AR.situations;
+    expect(en.length).toBe(6);
+    expect(ar.map((s) => s.id)).toEqual(en.map((s) => s.id));
+    expect(ar.map((s) => s.answer)).toEqual(en.map((s) => s.answer));
+    expect(en.map((s) => s.answer)).toEqual(['signal', 'observable', 'observable', 'signal', 'to-signal', 'signal']);
+    const arabic = /[\u0600-\u06FF]/;
+    for (const s of ar) {
+      expect(s.text.filter((p) => !p.code).map((p) => p.text).join('')).withContext(s.id).toMatch(arabic);
+      expect(s.why.filter((p) => !p.code).map((p) => p.text).join('')).withContext(s.id).toMatch(arabic);
+    }
+    expect(SIGNAL_OR_OBSERVABLE_AR.copy.right).toMatch(arabic);
+    expect(SIGNAL_OR_OBSERVABLE_AR.copy.counter).toMatch(arabic);
+  });
+
+  it('keeps every code name left to right in both languages', () => {
+    for (const text of [SIGNAL_OR_OBSERVABLE_EN, SIGNAL_OR_OBSERVABLE_AR]) {
+      const fixture = TestBed.createComponent(SignalOrObservableComponent);
+      fixture.componentRef.setInput('copy', text.copy);
+      fixture.componentRef.setInput('situations', text.situations);
+      fixture.detectChanges();
+      const codes = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('code'));
+      expect(codes.length).toBeGreaterThan(5);
+      for (const code of codes) expect(code.getAttribute('dir')).toBe('ltr');
+    }
   });
 });

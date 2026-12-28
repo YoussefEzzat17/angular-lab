@@ -15,6 +15,8 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
 import type { PredictChallenge } from '../../shared/predict-output.component';
 import { PredictOutputComponent } from '../../shared/predict-output.component';
 import { RecapComponent } from '../../shared/recap.component';
+import { SignalOrObservableComponent } from '../../shared/signal-or-observable.component';
+import { SIGNAL_OR_OBSERVABLE_AR } from '../../shared/signal-or-observable.copy';
 import { TermComponent } from '../../shared/term.component';
 import { FlattenDemoComponent } from './flatten-demo.component';
 import { MarbleDemoComponent } from './marble-demo.component';
@@ -117,6 +119,7 @@ const RADIO_BLURBS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AsyncPipe,
+    SignalOrObservableComponent,
     CodeBlockDirective,
     CodeOutputComponent,
     CommonMistakeComponent,
@@ -231,6 +234,7 @@ const RADIO_BLURBS = {
           <li><strong class="text-stone-100">استخدام Observable لحالة محلية بسيطة.</strong> <code class="text-gold-300" dir="ltr">signal()</code> أقل كودًا لعداد أو مفتاح. احفظ Observables لتيارات الأحداث مع الوقت.</li>
         </ul>
       </app-lesson-card>
+      <app-signal-or-observable class="mt-5 block" [copy]="signalOrObservable.copy" [situations]="signalOrObservable.situations" />
       <app-recap class="mt-5" [items]="recapObservables" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
       </section>
       </ng-template>
@@ -698,6 +702,7 @@ export class RxjsArComponent extends RxjsComponent {
   protected readonly flattenStatus = FLATTEN_STATUS;
   protected readonly radioBlurbs = RADIO_BLURBS;
 
+  protected override readonly signalOrObservable = SIGNAL_OR_OBSERVABLE_AR;
   protected override readonly recapObservables = [
     'الـ Observable تيار قيم مع الوقت؛ لا شيء يعمل حتى تشترك.',
     'subscribe() يبدأه ويعيد Subscription يمكنك إلغاؤه.',

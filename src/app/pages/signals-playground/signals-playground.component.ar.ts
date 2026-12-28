@@ -14,6 +14,8 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
 import type { PredictChallenge } from '../../shared/predict-output.component';
 import { PredictOutputComponent } from '../../shared/predict-output.component';
 import { RecapComponent } from '../../shared/recap.component';
+import { SignalOrObservableComponent } from '../../shared/signal-or-observable.component';
+import { SIGNAL_OR_OBSERVABLE_AR } from '../../shared/signal-or-observable.copy';
 import { ComputedCacheDemoComponent } from './computed-cache-demo.component';
 import { InteropDemoComponent } from './interop-demo.component';
 import { SignalsPlaygroundComponent } from './signals-playground.component';
@@ -92,6 +94,7 @@ const UI = {
     PageHeaderComponent,
     PredictOutputComponent,
     RecapComponent,
+    SignalOrObservableComponent,
   ],
   template: `
     <app-lesson-player [topicId]="'signals'" [section]="section()">
@@ -444,6 +447,7 @@ this.added.emit(this.price() * 2);</pre>
             [nothingYet]="ui.nothingYet"
           />
         </app-lesson-card>
+      <app-signal-or-observable class="mt-5 block" [copy]="signalOrObservable.copy" [situations]="signalOrObservable.situations" />
       <app-recap class="mt-5" [items]="recapInterop" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
       </section>
       </ng-template>
@@ -538,6 +542,7 @@ export class SignalsPlaygroundArComponent extends SignalsPlaygroundComponent {
     'اقرأ inputًا باستدعائه: title().',
     'input.required() يجعل البناء يفشل إن نسيه الأب.',
   ];
+  protected override readonly signalOrObservable = SIGNAL_OR_OBSERVABLE_AR;
   protected override readonly recapInterop = [
     'toSignal() يحوّل Observable إلى signal.',
     'toObservable() يحوّل signal إلى Observable.',

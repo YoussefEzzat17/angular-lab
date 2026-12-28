@@ -5,6 +5,8 @@ import { CodeBlockDirective } from '../../shared/code-block.directive';
 import { CodeOutputComponent } from '../../shared/code-output.component';
 import { CommonMistakeComponent } from '../../shared/common-mistake.component';
 import { RecapComponent } from '../../shared/recap.component';
+import { SignalOrObservableComponent } from '../../shared/signal-or-observable.component';
+import { SIGNAL_OR_OBSERVABLE_EN } from '../../shared/signal-or-observable.copy';
 import { FlowDiagramComponent } from '../../shared/flow-diagram.component';
 import { LessonCardComponent } from '../../shared/lesson-card.component';
 import type { PredictChallenge } from '../../shared/predict-output.component';
@@ -20,7 +22,7 @@ import { LessonSectionDirective } from '../../learn/player/lesson-section.direct
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CodeOutputComponent, CommonMistakeComponent, RecapComponent, ComputedCacheDemoComponent, InteropDemoComponent, OrderStepsComponent, PredictOutputComponent, TermComponent, CurrencyPipe, FlowDiagramComponent, CodeBlockDirective, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
+  imports: [SignalOrObservableComponent, CodeOutputComponent, CommonMistakeComponent, RecapComponent, ComputedCacheDemoComponent, InteropDemoComponent, OrderStepsComponent, PredictOutputComponent, TermComponent, CurrencyPipe, FlowDiagramComponent, CodeBlockDirective, KnowledgeCheckComponent, PageHeaderComponent, LessonCardComponent, LessonPlayerComponent, LessonSectionDirective],
   template: `
     <app-lesson-player [topicId]="'signals'" [section]="section()">
       <ng-template appLessonSection="basics">
@@ -273,6 +275,7 @@ this.added.emit(this.price() * 2);</pre>
         <app-lesson-card class="mt-5" variant="highlight" label="TRY IT" heading="Cross the bridge both ways" headingSize="lg">
           <app-interop-demo />
         </app-lesson-card>
+      <app-signal-or-observable class="mt-5 block" [copy]="signalOrObservable.copy" [situations]="signalOrObservable.situations" />
       <app-recap class="mt-5" [items]="recapInterop" />
       </section>
       </ng-template>
@@ -366,6 +369,7 @@ rename() { this.profile().name = 'Grace'; }      // nobody is told`;
     'Read an input by calling it: title().',
     'input.required() makes the build fail if the parent forgets it.',
   ];
+  protected readonly signalOrObservable = SIGNAL_OR_OBSERVABLE_EN;
   protected readonly recapInterop = [
     'toSignal() turns an Observable into a signal.',
     'toObservable() turns a signal into an Observable.',
