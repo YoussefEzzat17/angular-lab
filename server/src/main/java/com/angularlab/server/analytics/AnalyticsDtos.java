@@ -15,10 +15,12 @@ public final class AnalyticsDtos {
 
     /**
      * Every kind of event the app records. Anything else is refused, so the table only ever holds these. The three exam
-     * events always carry the topic id "final-exam" (the column cannot be empty); the lesson funnels ignore them.
+     * events always carry the topic id "final-exam" (the column cannot be empty); the lesson funnels ignore them. The
+     * five hint events belong to a Build it task and carry its topic id; `hint_step` and `check_failed` add a detail.
      */
     public static final String TYPES = "visit|topic_started|section_completed|quiz_passed|quiz_failed|editor_run|build_done"
-            + "|exam_started|exam_submitted|certificate_viewed";
+            + "|exam_started|exam_submitted|certificate_viewed"
+            + "|hint_step|guess_written|solution_revealed|compare_used|check_failed";
     static final int EVENTS_PER_BATCH = 20;
 
     private AnalyticsDtos() {
@@ -26,14 +28,16 @@ public final class AnalyticsDtos {
 
     /**
      * A lesson event names its lesson. A visit names none; it carries the referring site's name (never the address),
-     * a device class and the language instead, and those fields are ignored on every other type.
+     * a device class and the language instead, and those fields are ignored on every other type. The detail is a
+     * number (the hint step reached, the failing check's index) and is kept only for `hint_step` and `check_failed`.
      */
     public record EventDto(@NotBlank @Pattern(regexp = TYPES) String type,
                            @Pattern(regexp = ProgressDtos.ID) String topicId,
                            @Pattern(regexp = ProgressDtos.ID) String sectionId,
                            @Pattern(regexp = "[a-z0-9.-]{1,100}") String source,
                            @Pattern(regexp = "mobile|tablet|desktop") String device,
-                           @Pattern(regexp = "en|ar") String lang) {
+                           @Pattern(regexp = "en|ar") String lang,
+                           @Pattern(regexp = "[0-9]{1,2}") String detail) {
 
         @AssertTrue(message = "A lesson event needs a lesson")
         public boolean isComplete() {
@@ -70,10 +74,19 @@ public final class AnalyticsDtos {
     }
 
     /**
-     * Learners whose first lesson activity in the period was at least 8 days ago, so each had a full week to come back,
-     * and how many of them did something on another day within the 7 days after that first day.
+     * Learners whose first finished section was at least 7 days ago (so each had a full week), and how many of them
+     * were active on at least 3 different days (UTC) of the 7 days starting with the day of that first section, which
+     * counts as day 1. Any event counts as activity, a plain visit too.
      */
-    public record Retention(long cohort, long returned) {
+    public record FirstWeek(long cohort, long active) {
+    }
+
+    /** A check that people failed first after pressing Run, and how many people (not presses) it stopped. */
+    public record CheckStats(String topicId, int checkIndex, long people) {
+    }
+
+    /** How many people used each kind of help on one task: its first hint, its third hint, the solution, a written guess. */
+    public record HelpStats(String topicId, long firstHint, long thirdHint, long solution, long guesses) {
     }
 
     /** Final exam attempts started in the period: how many, how many were graded, and how many of those passed. */
@@ -100,7 +113,7 @@ public final class AnalyticsDtos {
     /** Every count is of people (a signed-in account is one person on all of its browsers), except the exam's attempts. */
     public record Summary(int days, long visitorsToday, long visitorsWeek, long visitorsMonth, long visitorsInRange,
                           long learnersInRange, long signedInInRange, List<DayStats> daily, List<TopicStats> topics,
-                          List<Bucket> sources, List<Bucket> devices, List<Bucket> languages, Retention retention,
-                          ExamStats exam, List<ExamQuestionStats> examQuestions, List<ErrorStats> errors) {
+                          List<Bucket> sources, List<Bucket> devices, List<Bucket> languages, FirstWeek firstWeek,
+                          List<CheckStats> failingChecks, List<HelpStats> help, ExamStats exam, List<ExamQuestionStats> examQuestions, List<ErrorStats> errors) {
     }
 }
