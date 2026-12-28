@@ -5,6 +5,7 @@ import com.angularlab.server.progress.ProgressDtos.MergeRequest;
 import com.angularlab.server.progress.ProgressDtos.QuizAttemptDto;
 import com.angularlab.server.progress.ProgressDtos.ReviewItemDto;
 import com.angularlab.server.progress.ProgressDtos.Snapshot;
+import com.angularlab.server.progress.ProgressDtos.StudyPlanDto;
 import com.angularlab.server.progress.ProgressDtos.TopicProgressDto;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -102,7 +103,7 @@ public class ProgressService {
                 .param("u", userId)
                 .query((rs, n) -> new boolean[] {rs.getBoolean(1), rs.getBoolean(2)})
                 .optional().orElse(new boolean[] {false, false});
-        return new Snapshot(topics, bookmarks, days, reviews, flags[0], flags[1]);
+        return new Snapshot(topics, bookmarks, days, reviews, flags[0], flags[1], readPlan(userId));
     }
 
     /** Folds local data into the account. Used on first login and as the recovery path after a failed save. */
@@ -130,7 +131,40 @@ public class ProgressService {
                     .param("u", userId).param("tour", tour).param("placement", placement)
                     .update();
         }
+        if (request.plan() != null) {
+            saveStudyPlan(userId, request.plan());
+        }
         return snapshot(userId);
+    }
+
+    /** The newer `updatedAt` wins, so a stop on one device is not undone by an older plan merged late from another. */
+    private void saveStudyPlan(UUID userId, StudyPlanDto plan) {
+        String text;
+        try {
+            text = json.writeValueAsString(plan);
+        } catch (JacksonException e) {
+            throw new IllegalStateException("Could not serialise study plan", e);
+        }
+        jdbc.sql("""
+                        UPDATE users SET study_plan = CAST(:p AS jsonb)
+                        WHERE id = :u AND (study_plan IS NULL OR (study_plan->>'updatedAt')::timestamptz < :t)""")
+                .param("u", userId).param("p", text).param("t", ts(plan.updatedAt()))
+                .update();
+    }
+
+    private StudyPlanDto readPlan(UUID userId) {
+        String text = jdbc.sql("SELECT study_plan::text FROM users WHERE id = :u")
+                .param("u", userId)
+                .query((rs, n) -> rs.getString(1))
+                .list().stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
+        if (text == null) {
+            return null;
+        }
+        try {
+            return json.readValue(text, StudyPlanDto.class);
+        } catch (JacksonException e) {
+            return null;
+        }
     }
 
     /** The newer write wins, so an old browser merging late cannot undo a review done on another device. */
@@ -215,12 +249,13 @@ public class ProgressService {
                 .param("u", userId).param("t", topicId).param("s", sectionId).update();
     }
 
-    /** Wipes this user's progress, bookmarks, streak days and review queue (the app's "reset progress"). The account stays. */
+    /** Wipes this user's progress, bookmarks, streak days, review queue and study plan (the app's "reset progress"). The account stays. */
     @Transactional
     public void reset(UUID userId) {
         for (String table : List.of("section_completions", "quiz_attempts", "bookmarks", "topic_progress", "active_days", "review_items")) {
             jdbc.sql("DELETE FROM " + table + " WHERE user_id = :u").param("u", userId).update();
         }
+        jdbc.sql("UPDATE users SET study_plan = NULL WHERE id = :u").param("u", userId).update();
     }
 
     private void addAttempt(UUID userId, String topicId, QuizAttemptDto a) {

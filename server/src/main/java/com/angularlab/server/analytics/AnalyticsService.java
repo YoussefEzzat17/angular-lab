@@ -51,6 +51,9 @@ public class AnalyticsService {
                 WHERE e.created_at > now() - make_interval(days => :d))
             """;
 
+    /** The only event types whose small numeric detail is stored; on any other type it is dropped. */
+    private static final java.util.Set<String> DETAIL_TYPES = java.util.Set.of("hint_step", "check_failed", "plan_started", "plan_pushed");
+
     private final JdbcClient jdbc;
     private final int retentionDays;
 
@@ -73,7 +76,7 @@ public class AnalyticsService {
                     .param("source", visit ? e.source() : null)
                     .param("device", visit ? e.device() : null)
                     .param("lang", visit ? e.lang() : null)
-                    .param("detail", e.type().equals("hint_step") || e.type().equals("check_failed") ? e.detail() : null)
+                    .param("detail", DETAIL_TYPES.contains(e.type()) ? e.detail() : null)
                     .update();
         }
     }

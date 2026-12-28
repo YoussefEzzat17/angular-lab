@@ -6,6 +6,7 @@ import { BookmarkService } from '../services/bookmark.service';
 import { GamificationService } from '../services/gamification.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
+import { StudyPlanService } from '../plan/study-plan.service';
 import { ReviewService } from '../review/review.service';
 import { LanguageService } from '../i18n/language.service';
 import { ToastService } from '../services/toast.service';
@@ -32,6 +33,7 @@ export class ProgressSyncService {
   private readonly bookmarks = inject(BookmarkService);
   private readonly profile = inject(ProfileService);
   private readonly reviews = inject(ReviewService);
+  private readonly studyPlan = inject(StudyPlanService);
   private readonly toast = inject(ToastService);
   private readonly language = inject(LanguageService);
   private readonly gamification = inject(GamificationService);
@@ -62,6 +64,7 @@ export class ProgressSyncService {
       this.profile.tourDone();
       this.profile.placementDone();
       this.reviews.items();
+      this.studyPlan.plan();
       if (this.account.signedIn() && this.merged()) untracked(() => this.schedule(PUSH_DELAY_MS));
     });
 
@@ -124,6 +127,7 @@ export class ProgressSyncService {
         this.progress.clearLocal();
         this.bookmarks.clearLocal();
         this.reviews.clearLocal();
+        this.studyPlan.clearLocal();
       } else {
         this.toast.info(this.language.t('toast.signedOutTitle'), this.language.t('toast.keptOnDevice'));
       }
@@ -132,12 +136,12 @@ export class ProgressSyncService {
     this.lastSynced = '';
   }
 
-  /** Everything this browser would upload: progress, bookmarks, the streak's days, the review queue and the first-use flags. */
+  /** Everything this browser would upload: progress, bookmarks, the streak's days, the review queue, the study plan and the first-use flags. */
   private localRequest() {
     return toMergeRequest(this.progress.snapshot(), this.bookmarks.all(), this.profile.activeDays(), this.reviews.items(), {
       tourDone: this.profile.tourDone(),
       placementDone: this.profile.placementDone(),
-    });
+    }, this.studyPlan.plan());
   }
 
   private schedule(delay: number): void {
@@ -182,6 +186,7 @@ export class ProgressSyncService {
         this.bookmarks.adoptRemote(remote.bookmarks);
         this.profile.adoptActiveDays(remote.activeDays);
         this.reviews.adoptRemote(remote.reviews);
+        this.studyPlan.adoptRemote(remote.plan);
         if (remote.flags.tourDone) this.profile.finishTour();
         if (remote.flags.placementDone) this.profile.finishPlacement();
         this.gamification.recordQuietly();

@@ -1,6 +1,8 @@
 package com.angularlab.server.progress;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -59,11 +61,33 @@ public final class ProgressDtos {
                                 @NotNull Instant updatedAt) {
     }
 
+    /** The seven world ids of the learning path, as the frontend names them. */
+    public static final String GROUP = "fundamentals|forms-navigation|reactivity|services-data|performance|quality|advanced";
+
+    /**
+     * The settings of the learner's study plan (the schedule is worked out in the browser). `start` is the day the plan began; `shiftWeeks` (whole weeks pushed back)
+     * moves the dates. `stopped` and `shiftWeeks` are left out of the JSON when never set. The newer `updatedAt` wins on a merge.
+     */
+    public record StudyPlanDto(@NotNull Integer pace,
+                               @NotNull LocalDate start,
+                               @NotNull @Pattern(regexp = GROUP) String from,
+                               @NotNull Instant updatedAt,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) Boolean stopped,
+                               @Min(0) @Max(520) @JsonInclude(JsonInclude.Include.NON_NULL) Integer shiftWeeks) {
+
+        /** Package-private so it is checked on a request but never written into a response. */
+        @AssertTrue(message = "A plan lasts 4 or 8 weeks")
+        boolean isPaceAllowed() {
+            return pace == null || pace == 4 || pace == 8;
+        }
+    }
+
     public static final int MAX_ACTIVE_DAYS = 400;
 
     /**
-     * `activeDays`, `reviews`, `tourDone` and `placementDone` are optional, so a browser that predates them can still
-     * merge. The two flags can only be turned on: false or missing leaves the account as it is.
+     * `activeDays`, `reviews`, `tourDone`, `placementDone` and `plan` are optional, so a browser that predates them can
+     * still merge. The two flags can only be turned on: false or missing leaves the account as it is. The plan replaces
+     * the account's only when its `updatedAt` is newer.
      */
     public record MergeRequest(
             @Size(max = 100) Map<@Pattern(regexp = ID) String, @Valid TopicProgressDto> topics,
@@ -71,10 +95,12 @@ public final class ProgressDtos {
             @Size(max = MAX_ACTIVE_DAYS) List<@NotNull LocalDate> activeDays,
             @Size(max = 1000) List<@Valid ReviewItemDto> reviews,
             Boolean tourDone,
-            Boolean placementDone) {
+            Boolean placementDone,
+            @Valid StudyPlanDto plan) {
     }
 
     public record Snapshot(Map<String, TopicProgressDto> topics, List<BookmarkDto> bookmarks, List<LocalDate> activeDays,
-                           List<ReviewItemDto> reviews, boolean tourDone, boolean placementDone) {
+                           List<ReviewItemDto> reviews, boolean tourDone, boolean placementDone,
+                           StudyPlanDto plan) {
     }
 }

@@ -6,6 +6,7 @@ import { BookmarkService } from '../services/bookmark.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
 import { AccountService } from './account.service';
+import { StudyPlanService } from '../plan/study-plan.service';
 import { ProgressSyncService } from './progress-sync.service';
 
 const ANN = { id: '1', email: 'ann@example.com', displayName: 'Ann' };
@@ -17,6 +18,7 @@ describe('ProgressSyncService', () => {
   let progress: ProgressService;
   let bookmarks: BookmarkService;
   let profile: ProfileService;
+  let plans: StudyPlanService;
 
   beforeEach(() => {
     localStorage.clear();
@@ -26,6 +28,7 @@ describe('ProgressSyncService', () => {
     progress = TestBed.inject(ProgressService);
     bookmarks = TestBed.inject(BookmarkService);
     profile = TestBed.inject(ProfileService);
+    plans = TestBed.inject(StudyPlanService);
     TestBed.inject(ProgressSyncService);
     TestBed.tick();
   });
@@ -205,5 +208,62 @@ describe('ProgressSyncService', () => {
 
     expect(account.signedIn()).toBeFalse();
     expect(progress.isSectionDone('binding', 'interpolation')).toBeTrue();
+  });
+  it('uploads the plan with the rest of the progress', async () => {
+    plans.start(8, 'reactivity');
+    account.user.set(ANN);
+    TestBed.tick();
+
+    const req = http.expectOne('/api/progress/merge');
+    expect(req.request.body.plan).toEqual(plans.plan()!);
+    req.flush({ topics: {}, bookmarks: [] });
+    await flush();
+  });
+
+  it('adopts a newer plan from the account, so a stop on another device wins', async () => {
+    plans.start(8, 'fundamentals');
+    const stopped = { ...plans.plan()!, stopped: true, updatedAt: new Date(Date.now() + 60_000).toISOString() };
+    await signIn({ topics: {}, bookmarks: [], plan: stopped });
+
+    expect(plans.plan()).toEqual(stopped);
+    expect(plans.active()).toBeFalse();
+  });
+
+  it('keeps its own plan when the account sends none', async () => {
+    plans.start(4, 'fundamentals');
+    await signIn({ topics: {}, bookmarks: [], plan: null });
+    expect(plans.active()).toBeTrue();
+  });
+
+  it('clears the plan from this browser on sign-out once the account holds it', async () => {
+    plans.start(8, 'fundamentals');
+    await signIn({ topics: {}, bookmarks: [], plan: plans.plan() });
+    expect(plans.plan()).not.toBeNull();
+
+    const done = TestBed.inject(ProgressSyncService).signOut();
+    http.match('/api/progress/merge').forEach((r) => r.flush({ topics: {}, bookmarks: [], plan: plans.plan() }));
+    await flush();
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await done;
+    TestBed.tick();
+
+    expect(plans.plan()).toBeNull();
+    expect(localStorage.getItem('angular-lab:study-plan:v1')).toBeNull();
+  });
+
+  it('keeps the plan on this device when the last upload before sign-out fails', async () => {
+    await signIn();
+    plans.start(8, 'fundamentals');
+    TestBed.tick();
+
+    const done = TestBed.inject(ProgressSyncService).signOut();
+    await flush();
+    http.expectOne('/api/progress/merge').flush({}, { status: 503, statusText: 'Service Unavailable' });
+    await flush();
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
+    await done;
+    TestBed.tick();
+
+    expect(plans.plan()).not.toBeNull();
   });
 });

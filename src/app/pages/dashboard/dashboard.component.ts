@@ -23,6 +23,7 @@ import type { ActivityKind, TopicId } from '../../core/models/learning.models';
 import { ExamApiService } from '../../exam/exam-api.service';
 import { DEFAULT_RULES, type ExamStatus } from '../../exam/exam.models';
 import { progressEn } from '../progress.en';
+import { StudyPlanCardComponent } from '../journey/study-plan-card.component';
 
 const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
   'section-done': { icon: 'check', tone: 'text-emerald-400' },
@@ -32,7 +33,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent, TopicStatusIconComponent, DataTextPipe, TopicTextPipe, RevealDirective],
+  imports: [RouterLink, IconComponent, TopicStatusIconComponent, DataTextPipe, TopicTextPipe, RevealDirective, StudyPlanCardComponent],
   template: `
     <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
 
@@ -74,6 +75,9 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
               </div>
               <p class="mt-1 text-xs text-stone-500">{{ tr('dash.percentComplete', { percent: facade.percent() }) }}</p>
             </div>
+
+            <!-- The study plan, only once the learner has started one (the offer lives in the Journey). -->
+            <app-study-plan-card class="mt-6" [offer]="false" />
 
             <!-- Today's review: questions from finished quizzes, spaced over days -->
             @if (reviews.dueCount() > 0) {

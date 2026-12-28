@@ -22,7 +22,10 @@ export type AnalyticsEventType =
   | 'guess_written'
   | 'solution_revealed'
   | 'compare_used'
-  | 'check_failed';
+  | 'check_failed'
+  /** The two study-plan events always use the topic id 'study-plan'; detail is the pace (4 or 8) or the weeks pushed. */
+  | 'plan_started'
+  | 'plan_pushed';
 
 export interface AnalyticsEvent {
   type: AnalyticsEventType;
