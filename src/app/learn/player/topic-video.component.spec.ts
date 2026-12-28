@@ -45,6 +45,10 @@ describe('TopicVideoComponent', () => {
 });
 
 describe('TOPIC_VIDEOS', () => {
+  it('links the Getting Started lesson to its published explainer', () => {
+    expect(TOPIC_VIDEOS['getting-started']).toEqual({ id: 'eTu7RyDikwk', minutes: 2 });
+  });
+
   it('links the Signals lesson to its published explainer', () => {
     expect(TOPIC_VIDEOS.signals).toEqual({ id: 'WJ-51Lg0-Go', minutes: 2 });
   });
