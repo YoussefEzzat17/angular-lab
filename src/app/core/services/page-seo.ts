@@ -87,6 +87,28 @@ function previewImage(path: string): string {
   return isArabicPath(path) ? `/og/ar/${topicId}.jpg` : `/og/${topicId}.jpg`;
 }
 
+/** Lessons whose English title reads badly after "شرح … في Angular": the term people actually search for instead. */
+export const ARABIC_SEARCH_TERMS: Partial<Record<TopicId, string>> = {
+  components: 'Components',
+  forms: 'Forms',
+  http: 'HttpClient',
+  'content-projection': 'Content Projection',
+  defer: '@defer',
+  images: 'NgOptimizedImage',
+  security: 'Security',
+  ssr: 'SSR وHydration',
+  devtools: 'DevTools',
+  deploy: 'Build وDeploy',
+  'reading-errors': 'رسائل الخطأ',
+};
+
+/** How an Arabic searcher words the lesson: "شرح Signals في Angular بالعربي". */
+export function arabicSearchPhrase(topicId: TopicId, englishTitle: string): string {
+  if (topicId === 'getting-started') return 'شرح Angular للمبتدئين بالعربي';
+  if (topicId === 'migration') return 'شرح الترحيل إلى Angular الحديث بالعربي';
+  return `شرح ${ARABIC_SEARCH_TERMS[topicId] ?? englishTitle} في Angular بالعربي`;
+}
+
 /** The Arabic twin of a public page: Arabic title, description and structured data, at its /ar address. */
 function arabicSeo(path: string, arabic: ArabicText): PageSeo {
   const english = withoutArabic(path);
@@ -107,11 +129,12 @@ function arabicSeo(path: string, arabic: ArabicText): PageSeo {
   const topicDescription = plain(arabic.topicDescription(topic.id, topic.description));
   const topicPath = ARABIC_PREFIX + topic.path;
   const home = { name: SITE_NAME, path: ARABIC_PREFIX };
+  const phrase = arabicSearchPhrase(topic.id, topic.title);
 
   if (!sectionId) {
     return {
-      title: `${topicTitle} في Angular: درس تفاعلي | ${SITE_NAME}`,
-      description: `${topicDescription} درس Angular تفاعلي مجاني: ${topic.sections.length} أقسام قصيرة بأمثلة حية، ثم اختبار ومهمة عملية.`,
+      title: `${phrase}: درس تفاعلي مجاني | ${SITE_NAME}`,
+      description: `${phrase}. ${topicDescription} درس Angular تفاعلي مجاني: ${topic.sections.length} أقسام قصيرة بأمثلة حية، ثم اختبار ومهمة عملية.`,
       path,
       index: true,
       alternates,
@@ -125,8 +148,8 @@ function arabicSeo(path: string, arabic: ArabicText): PageSeo {
   const section = topic.sections.find((s) => s.id === sectionId)!;
   const sectionTitle = plain(arabic.sectionTitle(topic.id, section.id, section.title));
   return {
-    title: `${sectionTitle}: ${topicTitle} في Angular | ${SITE_NAME}`,
-    description: `${sectionTitle}، جزء من درس ${topicTitle}. ${topicDescription}`,
+    title: `${sectionTitle}: ${phrase} | ${SITE_NAME}`,
+    description: `${sectionTitle}، جزء من ${phrase}. ${topicDescription}`,
     path,
     index: true,
     alternates,
