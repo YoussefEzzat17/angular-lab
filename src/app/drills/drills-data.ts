@@ -232,7 +232,7 @@ const REQUIRED_INPUT: Drill = {
   report: {
     kind: 'error',
     code: 'NG0950',
-    message: 'NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950',
+    message: 'NG0950: Input is required but no value is available yet. Find more at https://v22.angular.dev/errors/NG0950',
   },
   files: ['app.ts', 'task-card.ts'],
   start: board({ 'task-card.ts': REQUIRED_CARD, 'app.ts': REQUIRED_APP('', '') }),
@@ -342,15 +342,15 @@ const WRONG_ROUTE: Drill = {
 
 // ─── signals: the Add button that does nothing ─────────────────────────────────────────────────────────────────────
 
-const MUTATED_BOARD = (add: string) => `import { Component, signal } from '@angular/core';
+const MUTATED_BOARD = (add: string) => `import { Component, computed, signal } from '@angular/core';
 
 @Component({
   selector: 'app-board',
   template: \`
-    <p class="hint">{{ tasks().length }} tasks</p>
+    <p class="hint">{{ count() }} tasks</p>
     <button type="button" (click)="add()">Add a task</button>
-    @for (task of tasks(); track task.id) {
-      <div class="card">{{ task.title }}</div>
+    @for (title of titles(); track title) {
+      <div class="card">{{ title }}</div>
     }
   \`,
 })
@@ -359,6 +359,8 @@ export class Board {
     { id: 1, title: 'Write the first component' },
     { id: 2, title: 'Learn signals' },
   ]);
+  count = computed(() => this.tasks().length);
+  titles = computed(() => this.tasks().map((task) => task.title));
 
   add() {
     ${add}
@@ -543,7 +545,7 @@ const NO_PROVIDER: Drill = {
   report: {
     kind: 'error',
     code: 'NG0201',
-    message: 'NG0201: No provider found for `TaskStore`. Path: Adder -> TaskStore. Find more at https://angular.dev/errors/NG0201',
+    message: 'NG0201: No provider found for `TaskStore`. Source: Environment Injector. Find more at https://v22.angular.dev/errors/NG0201',
   },
   files: ['task-store.ts', 'panels.ts', 'app.ts'],
   start: board({ 'task-store.ts': PROVIDER_STORE('@Injectable()'), 'panels.ts': PROVIDER_PANELS, 'app.ts': PROVIDER_APP }),
@@ -690,7 +692,7 @@ const INJECT_OUTSIDE: Drill = {
     kind: 'error',
     code: 'NG0203',
     message:
-      'NG0203: inject() must be called from an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`. Find more at https://angular.dev/errors/NG0203',
+      'NG0203: The `TaskStore` token injection failed. `inject()` function must be called from an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`. Find more at https://v22.angular.dev/errors/NG0203',
     trigger: { text: 'Click Add a task in the preview.', selector: 'button#add-task' },
   },
   files: ['adder.ts', 'task-store.ts', 'app.ts'],

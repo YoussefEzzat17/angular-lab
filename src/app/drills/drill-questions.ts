@@ -344,7 +344,7 @@ export class Coupon {
     'drill-no-provider',
     'service',
     {
-      prompt: 'The app fails with: NG0201: No provider found for `ReportService`. What is the cause?',
+      prompt: 'The app fails with: NG0201: No provider found for `ReportService`. Source: Environment Injector. What is the cause?',
       code: `@Injectable()
 export class ReportService {
   load() {
@@ -365,7 +365,7 @@ export class Reports {
       explanation: 'A class marked @Injectable() with no options is not provided anywhere. Add providedIn: "root" for one shared instance, or list it in providers.',
     },
     {
-      prompt: 'يفشل التطبيق بالرسالة: NG0201: No provider found for `ReportService`. ما السبب؟',
+      prompt: 'يفشل التطبيق بالرسالة: NG0201: No provider found for `ReportService`. Source: Environment Injector. ما السبب؟',
       code: `@Injectable()
 export class ReportService {
   load() {
@@ -452,7 +452,7 @@ export class Badge {
     'drill-inject-outside',
     'basics',
     {
-      prompt: 'Clicking Pay shows: NG0203: inject() must be called from an injection context. The page itself loads fine. What is the cause?',
+      prompt: 'Clicking Pay shows: NG0203: The `OrderService` token injection failed. `inject()` function must be called from an injection context. The page itself loads fine. What is the cause?',
       code: `export class Checkout {
   pay() {
     const orders = inject(OrderService);
@@ -468,7 +468,7 @@ export class Badge {
       explanation: 'inject() only works while Angular creates the class: in a field, the constructor or a factory. Store the service in a field and use it in pay().',
     },
     {
-      prompt: 'الضغط على Pay يعرض: NG0203: inject() must be called from an injection context. بينما تُحمَّل الصفحة نفسها بشكل سليم. ما السبب؟',
+      prompt: 'الضغط على Pay يعرض: NG0203: The `OrderService` token injection failed. `inject()` function must be called from an injection context. بينما تُحمَّل الصفحة نفسها بشكل سليم. ما السبب؟',
       code: `export class Checkout {
   pay() {
     const orders = inject(OrderService);
