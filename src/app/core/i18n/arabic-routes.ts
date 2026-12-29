@@ -25,10 +25,10 @@ export function withoutArabic(path: string): string {
   return path.slice(ARABIC_PREFIX.length) || '/';
 }
 
-/** True for the pages that have an Arabic twin: the home page and anything under /learn/<topic> except state pages. */
+/** True for the pages that have an Arabic twin: the home page, anything under /learn/<topic> except state pages, and the error pages. */
 export function hasArabicTwin(path: string): boolean {
   const clean = withoutArabic(path.split(/[?#]/)[0]);
-  return clean === '/' || (/^\/learn\/[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(clean) && !/\/(build|quiz|complete)$/.test(clean));
+  return clean === '/' || /^\/errors(\/[a-z0-9]+)?$/.test(clean) || (/^\/learn\/[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(clean) && !/\/(build|quiz|complete)$/.test(clean));
 }
 
 /** The same page in the other language: "/learn/signals" ↔ "/ar/learn/signals". */

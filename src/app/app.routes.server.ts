@@ -1,12 +1,13 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
 import { TOPICS } from './core/data/topics';
+import { ERROR_INDEX } from './errors/error-index';
 
 /**
  * Which pages are written as HTML at build time (Prerender) and which run only in the browser (Client).
  *
  * Prerender: the pages everybody sees the same, whose text is what search engines and link previews should read:
- * the home page, every lesson overview and every lesson section.
+ * the home page, every lesson overview and every lesson section, and the error pages.
  *
  * Client: everything that depends on who is looking or on this browser's own data (dashboard, journey, history,
  * bookmarks, workspace, Build it, quiz, complete, sign in), plus anything that is not a real page (404, old links).
@@ -26,11 +27,23 @@ const lessonRoutes = (prefix: string): ServerRoute[] =>
     },
   ]);
 
+/** `errors` and one page per error, listed (like the lessons) so each is written once with its own slug. */
+const errorRoutes = (prefix: string): ServerRoute[] => [
+  { path: `${prefix}errors`, renderMode: RenderMode.Prerender },
+  {
+    path: `${prefix}errors/:code`,
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => ERROR_INDEX.map((e) => ({ code: e.slug })),
+  },
+];
+
 /** The public pages twice: in English, and in Arabic under /ar (see core/i18n/arabic-routes.ts). */
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
   ...lessonRoutes(''),
+  ...errorRoutes(''),
   { path: 'ar', renderMode: RenderMode.Prerender },
   ...lessonRoutes('ar/'),
+  ...errorRoutes('ar/'),
   { path: '**', renderMode: RenderMode.Client },
 ];

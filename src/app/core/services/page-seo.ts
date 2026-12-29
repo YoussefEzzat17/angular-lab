@@ -51,9 +51,9 @@ export interface PageSeo {
 /** "Signals" becomes "Signals in Angular"; a title that already says Angular ("Angular Forms") is left alone. */
 const inAngular = (title: string) => (/angular/i.test(title) ? title : `${title} in Angular`);
 
-const PUBLISHER = { '@type': 'Organization', name: SITE_NAME, url: SITE_URL };
+export const PUBLISHER = { '@type': 'Organization', name: SITE_NAME, url: SITE_URL };
 
-const breadcrumbs = (...crumbs: { name: string; path: string }[]) => ({
+export const breadcrumbs = (...crumbs: { name: string; path: string }[]) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: crumbs.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, name: crumb.name, item: SITE_URL + crumb.path })),

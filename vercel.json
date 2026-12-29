@@ -33,6 +33,226 @@
       "source": "/products/(.*)",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/errors/NG0100",
+      "destination": "/errors/ng0100",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0100",
+      "destination": "/ar/errors/ng0100",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0200",
+      "destination": "/errors/ng0200",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0200",
+      "destination": "/ar/errors/ng0200",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0201",
+      "destination": "/errors/ng0201",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0201",
+      "destination": "/ar/errors/ng0201",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0203",
+      "destination": "/errors/ng0203",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0203",
+      "destination": "/ar/errors/ng0203",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0302",
+      "destination": "/errors/ng0302",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0302",
+      "destination": "/ar/errors/ng0302",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0303",
+      "destination": "/errors/ng0303",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0303",
+      "destination": "/ar/errors/ng0303",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0304",
+      "destination": "/errors/ng0304",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0304",
+      "destination": "/ar/errors/ng0304",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0600",
+      "destination": "/errors/ng0600",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0600",
+      "destination": "/ar/errors/ng0600",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0950",
+      "destination": "/errors/ng0950",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0950",
+      "destination": "/ar/errors/ng0950",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0951",
+      "destination": "/errors/ng0951",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0951",
+      "destination": "/ar/errors/ng0951",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0955",
+      "destination": "/errors/ng0955",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0955",
+      "destination": "/ar/errors/ng0955",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG0956",
+      "destination": "/errors/ng0956",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG0956",
+      "destination": "/ar/errors/ng0956",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG01203",
+      "destination": "/errors/ng01203",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG01203",
+      "destination": "/ar/errors/ng01203",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG04002",
+      "destination": "/errors/ng04002",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG04002",
+      "destination": "/ar/errors/ng04002",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG8001",
+      "destination": "/errors/ng8001",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG8001",
+      "destination": "/ar/errors/ng8001",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG8002",
+      "destination": "/errors/ng8002",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG8002",
+      "destination": "/ar/errors/ng8002",
+      "permanent": true
+    },
+    {
+      "source": "/errors/NG8004",
+      "destination": "/errors/ng8004",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/NG8004",
+      "destination": "/ar/errors/ng8004",
+      "permanent": true
+    },
+    {
+      "source": "/errors/TS2304",
+      "destination": "/errors/ts2304",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/TS2304",
+      "destination": "/ar/errors/ts2304",
+      "permanent": true
+    },
+    {
+      "source": "/errors/TS2322",
+      "destination": "/errors/ts2322",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/TS2322",
+      "destination": "/ar/errors/ts2322",
+      "permanent": true
+    },
+    {
+      "source": "/errors/TS2339",
+      "destination": "/errors/ts2339",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/TS2339",
+      "destination": "/ar/errors/ts2339",
+      "permanent": true
+    },
+    {
+      "source": "/errors/TS2345",
+      "destination": "/errors/ts2345",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/TS2345",
+      "destination": "/ar/errors/ts2345",
+      "permanent": true
+    },
+    {
+      "source": "/errors/TS2551",
+      "destination": "/errors/ts2551",
+      "permanent": true
+    },
+    {
+      "source": "/ar/errors/TS2551",
+      "destination": "/ar/errors/ts2551",
+      "permanent": true
     }
   ],
   "rewrites": [

@@ -3,8 +3,10 @@ import { inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
+import { isArabicPath } from '../i18n/arabic-routes';
+
 import { LanguageService } from '../i18n/language.service';
-import { SITE_IMAGE, SITE_URL, seoForUrl } from './page-seo';
+import { PageSeo, SITE_IMAGE, SITE_URL, pagePath, seoForUrl } from './page-seo';
 
 export { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME } from './page-seo';
 
@@ -20,7 +22,7 @@ export class AppTitleStrategy extends TitleStrategy {
   private readonly language = inject(LanguageService);
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
-    const seo = seoForUrl(snapshot.url, this.buildTitle(snapshot), this.language);
+    const seo = this.routeSeo(snapshot) ?? seoForUrl(snapshot.url, this.buildTitle(snapshot), this.language);
     const address = SITE_URL + (seo.path === '/' ? '/' : seo.path);
 
     this.title.setTitle(seo.title);
@@ -38,6 +40,19 @@ export class AppTitleStrategy extends TitleStrategy {
     this.setCanonical(seo.index ? address : null);
     this.setAlternates(seo.alternates);
     this.setJsonLd(seo.jsonLd);
+  }
+
+  /**
+   * A route whose text is its own (the error pages) carries a `seo` function in its data, so that text lives in the route's
+   * lazy chunk and not in `seoForUrl`, which every visitor downloads.
+   */
+  private routeSeo(snapshot: RouterStateSnapshot): PageSeo | undefined {
+    let route = snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    const seo = route.data['seo'];
+    if (typeof seo !== 'function') return undefined;
+    const path = pagePath(snapshot.url);
+    return seo(path, isArabicPath(path) ? 'ar' : 'en');
   }
 
   /** hreflang links between a page's English and Arabic versions; English is also the default for other languages. */
