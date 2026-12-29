@@ -671,7 +671,373 @@ export const routes: Routes = [
   }),
 ];
 
-export const ERRORS: readonly ErrorEntry[] = [...RUNTIME];
+const BUILD: ErrorEntry[] = [
+  entry({
+    code: 'NG8001',
+    message: "NG8001: 'app-task-card' is not a known element:",
+    before: `import { TaskCard } from './task-card';
+
+@Component({
+  selector: 'app-root',
+  // TaskCard is imported above but not listed here
+  template: \`<app-task-card />\`,
+})
+export class App {}`,
+    after: `import { TaskCard } from './task-card';
+
+@Component({
+  selector: 'app-root',
+  imports: [TaskCard], // now the template may use it
+  template: \`<app-task-card />\`,
+})
+export class App {}`,
+    related: ['NG0304', 'NG8002'],
+    en: {
+      description: 'NG8001 is the build error for a tag Angular does not know. See why the import line is not enough and how to list the component in imports.',
+      means: 'While compiling, Angular checks every tag in a template against the components it was told about. A tag with a dash that matches no component is an error, and the build stops. The message names the tag and the component whose template used it.',
+      causes: [
+        'The component class is imported at the top of the file but missing from the imports array of the component that uses it.',
+        'The tag does not match the selector of the component, for example a typo or a different prefix.',
+        'The tag belongs to a library whose component or module was never imported.',
+      ],
+      fixNote: 'List the component in imports. A standalone component needs two steps together: the import statement and the imports array.',
+      inEditor: 'This site\'s editor runs code without type checking, so the build never stops. The same fault shows in the preview as NG0304 in the console, and the tag stays an empty element.',
+    },
+    ar: {
+      description: 'NG8001 هو خطأ البناء الخاص بوسم لا يعرفه Angular. اعرف لماذا لا يكفي سطر import وكيف تدرج المكوّن في imports ليكتمل البناء بنجاح.',
+      means: 'أثناء البناء يطابق Angular كل وسم في القالب مع المكوّنات التي أُخبر بها. والوسم ذو الشرطة الذي لا يطابق أي مكوّن خطأ يوقف البناء. وتذكر الرسالة الوسم واسم المكوّن الذي استخدمه قالبه.',
+      causes: [
+        'كلاس المكوّن مستورد في أعلى الملف لكنه غير موجود في مصفوفة imports الخاصة بالمكوّن الذي يستخدمه.',
+        'الوسم لا يطابق الـ selector الخاص بالمكوّن، بسبب خطأ إملائي أو بادئة مختلفة.',
+        'الوسم يعود إلى مكتبة لم يُستورد مكوّنها أو الـ module الخاص بها.',
+      ],
+      fixNote: 'أدرج المكوّن في imports. يحتاج المكوّن المستقل إلى خطوتين معًا: جملة import ومصفوفة imports.',
+      inEditor: 'يشغّل محرر هذا الموقع الكود دون فحص الأنواع، فلا يتوقف البناء أبدًا. ويظهر العطل نفسه في المعاينة كخطأ NG0304 في الـ console، ويبقى الوسم عنصرًا فارغًا.',
+    },
+  }),
+  entry({
+    code: 'NG8002',
+    message: "NG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'.",
+    before: `@Component({
+  selector: 'app-root',
+  // FormsModule is not imported
+  template: \`<input [(ngModel)]="name" />\`,
+})
+export class App {
+  name = '';
+}`,
+    after: `@Component({
+  selector: 'app-root',
+  imports: [FormsModule], // gives ngModel to the template
+  template: \`<input [(ngModel)]="name" />\`,
+})
+export class App {
+  name = '';
+}`,
+    related: ['NG0303', 'NG8001'],
+    en: {
+      description: 'NG8002 is the build error for binding to a property the element lacks. Check imports and spelling, with a fix for the common ngModel case.',
+      means: 'A binding such as [value]="x" must land on a property of the element or on an input of a component or directive. If the compiler finds none, it stops the build. Most often the directive that owns the input was not imported, so only the plain HTML element is left.',
+      causes: [
+        'ngModel is used without FormsModule, or formGroup without ReactiveFormsModule, in the imports of the component.',
+        'The property or input name is misspelled.',
+        'An HTML attribute is bound as a property; use [attr.name] for attributes that have no property.',
+      ],
+      fixNote: 'Importing FormsModule adds the ngModel directive to this template, so the binding has an input to land on.',
+      inEditor: 'This site\'s editor does not run the template compiler checks, so the build does not stop. At runtime the preview shows the same fault as NG0303 in the console.',
+    },
+    ar: {
+      description: 'NG8002 هو خطأ البناء عند الربط بخاصية لا يملكها العنصر. افحص الاستيراد والإملاء مع إصلاح لحالة ngModel الشائعة حتى ينجح البناء.',
+      means: 'يجب أن يصل الربط مثل [value]="x" إلى خاصية في العنصر أو إلى input في مكوّن أو directive. وإن لم يجد المترجم شيئًا أوقف البناء. وغالبًا لا يكون الـ directive صاحب الـ input مستوردًا، فلا يبقى إلا عنصر HTML العادي.',
+      causes: [
+        'استخدام ngModel دون FormsModule، أو formGroup دون ReactiveFormsModule، في imports المكوّن.',
+        'خطأ في إملاء اسم الخاصية أو الـ input.',
+        'ربط attribute من HTML كأنه خاصية، والصواب [attr.name] للـ attributes التي لا خاصية لها.',
+      ],
+      fixNote: 'استيراد FormsModule يضيف الـ directive الخاص بـ ngModel إلى هذا القالب، فيجد الربط input يصل إليه.',
+      inEditor: 'لا ينفّذ محرر هذا الموقع فحوص مترجم القوالب، فلا يتوقف البناء. وعند التشغيل تعرض المعاينة العطل نفسه كخطأ NG0303 في الـ console.',
+    },
+  }),
+  entry({
+    code: 'NG8004',
+    message: "NG8004: No pipe found with name 'currency'.",
+    before: `@Component({
+  selector: 'app-root',
+  template: \`<p>{{ price | currency }}</p>\`,
+  // CurrencyPipe is not imported
+})
+export class App {
+  price = 12.5;
+}`,
+    after: `@Component({
+  selector: 'app-root',
+  imports: [CurrencyPipe], // from @angular/common
+  template: \`<p>{{ price | currency }}</p>\`,
+})
+export class App {
+  price = 12.5;
+}`,
+    related: ['NG0302'],
+    en: {
+      description: 'NG8004 is the build error for a pipe name the component does not know. Learn which pipes need an import and where to add it to pass the build.',
+      means: 'A standalone component knows only the pipes listed in its own imports. When the compiler reaches | currency and finds no pipe with that name in scope, it stops the build and prints the name it could not find.',
+      causes: [
+        'A built-in pipe such as currency, date or async is used without importing its class from @angular/common.',
+        'A custom pipe is not in the imports array of the component that uses it.',
+        'The name in the template differs from the name given in @Pipe({ name }).',
+      ],
+      fixNote: 'Import the class (CurrencyPipe) and list it in imports. The template uses the pipe\'s name; the imports array takes the class.',
+      inEditor: 'This site\'s editor does not stop the build for a missing pipe. The preview shows the same fault at runtime as NG0302 in the console.',
+    },
+    ar: {
+      description: 'NG8004 هو خطأ البناء لاسم pipe لا يعرفه المكوّن. اعرف أي pipes تحتاج استيرادًا وأين تضيفه ليمر البناء ويعمل القالب بشكل سليم.',
+      means: 'لا يعرف المكوّن المستقل إلا الـ pipes المذكورة في imports الخاصة به. وحين يصل المترجم إلى | currency ولا يجد pipe بهذا الاسم في نطاقه، يوقف البناء ويطبع الاسم الذي لم يجده.',
+      causes: [
+        'استخدام pipe مدمج مثل currency أو date أو async دون استيراد كلاسه من @angular/common.',
+        'pipe مخصص غير موجود في مصفوفة imports في المكوّن الذي يستخدمه.',
+        'الاسم في القالب يختلف عن الاسم المحدد في @Pipe({ name }).',
+      ],
+      fixNote: 'استورد الكلاس (CurrencyPipe) وأدرجه في imports. يستخدم القالب اسم الـ pipe، وتأخذ مصفوفة imports الكلاس.',
+      inEditor: 'لا يوقف محرر هذا الموقع البناء بسبب pipe مفقود. وتعرض المعاينة العطل نفسه عند التشغيل كخطأ NG0302 في الـ console.',
+    },
+  }),
+  entry({
+    code: 'TS2304',
+    message: "TS2304: Cannot find name 'total'.",
+    before: `@Component({
+  selector: 'app-root',
+  template: \`<p>{{ label }}</p>\`,
+})
+export class App {
+  items = [3, 4, 5];
+  label = 'Sum: ' + total; // total was never declared
+}`,
+    after: `@Component({
+  selector: 'app-root',
+  template: \`<p>{{ label }}</p>\`,
+})
+export class App {
+  items = [3, 4, 5];
+  total = this.items.reduce((a, b) => a + b, 0);
+  label = 'Sum: ' + this.total;
+}`,
+    related: ['TS2339', 'TS2551'],
+    en: {
+      description: 'TS2304 means TypeScript cannot find a name you used. See the usual causes, such as a typo, a missing import or a missing this, and fix them.',
+      means: 'TypeScript reads each name and looks for a declaration in scope: a variable, a function, an import or a class member. If there is none, it reports TS2304. The name is real in your head, but not in the file.',
+      causes: [
+        'The name is misspelled, or its capital letters differ from the declaration.',
+        'A class member is used without this, so TypeScript looks for a plain variable.',
+        'A class or function is used without an import line for it.',
+      ],
+      fixNote: 'Declare the name, import it, or write this. in front of a class member. Read the name in the message exactly as it is spelled.',
+      inEditor: 'This site\'s editor does not type check, so TS2304 does not appear. The program runs, and a missing name stops it at runtime with a ReferenceError ("is not defined").',
+    },
+    ar: {
+      description: 'يعني الخطأ TS2304 أن TypeScript لا يجد اسمًا استخدمته. اعرف الأسباب المعتادة مثل خطأ إملائي أو import ناقص أو غياب this، وكيف تصلحها.',
+      means: 'يقرأ TypeScript كل اسم ويبحث عن تعريف له في النطاق: متغير أو دالة أو import أو عضو في كلاس. وإن لم يجد أبلغ بـ TS2304. فالاسم موجود في ذهنك لكنه غير موجود في الملف.',
+      causes: [
+        'الاسم مكتوب بإملاء خاطئ، أو تختلف حالة أحرفه عن التعريف.',
+        'استخدام عضو في الكلاس دون this، فيبحث TypeScript عن متغير عادي.',
+        'استخدام كلاس أو دالة دون سطر import لها.',
+      ],
+      fixNote: 'عرّف الاسم، أو استورده، أو اكتب this. قبل عضو الكلاس. واقرأ الاسم في الرسالة بالإملاء نفسه.',
+      inEditor: 'لا يفحص محرر هذا الموقع الأنواع، فلا يظهر TS2304. يعمل البرنامج، ويوقفه الاسم المفقود عند التشغيل بخطأ ReferenceError (is not defined).',
+    },
+  }),
+  entry({
+    code: 'TS2322',
+    message: "TS2322: Type 'string' is not assignable to type 'number'.",
+    before: `export class Cart {
+  quantity: number = 1;
+
+  setFromInput(text: string) {
+    this.quantity = text; // text is a string
+  }
+}`,
+    after: `export class Cart {
+  quantity: number = 1;
+
+  setFromInput(text: string) {
+    this.quantity = Number(text); // convert first
+  }
+}`,
+    related: ['TS2345'],
+    en: {
+      description: 'TS2322 means a value of one type was put where another type is expected. Read the two types in the message and convert the value to match.',
+      means: 'A variable, field or input has a declared type, and TypeScript checks every value you put in it. The message reads "Type A is not assignable to type B": A is what you gave, B is what the place accepts. They do not match, so the build stops.',
+      causes: [
+        'A value from an input field or from a URL is still a string and is stored where a number is expected.',
+        'A field can be null or undefined, but the target type does not allow it.',
+        'The declared type is too narrow, and the code correctly needs to accept more values.',
+      ],
+      fixNote: 'Convert the value (Number(text)), narrow it with a check, or widen the declared type if the code really allows both. Fix the value first before touching the type.',
+      inEditor: 'This site\'s editor does not type check, so TS2322 does not appear. The wrong type is stored without a complaint, and the problem shows later, such as "1" + 1 giving "11".',
+    },
+    ar: {
+      description: 'يعني الخطأ TS2322 أن قيمة من نوع وُضعت مكان نوع آخر. اقرأ النوعين في الرسالة وحوّل القيمة لتطابق النوع المطلوب وينجح البناء.',
+      means: 'للمتغير أو الحقل أو الـ input نوع معلن، ويفحص TypeScript كل قيمة تضعها فيه. تقول الرسالة: النوع A غير قابل للإسناد إلى النوع B، أي أن A هو ما أعطيته وB هو ما يقبله المكان. لا يتطابقان فيتوقف البناء.',
+      causes: [
+        'قيمة قادمة من حقل إدخال أو من عنوان URL ما زالت string وتُخزَّن حيث يُنتظر number.',
+        'الحقل قد يكون null أو undefined لكن النوع المستهدف لا يسمح بذلك.',
+        'النوع المعلن ضيّق جدًا، والكود يحتاج فعلًا إلى قبول قيم أكثر.',
+      ],
+      fixNote: 'حوّل القيمة (Number(text))، أو ضيّقها بفحص، أو وسّع النوع المعلن إن كان الكود يسمح بالنوعين فعلًا. أصلح القيمة أولًا قبل أن تلمس النوع.',
+      inEditor: 'لا يفحص محرر هذا الموقع الأنواع، فلا يظهر TS2322. تُخزَّن القيمة بنوعها الخاطئ دون شكوى، وتظهر المشكلة لاحقًا مثل أن يعطي "1" + 1 الناتج "11".',
+    },
+  }),
+  entry({
+    code: 'TS2339',
+    message: "TS2339: Property 'titel' does not exist on type 'Task'.",
+    before: `interface Task {
+  title: string;
+  done: boolean;
+}
+
+@Component({
+  selector: 'app-card',
+  template: \`<h3>{{ task.titel }}</h3>\`, // typo
+})
+export class Card {
+  task: Task = { title: 'Buy milk', done: false };
+}`,
+    after: `interface Task {
+  title: string;
+  done: boolean;
+}
+
+@Component({
+  selector: 'app-card',
+  template: \`<h3>{{ task.title }}</h3>\`,
+})
+export class Card {
+  task: Task = { title: 'Buy milk', done: false };
+}`,
+    related: ['TS2551', 'TS2304'],
+    en: {
+      description: 'TS2339 means you read a property the type does not have. Compare the name with the type, fix the typo or add the property, and the build passes.',
+      means: 'TypeScript knows the shape of every typed value, so it can tell when you read a property that is not part of it. The message names the property and the type. Reading it in a template is checked the same way when strict templates are on.',
+      causes: [
+        'A typo in the property name, when no other name is close enough for TypeScript to suggest (otherwise you get TS2551).',
+        'The property is missing from the interface or class, because it was never added or was renamed.',
+        'The value is typed as a broader type, such as an object or a union, and only some members have the property.',
+      ],
+      fixNote: 'Spell the property as the type does, or add it to the type. If the value can be one of several shapes, narrow it with a check first.',
+      inEditor: 'This site\'s editor does not type check, so TS2339 does not appear. The misspelled property reads as undefined and the template shows an empty value, with no message at all.',
+    },
+    ar: {
+      description: 'يعني الخطأ TS2339 أنك قرأت خاصية لا يملكها النوع. قارن الاسم بالنوع وأصلح الخطأ الإملائي أو أضف الخاصية فينجح البناء مباشرة.',
+      means: 'يعرف TypeScript شكل كل قيمة لها نوع، فيستطيع أن يلاحظ قراءة خاصية ليست جزءًا منه. وتذكر الرسالة اسم الخاصية والنوع. وتُفحص القراءة في القالب بالطريقة نفسها عند تفعيل strict templates.',
+      causes: [
+        'خطأ إملائي في اسم الخاصية حين لا يوجد اسم قريب بما يكفي ليقترحه TypeScript (وإلا ظهر TS2551).',
+        'الخاصية غير موجودة في الـ interface أو الكلاس، لأنها لم تُضف أو أُعيدت تسميتها.',
+        'القيمة معرّفة بنوع أعم، مثل object أو union، ولا تملك الخاصية إلا بعض أعضائه.',
+      ],
+      fixNote: 'اكتب الخاصية بالإملاء الموجود في النوع، أو أضفها إليه. وإن كانت القيمة قد تأخذ أكثر من شكل فضيّقها بفحص أولًا.',
+      inEditor: 'لا يفحص محرر هذا الموقع الأنواع، فلا يظهر TS2339. تُقرأ الخاصية الخاطئة كـ undefined فيعرض القالب قيمة فارغة، ولا تظهر أي رسالة على الإطلاق.',
+    },
+  }),
+  entry({
+    code: 'TS2345',
+    message: "TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.",
+    before: `export class Cart {
+  total = 0;
+
+  add(price: number) {
+    this.total += price;
+  }
+
+  onAdd(text: string) {
+    this.add(text); // text is a string
+  }
+}`,
+    after: `export class Cart {
+  total = 0;
+
+  add(price: number) {
+    this.total += price;
+  }
+
+  onAdd(text: string) {
+    this.add(Number(text)); // pass a number
+  }
+}`,
+    related: ['TS2322'],
+    en: {
+      description: 'TS2345 means a function was called with an argument of the wrong type. Read both types in the message and convert the argument to match the parameter.',
+      means: 'A function declares the type of each parameter, and TypeScript checks every call. The message says which argument you passed and what the parameter wanted. It is the same idea as TS2322, but for a call instead of an assignment.',
+      causes: [
+        'A string from an input or the URL is passed to a parameter that expects a number.',
+        'A value that may be undefined or null is passed to a parameter that does not accept it.',
+        'The arguments are in the wrong order, so each one lands on a parameter of a different type.',
+      ],
+      fixNote: 'Convert the argument before the call, check for undefined first, or fix the order. Change the parameter\'s type only if the function really can accept more.',
+      inEditor: 'This site\'s editor does not type check, so TS2345 does not appear. The function runs with the wrong value, and the effect, such as a total that joins text instead of adding, shows up on the page.',
+    },
+    ar: {
+      description: 'يعني الخطأ TS2345 أن دالة استُدعيت بوسيط من نوع خاطئ. اقرأ النوعين في الرسالة وحوّل الوسيط ليطابق المعامل المطلوب لتنجح عملية البناء.',
+      means: 'تعلن الدالة نوع كل معامل، ويفحص TypeScript كل استدعاء. وتقول الرسالة أي وسيط مررته وما الذي كان يريده المعامل. الفكرة هي نفسها في TS2322، لكن في استدعاء بدل إسناد.',
+      causes: [
+        'تمرير string قادمة من حقل إدخال أو من عنوان URL إلى معامل يتوقع number.',
+        'تمرير قيمة قد تكون undefined أو null إلى معامل لا يقبلها.',
+        'ترتيب الوسائط خاطئ، فيقع كل وسيط على معامل من نوع مختلف.',
+      ],
+      fixNote: 'حوّل الوسيط قبل الاستدعاء، أو افحص undefined أولًا، أو صحّح الترتيب. ولا تغيّر نوع المعامل إلا إن كانت الدالة تقبل فعلًا أكثر من ذلك.',
+      inEditor: 'لا يفحص محرر هذا الموقع الأنواع، فلا يظهر TS2345. تعمل الدالة بالقيمة الخاطئة، ويظهر أثر ذلك في الصفحة، مثل مجموع يضم النصوص بدل أن يجمع الأرقام.',
+    },
+  }),
+  entry({
+    code: 'TS2551',
+    message: "TS2551: Property 'titel' does not exist on type 'Task'. Did you mean 'title'?",
+    before: `interface Task {
+  title: string;
+  done: boolean;
+}
+
+export class Card {
+  task: Task = { title: 'Buy milk', done: false };
+
+  label() {
+    return this.task.titel; // typo
+  }
+}`,
+    after: `interface Task {
+  title: string;
+  done: boolean;
+}
+
+export class Card {
+  task: Task = { title: 'Buy milk', done: false };
+
+  label() {
+    return this.task.title;
+  }
+}`,
+    related: ['TS2339', 'TS2304'],
+    en: {
+      description: 'TS2551 is TS2339 with a hint: TypeScript found a property with a similar name. Use the suggestion in the message to fix the typo in seconds.',
+      means: 'TS2551 is the same fault as TS2339, a property that the type does not have, but TypeScript also found a name that is very close and offers it. In almost every case the suggestion is the name you meant, and the fix is one word.',
+      causes: [
+        'A typo or a transposed pair of letters, as in titel for title.',
+        'A different letter case, such as Title for title.',
+      ],
+      fixNote: 'Replace the property with the name in "Did you mean". If the suggestion is not what you meant, treat the error as TS2339 and check the type.',
+      inEditor: 'This site\'s editor does not type check, so TS2551 does not appear. The misspelled property reads as undefined and the page shows an empty value, with no message at all.',
+    },
+    ar: {
+      description: 'TS2551 هو TS2339 مع اقتراح: وجد TypeScript خاصية باسم قريب. استخدم الاقتراح الوارد في الرسالة لتصلح الخطأ الإملائي في ثوانٍ معدودة.',
+      means: 'TS2551 هو العطل نفسه في TS2339، أي خاصية لا يملكها النوع، لكن TypeScript وجد اسمًا قريبًا جدًا فاقترحه. وفي أغلب الحالات يكون الاقتراح هو ما قصدته، ويكون الإصلاح كلمة واحدة.',
+      causes: [
+        'خطأ إملائي أو تبديل بين حرفين، كما في titel بدل title.',
+        'اختلاف حالة الأحرف، مثل Title بدل title.',
+      ],
+      fixNote: 'استبدل الخاصية بالاسم الوارد في عبارة Did you mean. وإن لم يكن الاقتراح ما قصدته فتعامل مع الخطأ كأنه TS2339 وافحص النوع.',
+      inEditor: 'لا يفحص محرر هذا الموقع الأنواع، فلا يظهر TS2551. تُقرأ الخاصية الخاطئة كـ undefined فتعرض الصفحة قيمة فارغة، ولا تظهر أي رسالة على الإطلاق.',
+    },
+  }),
+];
+
+export const ERRORS: readonly ErrorEntry[] = [...RUNTIME, ...BUILD];
 
 export function errorBySlug(slug: string): ErrorEntry | undefined {
   const s = slug.toLowerCase();

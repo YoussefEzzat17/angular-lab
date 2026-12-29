@@ -61,7 +61,7 @@ describe('error index', () => {
 describe('error entries', () => {
   const codes = new Set(ERROR_INDEX.map((e) => e.code));
 
-  xit('has a full entry for every index entry, in the same order', () => {
+  it('has a full entry for every index entry, in the same order', () => {
     expect(ERRORS.map((e) => e.code)).toEqual(ERROR_INDEX.map((e) => e.code));
   });
 
