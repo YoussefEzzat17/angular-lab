@@ -1,3 +1,4 @@
+import { DRILL_ID } from '../../drills/drill';
 import { type StudyPlan, isStudyPlan } from '../plan/study-plan';
 import type { ReviewItem } from '../review/review-schedule';
 import type { ActivityEntry, Bookmark, ProgressStateV2, QuizAttempt, TopicId, TopicProgress } from '../models/learning.models';
@@ -50,6 +51,8 @@ export interface MergeRequest {
   placementDone: boolean;
   /** The study plan's settings, or null for none. The server keeps the one with the newer `updatedAt`. */
   plan: StudyPlan | null;
+  /** The ids of the drills solved on this browser. The server keeps the union. */
+  drillsSolved: string[];
 }
 
 /** What the learner has already been through on first use. The server only ever turns these on. */
@@ -69,10 +72,13 @@ export interface Snapshot {
   placementDone?: boolean;
   /** Null when the account has no plan; missing from a server that predates it. */
   plan?: StudyPlan | null;
+  /** Never null; missing from a server that predates the drills. */
+  drillsSolved?: string[];
 }
 
 const MAX_ACTIVE_DAYS = 400;
 const MAX_REVIEWS = 1000;
+const MAX_DRILLS = 50;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -86,6 +92,7 @@ export function toMergeRequest(
   reviews: readonly ReviewItem[] = [],
   flags: OnboardingFlags = { tourDone: false, placementDone: false },
   plan: StudyPlan | null = null,
+  drillsSolved: readonly string[] = [],
 ): MergeRequest {
   const topics: Record<string, TopicProgressDto> = {};
   for (const [topicId, t] of Object.entries(state.topics)) {
@@ -124,6 +131,7 @@ export function toMergeRequest(
     tourDone: flags.tourDone,
     placementDone: flags.placementDone,
     plan: isStudyPlan(plan) ? cleanPlan(plan) : null,
+    drillsSolved: drillsSolved.filter((id) => DRILL_ID.test(id)).slice(0, MAX_DRILLS),
   };
 }
 
@@ -143,6 +151,7 @@ export function fromSnapshot(snapshot: Snapshot): {
   reviews: ReviewItem[];
   flags: OnboardingFlags;
   plan: StudyPlan | null;
+  drillsSolved: string[];
 } {
   const topics: Partial<Record<TopicId, TopicProgress>> = {};
   for (const [topicId, t] of Object.entries(snapshot.topics ?? {})) {
@@ -165,6 +174,7 @@ export function fromSnapshot(snapshot: Snapshot): {
     reviews: snapshot.reviews ?? [],
     flags: { tourDone: snapshot.tourDone === true, placementDone: snapshot.placementDone === true },
     plan: isStudyPlan(snapshot.plan) ? snapshot.plan : null,
+    drillsSolved: snapshot.drillsSolved ?? [],
   };
 }
 

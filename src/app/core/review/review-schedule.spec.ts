@@ -1,5 +1,5 @@
 import type { QuizAttempt, TopicId } from '../models/learning.models';
-import { MASTERED, type ReviewItem, afterQuiz, afterReview, dueToday, interleaveByTopic, mergeItems } from './review-schedule';
+import { MASTERED, type ReviewItem, afterDrill, afterQuiz, afterReview, dueToday, interleaveByTopic, mergeItems } from './review-schedule';
 
 const TODAY = '2026-12-12';
 const NOW = '2026-12-12T09:00:00.000Z';
@@ -81,5 +81,11 @@ describe('review schedule', () => {
     const remote = [item('a', 0, '2026-12-03', '2026-12-02T12:00:00Z'), item('b', 1, '2026-12-15', '2026-12-02T10:00:00Z'), item('c', 1, '2026-12-15')];
     const merged = mergeItems(local, remote);
     expect(merged.map((i) => [i.questionId, i.level])).toEqual([['a', 2], ['b', 1], ['c', 1]]);
+  });
+
+  it('after a drill is solved, its question is due in 7 days at level 0, and a second solve changes nothing', () => {
+    const items = afterDrill([], 'drill-leak', 'rxjs', TODAY, NOW);
+    expect(items).toEqual([{ questionId: 'drill-leak', topicId: 'rxjs', level: 0, due: '2026-12-19', updatedAt: NOW }]);
+    expect(afterDrill(items, 'drill-leak', 'rxjs', '2026-12-30', '2026-12-30T09:00:00.000Z')).toEqual(items);
   });
 });

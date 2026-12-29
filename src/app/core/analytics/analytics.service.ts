@@ -25,7 +25,10 @@ export type AnalyticsEventType =
   | 'check_failed'
   /** The two study-plan events always use the topic id 'study-plan'; detail is the pace (4 or 8) or the weeks pushed. */
   | 'plan_started'
-  | 'plan_pushed';
+  | 'plan_pushed'
+  /** The two drill events use the drill id as the topic id; detail of 'drill_solved' is the Runs it took (1 or 2 digits). */
+  | 'drill_opened'
+  | 'drill_solved';
 
 export interface AnalyticsEvent {
   type: AnalyticsEventType;

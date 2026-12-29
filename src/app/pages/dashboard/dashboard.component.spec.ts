@@ -51,6 +51,13 @@ describe('DashboardComponent', () => {
     expect(root.querySelector('[data-testid="plan-offer"]')).toBeNull();
   });
 
+  it('shows the drills card after the review area, with the next drill', () => {
+    const { root, text } = setup();
+    expect(root.querySelector('[data-testid="drills-card"]')).not.toBeNull();
+    expect(text('[data-testid="drills-count"]')).toBe('0 of 12 solved');
+    expect(root.querySelector('[data-testid="drills-next"]')!.getAttribute('href')).toBe('/drills/drill-unknown-element');
+  });
+
   it('writes out each topic status for screen readers', () => {
     const { root } = setup({ version: 2, topics: { signals: { sectionsDone: ['basics'], attempts: [] } }, activity: [] });
 

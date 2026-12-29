@@ -14,6 +14,7 @@ import { LearningFacade } from '../../core/services/learning.facade';
 import { ProgressService } from '../../core/services/progress.service';
 import { ReviewService } from '../../core/review/review.service';
 import { topicTitleOf } from '../../core/services/activity-history';
+import { DrillsCardComponent } from '../../drills/drills-card.component';
 import { BuildProgressService } from '../../workspace/build-progress.service';
 import { TOPIC_STATUS_LABELS, TopicStatusIconComponent } from '../../learn/sidebar/topic-status-icon.component';
 import { IconComponent, IconName } from '../../shared/icon.component';
@@ -33,7 +34,7 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent, TopicStatusIconComponent, DataTextPipe, TopicTextPipe, RevealDirective, StudyPlanCardComponent],
+  imports: [RouterLink, IconComponent, DrillsCardComponent, TopicStatusIconComponent, DataTextPipe, TopicTextPipe, RevealDirective, StudyPlanCardComponent],
   template: `
     <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
 
@@ -90,6 +91,9 @@ const ACTIVITY_ICONS: Record<ActivityKind, { icon: IconName; tone: string }> = {
             } @else if (reviews.nextDue()) {
               <p class="mt-6 text-sm text-stone-500" data-testid="review-next">{{ tr('review.nothingDue') }} {{ tr('review.nextOn', { date: nextReviewDay() }) }}</p>
             }
+
+            <!-- Optional drills: fix a broken app -->
+            <app-drills-card />
 
             <!-- CTA -->
             <div class="mt-7 flex flex-wrap gap-3">

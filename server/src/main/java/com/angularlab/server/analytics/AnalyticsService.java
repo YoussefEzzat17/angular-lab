@@ -52,7 +52,7 @@ public class AnalyticsService {
             """;
 
     /** The only event types whose small numeric detail is stored; on any other type it is dropped. */
-    private static final java.util.Set<String> DETAIL_TYPES = java.util.Set.of("hint_step", "check_failed", "plan_started", "plan_pushed");
+    private static final java.util.Set<String> DETAIL_TYPES = java.util.Set.of("hint_step", "check_failed", "plan_started", "plan_pushed", "drill_solved");
 
     private final JdbcClient jdbc;
     private final int retentionDays;

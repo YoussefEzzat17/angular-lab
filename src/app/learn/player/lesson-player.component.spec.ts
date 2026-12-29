@@ -362,3 +362,47 @@ describe('LessonPlayerComponent', () => {
     });
   });
 });
+
+describe('LessonPlayerComponent drill link', () => {
+  @Component({
+    standalone: true,
+    imports: [LessonPlayerComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `<app-lesson-player [topicId]="topic()" [section]="section()" />`,
+  })
+  class DrillHostComponent {
+    readonly topic = signal<'di' | 'pipes'>('di');
+    readonly section = signal<string | undefined>(undefined);
+  }
+
+  function open(topicId: 'di' | 'pipes', drills?: object) {
+    localStorage.clear();
+    if (drills) localStorage.setItem('angular-lab:drills:v1', JSON.stringify(drills));
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: RevealService, useValue: { observe: () => () => undefined } }] });
+    const fixture = TestBed.createComponent(DrillHostComponent);
+    fixture.componentInstance.topic.set(topicId);
+    const sections = TOPICS.find((t) => t.id === topicId)!.sections;
+    fixture.componentInstance.section.set(sections[sections.length - 1].id);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  afterEach(() => localStorage.clear());
+
+  it('offers the lesson\'s drill after the last section, next to Build it', () => {
+    const link = open('di').querySelector<HTMLAnchorElement>('[data-testid="build-bridge"] [data-testid="drill-link"]')!;
+    expect(link.getAttribute('href')).toBe('/drills/drill-no-provider');
+    expect(link.textContent).toContain('Try a drill: fix a broken app');
+  });
+
+  it('goes to the next unsolved drill of the lesson', () => {
+    const root = open('di', { solved: { 'drill-no-provider': '2027-01-04' }, runs: {} });
+    expect(root.querySelector('[data-testid="drill-link"]')!.getAttribute('href')).toBe('/drills/drill-two-stores');
+  });
+
+  it('shows no drill link on a lesson without a drill', () => {
+    const root = open('pipes');
+    expect(root.querySelector('[data-testid="build-bridge"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="drill-link"]')).toBeNull();
+  });
+});

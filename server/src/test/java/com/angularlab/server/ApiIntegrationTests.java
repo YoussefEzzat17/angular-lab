@@ -348,6 +348,50 @@ class ApiIntegrationTests {
 	}
 
 	@Test
+	void drillsSolvedAreUnitedAcrossMerges() throws Exception {
+		Browser laptop = registeredBrowser();
+		assertEquals(java.util.List.of(), laptop.get("/api/progress").<java.util.List<String>>json("$.drillsSolved"));
+
+		// Two devices each solved a different drill, plus one both solved: the account keeps all of them, sorted, once each.
+		laptop.write("POST", "/api/progress/merge", "{\"drillsSolved\":[\"drill-leak\",\"drill-bad-track\"]}");
+		Reply phone = laptop.write("POST", "/api/progress/merge", "{\"drillsSolved\":[\"drill-leak\",\"drill-wrong-route\"]}");
+		assertEquals(200, phone.status());
+		assertEquals(java.util.List.of("drill-bad-track", "drill-leak", "drill-wrong-route"), phone.<java.util.List<String>>json("$.drillsSolved"));
+
+		// A merge without the field (an older browser) leaves them alone.
+		Reply none = laptop.write("POST", "/api/progress/merge", "{\"topics\":{}}");
+		assertEquals(3, none.<java.util.List<String>>json("$.drillsSolved").size());
+	}
+
+	@Test
+	void badDrillIdIsRejected() throws Exception {
+		Browser browser = registeredBrowser();
+		assertEquals(400, browser.write("POST", "/api/progress/merge", "{\"drillsSolved\":[\"Drill X\"]}").status());
+		assertEquals(java.util.List.of(), browser.get("/api/progress").<java.util.List<String>>json("$.drillsSolved"));
+	}
+
+	@Test
+	void resetClearsDrills() throws Exception {
+		Browser browser = registeredBrowser();
+		browser.write("POST", "/api/progress/merge", "{\"drillsSolved\":[\"drill-leak\"]}");
+		assertEquals(1, browser.get("/api/progress").<java.util.List<String>>json("$.drillsSolved").size());
+		assertEquals(204, browser.write("DELETE", "/api/progress", null).status());
+		assertEquals(java.util.List.of(), browser.get("/api/progress").<java.util.List<String>>json("$.drillsSolved"));
+	}
+
+	@Test
+	void drillSolvedEventKeepsItsDetail() throws Exception {
+		String visitor = UUID.randomUUID().toString();
+		String opened = "{\"type\":\"drill_opened\",\"topicId\":\"drill-leak\"}";
+		String solved = "{\"type\":\"drill_solved\",\"topicId\":\"drill-leak\",\"detail\":\"7\"}";
+		assertEquals(204, new Browser().write("POST", "/api/events", batch(visitor, opened, solved)).status());
+		assertEquals("7", jdbc.sql("SELECT detail FROM analytics_events WHERE visitor_id = CAST(:v AS uuid) AND type = 'drill_solved'")
+				.param("v", visitor).query(String.class).single());
+		assertEquals(1, jdbc.sql("SELECT count(*) FROM analytics_events WHERE visitor_id = CAST(:v AS uuid) AND type = 'drill_opened'")
+				.param("v", visitor).query(Integer.class).single());
+	}
+
+	@Test
 	void aReviewItemWithAnImpossibleLevelIsRejected() throws Exception {
 		Browser browser = registeredBrowser();
 		assertEquals(400, browser.write("POST", "/api/progress/merge", """

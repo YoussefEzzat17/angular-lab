@@ -6,6 +6,7 @@ import { TOPICS } from '../../core/data/topics';
 import { LanguageService } from '../../core/i18n/language.service';
 import { translator } from '../../core/i18n/translator';
 import type { QuizQuestion, TopicId } from '../../core/models/learning.models';
+import { drillQuestion } from '../../drills/drill-questions';
 import { ReviewService } from '../../core/review/review.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { QuizService } from '../../core/services/quiz.service';
@@ -14,11 +15,16 @@ import { progressEn } from '../progress.en';
 
 interface Card {
   topicId: TopicId;
+  /** A drill's "what caused it?" question, which lives in the drills' data and not in a lesson's quiz bank. */
+  drill?: boolean;
   bankVersion: number;
   question: QuizQuestion;
 }
 
 type Phase = 'loading' | 'empty' | 'answering' | 'checked' | 'done';
+
+/** A drill's review id is the drill's id. */
+const isDrill = (questionId: string) => questionId.startsWith('drill-');
 
 function shuffled<T>(items: readonly T[]): T[] {
   const copy = [...items];
@@ -66,7 +72,7 @@ function shuffled<T>(items: readonly T[]): T[] {
         @default {
           @let card = current();
           <p class="mt-2 text-sm text-stone-400" data-testid="review-progress">{{ tr('review.progress', { current: index() + 1, total: cards().length }) }}</p>
-          <app-quiz-question class="mt-6 block" [question]="card.question" [arabicContent]="arabic(card.topicId)"
+          <app-quiz-question class="mt-6 block" [question]="card.question" [arabicContent]="arabic(card)"
                              [answer]="answer()" [reveal]="phase() === 'checked' ? card.question.correct : null"
                              (answerChange)="phase() === 'answering' && answer.set($event)" />
 
@@ -125,13 +131,13 @@ export class ReviewPageComponent implements OnInit {
     this.loadedLang = lang;
     const current = this.cards();
     const banks = new Map(
-      await Promise.all([...new Set(current.map((card) => card.topicId))].map(async (topicId) => [topicId, await this.quiz.load(topicId)] as const)),
+      await Promise.all([...new Set(current.filter((card) => !card.drill).map((card) => card.topicId))].map(async (topicId) => [topicId, await this.quiz.load(topicId)] as const)),
     );
     // Switched again while loading: a newer pass is on its way.
     if (lang !== this.loadedLang) return;
     this.cards.set(
       current.map((card) => {
-        const fresh = banks.get(card.topicId)?.questions.find((q) => q.id === card.question.id);
+        const fresh = card.drill ? drillQuestion(card.question.id, lang === 'ar' ? 'ar' : 'en') : banks.get(card.topicId)?.questions.find((q) => q.id === card.question.id);
         if (!fresh) return card;
         const choices = card.question.choices.map((c) => fresh.choices.find((f) => f.id === c.id) ?? c);
         return { ...card, question: { ...fresh, choices } };
@@ -143,10 +149,19 @@ export class ReviewPageComponent implements OnInit {
     this.loadedLang = this.language.lang();
     const due = this.reviews.due();
     const banks = new Map(
-      await Promise.all([...new Set(due.map((item) => item.topicId))].map(async (topicId) => [topicId, await this.quiz.load(topicId)] as const)),
+      await Promise.all([...new Set(due.filter((item) => !isDrill(item.questionId)).map((item) => item.topicId))].map(async (topicId) => [topicId, await this.quiz.load(topicId)] as const)),
     );
     const cards: Card[] = [];
     for (const item of due) {
+      if (isDrill(item.questionId)) {
+        const question = drillQuestion(item.questionId, this.language.lang() === 'ar' ? 'ar' : 'en');
+        if (!question) {
+          this.reviews.retire(item.questionId);
+          continue;
+        }
+        cards.push({ topicId: item.topicId, drill: true, bankVersion: 1, question: { ...question, choices: shuffled(question.choices) } });
+        continue;
+      }
       const bank = banks.get(item.topicId);
       const question = bank?.questions.find((q) => q.id === item.questionId);
       if (!bank || !question) {
@@ -180,8 +195,8 @@ export class ReviewPageComponent implements OnInit {
     this.phase.set('answering');
   }
 
-  protected arabic(topicId: TopicId): boolean {
-    return this.language.lang() === 'ar' && hasArabicQuiz(topicId);
+  protected arabic(card: Card): boolean {
+    return this.language.lang() === 'ar' && (!!card.drill || hasArabicQuiz(card.topicId));
   }
 
   protected sectionPath(card: Card): string {
