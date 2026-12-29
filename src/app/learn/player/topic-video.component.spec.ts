@@ -45,15 +45,44 @@ describe('TopicVideoComponent', () => {
 });
 
 describe('TOPIC_VIDEOS', () => {
-  it('links the Getting Started lesson to its published explainer', () => {
-    expect(TOPIC_VIDEOS['getting-started']).toEqual({ id: 'eTu7RyDikwk', minutes: 2 });
+  it('links every published lesson to its explainer, in curriculum order', () => {
+    expect(Object.entries(TOPIC_VIDEOS).map(([key, video]) => [key, video.id])).toEqual([
+      ['getting-started', 'eTu7RyDikwk'],
+      ['components', 'QjXG4nCWeHw'],
+      ['binding', 'P7xLdHWli_I'],
+      ['pipes', 'PJo68G5QCbs'],
+      ['directives', 'uy8NoJ9Nuxc'],
+      ['template-tools', 'ol3zOqIxnU0'],
+      ['communication', 'ptMHpS6P5Rg'],
+      ['content-projection', 'x1RDHs7hYLA'],
+      ['lifecycle', 'vg8hAyDhmyQ'],
+      ['forms', '7qBb_yRqFAE'],
+      ['routing', 'FD7bJSPjfUA'],
+      ['guards', 'z2qVXisLVN0'],
+      ['signals', 'kowT69kDeZI'],
+      ['signal-forms', 'n2lvszMWGpM'],
+      ['rxjs', 'Uz_bbDiWpf8'],
+      ['di', 'ASDW4TDzZeE'],
+      ['http', 'v5_q0DKoUjk'],
+      ['resource', '_eMMJAyyAG8'],
+      ['interceptor', 'oJMw9rpqZUA'],
+      ['facade', 'iM6Pc_wfjyA'],
+      ['state-management', 'dwE9u-QE7No'],
+      ['change-detection', 'omMxLZHtcug'],
+    ]);
   });
 
-  it('links the Signals lesson to its published explainer', () => {
-    expect(TOPIC_VIDEOS.signals).toEqual({ id: 'WJ-51Lg0-Go', minutes: 2 });
+  it('gives every explainer a well-formed YouTube id', () => {
+    for (const video of Object.values(TOPIC_VIDEOS)) {
+      expect(video.id).toMatch(/^[A-Za-z0-9_-]{11}$/);
+      expect(video.minutes).toBe(2);
+    }
   });
 
-  it('links the Dependency Injection lesson to its published explainer', () => {
-    expect(TOPIC_VIDEOS.di).toEqual({ id: 'pJCmE1F_n4s', minutes: 2 });
+  it('no longer links the replaced Signals and DI videos', () => {
+    const ids = Object.values(TOPIC_VIDEOS).map((video) => video.id);
+
+    expect(ids).not.toContain('WJ-51Lg0-Go');
+    expect(ids).not.toContain('pJCmE1F_n4s');
   });
 });
