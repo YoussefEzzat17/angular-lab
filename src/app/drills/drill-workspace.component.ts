@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, InjectionToken, Signal, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, InjectionToken, Signal, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AnalyticsService } from '../core/analytics/analytics.service';
@@ -32,6 +32,12 @@ export const drillStorageKey = (id: string) => `angular-lab:drill:${id}:v1`;
 
 /** The most Runs the analytics will carry for one drill. */
 const MAX_RUNS_SENT = 99;
+
+/**
+ * How long a run must stay 'ready' before it counts. The runner reports done once main.ts is imported, before
+ * bootstrapApplication settles, and a bootstrap failure (the drill's own error code) is logged after that.
+ */
+export const SETTLE_MS = 1000;
 
 /**
  * One drill: the report, the checks, the editor and the preview, in a project of its own (the Capstone's pattern).
@@ -285,8 +291,26 @@ export class DrillWorkspaceComponent {
   /** True when the preview shows a run of the files as they are now. */
   private readonly fresh = computed(() => this.lastRun() !== null && this.lastRun() === this.workspace.files());
   protected readonly stale = computed(() => this.lastRun() !== null && !this.fresh());
+  /** The files of the run that has stayed ready for SETTLE_MS (null while a run is starting or still settling). */
+  private readonly settled = signal<ProjectFiles | null>(null);
+  private readonly settledFresh = computed(() => this.settled() !== null && this.settled() === this.workspace.files());
+  private settleTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.settleTimer));
+
+    // A run counts once it has been ready for SETTLE_MS; every new run (or a status change) starts the wait again.
+    effect(() => {
+      const pane = this.preview();
+      const run = this.lastRun();
+      const status = pane?.status();
+      untracked(() => {
+        clearTimeout(this.settleTimer);
+        this.settled.set(null);
+        if (status === 'ready' && run) this.settleTimer = setTimeout(() => this.settled.set(run), SETTLE_MS);
+      });
+    });
+
     // The first time the drill is solved: remember it, tell the analytics (with the Runs it took), celebrate once.
     effect(() => {
       const pane = this.preview();
@@ -294,7 +318,7 @@ export class DrillWorkspaceComponent {
       const drill = this.drill();
       const solved = drillSolved({
         checksPass: this.allDone(),
-        fresh: this.fresh(),
+        fresh: this.settledFresh(),
         status: pane.status(),
         error: pane.error(),
         lines: pane.lines(),

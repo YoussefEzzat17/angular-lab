@@ -125,7 +125,7 @@ export const ARABIC_DRILLS: Record<string, DrillArabic> = {
   'drill-two-stores': {
     title: 'العدّاد الذي لا يتحرك',
     story: 'يقول زميلك: أعلّم المهام بأنها منجزة فتتغيّر البطاقات، لكن الرقم في الأعلى يبقى كما هو.',
-    behaviour: 'الضغط على Done في بطاقة يشطبها، لكن الـ header يظل يقول 2 tasks still open.',
+    behaviour: 'الضغط على Done في بطاقة يشطبها، لكن الـ header يظل يقول Open tasks: 2.',
     checks: [
       'يتشارك الـ header والقائمة TaskStore واحدًا',
       'ما زال TaskStore موفَّرًا مرة واحدة للتطبيق كله',

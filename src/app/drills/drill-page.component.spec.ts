@@ -11,7 +11,7 @@ import { PreviewPaneComponent, RUNNER_HINT_LINES } from '../workspace/preview-pa
 import { WorkspaceService } from '../workspace/workspace.service';
 import { DrillPageComponent } from './drill-page.component';
 import { DrillProgressService } from './drill-progress.service';
-import { DrillWorkspaceComponent } from './drill-workspace.component';
+import { DrillWorkspaceComponent, SETTLE_MS } from './drill-workspace.component';
 import { drillById } from './drills-data';
 import { ARABIC_DRILLS } from './drills.ar';
 
@@ -98,6 +98,8 @@ describe('DrillPageComponent', () => {
 
   describe('the solved rule', () => {
     const id = 'drill-unknown-element';
+    beforeEach(() => jasmine.clock().install());
+    afterEach(() => jasmine.clock().uninstall());
 
     it('does not count a drill whose files changed after the last Run, until the learner runs again', async () => {
       const { harness, click, q, workspace, pane } = await open(id);
@@ -115,6 +117,8 @@ describe('DrillPageComponent', () => {
       expect(q('drill-solved')).toBeNull();
 
       click('run');
+      harness.detectChanges();
+      jasmine.clock().tick(SETTLE_MS);
       harness.detectChanges();
       expect(markSolved).toHaveBeenCalledOnceWith(id);
       expect(drills.isSolved(id)).toBeTrue();
@@ -138,7 +142,60 @@ describe('DrillPageComponent', () => {
       pane!.lines.set([{ level: 'error', text: "NG0304: 'app-task-card' is not a known element" }]);
       click('run');
       harness.detectChanges();
+      jasmine.clock().tick(SETTLE_MS * 2);
+      harness.detectChanges();
       expect(markSolved).not.toHaveBeenCalled();
+    });
+
+    it('counts a clean run only after it has stayed ready for the settle time', async () => {
+      const { harness, click, q, workspace, pane } = await open(id);
+      const markSolved = spyOn(TestBed.inject(DrillProgressService), 'markSolved').and.callThrough();
+      workspace!.edit('app.ts', drillById(id)!.solution['app.ts']);
+      click('run');
+      pane!.status.set('ready');
+      harness.detectChanges();
+      jasmine.clock().tick(500);
+      harness.detectChanges();
+      expect(markSolved).not.toHaveBeenCalled();
+      expect(q('drill-solved')).toBeNull();
+      jasmine.clock().tick(500);
+      harness.detectChanges();
+      expect(markSolved).toHaveBeenCalledOnceWith(id);
+      expect(q('drill-solved')).not.toBeNull();
+    });
+
+    it('never counts a run whose own error code arrives after the pane said ready', async () => {
+      const { harness, click, q, workspace, pane } = await open(id);
+      const markSolved = spyOn(TestBed.inject(DrillProgressService), 'markSolved').and.callThrough();
+      workspace!.edit('app.ts', drillById(id)!.solution['app.ts']);
+      click('run');
+      pane!.status.set('ready');
+      harness.detectChanges();
+      jasmine.clock().tick(300);
+      pane!.lines.set([{ level: 'error', text: "NG0304: 'app-task-card' is not a known element" }]);
+      harness.detectChanges();
+      jasmine.clock().tick(2000);
+      harness.detectChanges();
+      expect(markSolved).not.toHaveBeenCalled();
+      expect(q('drill-solved')).toBeNull();
+    });
+
+    it('starts the wait again on a new run', async () => {
+      const { harness, click, workspace, pane } = await open(id);
+      const markSolved = spyOn(TestBed.inject(DrillProgressService), 'markSolved').and.callThrough();
+      workspace!.edit('app.ts', drillById(id)!.solution['app.ts']);
+      click('run');
+      pane!.status.set('ready');
+      harness.detectChanges();
+      jasmine.clock().tick(800);
+      workspace!.edit('app.ts', drillById(id)!.solution['app.ts'] + '\n');
+      click('run');
+      jasmine.clock().tick(800);
+      harness.detectChanges();
+      expect(markSolved).not.toHaveBeenCalled();
+      jasmine.clock().tick(200);
+      harness.detectChanges();
+      expect(markSolved).toHaveBeenCalledTimes(1);
     });
   });
 });

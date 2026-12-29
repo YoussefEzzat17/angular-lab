@@ -67,6 +67,12 @@ describe('drills', () => {
         for (const check of drill.checks) expect(check.passes(solved())).withContext(check.label).toBeTrue();
       });
 
+      it('names a real section of its lesson', () => {
+        const topic = TOPICS.find((t) => t.id === drill.topicId);
+        expect(topic).withContext(drill.topicId).toBeDefined();
+        expect(topic!.sections.some((section) => section.id === drill.lessonSection)).withContext(drill.lessonSection).toBeTrue();
+      });
+
       it('has a solution only for files it lists, and every listed file exists', () => {
         for (const path of Object.keys(drill.solution)) expect(drill.files).toContain(path);
         for (const path of drill.files) expect(drill.start[path]).withContext(path).toBeDefined();

@@ -591,7 +591,7 @@ import { TaskStore } from './task-store';
 
 @Component({
   selector: 'app-header',
-  template: \`<p class="hint">{{ store.open() }} tasks still open</p>\`,
+  template: \`<p class="hint">Open tasks: {{ store.open() }}</p>\`,
 })
 export class Header {
   store = inject(TaskStore);
@@ -636,7 +636,7 @@ const TWO_STORES: Drill = {
   minutes: 7,
   title: 'The count that never moves',
   story: 'A teammate says: I mark tasks as done, the cards change, but the number at the top stays the same.',
-  report: { kind: 'behaviour', text: 'Pressing Done on a card crosses it out, but the header keeps saying 2 tasks still open.' },
+  report: { kind: 'behaviour', text: 'Pressing Done on a card crosses it out, but the header keeps saying Open tasks: 2.' },
   files: ['panels.ts', 'task-store.ts', 'app.ts'],
   start: board({ 'task-store.ts': STORE_ROOT, 'panels.ts': STORES_PANELS('\n  providers: [TaskStore],'), 'app.ts': STORES_APP }),
   checks: [
