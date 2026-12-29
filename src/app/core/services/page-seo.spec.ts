@@ -1,5 +1,5 @@
 import { TOPICS } from '../data/topics';
-import { HOME_TITLE, SITE_DESCRIPTION, SITE_URL, pagePath, seoForUrl } from './page-seo';
+import { ARABIC_SEARCH_TERMS, HOME_TITLE, SITE_DESCRIPTION, SITE_URL, arabicSearchPhrase, pagePath, seoForUrl } from './page-seo';
 
 describe('pagePath', () => {
   it('drops the query, the fragment and a trailing slash, so a page has one address', () => {
@@ -100,7 +100,8 @@ describe('seoForUrl', () => {
 
     it('an /ar page gets Arabic text, its own address and Arabic structured data', () => {
       const seo = seoForUrl('/ar/learn/signals', undefined, arabic);
-      expect(seo.title).toContain('ع Signals');
+      expect(seo.title).toBe('شرح Signals في Angular بالعربي: درس تفاعلي مجاني | Angular Lab');
+      expect(seo.description.startsWith('شرح Signals في Angular بالعربي. ')).toBeTrue();
       expect(seo.path).toBe('/ar/learn/signals');
       expect(seo.index).toBeTrue();
       expect(seo.jsonLd[0]).toEqual(jasmine.objectContaining({ '@type': 'Course', inLanguage: 'ar', url: `${SITE_URL}/ar/learn/signals` }));
@@ -109,8 +110,38 @@ describe('seoForUrl', () => {
 
     it('an /ar section names its section and lesson in Arabic', () => {
       const section = seoForUrl('/ar/learn/signals/' + TOPICS.find((t) => t.id === 'signals')!.sections[0].id, undefined, arabic);
-      expect(section.title).toMatch(/^ق .*: ع Signals في Angular/);
+      expect(section.title).toMatch(/^ق .*: شرح Signals في Angular بالعربي \| Angular Lab$/);
       expect(section.jsonLd[0]).toEqual(jasmine.objectContaining({ '@type': 'LearningResource', inLanguage: 'ar' }));
+    });
+
+    it('uses the special phrases for getting-started and migration, and the override for http', () => {
+      expect(arabicSearchPhrase('getting-started', 'Getting Started')).toBe('شرح Angular للمبتدئين بالعربي');
+      expect(seoForUrl('/ar/learn/getting-started', undefined, arabic).title).toBe('شرح Angular للمبتدئين بالعربي: درس تفاعلي مجاني | Angular Lab');
+      expect(seoForUrl('/ar/learn/migration', undefined, arabic).title).toBe('شرح الترحيل إلى Angular الحديث بالعربي: درس تفاعلي مجاني | Angular Lab');
+      expect(seoForUrl('/ar/learn/http', undefined, arabic).title).toContain('HttpClient');
+    });
+
+    it('every search-term override names an existing lesson', () => {
+      for (const id of Object.keys(ARABIC_SEARCH_TERMS)) expect(TOPICS.some((t) => t.id === id)).withContext(id).toBeTrue();
+    });
+
+    it('leaves direction isolates out of every Arabic lesson and section title and description', () => {
+      const isolated = {
+        topicTitle: (_id: string, e: string) => `\u2066${e}\u2069`,
+        sectionTitle: (_t: string, _s: string, e: string) => `\u2066${e}\u2069`,
+        topicDescription: (_id: string, e: string) => `\u2066${e}\u2069`,
+      };
+      for (const t of TOPICS) {
+        for (const url of [`/ar/learn/${t.id}`, ...t.sections.map((s) => `/ar/learn/${t.id}/${s.id}`)]) {
+          const seo = seoForUrl(url, undefined, isolated);
+          expect(/[\u2066-\u2069]/.test(seo.title + seo.description)).withContext(url).toBeFalse();
+        }
+      }
+    });
+
+    it('does not change the English titles or the Arabic structured data name', () => {
+      expect(seoForUrl('/learn/signals').title).toBe('Signals in Angular: Interactive Tutorial | Angular Lab');
+      expect(seoForUrl('/ar/learn/signals', undefined, arabic).jsonLd[0]).toEqual(jasmine.objectContaining({ name: 'ع Signals' }));
     });
 
     it('an unknown /ar address is not indexed', () => {
