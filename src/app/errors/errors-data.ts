@@ -52,7 +52,7 @@ function entry(s: Source): ErrorEntry {
 const RUNTIME: ErrorEntry[] = [
   entry({
     code: 'NG0100',
-    message: "NG0100: ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked. Previous value: 'ready: false'. Current value: 'ready: true'. Expression location: App component.",
+    message: "NG0100: ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked. Previous value: 'loading'. Current value: 'ready'. Expression location: App component.",
     before: `@Component({
   selector: 'app-root',
   template: \`<p>{{ status }}</p>\`,
@@ -64,7 +64,12 @@ export class App {
     // runs after Angular already checked the template
     this.status = 'ready';
   }
-}`,
+}
+
+// main.ts: Angular 22 only reports this error when the exhaustive check is on
+bootstrapApplication(App, {
+  providers: [provideCheckNoChangesConfig({ exhaustive: true })],
+});`,
     after: `@Component({
   selector: 'app-root',
   template: \`<p>{{ status() }}</p>\`,
@@ -75,7 +80,12 @@ export class App {
   ngAfterViewInit() {
     this.status.set('ready'); // the signal tells Angular to check again
   }
-}`,
+}
+
+// main.ts: Angular 22 only reports this error when the exhaustive check is on
+bootstrapApplication(App, {
+  providers: [provideCheckNoChangesConfig({ exhaustive: true })],
+});`,
     related: ['NG0600'],
     en: {
       description: 'NG0100 means a value in a template changed while Angular was checking it. See the usual causes and a before and after fix you can copy.',
@@ -100,7 +110,7 @@ export class App {
   }),
   entry({
     code: 'NG0200',
-    message: 'NG0200: Circular dependency detected for `AuthService`. Path: AuthService -> UserService -> AuthService.',
+    message: 'NG0200: Circular dependency detected for `AuthService`. Source: Environment Injector. Path: AuthService -> UserService -> AuthService.',
     before: `@Injectable({ providedIn: 'root' })
 export class AuthService {
   private users = inject(UserService); // needs UserService
@@ -145,7 +155,7 @@ export class UserService {
   }),
   entry({
     code: 'NG0201',
-    message: 'NG0201: No provider found for `UserService`. Source: Standalone[App].',
+    message: 'NG0201: No provider found for `UserService`. Source: Environment Injector.',
     before: `export class UserService {
   name = 'Sara';
 }
@@ -193,7 +203,7 @@ export class App {
   }),
   entry({
     code: 'NG0203',
-    message: 'NG0203: inject() must be called from an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`.',
+    message: 'NG0203: The `HttpClient` token injection failed. `inject()` function must be called from an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`.',
     before: `export class App {
   count = signal(0);
 
@@ -233,7 +243,7 @@ export class App {
   }),
   entry({
     code: 'NG0302',
-    message: "NG0302: The pipe 'currency' could not be found in the 'App' component. Verify that it is standalone and included in the '@Component.imports' of this component.",
+    message: "NG0302: The pipe 'currency' could not be found in the 'App' component. Verify that it is included in the '@Component.imports' of this component.",
     before: `@Component({
   selector: 'app-root',
   template: \`<p>{{ price | currency }}</p>\`,
@@ -354,7 +364,7 @@ export class App {}`,
   }),
   entry({
     code: 'NG0600',
-    message: 'NG0600: Writing to signals is not allowed in a `computed`.',
+    message: "NG0600: Writing to signals is not allowed in a `computed`. Signal: 'count'.",
     before: `export class App {
   items = signal<string[]>([]);
   count = signal(0);
@@ -401,8 +411,17 @@ export class Card {
   title = input.required<string>();
 }
 
-// parent template
-// <app-card />   <- no title passed`,
+@Component({
+  selector: 'app-root',
+  template: \`<button (click)="open()">Open</button>\`,
+})
+export class App {
+  private vcr = inject(ViewContainerRef);
+
+  open() {
+    this.vcr.createComponent(Card); // nobody gives title a value
+  }
+}`,
     after: `@Component({
   selector: 'app-card',
   template: \`<h2>{{ title() }}</h2>\`,
@@ -411,8 +430,18 @@ export class Card {
   title = input.required<string>();
 }
 
-// parent template
-// <app-card title="Buy milk" />`,
+@Component({
+  selector: 'app-root',
+  template: \`<button (click)="open()">Open</button>\`,
+})
+export class App {
+  private vcr = inject(ViewContainerRef);
+
+  open() {
+    const card = this.vcr.createComponent(Card);
+    card.setInput('title', 'Buy milk'); // the value arrives before the first check
+  }
+}`,
     related: ['NG0951', 'NG0303'],
     en: {
       description: 'NG0950 means a required input was read before the parent passed a value. See what input.required() promises and how to pass the value in time.',
@@ -443,6 +472,10 @@ export class Card {
 export class Panel {
   // there is no #box in the template
   box = viewChild.required<ElementRef>('box');
+
+  ngAfterViewInit() {
+    this.box().nativeElement.focus();
+  }
 }`,
     after: `@Component({
   selector: 'app-panel',
@@ -450,6 +483,10 @@ export class Panel {
 })
 export class Panel {
   box = viewChild.required<ElementRef>('box');
+
+  ngAfterViewInit() {
+    this.box().nativeElement.focus();
+  }
 }`,
     related: ['NG0950'],
     en: {
@@ -475,32 +512,42 @@ export class Panel {
   }),
   entry({
     code: 'NG0955',
-    message: 'NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated key was: "1" at index "0" and "1".',
+    message: 'NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey "1" at index "0" and "1".',
     before: `@Component({
   selector: 'app-root',
   template: \`
-    @for (t of tasks; track t.groupId) {
+    <button (click)="rename()">Rename</button>
+    @for (t of tasks(); track t.groupId) {
       <p>{{ t.title }}</p>
     }\`,
 })
 export class App {
-  tasks = [
+  tasks = signal([
     { groupId: 1, title: 'Buy milk' },
-    { groupId: 1, title: 'Call Sara' },
-  ];
+    { groupId: 1, title: 'Call Sara' }, // same groupId as the first task
+  ]);
+
+  rename() {
+    this.tasks.update(list => list.map((t, i) => (i === 0 ? { ...t, title: 'Buy bread' } : t)));
+  }
 }`,
     after: `@Component({
   selector: 'app-root',
   template: \`
-    @for (t of tasks; track t.id) {
+    <button (click)="rename()">Rename</button>
+    @for (t of tasks(); track t.id) {
       <p>{{ t.title }}</p>
     }\`,
 })
 export class App {
-  tasks = [
+  tasks = signal([
     { id: 1, groupId: 1, title: 'Buy milk' },
     { id: 2, groupId: 1, title: 'Call Sara' },
-  ];
+  ]);
+
+  rename() {
+    this.tasks.update(list => list.map((t, i) => (i === 0 ? { ...t, title: 'Buy bread' } : t)));
+  }
 }`,
     related: ['NG0956'],
     en: {
@@ -524,35 +571,45 @@ export class App {
   }),
   entry({
     code: 'NG0956',
-    message: 'NG0956: The configured tracking expression (track by identity) caused re-creation of the entire collection of 1000 items. This is an expensive operation requiring destruction and subsequent creation of DOM nodes, directives, components etc. Please review the "track expression" and make sure that it uniquely identifies items in a collection.',
+    message: 'NG0956: The configured tracking expression (track by identity) caused re-creation of the entire collection of size 3. This is an expensive operation requiring destruction and subsequent creation of DOM nodes, directives, components etc. Please review the "track expression" and make sure that it uniquely identifies items in a collection.',
     before: `@Component({
   selector: 'app-root',
   template: \`
+    <button (click)="refresh()">Refresh</button>
     @for (u of users(); track u) {
       <p>{{ u.name }}</p>
     }\`,
 })
 export class App {
-  users = signal<User[]>([]);
+  users = signal(loadUsers());
 
-  async refresh() {
-    // every call returns new objects
-    this.users.set(await this.api.loadUsers());
+  refresh() {
+    // every call returns new objects, so "track u" sees all of them as new
+    this.users.set(loadUsers());
   }
+}
+
+function loadUsers() {
+  return [{ id: 1, name: 'Sara' }, { id: 2, name: 'Omar' }, { id: 3, name: 'Laila' }];
 }`,
     after: `@Component({
   selector: 'app-root',
   template: \`
+    <button (click)="refresh()">Refresh</button>
     @for (u of users(); track u.id) {
       <p>{{ u.name }}</p>
     }\`,
 })
 export class App {
-  users = signal<User[]>([]);
+  users = signal(loadUsers());
 
-  async refresh() {
-    this.users.set(await this.api.loadUsers());
+  refresh() {
+    this.users.set(loadUsers());
   }
+}
+
+function loadUsers() {
+  return [{ id: 1, name: 'Sara' }, { id: 2, name: 'Omar' }, { id: 3, name: 'Laila' }];
 }`,
     related: ['NG0955'],
     en: {
@@ -578,8 +635,14 @@ export class App {
     code: 'NG01203',
     message: "NG01203: No value accessor for form control name: 'email'.",
     before: `@Component({
+  selector: 'app-fancy-input',
+  template: \`<input />\`,
+})
+export class FancyInput {} // no ControlValueAccessor
+
+@Component({
   selector: 'app-root',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, FancyInput],
   template: \`
     <form [formGroup]="form">
       <app-fancy-input formControlName="email" />
@@ -587,8 +650,7 @@ export class App {
 })
 export class App {
   form = new FormGroup({ email: new FormControl('') });
-}
-// FancyInput does not implement ControlValueAccessor`,
+}`,
     after: `@Component({
   selector: 'app-fancy-input',
   template: \`<input (input)="onChange($any($event.target).value)" />\`,
@@ -603,6 +665,18 @@ export class FancyInput implements ControlValueAccessor {
   writeValue(v: string) {}
   registerOnChange(fn: (v: string) => void) { this.onChange = fn; }
   registerOnTouched(fn: () => void) {}
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [ReactiveFormsModule, FancyInput],
+  template: \`
+    <form [formGroup]="form">
+      <app-fancy-input formControlName="email" />
+    </form>\`,
+})
+export class App {
+  form = new FormGroup({ email: new FormControl('') });
 }`,
     related: ['NG0303'],
     en: {
@@ -888,7 +962,7 @@ export class App {
   }),
   entry({
     code: 'TS2339',
-    message: "TS2339: Property 'titel' does not exist on type 'Task'.",
+    message: "TS2339: Property 'owner' does not exist on type 'Task'.",
     before: `interface Task {
   title: string;
   done: boolean;
@@ -896,7 +970,7 @@ export class App {
 
 @Component({
   selector: 'app-card',
-  template: \`<h3>{{ task.titel }}</h3>\`, // typo
+  template: \`<h3>{{ task.owner }}</h3>\`, // Task has no owner
 })
 export class Card {
   task: Task = { title: 'Buy milk', done: false };
@@ -904,14 +978,15 @@ export class Card {
     after: `interface Task {
   title: string;
   done: boolean;
+  owner: string;
 }
 
 @Component({
   selector: 'app-card',
-  template: \`<h3>{{ task.title }}</h3>\`,
+  template: \`<h3>{{ task.owner }}</h3>\`,
 })
 export class Card {
-  task: Task = { title: 'Buy milk', done: false };
+  task: Task = { title: 'Buy milk', done: false, owner: 'Sara' };
 }`,
     related: ['TS2551', 'TS2304'],
     en: {
