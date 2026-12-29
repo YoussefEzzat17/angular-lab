@@ -89,7 +89,7 @@ bootstrapApplication(App, {
     related: ['NG0600'],
     en: {
       description: 'NG0100 means a value in a template changed while Angular was checking it. See the usual causes and a before and after fix you can copy.',
-      means: 'In development, Angular checks every binding twice: once to update the page, and once to confirm nothing moved while it was working. NG0100 appears when the second check finds a different value from the first. The page already showed the old value, so Angular refuses to guess which one is right.',
+      means: 'In development, Angular checks every binding twice: once to update the page, and once to confirm nothing moved while it was working. NG0100 appears when the second check finds a different value from the first. The page already showed the old value, so Angular refuses to guess which one is right. In Angular 22 you see it only in a zoneless app that turns on the exhaustive check with provideCheckNoChangesConfig({ exhaustive: true }), as in the example.',
       causes: [
         'A lifecycle hook such as ngAfterViewInit or ngAfterContentInit changes a field that the template already displayed.',
         'A getter or method used in the template returns a new value on every call (for example a new Date() or Math.random()).',
@@ -99,7 +99,7 @@ bootstrapApplication(App, {
     },
     ar: {
       description: 'يعني الخطأ NG0100 أن قيمة في القالب تغيّرت أثناء فحص Angular لها. تعرّف على الأسباب الشائعة وعلى إصلاح بالكود قبل التعديل وبعده.',
-      means: 'في وضع التطوير يفحص Angular كل ربط مرتين: مرة لتحديث الصفحة، ومرة للتأكد من أن شيئًا لم يتغيّر أثناء العمل. يظهر NG0100 حين تجد المرة الثانية قيمة تختلف عن الأولى. الصفحة عرضت القيمة القديمة بالفعل، فيرفض Angular التخمين أي القيمتين هي الصحيحة.',
+      means: 'في وضع التطوير يفحص Angular كل ربط مرتين: مرة لتحديث الصفحة، ومرة للتأكد من أن شيئًا لم يتغيّر أثناء العمل. يظهر NG0100 حين تجد المرة الثانية قيمة تختلف عن الأولى. الصفحة عرضت القيمة القديمة بالفعل، فيرفض Angular التخمين أي القيمتين هي الصحيحة. وفي Angular 22 لا تراه إلا في تطبيق zoneless فعّلتَ فيه الفحص الشامل عبر provideCheckNoChangesConfig({ exhaustive: true }) كما في المثال.',
       causes: [
         'دالة دورة حياة مثل ngAfterViewInit أو ngAfterContentInit تغيّر خاصية سبق أن عرضها القالب.',
         'getter أو دالة في القالب تُرجع قيمة جديدة في كل استدعاء (مثل new Date() أو Math.random()).',
@@ -263,7 +263,7 @@ export class App {
     related: ['NG8004'],
     en: {
       description: 'NG0302 means the template uses a pipe the component never imported. Learn which pipes need an import and where to add it to fix the error.',
-      means: 'A standalone component only knows the pipes, directives and components listed in its own imports. Using | currency does not find CurrencyPipe by itself; it has to be imported. At runtime Angular reports the missing pipe by the name used in the template.',
+      means: 'A standalone component only knows the pipes, directives and components listed in its own imports. Using | currency does not find CurrencyPipe by itself; it has to be imported. At runtime Angular reports the missing pipe by the name used in the template. You see NG0302 only when the code is compiled JIT (this site\'s editor, ng test, aot: false); a normal ng serve or ng build (AOT) stops the build with NG8004 instead.',
       causes: [
         'A built-in pipe such as currency, date or async is used without importing its class from @angular/common.',
         'A custom pipe exists but was never added to the imports array of the component that uses it.',
@@ -273,7 +273,7 @@ export class App {
     },
     ar: {
       description: 'يعني الخطأ NG0302 أن القالب يستخدم pipe لم يستورده المكوّن. اعرف أي pipes تحتاج استيرادًا وأين تضيفه لإصلاح الخطأ بسهولة.',
-      means: 'لا يعرف المكوّن المستقل (standalone) إلا الـ pipes والـ directives والمكوّنات المذكورة في imports الخاصة به. كتابة | currency لا تجد CurrencyPipe وحدها، بل يجب استيراده. وعند التشغيل يذكر Angular الـ pipe المفقود بالاسم المستخدم في القالب.',
+      means: 'لا يعرف المكوّن المستقل (standalone) إلا الـ pipes والـ directives والمكوّنات المذكورة في imports الخاصة به. كتابة | currency لا تجد CurrencyPipe وحدها، بل يجب استيراده. وعند التشغيل يذكر Angular الـ pipe المفقود بالاسم المستخدم في القالب. ولا يظهر NG0302 إلا عند ترجمة الكود بنمط JIT (محرر هذا الموقع، أو ng test، أو aot: false)؛ أما ng serve أو ng build العاديان (AOT) فيوقفان البناء بالخطأ NG8004.',
       causes: [
         'استخدام pipe مدمج مثل currency أو date أو async دون استيراد كلاسه من @angular/common.',
         'وجود pipe مخصص لم يُضف إلى مصفوفة imports في المكوّن الذي يستخدمه.',
@@ -304,7 +304,7 @@ export class App {
     related: ['NG0304', 'NG8002'],
     en: {
       description: 'NG0303 means the template binds to a property the element does not have. Check imports and spelling, with a fix for the common ngModel case.',
-      means: 'A binding like [value]="x" sets a property on an element or on a component or directive input. If Angular finds no such property or input, it stops. The usual reason is that the directive that provides the input is not imported, so Angular only sees a plain HTML element.',
+      means: 'A binding like [value]="x" sets a property on an element or on a component or directive input. If Angular finds no such property or input, it stops. The usual reason is that the directive that provides the input is not imported, so Angular only sees a plain HTML element. You see NG0303 only when the code is compiled JIT (this site\'s editor, ng test, aot: false); a normal ng serve or ng build (AOT) stops the build with NG8002 instead.',
       causes: [
         'ngModel is used without FormsModule, or formGroup without ReactiveFormsModule, in the component\'s imports.',
         'The property name is misspelled, or it is an attribute that needs [attr.name] instead of [name].',
@@ -314,7 +314,7 @@ export class App {
     },
     ar: {
       description: 'يعني الخطأ NG0303 أن القالب يربط بخاصية لا يملكها العنصر. افحص الاستيراد والإملاء مع إصلاح لحالة ngModel الشائعة وخطوات واضحة.',
-      means: 'الربط مثل [value]="x" يضبط خاصية في عنصر أو input في مكوّن أو directive. وإن لم يجد Angular هذه الخاصية أو هذا الـ input توقف. والسبب المعتاد أن الـ directive الذي يوفّر الـ input غير مستورد، فيرى Angular عنصر HTML عاديًا فقط.',
+      means: 'الربط مثل [value]="x" يضبط خاصية في عنصر أو input في مكوّن أو directive. وإن لم يجد Angular هذه الخاصية أو هذا الـ input توقف. والسبب المعتاد أن الـ directive الذي يوفّر الـ input غير مستورد، فيرى Angular عنصر HTML عاديًا فقط. ولا يظهر NG0303 إلا عند ترجمة الكود بنمط JIT (محرر هذا الموقع، أو ng test، أو aot: false)؛ أما ng serve أو ng build العاديان (AOT) فيوقفان البناء بالخطأ NG8002.',
       causes: [
         'استخدام ngModel دون FormsModule، أو formGroup دون ReactiveFormsModule، في imports المكوّن.',
         'خطأ في إملاء اسم الخاصية، أو هي attribute تحتاج [attr.name] بدل [name].',
@@ -345,7 +345,7 @@ export class App {}`,
     related: ['NG0303', 'NG8001'],
     en: {
       description: 'NG0304 means a tag in the template matches no component Angular knows. See why an import line is not enough and how to list the component.',
-      means: 'Angular matches every tag in a template against the selectors of the components it was told about. A tag with a dash that matches nothing is left as an empty element, and the console reports it. Importing the class at the top of the file does not tell the template about it.',
+      means: 'Angular matches every tag in a template against the selectors of the components it was told about. A tag with a dash that matches nothing is left as an empty element, and the console reports it. Importing the class at the top of the file does not tell the template about it. You see NG0304 only when the code is compiled JIT (this site\'s editor, ng test, aot: false); a normal ng serve or ng build (AOT) stops the build with NG8001 instead.',
       causes: [
         'The component is imported at the top of the file but not listed in the imports array of the component that uses it.',
         'The tag does not match the component\'s selector, for example app-task-card against selector: \'app-taskcard\'.',
@@ -354,7 +354,7 @@ export class App {}`,
     },
     ar: {
       description: 'يعني الخطأ NG0304 أن وسمًا في القالب لا يطابق أي مكوّن يعرفه Angular. اعرف لماذا لا يكفي سطر import وكيف تدرج المكوّن في imports.',
-      means: 'يطابق Angular كل وسم في القالب مع الـ selectors الخاصة بالمكوّنات التي أُخبر بها. والوسم ذو الشرطة الذي لا يطابق شيئًا يبقى عنصرًا فارغًا، ويبلغ عنه الـ console. استيراد الكلاس في أعلى الملف لا يخبر القالب به.',
+      means: 'يطابق Angular كل وسم في القالب مع الـ selectors الخاصة بالمكوّنات التي أُخبر بها. والوسم ذو الشرطة الذي لا يطابق شيئًا يبقى عنصرًا فارغًا، ويبلغ عنه الـ console. استيراد الكلاس في أعلى الملف لا يخبر القالب به. ولا يظهر NG0304 إلا عند ترجمة الكود بنمط JIT (محرر هذا الموقع، أو ng test، أو aot: false)؛ أما ng serve أو ng build العاديان (AOT) فيوقفان البناء بالخطأ NG8001.',
       causes: [
         'المكوّن مستورد في أعلى الملف لكنه غير مذكور في مصفوفة imports الخاصة بالمكوّن الذي يستخدمه.',
         'الوسم لا يطابق الـ selector الخاص بالمكوّن، مثل app-task-card مقابل selector: \'app-taskcard\'.',
@@ -444,22 +444,24 @@ export class App {
 }`,
     related: ['NG0951', 'NG0303'],
     en: {
-      description: 'NG0950 means a required input was read before the parent passed a value. See what input.required() promises and how to pass the value in time.',
-      means: 'input.required() is a promise that the parent always provides a value. Reading title() before that value exists breaks the promise, so Angular throws instead of returning undefined. It happens when the parent forgot the binding, or the code reads the input too early.',
+      description: 'NG0950 means a component was created without a value for its required input. See how createComponent without setInput causes it and how to fix it.',
+      means: 'input.required() is a promise that a value always arrives. Angular 22 throws NG0950 when a component is created without one: for example ViewContainerRef.createComponent without setInput, as in the example. In JIT code, such as this site\'s editor, it also appears when a parent template leaves the input out. Under AOT, a template that omits a required input fails the build with NG8008.',
       causes: [
-        'The parent template uses the component without binding the required input.',
+        'A component with a required input is created in code (createComponent) and nobody sets the input.',
+        'In JIT code (this site\'s editor), a parent template uses the component without binding the required input; under AOT this is the build error NG8008.',
         'The input is read in the constructor or a field initializer, before Angular has set it. Read it in a computed, an effect or the template instead.',
       ],
-      fixNote: 'Pass the value in the parent. If a value is optional, use input() with a default rather than input.required().',
+      fixNote: 'Give the value when you create the component: componentRef.setInput(\'title\', value) before the first check, or bind the input in the parent template. If the value is optional, use input() with a default rather than input.required().',
     },
     ar: {
-      description: 'يعني الخطأ NG0950 أن input إلزاميًا قُرئ قبل أن يمرّر الأب قيمته. اعرف ما الذي يعد به input.required() وكيف تمرر القيمة في وقتها.',
-      means: 'يمثل input.required() وعدًا بأن الأب سيوفّر قيمة دائمًا. وقراءة title() قبل وجود القيمة تُخلّ بهذا الوعد، فيرمي Angular خطأ بدل إرجاع undefined. ويحدث ذلك حين ينسى الأب الربط أو حين يقرأ الكود الـ input مبكرًا جدًا.',
+      description: 'يعني الخطأ NG0950 أن مكوّنًا أُنشئ دون قيمة لـ input الإلزامي الخاص به. اعرف كيف يسببه createComponent دون setInput وكيف تصلحه بسهولة.',
+      means: 'يمثل input.required() وعدًا بأن القيمة ستصل دائمًا. ويرمي Angular 22 الخطأ NG0950 حين يُنشأ مكوّن دونها: مثل ViewContainerRef.createComponent دون setInput كما في المثال. وفي كود JIT، مثل محرر هذا الموقع، يظهر أيضًا حين يترك قالب الأب الـ input دون ربط. أما في AOT فالقالب الذي يغفل input إلزاميًا يفشل بناؤه بالخطأ NG8008.',
       causes: [
-        'يستخدم قالب الأب المكوّن دون ربط الـ input الإلزامي.',
+        'مكوّن له input إلزامي يُنشأ في الكود (createComponent) ولا أحد يضبط الـ input.',
+        'في كود JIT (محرر هذا الموقع) يستخدم قالب الأب المكوّن دون ربط الـ input الإلزامي؛ وفي AOT هذا هو خطأ البناء NG8008.',
         'قراءة الـ input في constructor أو في حقل الكلاس قبل أن يضبطه Angular. اقرأه في computed أو effect أو القالب بدلًا من ذلك.',
       ],
-      fixNote: 'مرّر القيمة في الأب. وإن كانت القيمة اختيارية فاستخدم input() مع قيمة افتراضية بدل input.required().',
+      fixNote: 'مرّر القيمة عند إنشاء المكوّن: componentRef.setInput(\'title\', value) قبل أول فحص، أو اربط الـ input في قالب الأب. وإن كانت القيمة اختيارية فاستخدم input() مع قيمة افتراضية بدل input.required().',
     },
   }),
   entry({
@@ -551,22 +553,22 @@ export class App {
 }`,
     related: ['NG0956'],
     en: {
-      description: 'NG0955 means two items in an @for loop have the same track key. Find the duplicate in your data and track a field that is unique.',
-      means: 'track tells Angular which item is which, so it can keep the right DOM row when the list changes. Two items with the same key look like one item to Angular. In development it reports the duplicate and shows the key and the two positions.',
+      description: 'NG0955 is a console warning: two items in an @for loop share one track key. Find the duplicate in your data and track a field that is unique.',
+      means: 'track tells Angular which item is which, so it can keep the right DOM row when the list changes. Two items with the same key look like one item to Angular. NG0955 is a warning in the console, not an error, and it shows the key and the two positions. It fires when the list updates (here, after the button is clicked), not on the first render.',
       causes: [
         'track uses a field that more than one item shares, such as a group, a category or a name.',
         'The list really holds the same record twice, for example after a bad merge of two API results.',
       ],
-      fixNote: 'Track a value that is different for every item, normally the id. If the data has no id, track $index only when the list never reorders.',
+      fixNote: 'Track a value that is different for every item, normally the id (track t.id). If the data has no id, track $index only when the list never reorders. The page keeps working; the warning tells you the keys are not unique.',
     },
     ar: {
-      description: 'يعني الخطأ NG0955 أن عنصرين في حلقة @for لهما مفتاح track نفسه. اعثر على التكرار في بياناتك وتتبّع حقلًا فريدًا لكل عنصر.',
-      means: 'يخبر track الـ Angular أي عنصر هو أي، ليحتفظ بصف DOM الصحيح عند تغيّر القائمة. وعنصران بالمفتاح نفسه يبدوان له عنصرًا واحدًا. في وضع التطوير يبلّغ عن التكرار ويعرض المفتاح وموضعي العنصرين.',
+      description: 'NG0955 تحذير في الـ console: عنصران في حلقة @for لهما مفتاح track نفسه. اعثر على التكرار في بياناتك وتتبّع حقلًا فريدًا لكل عنصر.',
+      means: 'يخبر track الـ Angular أي عنصر هو أي، ليحتفظ بصف DOM الصحيح عند تغيّر القائمة. وعنصران بالمفتاح نفسه يبدوان له عنصرًا واحدًا. وNG0955 تحذير في الـ console وليس خطأً، ويعرض المفتاح وموضعي العنصرين. ويظهر عند تحديث القائمة (هنا بعد الضغط على الزر) لا عند أول عرض.',
       causes: [
         'يستخدم track حقلًا يشترك فيه أكثر من عنصر، مثل المجموعة أو التصنيف أو الاسم.',
         'القائمة تحتوي فعلًا السجل نفسه مرتين، مثلًا بعد دمج خاطئ لنتيجتين من API.',
       ],
-      fixNote: 'تتبّع قيمة مختلفة لكل عنصر، وهي عادة الـ id. وإن لم يكن للبيانات id فاستخدم track $index فقط حين لا يُعاد ترتيب القائمة.',
+      fixNote: 'تتبّع قيمة مختلفة لكل عنصر، وهي عادة الـ id. وإن لم يكن للبيانات id فاستخدم track $index فقط حين لا يُعاد ترتيب القائمة. تستمر الصفحة في العمل، والتحذير ينبّهك إلى أن المفاتيح ليست فريدة.',
     },
   }),
   entry({
@@ -613,22 +615,22 @@ function loadUsers() {
 }`,
     related: ['NG0955'],
     en: {
-      description: 'NG0956 means @for threw away and rebuilt every row because the track key changed. See why tracking by object is costly and track the id.',
-      means: 'When track is the item itself, Angular compares objects by identity. A reload that returns new objects with the same data looks like a completely new list, so every row is destroyed and created again. That costs time and loses things such as focus and scroll position.',
+      description: 'NG0956 is a console warning: @for rebuilt every row because tracking by object sees new objects. See why it is costly and track the id instead.',
+      means: 'When track is the item itself, Angular compares objects by identity. A reload that returns new objects with the same data looks like a completely new list, so every row is destroyed and created again. That costs time and loses things such as focus and scroll position. NG0956 is a warning in the console, not an error, and it fires when the list updates (here, after Refresh is clicked), not on the first render.',
       causes: [
-        'track item (or track $index on a list that is replaced) while the data comes back as new objects.',
+        'track item (track by identity) while the data comes back as new objects, as when loadUsers() returns new objects on every refresh.',
         'A list is rebuilt with map() on each update, so no object keeps the same identity.',
       ],
-      fixNote: 'Track the stable id. Angular then sees that row 7 is still row 7 and only updates what changed. This is a warning in the console rather than a crash.',
+      fixNote: 'Track the stable id. Angular then sees that row 7 is still row 7 and only updates what changed. The warning goes away because the rows keep their identity.',
     },
     ar: {
-      description: 'يعني الخطأ NG0956 أن @for هدم كل الصفوف وأعاد بناءها لأن مفتاح track تغيّر. اعرف لماذا التتبع بالكائن مكلف وتتبّع الـ id بدلًا منه.',
-      means: 'حين يكون track هو العنصر نفسه يقارن Angular الكائنات بالهوية. وإعادة تحميل تُرجع كائنات جديدة بالبيانات نفسها تبدو كقائمة جديدة تمامًا، فيُهدم كل صف ويُنشأ من جديد. وهذا يكلّف وقتًا ويُضيّع أشياء مثل التركيز وموضع التمرير.',
+      description: 'NG0956 تحذير في الـ console: @for أعاد بناء كل الصفوف لأن التتبع بالكائن يرى كائنات جديدة. اعرف لماذا هذا مكلف وتتبّع الـ id بدلًا منه.',
+      means: 'حين يكون track هو العنصر نفسه يقارن Angular الكائنات بالهوية. وإعادة تحميل تُرجع كائنات جديدة بالبيانات نفسها تبدو كقائمة جديدة تمامًا، فيُهدم كل صف ويُنشأ من جديد. وهذا يكلّف وقتًا ويُضيّع أشياء مثل التركيز وموضع التمرير. وNG0956 تحذير في الـ console وليس خطأً، ويظهر عند تحديث القائمة (هنا بعد الضغط على Refresh) لا عند أول عرض.',
       causes: [
-        'استخدام track item (أو track $index في قائمة تُستبدل) بينما تعود البيانات ككائنات جديدة.',
+        'استخدام track item (التتبع بالهوية) بينما تعود البيانات ككائنات جديدة، كأن تُرجع loadUsers() كائنات جديدة عند كل تحديث.',
         'إعادة بناء القائمة بـ map() عند كل تحديث، فلا يحتفظ أي كائن بهويته.',
       ],
-      fixNote: 'تتبّع الـ id الثابت. عندها يرى Angular أن الصف 7 ما زال الصف 7 فيحدّث ما تغيّر فقط. وهذا تحذير في الـ console وليس انهيارًا.',
+      fixNote: 'تتبّع الـ id الثابت. عندها يرى Angular أن الصف 7 ما زال الصف 7 فيحدّث ما تغيّر فقط. ويختفي التحذير لأن الصفوف تحتفظ بهويتها.',
     },
   }),
   entry({
@@ -1097,7 +1099,7 @@ export class Card {
         'A different letter case, such as Title for title.',
       ],
       fixNote: 'Replace the property with the name in "Did you mean". If the suggestion is not what you meant, treat the error as TS2339 and check the type.',
-      inEditor: 'This site\'s editor does not type check, so TS2551 does not appear. The misspelled property reads as undefined and the page shows an empty value, with no message at all.',
+      inEditor: 'This site\'s editor does not type check, so TS2551 does not appear. The misspelled property reads as undefined, so label() returns undefined, with no message at all.',
     },
     ar: {
       description: 'TS2551 هو TS2339 مع اقتراح: وجد TypeScript خاصية باسم قريب. استخدم الاقتراح الوارد في الرسالة لتصلح الخطأ الإملائي في ثوانٍ معدودة.',
@@ -1107,7 +1109,7 @@ export class Card {
         'اختلاف حالة الأحرف، مثل Title بدل title.',
       ],
       fixNote: 'استبدل الخاصية بالاسم الوارد في عبارة Did you mean. وإن لم يكن الاقتراح ما قصدته فتعامل مع الخطأ كأنه TS2339 وافحص النوع.',
-      inEditor: 'لا يفحص محرر هذا الموقع الأنواع، فلا يظهر TS2551. تُقرأ الخاصية الخاطئة كـ undefined فتعرض الصفحة قيمة فارغة، ولا تظهر أي رسالة على الإطلاق.',
+      inEditor: 'لا يفحص محرر هذا الموقع الأنواع، فلا يظهر TS2551. تُقرأ الخاصية الخاطئة كـ undefined فتُرجع label() القيمة undefined، ولا تظهر أي رسالة على الإطلاق.',
     },
   }),
 ];
