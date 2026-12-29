@@ -61,6 +61,7 @@ export const lessonEn = {
     sectionsLeft: { one: 'Finish {{count}} more section to unlock the quiz', other: 'Finish {{count}} more sections to unlock the quiz' },
     bridgeTitle: 'Ready to write it yourself?',
     bridgeLead: 'The practice above checks that you understood the idea.',
+    drillLink: 'Try a drill: fix a broken app',
     bridgeRest: 'is optional: you write the code in your own project and watch it run. You can do it now or after the quiz.',
     markedDone: 'Section marked as done.',
     movedTo: 'Section {{number}} of {{count}}: {{title}}',

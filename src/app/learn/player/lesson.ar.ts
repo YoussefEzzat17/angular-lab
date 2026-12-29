@@ -98,6 +98,7 @@ export const lessonAr: Translations<typeof lessonEn> = {
     },
     bridgeTitle: 'جاهز لتكتبها بنفسك؟',
     bridgeLead: 'التمرين أعلاه يتأكد أنك فهمت الفكرة.',
+    drillLink: 'جرّب تمرينًا: أصلح تطبيقًا معطّلًا',
     bridgeRest: 'اختيارية: تكتب الكود في مشروعك وتراه يعمل. يمكنك فعلها الآن أو بعد الاختبار.',
     markedDone: 'اكتمل القسم.',
     movedTo: 'القسم {{number}} من {{count}}: {{title}}',

@@ -3,6 +3,8 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, contentC
 import { Router, RouterLink } from '@angular/router';
 
 import { TOPIC_GROUPS, TOPICS } from '../../core/data/topics';
+import { drillsForTopic } from '../../drills/drill-index';
+import { DrillProgressService } from '../../drills/drill-progress.service';
 import { hasTask } from '../../workspace/task-topics';
 import { BookmarkService } from '../../core/services/bookmark.service';
 import { LearningFacade } from '../../core/services/learning.facade';
@@ -123,10 +125,18 @@ export const SECTION_END_SETTLE_MS = 600;
                   {{ tr('player.bridgeLead') }} <strong class="font-semibold text-stone-200">{{ tr('player.buildIt') }}</strong> {{ tr('player.bridgeRest') }}
                 </p>
               </div>
-              <a [routerLink]="['/learn', topicId(), 'build']" class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-xl border border-gold-500/50 px-4 text-sm font-semibold text-gold-300 transition hover:bg-gold-500/10 sm:self-center">
-                <app-icon name="code" class="h-4 w-4" />
-                {{ tr('player.buildIt') }}
-              </a>
+              <div class="flex shrink-0 flex-wrap gap-2 self-start sm:self-center">
+                <a [routerLink]="['/learn', topicId(), 'build']" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-gold-500/50 px-4 text-sm font-semibold text-gold-300 transition hover:bg-gold-500/10">
+                  <app-icon name="code" class="h-4 w-4" />
+                  {{ tr('player.buildIt') }}
+                </a>
+                @if (drill(); as d) {
+                  <a [routerLink]="['/drills', d.id]" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-700 px-4 text-sm font-semibold text-stone-200 transition hover:bg-stone-800" data-testid="drill-link">
+                    <app-icon name="refresh" class="h-4 w-4" />
+                    {{ tr('player.drillLink') }}
+                  </a>
+                }
+              </div>
             </div>
           </aside>
         }
@@ -157,6 +167,7 @@ export class LessonPlayerComponent {
 
   protected readonly facade = inject(LearningFacade);
   private readonly progress = inject(ProgressService);
+  private readonly drills = inject(DrillProgressService);
   private readonly bookmarks = inject(BookmarkService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
@@ -191,6 +202,11 @@ export class LessonPlayerComponent {
 
   /** Lessons with a build task show a "Build it" tab next to the quiz. */
   protected readonly hasTask = computed(() => hasTask(this.topicId()));
+  /** The lesson's first unsolved drill, or its first one when all are solved; null when the lesson has none. */
+  protected readonly drill = computed(() => {
+    const list = drillsForTopic(this.topicId());
+    return list.find((d) => !this.drills.isSolved(d.id)) ?? list[0] ?? null;
+  });
   protected readonly isLastSection = computed(() => {
     const sections = this.topicMeta()?.sections ?? [];
     return sections.length > 0 && this.activeSectionId() === sections[sections.length - 1].id;

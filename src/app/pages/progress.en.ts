@@ -158,4 +158,14 @@ export const progressEn = {
     toExam: 'See the final exam',
     nothingMarked: 'Nothing was marked as done. Every lesson is still open to you.',
   },
+  drills: {
+    title: 'Fix a broken app',
+    lead: 'Short drills: read the error, find the cause, fix it.',
+    count: '{{done}} of {{total}} solved',
+    next: 'Next drill',
+    bestAfter: 'Best after the {{lesson}} lesson',
+    minutes: '{{minutes}} min',
+    solved: 'Solved',
+    seeAll: 'All drills',
+  },
 };

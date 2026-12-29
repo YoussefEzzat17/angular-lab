@@ -279,4 +279,14 @@ export const progressAr: Translations<typeof progressEn> = {
     toExam: 'اعرض الامتحان النهائي',
     nothingMarked: 'لم نعلّم أي درس كمكتمل. كل الدروس ما زالت مفتوحة لك.',
   },
+  drills: {
+    title: 'أصلح تطبيقًا معطّلًا',
+    lead: 'تمارين قصيرة: اقرأ الخطأ، واعثر على السبب، وأصلحه.',
+    count: 'حُلّ {{done}} من {{total}}',
+    next: 'التمرين التالي',
+    bestAfter: 'الأفضل بعد درس {{lesson}}',
+    minutes: '{{minutes}} دقائق',
+    solved: 'محلول',
+    seeAll: 'كل التمارين',
+  },
 };
