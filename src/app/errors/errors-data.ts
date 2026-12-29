@@ -449,7 +449,7 @@ export class App {
       causes: [
         'A component with a required input is created in code (createComponent) and nobody sets the input.',
         'In JIT code (this site\'s editor), a parent template uses the component without binding the required input; under AOT this is the build error NG8008.',
-        'The input is read in the constructor or a field initializer, before Angular has set it. Read it in a computed, an effect or the template instead.',
+        'The input is read in the constructor or a field initializer, before Angular has set it (under AOT the build stops with NG8118). Read it in a computed, an effect or the template instead.',
       ],
       fixNote: 'Give the value when you create the component: componentRef.setInput(\'title\', value) before the first check, or bind the input in the parent template. If the value is optional, use input() with a default rather than input.required().',
     },
@@ -459,7 +459,7 @@ export class App {
       causes: [
         'مكوّن له input إلزامي يُنشأ في الكود (createComponent) ولا أحد يضبط الـ input.',
         'في كود JIT (محرر هذا الموقع) يستخدم قالب الأب المكوّن دون ربط الـ input الإلزامي؛ وفي AOT هذا هو خطأ البناء NG8008.',
-        'قراءة الـ input في constructor أو في حقل الكلاس قبل أن يضبطه Angular. اقرأه في computed أو effect أو القالب بدلًا من ذلك.',
+        'قراءة الـ input في constructor أو في حقل الكلاس قبل أن يضبطه Angular (وفي AOT يتوقف البناء بالخطأ NG8118). اقرأه في computed أو effect أو القالب بدلًا من ذلك.',
       ],
       fixNote: 'مرّر القيمة عند إنشاء المكوّن: componentRef.setInput(\'title\', value) قبل أول فحص، أو اربط الـ input في قالب الأب. وإن كانت القيمة اختيارية فاستخدم input() مع قيمة افتراضية بدل input.required().',
     },
