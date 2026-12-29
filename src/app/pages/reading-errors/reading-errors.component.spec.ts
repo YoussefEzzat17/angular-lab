@@ -104,6 +104,16 @@ describe('Reading errors lesson', () => {
     });
   });
 
+  it('ends the method section with a link to all the error pages', () => {
+    const en = render(ReadingErrorsComponent, 'method');
+    expect(en.root.querySelector('[data-testid="all-error-pages"]')!.getAttribute('href')).toBe('/errors');
+    expect(text(en.root, 'all-error-pages')).toContain('All the error pages');
+    TestBed.resetTestingModule();
+    const ar = render(ReadingErrorsArComponent, 'method');
+    expect(ar.root.querySelector('[data-testid="all-error-pages"]')!.getAttribute('href')).toBe('/ar/errors');
+    expect(text(ar.root, 'all-error-pages')).toContain('كل صفحات الأخطاء');
+  });
+
   it('renders every section in both languages', () => {
     for (const section of ['anatomy', 'compile', 'runtime', 'http', 'method']) {
       for (const component of [ReadingErrorsComponent, ReadingErrorsArComponent] as const) {

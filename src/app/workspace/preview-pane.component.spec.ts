@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { resetLanguage, useArabic } from '../testing/arabic';
 import { PreviewPaneComponent, RUNNER_HINT_LINES, withoutRunnerHints } from './preview-pane.component';
 
 function render() {
@@ -46,6 +47,48 @@ describe('PreviewPaneComponent error help', () => {
     pane.tests.set([]);
     fixture.detectChanges();
     expect(root.querySelector('[data-testid="error-help"]')).toBeNull();
+  });
+});
+
+describe('PreviewPaneComponent link to the error page', () => {
+  const NG0201 = 'NG0201: No provider found for `BookApi`. Source: Environment Injector.';
+  const pageLink = (root: HTMLElement) => root.querySelector<HTMLAnchorElement>('[data-testid="error-help-page"]');
+
+  it('links an error that has a page to its English page', () => {
+    const { fixture, pane, root } = render();
+    pane.error.set(NG0201);
+    fixture.detectChanges();
+    expect(pageLink(root)!.getAttribute('href')).toBe('/errors/ng0201');
+    expect(pageLink(root)!.textContent).toContain('Read the full page');
+  });
+
+  afterEach(resetLanguage);
+
+  it('links to the Arabic page in Arabic', async () => {
+    const { fixture, pane, root } = render();
+    await useArabic();
+    pane.error.set(NG0201);
+    fixture.detectChanges();
+    expect(pageLink(root)!.getAttribute('href')).toBe('/ar/errors/ng0201');
+    expect(pageLink(root)!.textContent).toContain('اقرأ الصفحة كاملة');
+  });
+
+  it('has no page link for an error without a page', () => {
+    const { fixture, pane, root } = render();
+    pane.error.set('TypeError: ctx.totl is not a function');
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid="error-help"]')).not.toBeNull();
+    expect(pageLink(root)).toBeNull();
+  });
+
+  it('shows no help box and no page link in a drill, so the page cannot give the fix away', () => {
+    const { fixture, pane, root } = render();
+    fixture.componentRef.setInput('drill', true);
+    pane.error.set(NG0201);
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid="error-help"]')).toBeNull();
+    expect(pageLink(root)).toBeNull();
+    expect(root.querySelector('a[href*="/errors/"]')).toBeNull();
   });
 });
 

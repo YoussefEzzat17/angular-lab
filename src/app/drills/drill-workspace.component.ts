@@ -11,6 +11,7 @@ import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/icon.component';
 import { CodeEditorComponent } from '../workspace/code-editor.component';
 import { ConfirmDialogComponent } from '../workspace/confirm-dialog.component';
+import { errorPageFor, errorPath } from '../errors/error-index';
 import { explainError } from '../workspace/error-explainer';
 import { HintLadderComponent } from '../workspace/hint-ladder.component';
 import { PreviewPaneComponent } from '../workspace/preview-pane.component';
@@ -104,6 +105,9 @@ export const SETTLE_MS = 1000;
             <p class="mt-2 max-w-[70ch] text-sm text-stone-300">{{ help.means }} {{ help.look }}</p>
           }
           <p class="mt-2 max-w-[70ch] text-sm text-stone-100"><strong>{{ tr('drills.ruleLabel') }}</strong> {{ rule() }}</p>
+          @if (errorPage(); as page) {
+            <a [routerLink]="page" class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-gold-300 hover:underline" data-testid="drill-error-page">{{ tr('drills.errorPage') }}</a>
+          }
           <p class="mt-2 text-xs text-stone-400">{{ tr('drills.reviewNote') }}</p>
         </section>
       }
@@ -251,6 +255,12 @@ export class DrillWorkspaceComponent {
     const lang = this.language.lang();
     const help = explainError(report.message, lang);
     return help && lang === 'ar' ? { ...help, means: isolateLatin(help.means), look: isolateLatin(help.look) } : help;
+  });
+
+  /** The full page about the drill's error, shown with the explanation once the drill is solved. */
+  protected readonly errorPage = computed(() => {
+    const code = this.explained()?.code;
+    return code && errorPageFor(code) ? errorPath(code, this.language.lang()) : null;
   });
 
   protected readonly solved = computed(() => this.drills.isSolved(this.drill().id));

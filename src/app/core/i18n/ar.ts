@@ -83,6 +83,7 @@ export const ar: Translations<typeof en> = {
     tagline: 'ساحة عملية لتعلّم Angular.',
     madeBy: 'من إعداد',
     privacy: 'الخصوصية',
+    errors: 'أخطاء Angular',
     youtubeAria: 'Angular Lab على YouTube (يفتح في تبويب جديد)',
   },
   whatsNew: {

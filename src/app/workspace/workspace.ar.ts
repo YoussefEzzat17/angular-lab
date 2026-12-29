@@ -119,6 +119,7 @@ export const workspaceAr: Translations<typeof workspaceEn> = {
   errorHelpTitle: 'ماذا يعني هذا الخطأ',
   errorHelpLook: 'أين تبحث:',
   errorHelpLesson: 'كيف تقرأ أي خطأ',
+  errorHelpPage: 'اقرأ الصفحة كاملة',
   nextStep: 'التالي',
   startWith: 'ابدأ بـ:',  ladder: {
     title: 'تحتاج إلى مساعدة؟',
@@ -138,6 +139,7 @@ export const workspaceAr: Translations<typeof workspaceEn> = {
     startOverTitle: 'أتبدأ هذا التمرين من جديد؟',
     startOverBody: 'ستُستبدل تعديلاتك في هذا التمرين بالتطبيق المعطّل.',
     solvedTitle: 'ما الذي حدث',
+    errorPage: 'اقرأ الصفحة كاملة',
     ruleLabel: 'تذكّر:',
     reviewNote: 'يعود سؤال عن هذا العطل في مراجعة اليوم بعد أسبوع.',
     toastTitle: 'حُلّ التمرين',
