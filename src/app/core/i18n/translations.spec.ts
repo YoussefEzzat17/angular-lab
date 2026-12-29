@@ -22,6 +22,8 @@ import { onboardingAr } from '../onboarding/onboarding.ar';
 import { onboardingEn } from '../onboarding/onboarding.en';
 import { examAr } from '../../exam/exam.ar';
 import { examEn } from '../../exam/exam.en';
+import { errorsAr } from '../../errors/errors.ar';
+import { errorsEn } from '../../errors/errors.en';
 import { workspaceAr } from '../../workspace/workspace.ar';
 import { workspaceEn } from '../../workspace/workspace.en';
 import { ar, arData } from './ar';
@@ -42,6 +44,7 @@ const PAIRS: [string, Dict, Dict][] = [
   ['workspace', workspaceEn, workspaceAr],
   ['admin', adminEn, adminAr],
   ['exam', examEn, examAr],
+  ['errors', errorsEn, errorsAr],
 ];
 
 const isPlural = (v: unknown): v is Plural => typeof v === 'object' && v !== null && typeof (v as Plural).other === 'string';

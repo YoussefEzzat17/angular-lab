@@ -1,0 +1,20 @@
+/** English for the error pages and their index. Imported only by them, so it stays out of the first download. Arabic: `errors.ar.ts`. */
+export const errorsEn = {
+  crumb: 'Errors',
+  indexHeading: 'Angular errors explained',
+  indexLead: 'What each error means, why it happens and how to fix it.',
+  runtimeGroup: 'Errors in the console',
+  buildGroup: 'Errors when building',
+  messageLabel: 'The message',
+  meansTitle: 'What it means',
+  causesTitle: 'Usual causes',
+  fixTitle: 'The fix',
+  before: 'Before',
+  after: 'After',
+  inEditorTitle: "In this site's editor",
+  practiseTitle: 'Practise it',
+  drillButton: 'Fix this fault yourself',
+  lessonLink: 'The lesson that explains it',
+  readingErrors: 'How to read any error',
+  relatedTitle: 'Related errors',
+};

@@ -8,6 +8,7 @@ import { feedbackAr } from '../../pages/feedback/feedback.ar';
 import { homeAr } from '../../pages/home/home.ar';
 import { progressAr } from '../../pages/progress.ar';
 import { examAr } from '../../exam/exam.ar';
+import { errorsAr } from '../../errors/errors.ar';
 import { workspaceAr } from '../../workspace/workspace.ar';
 import { ar, arData } from './ar';
 import type { ArabicBundle, Dict } from './types';
@@ -35,6 +36,7 @@ export const arabicBundle: ArabicBundle = {
     workspace: workspaceAr as Dict,
     admin: adminAr as Dict,
     exam: examAr as Dict,
+    errors: errorsAr as Dict,
   },
 };
 
