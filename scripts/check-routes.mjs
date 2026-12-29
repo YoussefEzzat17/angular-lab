@@ -29,7 +29,20 @@ for (const [, id, legacy] of topics) {
   for (const page of ['quiz', 'complete']) expect(`/learn/${id}/${page}`, (a) => !a.status, 'should reach the app');
 }
 
-for (const path of ['/does-not-exist', '/learn/not-a-lesson', '/learn/signals/not-a-section', '/dashboard/extra']) {
+// Error pages: each error in the light index has both pages, and its uppercase address redirects to the lowercase one.
+const errorCodes = [...source('src/app/errors/error-index.ts').matchAll(/entry\('([A-Z]+\d+)'/g)].map((m) => m[1]);
+if (errorCodes.length < 20) problems.push(`only ${errorCodes.length} error codes read from error-index.ts`);
+for (const code of errorCodes) {
+  for (const prefix of ['', '/ar']) {
+    const page = `${prefix}/errors/${code.toLowerCase()}`;
+    expect(page, (a) => !!a.file && !a.status, 'should be a page of the build');
+    expect(`${prefix}/errors/${code}`, (a) => a.redirect === page, `should redirect to ${page}`);
+  }
+}
+expect('/errors', (a) => !!a.file && !a.status, 'should be a page of the build');
+expect('/ar/errors', (a) => !!a.file && !a.status, 'should be a page of the build');
+
+for (const path of ['/errors/ng9999', '/ar/errors/ng9999', '/does-not-exist', '/learn/not-a-lesson', '/learn/signals/not-a-section', '/dashboard/extra']) {
   expect(path, (a) => a.status === 404, 'should be 404');
 }
 
@@ -37,4 +50,4 @@ if (problems.length) {
   console.error(`vercel.json and the routes disagree:\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`Routes check passed: ${paths.length + listed.length} routes, ${topics.length} lessons, 404.html written.`);
+console.log(`Routes check passed: ${paths.length + listed.length} routes, ${topics.length} lessons, ${errorCodes.length} errors, 404.html written.`);

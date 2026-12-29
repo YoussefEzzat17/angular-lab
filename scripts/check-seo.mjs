@@ -41,7 +41,12 @@ for (const path of pagePaths()) {
       const types = JSON.parse(jsonLd).map((d) => d['@type']);
       const english = path === '/ar' ? '/' : path.startsWith('/ar/') ? path.slice(3) : path;
       const depth = english === '/' ? 0 : english.split('/').length - 2; // 0 home, 1 lesson, 2 section
-      const expected = [['WebSite'], ['Course', 'BreadcrumbList'], ['LearningResource', 'BreadcrumbList']][depth];
+      // The error pages: the index is a collection, each error an article. Everything else goes by depth.
+      const expected = english === '/errors'
+        ? ['CollectionPage', 'BreadcrumbList']
+        : /^\/errors\/[a-z0-9]+$/.test(english)
+          ? ['TechArticle', 'BreadcrumbList']
+          : [['WebSite'], ['Course', 'BreadcrumbList'], ['LearningResource', 'BreadcrumbList']][depth];
       if (JSON.stringify(types) !== JSON.stringify(expected)) fail(`structured data is ${types}, expected ${expected}`);
       if (!jsonLd.includes(`"url":"${site}${path === '/' ? '/' : path}"`)) fail('structured data does not name the page address');
     } catch {

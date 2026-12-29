@@ -106,6 +106,7 @@ export const workspaceEn = {
   errorHelpTitle: 'What this error means',
   errorHelpLook: 'Where to look:',
   errorHelpLesson: 'How to read any error',
+  errorHelpPage: 'Read the full page',
   nextStep: 'Next',
   startWith: 'Start with:',  ladder: {
     title: 'Need help?',
@@ -125,6 +126,7 @@ export const workspaceEn = {
     startOverTitle: 'Start this drill over?',
     startOverBody: 'Your changes to this drill are replaced by the broken app.',
     solvedTitle: 'What happened',
+    errorPage: 'Read the full page',
     ruleLabel: 'Remember:',
     reviewNote: "A question about this fault comes back in Today's review in a week.",
     toastTitle: 'Drill solved',

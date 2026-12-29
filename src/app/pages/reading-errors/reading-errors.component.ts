@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { LessonPlayerComponent } from '../../learn/player/lesson-player.component';
 import { LessonSectionDirective } from '../../learn/player/lesson-section.directive';
@@ -183,6 +184,7 @@ readonly ready = computed(() => this.items().length > 0);`,
     PageHeaderComponent,
     PredictOutputComponent,
     RecapComponent,
+    RouterLink,
   ],
   template: `
     <app-lesson-player [topicId]="'reading-errors'" [section]="section()">
@@ -441,6 +443,8 @@ readonly ready = computed(() => this.items().length > 0);`,
             }
           </app-lesson-card>
 
+          <a [routerLink]="ui.errorsPath" class="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-gold-300 hover:underline" data-testid="all-error-pages">{{ ui.errorsLink }}</a>
+
           <app-recap class="mt-5" [items]="recapMethod" />
           <app-knowledge-check [items]="checkItems" />
         </section>
@@ -464,6 +468,8 @@ export class ReadingErrorsComponent {
     falseAlarms: 'false alarms',
     problem: 'Problem:',
     fine: 'Fine:',
+    errorsLink: 'All the error pages',
+    errorsPath: '/errors',
   };
 
   // ── Anatomy ────────────────────────────────────────────────────────────────────────────────────

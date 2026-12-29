@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { isolateLatin } from '../core/i18n/bidi';
 import { LanguageService } from '../core/i18n/language.service';
 import { translator } from '../core/i18n/translator';
+import { errorPageFor, errorPath } from '../errors/error-index';
 import { explainError, firstError } from './error-explainer';
 import { ENTRY_FILE, ProjectFiles } from './starters';
 import { workspaceEn } from './workspace.en';
@@ -104,7 +105,12 @@ type RunnerMessage =
         </p>
         <p class="mt-1 text-stone-300" data-testid="error-help-means">{{ h.means }}</p>
         <p class="mt-1 text-stone-300"><strong class="text-stone-100">{{ tr('errorHelpLook') }}</strong> {{ h.look }}</p>
-        <a routerLink="/learn/reading-errors" class="mt-1 inline-flex min-h-8 items-center font-semibold text-gold-300 hover:underline">{{ tr('errorHelpLesson') }}</a>
+        <div class="mt-1 flex flex-wrap gap-x-4">
+          <a routerLink="/learn/reading-errors" class="inline-flex min-h-8 items-center font-semibold text-gold-300 hover:underline">{{ tr('errorHelpLesson') }}</a>
+          @if (errorPage(); as page) {
+            <a [routerLink]="page" class="inline-flex min-h-8 items-center font-semibold text-gold-300 hover:underline" data-testid="error-help-page">{{ tr('errorHelpPage') }}</a>
+          }
+        </div>
       </div>
     }
 
@@ -159,6 +165,12 @@ export class PreviewPaneComponent {
     const lang = this.language.lang();
     const help = text ? explainError(text, lang) : null;
     return help && lang === 'ar' ? { ...help, means: isolateLatin(help.means), look: isolateLatin(help.look) } : help;
+  });
+
+  /** The address of the full page for the explained error, when it has one. Never set in a drill: `help` is null there. */
+  protected readonly errorPage = computed(() => {
+    const code = this.help()?.code;
+    return code && errorPageFor(code) ? errorPath(code, this.language.lang()) : null;
   });
 
   protected shown(text: string): string {

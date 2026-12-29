@@ -125,6 +125,9 @@ describe('DrillPageComponent', () => {
       expect(track.calls.allArgs().filter((a) => a[0] === 'drill_solved')).toEqual([['drill_solved', id, undefined, '1']]);
       expect(confetti).toHaveBeenCalledTimes(1);
       expect(q('drill-solved')!.textContent).toContain('What happened');
+      const pageLink = q('drill-solved')!.querySelector<HTMLAnchorElement>('[data-testid="drill-error-page"]');
+      expect(pageLink?.getAttribute('href')).toBe('/errors/ng0304');
+      expect(pageLink?.textContent).toContain('Read the full page');
 
       // Editing again does not undo it or send it twice.
       workspace!.edit('app.ts', drillById(id)!.start['app.ts']);
@@ -132,6 +135,12 @@ describe('DrillPageComponent', () => {
       click('run');
       expect(markSolved).toHaveBeenCalledTimes(1);
       expect(track.calls.allArgs().filter((a) => a[0] === 'drill_solved').length).toBe(1);
+    });
+
+    it('shows no link to the error page before the drill is solved', async () => {
+      const { root } = await open(id);
+      expect(root.querySelector('[data-testid="drill-error-page"]')).toBeNull();
+      expect(root.querySelector('a[href*="/errors/"]')).toBeNull();
     });
 
     it('does not count a run that still shows the drill\'s own error', async () => {

@@ -22,4 +22,12 @@ describe('arabic routes', () => {
     expect(hasArabicTwin('/learn/signals/quiz')).toBeFalse();
     expect(hasArabicTwin('/dashboard')).toBeFalse();
   });
+
+  it('the error pages and their index have twins', () => {
+    expect(hasArabicTwin('/errors')).toBeTrue();
+    expect(hasArabicTwin('/errors/ng0201')).toBeTrue();
+    expect(hasArabicTwin('/ar/errors/ng0201')).toBeTrue();
+    expect(hasArabicTwin('/errors/ng0201/extra')).toBeFalse();
+    expect(hasArabicTwin('/drills')).toBeFalse();
+  });
 });

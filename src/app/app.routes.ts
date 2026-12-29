@@ -60,6 +60,8 @@ export const routes: Routes = [
       { path: 'certificate/:id', loadComponent: () => import('./exam/certificate-page.component').then((m) => m.CertificatePageComponent), title: 'Certificate', data: { savePrompt: false } },
       { path: 'privacy', loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent), title: 'Privacy policy', data: { savePrompt: false } },
       { path: 'whats-new', loadComponent: () => import('./pages/whats-new/whats-new.component').then((m) => m.WhatsNewComponent), title: "What's new", data: { savePrompt: false } },
+      // One page per Angular error. The same routes serve /ar/errors below.
+      { path: 'errors', loadChildren: () => import('./errors/errors.routes').then((m) => m.ERRORS_ROUTES) },
     ],
   },
 
@@ -85,7 +87,7 @@ export const routes: Routes = [
     ],
   },
 
-  // ── Arabic twins of the public pages: /ar and /ar/learn/... (written as Arabic HTML at build time) ──
+  // ── Arabic twins of the public pages: /ar, /ar/learn/... and /ar/errors/... (written as Arabic HTML at build time) ──
   {
     path: 'ar',
     canActivate: [arabicGuard],
@@ -93,7 +95,10 @@ export const routes: Routes = [
       {
         path: '',
         component: SiteLayoutComponent,
-        children: [{ path: '', pathMatch: 'full', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent), title: 'Angular Lab' }],
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent), title: 'Angular Lab' },
+          { path: 'errors', loadChildren: () => import('./errors/errors.routes').then((m) => m.ERRORS_ROUTES) },
+        ],
       },
       {
         path: '',

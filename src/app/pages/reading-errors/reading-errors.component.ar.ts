@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { isolateLatin } from '../../core/i18n/bidi';
 import { LessonPlayerComponent } from '../../learn/player/lesson-player.component';
@@ -88,6 +89,8 @@ const UI = {
   falseAlarms: 'إنذار كاذب',
   problem: 'مشكلة:',
   fine: 'سليم:',
+  errorsLink: 'كل صفحات الأخطاء',
+  errorsPath: '/ar/errors',
   remember: 'تذكّر',
   recapAria: 'ملخص',
   knowledgeEyebrow: 'تحقق من فهمك',
@@ -122,6 +125,7 @@ const UI = {
     PageHeaderComponent,
     PredictOutputComponent,
     RecapComponent,
+    RouterLink,
   ],
   template: `
     <app-lesson-player [topicId]="'reading-errors'" [section]="section()">
@@ -426,6 +430,8 @@ const UI = {
               </div>
             }
           </app-lesson-card>
+
+          <a [routerLink]="ui.errorsPath" class="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-gold-300 hover:underline" data-testid="all-error-pages">{{ ui.errorsLink }}</a>
 
           <app-recap class="mt-5" [items]="recapMethod" [eyebrow]="ui.remember" [ariaLabel]="ui.recapAria" />
           <app-knowledge-check
