@@ -53,7 +53,7 @@ Each message is copied from a real run on Angular 22, never written from memory:
 | `NG0304` | runtime | Not a known element | drill `drill-unknown-element` |
 | `NG0600` | runtime | Writing to a signal where it is not allowed | lesson `signals` |
 | `NG0950` | runtime | Required input has no value | drill `drill-required-input` |
-| `NG0951` | runtime | Required query found nothing | lesson `template-tools` (builder confirms the section) |
+| `NG0951` | runtime | Required query found nothing | lesson `content-projection`, section `queries` |
 | `NG0955` | runtime | Duplicate keys in `@for` track | lesson `directives`, section `track` |
 | `NG0956` | runtime | `@for` re-created the whole list | lesson `directives`, section `track` |
 | `NG01203` | runtime | No value accessor for a form control | lesson `forms` |
@@ -72,12 +72,17 @@ Lesson links name a real section of that lesson (a unit test checks it, as for t
 ## Addresses, languages and search
 
 - **Paths are lowercase**: `/errors`, `/errors/ng0201`, `/ar/errors`, `/ar/errors/ng0201`. *(My call: the site's route checks and its Arabic-twin rule work on lowercase paths; the code is shown uppercase on the page and in the title.)*
+- **Uppercase addresses redirect** *(my call, after the builder check)*: `/errors/NG0201` and `/ar/errors/NG0201` answer with a permanent redirect to the lowercase page, one rule per error in `vercel.json` (Vercel cannot lowercase a path). `scripts/check-routes.mjs` checks that every error in the light index has both redirects. Aliases such as `NullInjectorError` are not handled.
 - **Both languages are prerendered** like the lessons (`app.routes.server.ts`), and `/ar/errors/...` routes sit under the existing `ar` branch with `arabicGuard`.
 - **`hasArabicTwin`** (`src/app/core/i18n/arabic-routes.ts`) learns `/errors` and `/errors/<code>`, so the language switch, the hreflang links and the sitemap pair them.
 - **SEO data**: a unique title and description per page and language; canonical link; `index, follow`; the site's og image; structured data: `/errors` → `['CollectionPage', 'BreadcrumbList']`, `/errors/<code>` → `['TechArticle', 'BreadcrumbList']`, each naming its own address. **`scripts/check-seo.mjs` today expects structured data by path depth for lesson pages**; it must learn the two error-page shapes (and keep failing a page that has neither).
 - **Sitemap**: nothing to change; `scripts/generate-sitemap.mjs` lists every prerendered page and pairs `/ar` twins.
 - **Vercel and route checks**: `vercel.json` and `scripts/check-routes.mjs` must serve `/errors` and `/errors/<code>` (and the `/ar` twins) as the prerendered files, and a path like `/errors/unknown` must show the site's 404.
 - Submitting the sitemap in Search Console stays with the owner.
+
+## Measuring
+
+No new analytics. Which pages people find and open is read in Search Console (impressions and clicks per page), which the owner sets up with the sitemap; that is also where "the most visited pages without a drill" come from after a month. *(My call, after the builder check: the site's own `visit` event carries no page address, and adding one is server work this part does not need.)*
 
 ## Data
 
