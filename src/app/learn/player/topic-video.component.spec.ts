@@ -50,21 +50,21 @@ describe('TOPIC_VIDEOS', () => {
       ['getting-started', 'eTu7RyDikwk'],
       ['components', 'QjXG4nCWeHw'],
       ['binding', 'P7xLdHWli_I'],
-      ['pipes', 'PJo68G5QCbs'],
+      ['pipes', 'oLXNMD_DlGc'],
       ['directives', 'uy8NoJ9Nuxc'],
-      ['template-tools', 'ol3zOqIxnU0'],
+      ['template-tools', 'TfCXPqxASF8'],
       ['communication', 'ptMHpS6P5Rg'],
-      ['content-projection', 'x1RDHs7hYLA'],
-      ['lifecycle', 'vg8hAyDhmyQ'],
-      ['forms', '7qBb_yRqFAE'],
+      ['content-projection', 'yIa8zVNcjWg'],
+      ['lifecycle', 'HIosFZlRAuY'],
+      ['forms', 'Zc2i_sZ_Hl0'],
       ['routing', 'FD7bJSPjfUA'],
-      ['guards', 'z2qVXisLVN0'],
-      ['signals', 'kowT69kDeZI'],
-      ['signal-forms', 'n2lvszMWGpM'],
+      ['guards', 'e134OhIVHp8'],
+      ['signals', 'p9HlAKzqsh8'],
+      ['signal-forms', '9NUKLpOyHzU'],
       ['rxjs', 'Uz_bbDiWpf8'],
-      ['di', 'ASDW4TDzZeE'],
+      ['di', 'miFYzXJZzWc'],
       ['http', 'v5_q0DKoUjk'],
-      ['resource', '_eMMJAyyAG8'],
+      ['resource', '95Z9IEwAvh8'],
       ['interceptor', 'oJMw9rpqZUA'],
       ['facade', 'iM6Pc_wfjyA'],
       ['state-management', 'dwE9u-QE7No'],
@@ -79,10 +79,25 @@ describe('TOPIC_VIDEOS', () => {
     }
   });
 
-  it('no longer links the replaced Signals and DI videos', () => {
+  it('no longer links any replaced video', () => {
     const ids = Object.values(TOPIC_VIDEOS).map((video) => video.id);
+    const replacedIds = [
+      'WJ-51Lg0-Go',
+      'pJCmE1F_n4s',
+      'PJo68G5QCbs',
+      'ol3zOqIxnU0',
+      'x1RDHs7hYLA',
+      'vg8hAyDhmyQ',
+      '7qBb_yRqFAE',
+      'z2qVXisLVN0',
+      'kowT69kDeZI',
+      'n2lvszMWGpM',
+      'ASDW4TDzZeE',
+      '_eMMJAyyAG8',
+    ];
 
-    expect(ids).not.toContain('WJ-51Lg0-Go');
-    expect(ids).not.toContain('pJCmE1F_n4s');
+    for (const replacedId of replacedIds) {
+      expect(ids).not.toContain(replacedId);
+    }
   });
 });
